@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { dirname, resolve, sep } from 'node:path';
+import { realpath, stat } from 'node:fs/promises';
 export interface Project { id: string; name: string; repository: string; statusLabels: Record<string,string>; priorityLabels: Record<string,string> }
 export const defaults: Project[] = [['maef','MAEF'],['imu-analyzer','IMU Analyzer'],['uim','UIM'],['aecc','AECC']].map(([id,name])=>({id,name,repository:`zwdjoin/${id}`,statusLabels:{},priorityLabels:{}}));
 export class InputError extends Error {}
@@ -22,4 +23,10 @@ export class Registry {
  const run=async()=>{ const projects=await this.list(); if(id && !projects.some(p=>p.id===id)) throw new InputError('项目不存在'); const p=validate(input,id??randomUUID()); if(projects.some(x=>x.id!==p.id && x.repository.toLowerCase()===p.repository.toLowerCase())) throw new InputError('仓库已注册'); const next=id?projects.map(x=>x.id===id?p:x):[...projects,p]; await mkdir(dirname(this.path),{recursive:true}); await writeFile(this.path+'.tmp',JSON.stringify(next,null,2),{mode:0o600}); await rename(this.path+'.tmp',this.path); return p; };
  const result=this.queue.then(run); this.queue=result.catch(()=>{}); return result;
  }
+}
+export interface WorkspaceBinding { projectId:string; repository:string; root:string }
+export class WorkspaceBindings {
+ constructor(private path:string){}
+ async get(projectId:string):Promise<WorkspaceBinding|undefined>{try{const data=JSON.parse(await readFile(this.path,'utf8'));const item=data?.[projectId];if(!item||typeof item!=='object'||Array.isArray(item)||typeof item.repository!=='string'||typeof item.root!=='string')return undefined;return {projectId,repository:item.repository,root:resolve(item.root)};}catch{return undefined;}}
+ async bind(projectId:string,repository:string,root:string,allowedRoots:string[]):Promise<void>{if(!/^[a-zA-Z0-9][a-zA-Z0-9-]*\/[a-zA-Z0-9_.-]+$/.test(repository))throw new InputError('工作区绑定需要有效的 owner/repository 身份');const real=await realpath(root);if(!(await stat(real)).isDirectory())throw new InputError('工作目录不是目录');const roots=allowedRoots.map(value=>resolve(value));if(!roots.some(value=>real===value||real.startsWith(value+sep)))throw new InputError('工作目录超出允许根路径');const data:any={};try{Object.assign(data,JSON.parse(await readFile(this.path,'utf8')))}catch{}data[projectId]={repository,root:real};await mkdir(dirname(this.path),{recursive:true,mode:0o700});const tmp=this.path+'.tmp';await writeFile(tmp,JSON.stringify(data,null,2),{mode:0o600});await rename(tmp,this.path);}
 }

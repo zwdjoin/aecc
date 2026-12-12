@@ -26,9 +26,9 @@ AECC 不绑定单一模型、Agent 框架或执行平台。长期支持人类开
 
 ## 当前状态
 
-V0.1 候选版已实现并在 PR #1 评审，尚未合并或正式验收。实现及验证以研发恢复入口和验收准备报告为准。外部 Agent 控制、模型用量及 ChatGPT 插件接口需要独立验证后再接入。
+V0.1 已通过限定验收并合入 main（PR #1，merge commit `9021e808163bddac54d97914420bae52f342f210`）。限定范围仅覆盖可信本地环境及公开 GitHub 仓库只读访问。私有仓库凭据读取、真实非空里程碑和多用户远程部署未验证，不计入通过范围。V0.2 MAEF 原生恢复面板正在开发；进展与证据见 [验收报告](docs/development/ACCEPTANCE.md)、[恢复入口](docs/development/STATUS.md) 和 [V0.2 技术记录](docs/development/V0.2-MAEF-ADAPTER.md)。
 
-## 本地运行（V0.1）
+## 本地运行
 
 需要 Node.js 24+（CI 使用 24）。启动脚本启用 Node 原生环境代理支持，遵循受控环境的 HTTPS_PROXY/NO_PROXY 配置。
 
@@ -63,3 +63,9 @@ npm run test:e2e
 TLS 终止代理如需保留浏览器的 `https` Origin，可用 `AECC_ALLOWED_ORIGINS` 显式列出完整来源（如 `https://preview.example`）；该配置不跳过 Host 白名单，也不启用通配符或任意 forwarded headers 信任。设置 `AECC_ALLOWED_HOSTS` 会替换默认列表，需要本地访问时请同时列入本机主机名。
 
 每个冷快照读取四类资源，每页最多 100 条、每资源最多 50 页（最坏 200 个 GET）；并发同项目请求合并，成功缓存 60 秒，最多保留 100 个配置快照。失败后至少退避 30 秒，并尊重更晚的 GitHub Retry-After/配额重置时间；手动刷新也不能绕过退避。超限显示不完整，不自动无限重试。可用 `NODE_USE_ENV_PROXY=1 npx tsx scripts/live-smoke.ts` 复现四项目只读烟雾与请求计数（会消耗 GitHub 配额）。
+
+### MAEF 恢复面板（V0.2）
+
+通过服务端 `AECC_MAEF_BIN` 指定可信、固定版本的 MAEF CLI 绝对路径；`AECC_WORKSPACE_ROOTS` 配置允许的本地项目根目录（逗号分隔）。每个 AECC 项目的绑定写在 `.data/workspaces.json`，格式为 `{ "maef": { "repository": "zwdjoin/maef", "root": "/trusted/projects/maef" } }`。仓库身份必须与 AECC 当前项目配置匹配；仓库配置变更后旧绑定会被拒绝，需由管理员重新绑定。绑定文件由管理员在可信机器配置，不通过浏览器提交任意路径。面板只运行 `maef --version` 与固定参数 `maef progress recover --project ROOT --summary`，子进程从 CLI 所在可信目录运行并使用最小环境变量，不继承 GitHub 凭据或模块注入设置；不启用远程查询或任何写入命令。没有 MAEF 安装、允许根或匹配的项目绑定时明确显示未配置或身份不匹配。
+
+MAEF 输出按纯文本/原始只读数据展示。缺账本、原生诊断退出、异常 JSON、超时及输出过限分别显示。`ready_to_resume`、授权引用和正式验收仅展示原生信息，不触发操作或推断授权。MAEF 0.3.25 不提供 progress 账本中的任务标题/描述，因此面板展示任务 ID 与原生阶段并显示接口限制。配置 MAEF 前端无需安装 Python 包；CLI 由管理员在受控系统环境预先安装。
