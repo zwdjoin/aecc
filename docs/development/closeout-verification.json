@@ -1,0 +1,118 @@
+{
+  "phase": "V0.1 closeout working tree; exact head binding is recorded in PR verification comment",
+  "liveAdapter": {
+    "credentialMode": "anonymous public GET",
+    "results": [
+      {
+        "project": "zwdjoin/maef",
+        "fetchedAt": "2026-12-12T15:29:50.305Z",
+        "attemptedAt": "2026-12-12T15:29:50.305Z",
+        "issues": 21,
+        "pulls": 90,
+        "runs": 758,
+        "milestones": 0,
+        "errors": [],
+        "stale": false,
+        "requests": 12,
+        "cacheHitRequests": 0
+      },
+      {
+        "project": "zwdjoin/imu-analyzer",
+        "fetchedAt": "2026-12-12T15:29:56.074Z",
+        "attemptedAt": "2026-12-12T15:29:56.074Z",
+        "issues": 2,
+        "pulls": 50,
+        "runs": 174,
+        "milestones": 0,
+        "errors": [],
+        "stale": false,
+        "requests": 5,
+        "cacheHitRequests": 0
+      },
+      {
+        "project": "zwdjoin/uim",
+        "fetchedAt": "2026-12-12T15:30:04.911Z",
+        "attemptedAt": "2026-12-12T15:30:04.911Z",
+        "issues": 0,
+        "pulls": 33,
+        "runs": 207,
+        "milestones": 0,
+        "errors": [],
+        "stale": false,
+        "requests": 6,
+        "cacheHitRequests": 0
+      },
+      {
+        "project": "zwdjoin/aecc",
+        "fetchedAt": "2026-12-12T15:30:05.724Z",
+        "attemptedAt": "2026-12-12T15:30:05.724Z",
+        "issues": 0,
+        "pulls": 1,
+        "runs": 2,
+        "milestones": 0,
+        "errors": [],
+        "stale": false,
+        "requests": 4,
+        "cacheHitRequests": 0
+      }
+    ],
+    "totalRequests": 27,
+    "formalAcceptance": "not performed"
+  },
+  "liveUI": {
+    "results": [
+      {
+        "project": "maef",
+        "issues": 21,
+        "pulls": 90,
+        "runs": 758,
+        "milestones": 0,
+        "errors": [],
+        "stale": false
+      },
+      {
+        "project": "imu-analyzer",
+        "issues": 2,
+        "pulls": 50,
+        "runs": 174,
+        "milestones": 0,
+        "errors": [],
+        "stale": false
+      },
+      {
+        "project": "uim",
+        "issues": 0,
+        "pulls": 33,
+        "runs": 207,
+        "milestones": 0,
+        "errors": [],
+        "stale": false
+      },
+      {
+        "project": "aecc",
+        "issues": 0,
+        "pulls": 1,
+        "runs": 2,
+        "milestones": 0,
+        "errors": [],
+        "stale": false
+      }
+    ],
+    "pageErrors": [],
+    "credentialMode": "anonymous public GitHub; no fixtures",
+    "formalAcceptance": "not performed"
+  },
+  "codeSha256": {
+    "server/app.ts": "3e83395d44c10bec27143c077b3b0584ef469624d6f111d7d806759313755bec",
+    "server/backend.test.ts": "44e6ab665bc3d5f34e6132c1818a03d9b6252d68de847dfd293442dd50d9ddf2",
+    "server/github.ts": "bf174f84262fa834fc7c8806f42aca6139e4ec31b2b37ca7fd636a9aa70fad94",
+    "server/index.ts": "59216c38f627d32097a2a2359fcacca38a3e2faeebc9b613c332ca50f2d30df8",
+    "server/registry.ts": "48cd61cbdefaf91babe819ce824a04d1cbaa0f9a82ad1977a95700a01e6a9239",
+    "src/main.tsx": "27bf8343cb4219aaa79eb0ff8e4a7557b0bd4730e30445430fd016f4332645c7",
+    "src/style.css": "eab45204d9a2eaef5fc097849a46c9b33f2208eea3bae123970cc2e81799c399",
+    "scripts/live-smoke.ts": "4b034808c528e82279801e39f8f06390b376681d8a451ebe2dfc05ff24a5b831",
+    "scripts/security-check.mjs": "526f41fcd52fc8c07d2a84f01f222f0801da8ed15c8a515128d077e6c78b6ebc",
+    "tests/isolation.spec.ts": "297a87547056f04f84df4bc8298aa39b45cfff358142d1a02902cdfa0ddf8a6c"
+  },
+  "formalAcceptance": "pending user confirmation"
+}

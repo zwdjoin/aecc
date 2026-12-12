@@ -13,6 +13,21 @@
 | 数据刷新 | 手动刷新、60 秒缓存、过期、权限/限流/网络/超时/分页截断与部分失败；独立资源成功时间与读取尝试时间 |
 | 安全与隔离 | 固定 GitHub HTTPS GET；token 仅服务端环境；不复用 Git 凭据；同来源限制；配置和缓存按项目隔离；秘密与运行文件排除 Git |
 
-验证命令：npm run check；PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e。7 项服务端测试与 4 项浏览器测试通过；生产静态路由 /projects/maef 和 /api/projects HTTP 烟雾成功。真实读取摘要见 real-smoke.json；匿名访问公开仓库，私有 token 实际授权场景尚未实测，权限失败语义由自动化模拟验证。
+首批历史验证命令：npm run check；PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e。7 项服务端测试与 4 项浏览器测试通过；生产静态路由 /projects/maef 和 /api/projects HTTP 烟雾成功。真实读取摘要见 real-smoke.json；匿名访问公开仓库，私有 token 实际授权场景尚未实测，权限失败语义由自动化模拟验证。
 
-局限：CI workflow 已配置，远程执行结果以 PR Actions 实时记录为准。CI 显示 workflow runs，未逐一读取 PR check-runs。GitHub 分页安全上限每资源 50 页（5000 条），超限明确报不完整。无登录系统，部署须使用可信本地或有访问控制的环境；不提供外部 Agent 操作、写回或正式验收自动判定。默认标签映射为空，由用户按源仓库明确语义配置。Milestones 四仓库当前为空，其非空呈现仅依数据契约实现，真实非空里程碑验收仍有验证边界。
+局限：远程执行结果以 PR Actions 实时记录为准。CI 显示 workflow runs，未逐一读取 PR check-runs。GitHub 分页安全上限每资源 50 页（5000 条），超限明确报不完整。无登录系统，部署须使用可信本地或有访问控制的环境；不提供外部 Agent 操作、写回或正式验收自动判定。默认标签映射为空，由用户按源仓库明确语义配置。Milestones 四仓库真实读取仍为空；非空功能已完成以下隔离 fixture 验证，不宣称真实非空数据验证。
+
+
+## 本轮收尾验证
+
+沿用 PR #1 和原技术栈，未扩展 V0.1 范围。默认监听改为 127.0.0.1，开发服务同样仅本机；新增精确 Host 白名单以阻止无 Origin 的 DNS rebinding。显式 Cloud 预览使用 0.0.0.0 与精确 Host/HTTPS Origin 配置，访问控制由已认证 Cloud 预览承担。实际启动默认配置于 3001，ss 确认为 127.0.0.1；临时测试实例随后关闭。3000 为显式 Cloud 配置，攻击 Host 返回 403，批准的预览 Host/Origin 返回 200。
+
+模拟认证验证使用运行时随机 canary（没有真实私有凭据）：验证 HTTP 与适配器成功读取中的 Bearer 发送、成功负载意外回显脱敏、401/403 权限错误脱敏，项目拒绝不继承其他仓库缓存。构建 canary 检查覆盖 stdout/stderr、前端产物和 Git tracked/history；常见 GitHub 凭据格式扫描通过。以上为精确值及模式检查，不能证明未知格式秘密不存在。源码仅监听启动日志，无请求/Token 日志；不向前端提供凭据输入或构建变量。
+
+12 项服务端测试与 6 项 fixture 浏览器测试通过（npm run check；PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e）。隔离数据覆盖四项目请求乱序、筛选/详情重置、真实切换配置后的新仓库数据、身份不匹配拒绝；非空里程碑 open/closed、任务关联、过滤、截止时间、计数和源链接，PR open/merged 及 CI success 均显示而不推断验收。
+
+真实验证与模拟验证分开：通过真实运行的应用重新打开四个项目空间，验证任务列表、看板、搜索空结果与详情原始链接（有 Issue 的项目），并逐一核对 PR/CI/里程碑页签数量。空数据项目验证其空状态。pageerror=[]；真实四仓库里程碑仍为空。独立适配器真实匿名烟雾累计 27 GET，逐项目第二次缓存读取均新增 0 GET；MAEF 12、IMU 5、UIM 6、AECC 4。结果与实现文件摘要保存在 closeout-verification.json，不替换原 real-smoke.json 历史记录。
+
+缓存最多 100 个配置快照，单资源最多 50 页，四资源每个冷读取最多 200 GET；并发合并、配置修改隔离和淘汰有测试。失败至少退避 30 秒并遵循更晚 Retry-After/配额重置，手动刷新不能绕过；界面标记退避时间，缓存过期提示会随时间更新。
+
+真实私有仓库读取仍待用户安全配置权限后的验证，本轮未索取或使用真实 Token。正式验收仍待用户确认。最新提交的独立评审和 CI 以 PR #1 中精确 Head 评论与 Actions 为准；旧 feb3d3a 评审仅覆盖历史版本。

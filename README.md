@@ -26,7 +26,7 @@ AECC 不绑定单一模型、Agent 框架或执行平台。长期支持人类开
 
 ## 当前状态
 
-项目初始化阶段。当前文档描述产品方向与建议开发基线，不代表功能已实现或正式验收。第一版以独立项目任务视图与真实 GitHub 只读集成为核心。外部 Agent 控制、模型用量及 ChatGPT 插件接口需要独立验证后再接入。
+V0.1 候选版已实现并在 PR #1 评审，尚未合并或正式验收。实现及验证以研发恢复入口和验收准备报告为准。外部 Agent 控制、模型用量及 ChatGPT 插件接口需要独立验证后再接入。
 
 ## 本地运行（V0.1）
 
@@ -40,7 +40,7 @@ npm start
 
 访问 `http://localhost:3000`。生产模式由同一服务提供静态页面与 API，直接打开 `/projects/maef` 等路由也可运行。开发时先 `npm run dev` 启动 API，另一个终端运行 `npx vite` 并访问 5173 端口。
 
-默认注册 MAEF、IMU Analyzer、UIM、AECC 四个公开仓库，运行时只读请求 GitHub API。首次配置写入 `.data/projects.json`（不入 Git）；可通过 `AECC_DATA_DIR` 指定存放目录。注册及编辑仅修改本地配置，不写回 GitHub。请将服务用于可信的本地或有访问控制的环境；V0.1 不提供多用户登录。
+默认注册 MAEF、IMU Analyzer、UIM、AECC 四个公开仓库，运行时只读请求 GitHub API。首次新增或编辑配置时写入 `.data/projects.json`（不入 Git）；可通过 `AECC_DATA_DIR` 指定存放目录。注册及编辑仅修改本地配置，不写回 GitHub。请将服务用于可信的本地或有访问控制的环境；V0.1 不提供多用户登录。
 
 私有仓库及更高 API 配额可在服务端设置 `GITHUB_TOKEN`，推荐仅授予目标仓库 Issues、Pull requests、Actions、Metadata 读取权限的 fine-grained token。不要把 token 写入代码、前端环境变量、URL 或提交。未设置 token 时匿名读取公开仓库；API 限流、拒绝及部分失败会展示在界面中。托管的 Git 连接不自动等同于应用 API 凭据。
 
@@ -51,3 +51,15 @@ npm run test:e2e
 ```
 
 测试使用显式 fixture，不代表真实项目验收。实现及验证进展见 [研发恢复入口](docs/development/STATUS.md)。
+
+### 本地访问边界
+
+默认服务仅监听 `127.0.0.1`，Vite 开发服务也仅监听本机。API 默认只接受 `localhost`、`127.0.0.1`、`[::1]` Host，并拒绝跨来源请求；这用于防止网页跨站访问及 DNS rebinding，不是多用户认证。服务端 Token 可读取的仓库对受信任的本地调用者可见；项目隔离指配置与数据不混淆，不代表不同本地用户之间的权限分区。
+
+需要 Cloud 预览或已有认证反向代理时，显式设置 `HOST=0.0.0.0`，并用 `AECC_ALLOWED_HOSTS` 指定精确主机名（逗号分隔，无协议、端口或通配符）。代理须保留批准的 Host；不要将服务直接暴露公网。原始服务不信任任意 forwarded headers。外部访问控制由 Cloud 账号预览或已有代理承担。
+
+`npm run check` 还会生成一次性模拟凭据执行构建，检查其未进入日志、前端产物或 Git，并扫描常见 GitHub 凭据格式。测试只使用运行时模拟凭据；真实 Token 通过服务进程的秘密环境绑定配置，不应粘贴到对话。该检查不能证明所有未知格式秘密均不存在。
+
+TLS 终止代理如需保留浏览器的 `https` Origin，可用 `AECC_ALLOWED_ORIGINS` 显式列出完整来源（如 `https://preview.example`）；该配置不跳过 Host 白名单，也不启用通配符或任意 forwarded headers 信任。设置 `AECC_ALLOWED_HOSTS` 会替换默认列表，需要本地访问时请同时列入本机主机名。
+
+每个冷快照读取四类资源，每页最多 100 条、每资源最多 50 页（最坏 200 个 GET）；并发同项目请求合并，成功缓存 60 秒，最多保留 100 个配置快照。失败后至少退避 30 秒，并尊重更晚的 GitHub Retry-After/配额重置时间；手动刷新也不能绕过退避。超限显示不完整，不自动无限重试。可用 `NODE_USE_ENV_PROXY=1 npx tsx scripts/live-smoke.ts` 复现四项目只读烟雾与请求计数（会消耗 GitHub 配额）。

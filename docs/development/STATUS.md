@@ -16,13 +16,13 @@
 
 ## 当前状态
 
-正在实现应用。测试、CI、真实数据验证及验收尚未完成。
+已实现 V0.1 候选版并提交 PR #1，尚未合并或正式验收。本轮在原分支完成安全整改和验证补齐；V0.2 仅调查及设计，不实施产品功能。恢复基点 feb3d3a 的 CI 已成功，独立 Agent 评审及测试证据见 PR 评论；新提交须重新验证和评审。
 
 ## 恢复
 
 先读本文件、docs/MVP.md，再核对 Git 分支/脏树/远程 PR 与 CI；保留未提交修改。运行 npm ci、npm run check、npm run test:e2e。不得将 Issue closed、PR merged 或 CI success 推断为正式验收。
 
-## 中间验证尝试
+## 历史中间验证尝试（下列“正在”仅描述当时状态）
 
 - MAEF main 5d1192fa91f4fbe69661601bd3f2165f85122c7c，0.3.25，在隔离 venv editable 安装并执行 progress recover --summary，退出 0，RECOVERY_INFO_ONLY；无既存进度账本。
 - 依赖首次安装因默认 npm cache 不可写失败；改为工作目录 cache 后安装成功。
@@ -39,3 +39,18 @@ MVP 八项均已有实现，详见 ACCEPTANCE.md，待正式验收。项目注�
 Node 原生 fetch 初始未采用 Cloud 环境代理导致四项目网络失败，使用 Node 24 NODE_USE_ENV_PROXY=1 修复，启动脚本已启用。应用适配器真实只读四项目成功摘要见 real-smoke.json；公开匿名数据，不代表私有凭据场景已验证。运行服务端口 3000。下次恢复先检查 PR/CI 和本分支，而非重新实现。
 
 首个完整实现提交 e0d15d9（含真实 smoke 摘要）。后续可视检查将所有项目未知时全局计数从 0 改为“未知”，避免误读。干净依赖安装 npm ci 成功；后续测试提交精确绑定见 Git 提交与 PR 检查。本报告不复制 GitHub 实时 CI 状态。
+
+
+## 本轮收尾与下一步
+
+授权：用户“V0.1 收尾及 V0.2 研发准备”请求，允许原分支安全整改、测试、文档、PR 更新；明确保持 OPEN，不合并、不正式验收。V0.2 仅调查设计，后续实现须等 V0.1 合并及实施授权明确。
+
+恢复核对：PR #1 原 Head feb3d3a，CI run 48989860520 success；独立评审评论 #issuecomment-7653996305 绑定相同完整 SHA，验证评论 #issuecomment-7654007513。本地干净、无重复实现。上述评审不自动覆盖此次新提交。
+
+实际整改：loopback 默认与 Host/Origin 访问边界；随机模拟认证/权限失败及配置竞态隔离测试；非空里程碑完整 fixture；凭据 canary 构建检查；有界缓存、失败退避及请求预算。修复任务详情缺少里程碑关联，缓存过期提示随时间更新。Vite 保持原工具仅改本机监听。详见 ACCEPTANCE.md 与 closeout-verification.json。
+
+本轮历史失败保留：默认 E2E 命令因机器没有 Playwright 随附浏览器而未启动测试，改用现有系统 Chromium 后 6 项通过；真实 UI 烟雾第一版从 CDP response listener 取大响应时遭 inspector cache eviction，属于验证脚本读取限制，改用 APIRequestContext 获取并缓存真实快照后四项目 UI 验证通过；未修改或虚构真实项目数据。
+
+MAEF 最新 main 5d1192f / 0.3.25 已实际核对。V0.2-MAEF-ADAPTER.md 记录原生只读恢复能力及真实命令结果：无账本不是无成果，非零退出的诊断 JSON 仍需展示，授权引用不等于授权，正式验收未知不能升级。recover 不提供完整任务标题/描述，不能用可能写 SQLite 的 task show 冒充只读补足。未开发 Adapter 产品代码。
+
+下一步：核对本 PR 最新 Head 的 CI、独立评审及验收报告；用户决定正式验收与后续合并。真实私有仓库凭据仅安全绑定于服务进程，未配置不阻塞公开/模拟验证，保留缺口。V0.2 本地受控工作空间只读恢复方案待独立实施授权。运行 3000 的实例为显式 Cloud 预览配置，代码默认仍仅本机。
