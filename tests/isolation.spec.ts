@@ -4,7 +4,7 @@ function snapshot(id:string,repository=`fixture/${id}`,prefix=id){return {projec
 function recovery(id:string,repository:string,status:string){return {adapterStatus:'available',projectId:id,repository,workspace:`/fixtures/${id}`,fetchedAt:'2026-12-12T00:00:00Z',maefVersion:'0.3.25',nativeExitCode:0,diagnostics:[],native:{status,task_stages:{},task_recovery:{},task_verification:{},task_revisions:{},test_evidence:[],test_results:{},issues:[],handover:{},formal_acceptance:{status:'UNKNOWN_NOT_INFERRED',references:[]}}};}
 test.beforeEach(async({page})=>{
  await page.route('**/api/projects',route=>route.fulfill({json:projects}));
- await page.route('**/api/projects/*/maef-recovery',async route=>{const id=route.request().url().split('/projects/')[1].split('/')[0];await route.fulfill({json:{...recovery(id,`fixture/${id}`,'NEEDS_REVALIDATION'),adapterStatus:'diagnostic',nativeExitCode:1,diagnostics:['原生诊断状态','任务标题与描述不在原生字段中'],native:{status:'NEEDS_REVALIDATION',progress_ledger:{status:'VALID'},schema_version:3,current_branch:id,current_head:'abcdef123456',task_stages:{task1:'IN_PROGRESS'},task_revisions:{task1:'r2'},task_recovery:{task1:{local_status:'STALE',input_applicability:'UNKNOWN_NEEDS_REVIEW',blockers:['checkpoint stale']}},task_verification:{task1:{status:'STALE'}},test_evidence:[{test_id:`${id}-test`,result:'PASS',applicability_status:'STALE',task_ids:['task1'],commit:'oldcommit',artifact:{path:'test.log'}}],test_results:{},handover:{latest:{summary:`${id} handover`},consistency:{status:'STALE',conflicts:['checkpoint stale']},authorization_refs:[{change_id:'CHG-1',status:'REFERENCED',authenticated:false}],formal_acceptance_references:[]},checkpoint:{consistency:'STALE',recorded_at:'2025-01-01T00:00:00Z'},issues:['needs review'],ready_to_resume:true,revalidation_required:true,formal_acceptance:{status:'UNKNOWN_NOT_INFERRED',references:[]},next_action:`Review ${id}`,warnings:['old evidence'],omitted_detail_sections:['details']}}});});
+ await page.route('**/api/projects/*/maef-recovery',async route=>{const id=route.request().url().split('/projects/')[1].split('/')[0];await route.fulfill({json:{...recovery(id,`fixture/${id}`,'NEEDS_REVALIDATION'),adapterStatus:'diagnostic',nativeExitCode:1,diagnostics:['原生诊断状态','任务标题与描述不在原生字段中'],native:{status:'NEEDS_REVALIDATION',progress_ledger:{status:'VALID'},schema_version:3,current_branch:id,current_head:'abcdef123456',task_stages:{task1:'IN_PROGRESS'},task_revisions:{task1:'r2'},task_recovery:{task1:{local_status:'STALE',input_applicability:'UNKNOWN_NEEDS_REVIEW',blockers:['checkpoint stale'],required_tests:['unit-check']}},task_verification:{task1:{status:'STALE'}},test_evidence:[{test_id:`${id}-test`,result:'PASS',applicability_status:'STALE',task_ids:['task1'],commit:'oldcommit',artifact:{path:'test.log'}},{test_id:`${id}-unlinked`,result:'PASS',applicability_status:'CURRENT',task_ids:[],commit:'newcommit'}],test_results:{},handover:{latest:{summary:`${id} handover`},consistency:{status:'STALE',conflicts:['checkpoint stale']},authorization_refs:[{change_id:'CHG-1',status:'REFERENCED',authenticated:false}],formal_acceptance_references:[]},checkpoint:{consistency:'STALE',recorded_at:'2025-01-01T00:00:00Z'},issues:['needs review'],ready_to_resume:true,revalidation_required:true,formal_acceptance:{status:'UNKNOWN_NOT_INFERRED',references:[]},next_action:`Review ${id}`,warnings:['old evidence'],omitted_detail_sections:['details']}}});});
  await page.route('**/api/projects/*/snapshot*',async route=>{const id=route.request().url().split('/projects/')[1].split('/')[0];if(id==='alpha')await new Promise(r=>setTimeout(r,350));await route.fulfill({json:snapshot(id)}).catch(()=>{});});
 });
 test('four independent project routes isolate delayed responses, filters and details',async({page})=>{
@@ -129,4 +129,22 @@ test('repository edits invalidate old asynchronous MAEF recovery responses',asyn
  await expect.poll(()=>recoveryRequests).toBe(2);await page.getByRole('button',{name:/MAEF 恢复/}).click();
  await expect(page.getByText('NEW_REPOSITORY_STATUS')).toBeVisible();await page.waitForTimeout(1300);
  await expect(page.getByText('OLD_REPOSITORY_STATUS')).toHaveCount(0);
+});
+
+test('MAEF task workspace separates native summaries from GitHub and links evidence only by explicit task ID',async({page})=>{
+ await page.goto('/projects/alpha');
+ await page.getByRole('button',{name:/MAEF 任务/}).click();
+ await expect(page.getByText('任务详情查询依赖 MAEF Issue #112')).toBeVisible();
+ await expect(page.getByText('task1',{exact:true})).toBeVisible();
+ await expect(page.getByText('alpha 独立任务',{exact:true})).toHaveCount(0);
+ await page.getByRole('button',{name:'看板视图'}).click();
+ await expect(page.locator('.column').filter({hasText:'IN_PROGRESS'}).getByText('task1')).toBeVisible();
+ await page.getByText('task1',{exact:true}).click();
+ await expect(page.getByRole('dialog',{name:'MAEF 任务 task1 详情'})).toBeVisible();
+ await expect(page.getByText(/checkpoint stale/)).toBeVisible();
+ await expect(page.getByText('unit-check',{exact:true})).toBeVisible();
+ await expect(page.getByText('alpha-unlinked · PASS')).toHaveCount(0);
+ await expect(page.getByText('alpha-test · PASS')).toBeVisible();
+ await expect(page.getByText(/未提供标题、描述、依赖、需求关联、里程碑及 GitHub Issue 关联/)).toBeVisible();
+ await expect(page.getByText(/不会复制或推断到此任务/)).toBeVisible();
 });

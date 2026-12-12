@@ -2,19 +2,20 @@
 
 ## 当前状态（2026-12-12）
 
-- V0.1 PR #1 已按用户授权合并。合并前 Head `f19b5b95e08ff2698ef819b843e8cf8144bd2aed`，CI run `48992010991` 成功，独立评审绑定同一 SHA 且无阻断；main 集成 merge commit `9021e808163bddac54d97914420bae52f342f210`。V0.1 限定验收已通过，边界与未验证场景见 [ACCEPTANCE.md](ACCEPTANCE.md)。
-- V0.2 只读 MAEF 恢复面板已由 PR #2 合入 main。最终 PR Head `ec6481a7d356fd73aba7c6d14e948427c59e327c` 独立复评通过，PR CI run `48997822315` 成功；main merge commit `f524212035ad25b8cc2fe65721ae82e5852bcd53` 已由远端及本地 fast-forward 核实。V0.2 功能已集成，尚未正式验收。
-- 实际只读调用 MAEF 0.3.25 `progress recover --summary` 验证 MAEF、IMU Analyzer、UIM 三个工作区返回原生诊断 JSON（非零退出仍保留）；AECC 隔离副本无账本，返回 `RECOVERY_INFO_ONLY`。四个工作区均显示正式验收未知。详情与数量见 V0.2 验证记录。
-- 自动化结果：生产构建通过，22 项服务端测试、凭据安全检查和 8 项 Playwright 测试通过。覆盖 v1/v2/v3 结构透传、缺账本、陈旧证据、异常结构、工作目录越权与 symlink、项目仓库身份、恶意模块隔离、真实子进程超时与输出上限、异步隔离。真实四工作区并不代表 schema v1/v2/v3 的各自真实项目验证；证据详见 [V0.2-VERIFICATION.json](V0.2-VERIFICATION.json)。
-- MAEF 最新核对版本为 0.3.25。完整当前任务对象/标题/描述查询仍缺失，已依据授权在 MAEF 登记消费需求 Issue #112：<https://github.com/zwdjoin/maef/issues/112>。AECC 不解析 MAEF 账本、不调用有数据库初始化副作用的 `task show`；该缺口不阻塞恢复摘要功能。
-- 恢复状态、`ready_to_resume`、授权引用及原生验收字段都仅展示；不会推断实施授权或正式验收。MAEF 原生恢复面板已集成，但未标记正式验收。
-- 历史审查修复记录：首次 V0.2 Head `d5e9af7` 独立评审发现两个阻断（仓库绑定身份缺失；Python/Node 包装器可从消费仓库导入模块），并指出超时/输出上限初测仅模拟错误。已修复为仓库身份+异步代次隔离、可信 CLI 目录+最小环境；加入恶意同名模块与真实子进程超时/stdout/stderr 限额测试。最终代码 Head `38f5235c965ba811f9328281792d191534448cb0` 复评通过，后续 `ec6481a7d356fd73aba7c6d14e948427c59e327c` 仅为文档修正且获复核。
+- **基线**：远端 `main` 与本地 `main` 已核对为 `8eb57e432ace4f3b3e16857d34c6c45cc918c84c`。PR #2 (`ec6481a7d356fd73aba7c6d14e948427c59e327c`) 与 PR #3 (`da6568d1eaaa590bb0a433cff229fa33bf096bf2`) 均已合并；对应 CI 成功，main 集成 CI run `48998348247` 成功。历史独立评审绑定 PR #2 最终 Head；见 [V0.2 验证记录](V0.2-VERIFICATION.json)。
+- **限定验收**：V0.2 恢复面板在本地可信环境、MAEF 0.3.25 已验证的 `progress recover --summary` 只读能力范围内限定通过；不构成超出该范围的正式验收。真实私有仓库、真实非空 GitHub 里程碑、真实 v2/v3 MAEF 工作区及多用户远程部署仍未验证。
+- **当前开发**：`feature/project-task-views` 基于上述 main，正在开发按项目隔离的 GitHub Issues 与 MAEF 任务列表/看板/详情。MAEF 摘要现有字段可显示；标题、描述、依赖、需求关联及 MAEF 研发里程碑对象等待 Issue #112 所跟踪的 MAEF 只读契约。不会猜测 GitHub 与 MAEF 任务关联。MAEF Issue #112 仍 OPEN（最新核对 2026-12-12），当前 main 版本 0.3.25、SHA `5d1192fa91f4fbe69661601bd3f2165f85122c7c`。
+- **AECC 自身 MAEF 记录**：依据本轮明确实施授权，使用 MAEF 0.3.25 原生 v3 `progress` 建立 `.maef/` 协调账本，只记录当前任务和授权引用；`progress check` 结构有效，任务为 `IN_PROGRESS`。既有需求、验收及历史研发文档仍是原记录，不迁移、不重建。账本不是授权认证或正式验收。
+- **验证基线**：最新实现改动通过 `npm run build`、`npm run check`（22 项服务端测试及凭据检查）和 Playwright（9 项，含 MAEF 任务隔离/显式证据关联）。另在实际 MAEF 工作区通过运行应用打开 MAEF 任务列表/详情，读取到原生 `NEEDS_REVALIDATION` 与 task IDs，浏览器无 page error；这验证了摘要视图路径，不证明缺失的任务标题/描述契约已经接入。最终提交仍须重跑 CI 并绑定对应 PR Head。
+- **访问与部署**：本地默认监听 `127.0.0.1`。Ubuntu 只形成最小方案，尚未部署：Ubuntu + 非特权专用账户 + loopback AECC 服务 + systemd + TLS 反向代理（VPN/身份认证）+ 文件权限保护的 `.data` 与秘密注入。禁止直接公网绑定、裸露 GitHub Token、把临时 Cloud 预览作为长期环境；用户隔离需认证代理或正式登录能力，单纯反向代理网络边界不足以证明多用户授权。
 
-恢复时先核对当前 branch、HEAD、工作树、PR/CI 与最新 MAEF 版本；读本段及 V0.2 技术记录、验收报告，然后继续现有工作，不覆盖未提交修改。
+恢复时先核对 branch/HEAD/工作树、GitHub PR/CI 与 MAEF 版本；检查本节与 `progress recover --summary`。不得把 CI、合并、MAEF `ready_to_resume` 或账本状态推断成正式验收。
 
-授权来源：2026-12-12 用户在本会话明确要求持续实施 docs/MVP.md 第一版范围；允许普通设计、代码、测试、修复、独立分支及 PR。未授权主线合并、外部业务写入或正式验收。产品愿景和长期规划沿用现有文件。
+**当前授权**：用户在 2026-12-12 明确授权完成 V0.2 限定验收及持续研发独立项目任务管理、AECC 自身 MAEF 最小账本接入和本地/Ubuntu 部署准备。普通功能可继续开发、测试、修复、提交独立分支及 PR。公网开放、多用户远程正式部署、真实凭据读取、重大架构/权限变更与正式验收超出本次授权边界。合并授权须以质量门禁、当前 PR Head 证据及会话内用户授权为准。
 
-基线 main：644703637122ee534e076a6fe4f2bacde4fb34fd；开发分支 feature/v0.1。初始仓库只有三份产品文档，无待恢复实现或其他远程开发分支。
+## 历史恢复记录
+
+以下内容为历史快照；其授权和“当前状态/下一步”只适用于当时，不覆盖本节。历史失败及后续修复保留供审计。
 
 ## 路线和需求追踪
 
