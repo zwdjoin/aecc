@@ -3,9 +3,9 @@
 ## 当前状态（2026-12-12）
 
 - V0.1 PR #1 已按用户授权合并。合并前 Head `f19b5b95e08ff2698ef819b843e8cf8144bd2aed`，CI run `48992010991` 成功，独立评审绑定同一 SHA 且无阻断；main 集成 merge commit `9021e808163bddac54d97914420bae52f342f210`。V0.1 限定验收已通过，边界与未验证场景见 [ACCEPTANCE.md](ACCEPTANCE.md)。
-- V0.2 只读 MAEF 恢复面板在分支 `feature/v0.2-maef-recovery` 开发；工作树仍有未提交的实现、测试和记录，不能把当前开发分支当作已集成成果。
+- V0.2 只读 MAEF 恢复面板已提交到 PR #2（`feature/v0.2-maef-recovery`），当前工作树干净，尚未合并或正式验收。代码 Head `38f5235c965ba811f9328281792d191534448cb0` 的独立复评通过；对应 GitHub CI run `48997590507` 成功。
 - 实际只读调用 MAEF 0.3.25 `progress recover --summary` 验证 MAEF、IMU Analyzer、UIM 三个工作区返回原生诊断 JSON（非零退出仍保留）；AECC 隔离副本无账本，返回 `RECOVERY_INFO_ONLY`。四个工作区均显示正式验收未知。详情与数量见 V0.2 验证记录。
-- 模拟自动化已覆盖 v1/v2/v3 结构透传、缺账本、陈旧证据、异常结构、工作目录越权与 symlink、项目隔离、超时和输出上限。真实四工作区并不代表 schema v1/v2/v3 的各自真实项目验证。
+- 自动化结果：生产构建通过，22 项服务端测试、凭据安全检查和 8 项 Playwright 测试通过。覆盖 v1/v2/v3 结构透传、缺账本、陈旧证据、异常结构、工作目录越权与 symlink、项目仓库身份、恶意模块隔离、真实子进程超时与输出上限、异步隔离。真实四工作区并不代表 schema v1/v2/v3 的各自真实项目验证；证据详见 [V0.2-VERIFICATION.json](V0.2-VERIFICATION.json)。
 - MAEF 最新核对版本为 0.3.25。完整当前任务对象/标题/描述查询仍缺失，已依据授权在 MAEF 登记消费需求 Issue #112：<https://github.com/zwdjoin/maef/issues/112>。AECC 不解析 MAEF 账本、不调用有数据库初始化副作用的 `task show`；该缺口不阻塞恢复摘要功能。
 - 恢复状态、`ready_to_resume`、授权引用及原生验收字段都仅展示；不会推断实施授权或正式验收。MAEF 原生恢复面板尚未进入 PR 或正式验收范围。
 - 首次对 V0.2 Head `d5e9af7` 的独立评审发现两个阻断：项目绑定未带 GitHub 仓库身份、Python/Node 可执行包装器可能从消费仓库导入模块。已在后续工作中加入绑定身份比对与异步代次隔离，并改为可信 CLI 目录、最小环境变量。评审还指出原超时/输出上限测试只注入错误；已补真实子进程超时和 stdout/stderr 超限、恶意同名模块隔离测试。最终修复须以新 Head 复评和 CI 为准。
