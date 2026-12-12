@@ -27,3 +27,27 @@ AECC 不绑定单一模型、Agent 框架或执行平台。长期支持人类开
 ## 当前状态
 
 项目初始化阶段。当前文档描述产品方向与建议开发基线，不代表功能已实现或正式验收。第一版以独立项目任务视图与真实 GitHub 只读集成为核心。外部 Agent 控制、模型用量及 ChatGPT 插件接口需要独立验证后再接入。
+
+## 本地运行（V0.1）
+
+需要 Node.js 24+（CI 使用 24）。启动脚本启用 Node 原生环境代理支持，遵循受控环境的 HTTPS_PROXY/NO_PROXY 配置。
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+访问 `http://localhost:3000`。生产模式由同一服务提供静态页面与 API，直接打开 `/projects/maef` 等路由也可运行。开发时先 `npm run dev` 启动 API，另一个终端运行 `npx vite` 并访问 5173 端口。
+
+默认注册 MAEF、IMU Analyzer、UIM、AECC 四个公开仓库，运行时只读请求 GitHub API。首次配置写入 `.data/projects.json`（不入 Git）；可通过 `AECC_DATA_DIR` 指定存放目录。注册及编辑仅修改本地配置，不写回 GitHub。请将服务用于可信的本地或有访问控制的环境；V0.1 不提供多用户登录。
+
+私有仓库及更高 API 配额可在服务端设置 `GITHUB_TOKEN`，推荐仅授予目标仓库 Issues、Pull requests、Actions、Metadata 读取权限的 fine-grained token。不要把 token 写入代码、前端环境变量、URL 或提交。未设置 token 时匿名读取公开仓库；API 限流、拒绝及部分失败会展示在界面中。托管的 Git 连接不自动等同于应用 API 凭据。
+
+```sh
+npm run check
+npm exec playwright install chromium
+npm run test:e2e
+```
+
+测试使用显式 fixture，不代表真实项目验收。实现及验证进展见 [研发恢复入口](docs/development/STATUS.md)。
