@@ -32,7 +32,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now aecc
 sudo systemctl status aecc --no-pager
 sudo journalctl -u aecc -n 100 --no-pager
-curl --fail http://127.0.0.1:3000/api/health
+curl --fail http://127.0.0.1:3000/api/projects
 ```
 
 停止或重启：
