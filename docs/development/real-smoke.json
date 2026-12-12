@@ -1,0 +1,80 @@
+{
+  "command": "NODE_USE_ENV_PROXY=1 npx tsx work/smoke.ts",
+  "credentialMode": "anonymous public repository GET requests; no token used",
+  "implementation": "server/github.ts working tree on feature/v0.1; precise commit binding provided in development STATUS after commit",
+  "priorAttempt": {
+    "result": "network errors for all four repositories without environment proxy support",
+    "remediation": "Node 24 NODE_USE_ENV_PROXY=1 enabled in npm dev/start scripts"
+  },
+  "results": [
+    {
+      "project": "zwdjoin/maef",
+      "attemptedAt": "2026-12-12T15:09:20.834Z",
+      "fetchedAt": "2026-12-12T15:09:20.834Z",
+      "resourceUpdatedAt": {
+        "milestones": "2026-12-12T15:08:55.477Z",
+        "pulls": "2026-12-12T15:08:55.991Z",
+        "issues": "2026-12-12T15:08:57.216Z",
+        "runs": "2026-12-12T15:09:20.834Z"
+      },
+      "issues": 20,
+      "pulls": 90,
+      "runs": 758,
+      "milestones": 0,
+      "errors": [],
+      "stale": false
+    },
+    {
+      "project": "zwdjoin/imu-analyzer",
+      "attemptedAt": "2026-12-12T15:09:29.406Z",
+      "fetchedAt": "2026-12-12T15:09:29.406Z",
+      "resourceUpdatedAt": {
+        "milestones": "2026-12-12T15:09:22.038Z",
+        "issues": "2026-12-12T15:09:22.083Z",
+        "pulls": "2026-12-12T15:09:22.177Z",
+        "runs": "2026-12-12T15:09:29.406Z"
+      },
+      "issues": 2,
+      "pulls": 50,
+      "runs": 174,
+      "milestones": 0,
+      "errors": [],
+      "stale": false
+    },
+    {
+      "project": "zwdjoin/uim",
+      "attemptedAt": "2026-12-12T15:09:40.751Z",
+      "fetchedAt": "2026-12-12T15:09:40.751Z",
+      "resourceUpdatedAt": {
+        "milestones": "2026-12-12T15:09:30.273Z",
+        "pulls": "2026-12-12T15:09:30.445Z",
+        "issues": "2026-12-12T15:09:30.625Z",
+        "runs": "2026-12-12T15:09:40.751Z"
+      },
+      "issues": 0,
+      "pulls": 32,
+      "runs": 205,
+      "milestones": 0,
+      "errors": [],
+      "stale": false
+    },
+    {
+      "project": "zwdjoin/aecc",
+      "attemptedAt": "2026-12-12T15:09:41.640Z",
+      "fetchedAt": "2026-12-12T15:09:41.640Z",
+      "resourceUpdatedAt": {
+        "pulls": "2026-12-12T15:09:41.490Z",
+        "runs": "2026-12-12T15:09:41.491Z",
+        "issues": "2026-12-12T15:09:41.503Z",
+        "milestones": "2026-12-12T15:09:41.640Z"
+      },
+      "issues": 0,
+      "pulls": 0,
+      "runs": 0,
+      "milestones": 0,
+      "errors": [],
+      "stale": false
+    }
+  ],
+  "formalAcceptance": "not performed"
+}
