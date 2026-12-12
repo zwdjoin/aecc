@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-PROJECT-TASK-VIEW",
-  "revision": 2,
+  "revision": 4,
   "task": {
     "title": "Add independent project MAEF task workspace",
     "change_ids": [
@@ -18,9 +18,13 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-v02-1",
-    "stage": "IN_PROGRESS",
-    "implementation_commit": null,
-    "required_tests": [],
-    "verification_revision": 0
+    "stage": "VERIFYING",
+    "implementation_commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+    "required_tests": [
+      "BUILD-V0-3",
+      "CHECK-V0-3",
+      "E2E-V0-3"
+    ],
+    "verification_revision": 1
   }
 }
