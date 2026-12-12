@@ -2,8 +2,10 @@ import express from 'express';
 import { resolve } from 'node:path';
 import { Registry, InputError } from './registry.js';
 import { GitHub } from './github.js';
-export function createApp(options:{registry?:Registry;github?:GitHub;dist?:string;allowedHosts?:string[];allowedOrigins?:string[]}={}){
- const app=express(); const registry=options.registry??new Registry(resolve(process.env.AECC_DATA_DIR??'.data','projects.json'));const github=options.github??new GitHub();
+import { WorkspaceBindings } from './registry.js';
+import { MaefAdapter } from './maef/adapter.js';
+export function createApp(options:{registry?:Registry;github?:GitHub;dist?:string;allowedHosts?:string[];allowedOrigins?:string[];bindings?:WorkspaceBindings;maef?:MaefAdapter}={}){
+ const app=express(); const dataDir=resolve(process.env.AECC_DATA_DIR??'.data');const registry=options.registry??new Registry(resolve(dataDir,'projects.json'));const bindings=options.bindings??new WorkspaceBindings(resolve(dataDir,'workspaces.json'));const github=options.github??new GitHub();const maef=options.maef??new MaefAdapter();
  const allowedHosts=new Set(options.allowedHosts??(process.env.AECC_ALLOWED_HOSTS??'localhost,127.0.0.1,[::1]').split(',').map(host=>host.trim().toLowerCase()).filter(Boolean));
  const allowedOrigins=new Set(options.allowedOrigins??(process.env.AECC_ALLOWED_ORIGINS??'').split(',').map(origin=>origin.trim()).filter(Boolean));
  app.disable('x-powered-by');
@@ -21,6 +23,7 @@ export function createApp(options:{registry?:Registry;github?:GitHub;dist?:strin
  app.get('/api/projects',async(_req,res,next)=>{try{res.json(await registry.list());}catch(e){next(e);}});
  app.post('/api/projects',async(req,res,next)=>{try{res.status(201).json(await registry.save(req.body));}catch(e){next(e);}});
  app.put('/api/projects/:id',async(req,res,next)=>{try{res.json(await registry.save(req.body,req.params.id));}catch(e){next(e);}});
+ app.get('/api/projects/:id/maef-recovery',async(req,res,next)=>{try{const p=(await registry.list()).find(x=>x.id===req.params.id);if(!p){res.status(404).json({error:'项目不存在'});return;}const workspace=await bindings.get(p.id);if(!workspace){res.json({adapterStatus:'not_configured',projectId:p.id,repository:p.repository,workspace:null,fetchedAt:new Date().toISOString(),maefVersion:null,nativeExitCode:null,native:null,diagnostics:['尚未绑定 MAEF 工作目录']});return;}res.json(await maef.recover(p.id,workspace));}catch(e){next(e);}});
  app.get('/api/projects/:id/snapshot',async(req,res,next)=>{try{const p=(await registry.list()).find(x=>x.id===req.params.id);if(!p){res.status(404).json({error:'项目不存在'});return;}res.json(await github.snapshot(p,req.query.refresh==='1'));}catch(e){next(e);}});
  app.use('/api',(_req,res)=>{res.status(404).json({error:'接口不存在'});});
  app.use(express.static(options.dist??resolve('dist')));

@@ -10,7 +10,7 @@
     "dev": "NODE_USE_ENV_PROXY=1 tsx server/index.ts",
     "build": "tsc --noEmit && vite build",
     "start": "NODE_ENV=production NODE_USE_ENV_PROXY=1 tsx server/index.ts",
-    "test": "tsx --test server/*.test.ts",
+    "test": "tsx --test server/*.test.ts server/maef/*.test.ts",
     "test:e2e": "playwright test",
     "check": "npm test && npm run security:check",
     "security:check": "node scripts/security-check.mjs"

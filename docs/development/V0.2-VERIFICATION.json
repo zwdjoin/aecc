@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-12",
+  "branch": "feature/v0.2-maef-recovery",
+  "scope": "MAEF progress recover read-only adapter and panel; no MAEF framework code changes",
+  "environment": "local isolated project workspaces; public/source workspace data only; no private GitHub token configured",
+  "real_workspace_checks": [
+    {
+      "project": "MAEF",
+      "workspace_kind": "local project clone",
+      "maef_version": "0.3.25",
+      "adapter_status": "diagnostic",
+      "native_status": "NEEDS_REVALIDATION",
+      "native_exit_code": 1,
+      "ledger_schema": 1,
+      "task_stage_count": 4,
+      "test_evidence_count": 9,
+      "issue_count": 14,
+      "formal_acceptance": "UNKNOWN_NOT_INFERRED"
+    },
+    {
+      "project": "IMU Analyzer",
+      "workspace_kind": "local project clone",
+      "maef_version": "0.3.25",
+      "adapter_status": "diagnostic",
+      "native_status": "NEEDS_REVALIDATION",
+      "native_exit_code": 1,
+      "ledger_schema": 1,
+      "task_stage_count": 31,
+      "test_evidence_count": 223,
+      "issue_count": 254,
+      "formal_acceptance": "UNKNOWN_NOT_INFERRED"
+    },
+    {
+      "project": "UIM",
+      "workspace_kind": "local project clone",
+      "maef_version": "0.3.25",
+      "adapter_status": "diagnostic",
+      "native_status": "NEEDS_REVALIDATION",
+      "native_exit_code": 1,
+      "ledger_schema": 1,
+      "task_stage_count": 0,
+      "test_evidence_count": 0,
+      "issue_count": 1,
+      "formal_acceptance": "UNKNOWN_NOT_INFERRED"
+    },
+    {
+      "project": "AECC",
+      "workspace_kind": "clean isolated clone without MAEF ledger",
+      "maef_version": "0.3.25",
+      "adapter_status": "available",
+      "native_status": "RECOVERY_INFO_ONLY",
+      "native_exit_code": 0,
+      "ledger_schema": null,
+      "task_stage_count": 0,
+      "test_evidence_count": 0,
+      "issue_count": 0,
+      "formal_acceptance": "UNKNOWN_NOT_INFERRED"
+    }
+  ],
+  "automated_simulation": {
+    "server_tests": 20,
+    "browser_tests": 7,
+    "covered": [
+      "native no-ledger response",
+      "v1/v2/v3-shaped payload pass-through (fixtures; not real workspaces)",
+      "stale evidence and applicability display",
+      "malformed JSON and exit-code mismatch",
+      "unsupported CLI version and repository-root mismatch",
+      "unconfigured executable, disallowed root, symlink escape",
+      "project route isolation and ignored user-supplied workspace query",
+      "command timeout, stdout and stderr output limits",
+      "delayed project responses and recovery-panel project switching"
+    ]
+  },
+  "commands": [
+    "npm run build",
+    "npm run check",
+    "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e"
+  ],
+  "results": {
+    "build": "passed",
+    "server_tests": "20 passed",
+    "security_check": "passed with generated canary; no real token used",
+    "browser_tests": "7 passed",
+    "live_application_ui": "all four project recovery routes rendered native status with no browser page errors"
+  },
+  "limitations": [
+    "Real workspaces had ledger schema v1 only; v2/v3 support was fixture pass-through testing.",
+    "Private GitHub repositories and GitHub token authentication were not tested in this V0.2 adapter run.",
+    "The MAEF CLI does not supply current task titles/descriptions; MAEF Issue #112 tracks a readonly structured query API request.",
+    "The recovery panel has not been formally accepted or merged."
+  ]
+}
