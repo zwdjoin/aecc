@@ -58,8 +58,8 @@
     }
   ],
   "automated_simulation": {
-    "server_tests": 20,
-    "browser_tests": 7,
+    "server_tests": 22,
+    "browser_tests": 8,
     "covered": [
       "native no-ledger response",
       "v1/v2/v3-shaped payload pass-through (fixtures; not real workspaces)",
@@ -67,9 +67,10 @@
       "malformed JSON and exit-code mismatch",
       "unsupported CLI version and repository-root mismatch",
       "unconfigured executable, disallowed root, symlink escape",
-      "project route isolation and ignored user-supplied workspace query",
-      "command timeout, stdout and stderr output limits",
-      "delayed project responses and recovery-panel project switching"
+      "repository-bound workspace identity and ignored user-supplied workspace query",
+      "consumer-repository module injection blocked by trusted cwd and minimal subprocess environment",
+      "real child-process timeout, stdout limit, and stderr limit",
+      "delayed project responses, repository edits, and recovery-panel project switching"
     ]
   },
   "commands": [
@@ -79,9 +80,9 @@
   ],
   "results": {
     "build": "passed",
-    "server_tests": "20 passed",
+    "server_tests": "22 passed",
     "security_check": "passed with generated canary; no real token used",
-    "browser_tests": "7 passed",
+    "browser_tests": "8 passed",
     "live_application_ui": "all four project recovery routes rendered native status with no browser page errors"
   },
   "limitations": [

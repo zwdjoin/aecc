@@ -66,6 +66,6 @@ TLS 终止代理如需保留浏览器的 `https` Origin，可用 `AECC_ALLOWED_O
 
 ### MAEF 恢复面板（V0.2）
 
-通过服务端 `AECC_MAEF_BIN` 指定可信、固定版本的 MAEF CLI 绝对路径；`AECC_WORKSPACE_ROOTS` 配置允许的本地项目根目录（逗号分隔）。每个 AECC 项目的工作目录绑定保存在 `.data/workspaces.json`，由管理员在可信机器配置，不通过浏览器提交任意路径。面板只运行 `maef --version` 与固定参数 `maef progress recover --project ROOT --summary`，不启用远程查询或任何写入命令。没有 MAEF 安装、允许根或项目绑定时明确显示未配置。
+通过服务端 `AECC_MAEF_BIN` 指定可信、固定版本的 MAEF CLI 绝对路径；`AECC_WORKSPACE_ROOTS` 配置允许的本地项目根目录（逗号分隔）。每个 AECC 项目的绑定写在 `.data/workspaces.json`，格式为 `{ "maef": { "repository": "zwdjoin/maef", "root": "/trusted/projects/maef" } }`。仓库身份必须与 AECC 当前项目配置匹配；仓库配置变更后旧绑定会被拒绝，需由管理员重新绑定。绑定文件由管理员在可信机器配置，不通过浏览器提交任意路径。面板只运行 `maef --version` 与固定参数 `maef progress recover --project ROOT --summary`，子进程从 CLI 所在可信目录运行并使用最小环境变量，不继承 GitHub 凭据或模块注入设置；不启用远程查询或任何写入命令。没有 MAEF 安装、允许根或匹配的项目绑定时明确显示未配置或身份不匹配。
 
 MAEF 输出按纯文本/原始只读数据展示。缺账本、原生诊断退出、异常 JSON、超时及输出过限分别显示。`ready_to_resume`、授权引用和正式验收仅展示原生信息，不触发操作或推断授权。MAEF 0.3.25 不提供 progress 账本中的任务标题/描述，因此面板展示任务 ID 与原生阶段并显示接口限制。配置 MAEF 前端无需安装 Python 包；CLI 由管理员在受控系统环境预先安装。
