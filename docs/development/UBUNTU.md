@@ -56,4 +56,4 @@ sudo systemctl restart aecc
 
 ## 当前验证状态
 
-该 unit 由 `systemd-analyze verify` 做静态验证；当前研发容器没有运行中的 systemd manager，因此没有声称执行过真实 `systemctl start/stop`。本地隔离实例的 loopback、API、MAEF 读取与浏览器路径验证记录在 `docs/development/STATUS.md`。正式 Ubuntu 主机上的权限、重启恢复、代理认证和长期运行仍待部署环境验证。
+当前容器无法运行 `systemd-analyze verify`：它尝试创建只读 `/run/systemd/` 并失败；容器也没有 systemd manager，因此 unit 静态验证及真实 `systemctl start/stop` 都未完成。本地隔离实例的 loopback、API、MAEF 读取与浏览器路径验证记录在 `docs/development/STATUS.md`。正式 Ubuntu 主机上的权限、重启恢复、代理认证和长期运行仍待部署环境验证。

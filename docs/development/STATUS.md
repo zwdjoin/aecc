@@ -6,7 +6,7 @@
 - **当前开发与 MAEF 依赖**：项目工作空间现分别呈现 GitHub Issues 和 MAEF 原生任务摘要、阶段筛选/看板/详情及显式证据关联。Issue #112 跟踪的完整 MAEF 只读任务查询契约尚未交付；MAEF 0.3.25 `progress recover` 不提供真实标题/描述、依赖、需求关联及研发里程碑对象，AECC 不自行解析账本或猜测关联。未从权威 MAEF 来源取得的字段不声称已接入。
 - **本轮本地验证**：最新工作树 `npm run build` 成功；`npm run check` 成功（22 项服务端/安全检查）；Playwright 成功（12 项）。独立修复覆盖旧仓库状态清理、异步加载隔离、空/异常返回、原生测试对象结构、诊断可见性及 `task_ids` 精确关联。该结果是本地工作树证据，不等同 PR CI 或正式验收。
 - **AECC 自身真实 v3 消费**：MAEF 0.3.25 原生 `progress check --project /workspace/aecc` 返回 `VALID`，账本包含 1 项任务、3 项历史测试；阶段是 `VERIFYING`，验收仍 `NOT_ASSESSED`。真实 CLI recover 返回 `NEEDS_REVALIDATION`，旧测试关联因验证输入未声明为 `REQUIRED_UNKNOWN`，实现差异未匹配、远端 PR 身份核对在此 CLI 环境未知。本地隔离 AECC 实例（配置在 `/tmp`、只监听 `127.0.0.1:3210`、无 GitHub Token）经真实 adapter API 读取 v3 账本；Playwright 浏览器打开 AECC 空间的 MAEF 任务列表与详情，显示 `TASK-PROJECT-TASK-VIEW`、`VERIFYING` 和 `NEEDS_REVALIDATION`，页面脚本错误为 0。以上依次证明原生账本结构、CLI 查询、AECC adapter 消费和浏览器呈现；不证明该任务完成、测试当前适用或正式验收。
-- **MAEF 当前记录**：原生 v3 task 阶段已核对为 `VERIFYING`；当前工作树验证记录仍绑定旧实现提交，尚未为最终新提交追加 MAEF 证据。本轮继续保留其阶段，不提前改成 DONE。授权引用只说明用户授权开发，账本不认证授权主体，也不表示正式验收。
+- **MAEF 当前记录**：原生 v3 task 阶段已核对为 `VERIFYING`；任务记录仍绑定旧实现提交 `0020c0b85dab9a4ef2228bcc866c5f64daf528ba`。尝试通过 MAEF 原生 `task-record` 更新实现提交与验证输入时，MAEF 拒绝操作：关联的三个不可变旧测试记录仍引用已更新前的 `STATUS.md` SHA，报告 `artifact digest mismatch`。未绕过原生写入接口或改写历史证据；需 MAEF 侧提供保留旧证据的更新路径后再绑定最终提交。本轮继续保留阶段，不提前改成 DONE。授权引用只说明用户授权开发，账本不认证授权主体，也不表示正式验收。
 - **Ubuntu 与长期使用**：新增 `deploy/ubuntu/aecc.service` 和 [Ubuntu 运维说明](UBUNTU.md)，覆盖安装、loopback 启动、停止、升级/回滚、权限及故障恢复。`systemd-analyze verify` 在此受限容器无法创建 `/run/systemd` 而未能完成；容器也没有 systemd manager，因此 unit 校验和真实 systemd 生命周期验证均未完成。隔离 Node 服务和真实 MAEF adapter 在 loopback 工作正常。Ubuntu 主机部署、代理认证、私有仓库读取及公网开放均未执行。
 - **正式验收范围**：V0.2 既有的限定验收不扩大。真实私有仓库、真实非空 GitHub 里程碑、真实 MAEF v2/v3 项目群以及多用户远程部署仍未做正式验证。PR 合并与 CI 成功都不代表正式验收。
 
