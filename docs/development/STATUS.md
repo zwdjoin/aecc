@@ -2,16 +2,17 @@
 
 ## 当前状态（2026-12-12）
 
-- **基线**：远端 `main` 与本地 `main` 已核对为 `8eb57e432ace4f3b3e16857d34c6c45cc918c84c`。PR #2 (`ec6481a7d356fd73aba7c6d14e948427c59e327c`) 与 PR #3 (`da6568d1eaaa590bb0a433cff229fa33bf096bf2`) 均已合并；对应 CI 成功，main 集成 CI run `48998348247` 成功。历史独立评审绑定 PR #2 最终 Head；见 [V0.2 验证记录](V0.2-VERIFICATION.json)。
-- **限定验收**：V0.2 恢复面板在本地可信环境、MAEF 0.3.25 已验证的 `progress recover --summary` 只读能力范围内限定通过；不构成超出该范围的正式验收。真实私有仓库、真实非空 GitHub 里程碑、真实 v2/v3 MAEF 工作区及多用户远程部署仍未验证。
-- **当前开发**：`feature/project-task-views` 基于上述 main，正在开发按项目隔离的 GitHub Issues 与 MAEF 任务列表/看板/详情。MAEF 摘要现有字段可显示；标题、描述、依赖、需求关联及 MAEF 研发里程碑对象等待 Issue #112 所跟踪的 MAEF 只读契约。不会猜测 GitHub 与 MAEF 任务关联。MAEF Issue #112 仍 OPEN（最新核对 2026-12-12），当前 main 版本 0.3.25、SHA `5d1192fa91f4fbe69661601bd3f2165f85122c7c`。
-- **AECC 自身 MAEF 记录**：依据本轮明确实施授权，使用 MAEF 0.3.25 原生 v3 `progress` 建立 `.maef/` 协调账本，只记录当前任务和授权引用；`progress check` 结构有效，任务为 `IN_PROGRESS`。既有需求、验收及历史研发文档仍是原记录，不迁移、不重建。账本不是授权认证或正式验收。
-- **验证基线**：最新实现改动通过 `npm run build`、`npm run check`（22 项服务端测试及凭据检查）和 Playwright（9 项，含 MAEF 任务隔离/显式证据关联）。另在实际 MAEF 工作区通过运行应用打开 MAEF 任务列表/详情，读取到原生 `NEEDS_REVALIDATION` 与 task IDs，浏览器无 page error；这验证了摘要视图路径，不证明缺失的任务标题/描述契约已经接入。最终提交仍须重跑 CI 并绑定对应 PR Head。
-- **访问与部署**：本地默认监听 `127.0.0.1`。Ubuntu 只形成最小方案，尚未部署：Ubuntu + 非特权专用账户 + loopback AECC 服务 + systemd + TLS 反向代理（VPN/身份认证）+ 文件权限保护的 `.data` 与秘密注入。禁止直接公网绑定、裸露 GitHub Token、把临时 Cloud 预览作为长期环境；用户隔离需认证代理或正式登录能力，单纯反向代理网络边界不足以证明多用户授权。
+- **基线与 PR #4**：开发分支 `feature/project-task-views` 基于 main `8eb57e432ace4f3b3e16857d34c6c45cc918c84c`，最新已发布 PR Head `f043eccefd4e414b247eff3c41edc1c10f29df9e`；PR #4 当前 OPEN。该 Head 上 CI 两个 `verify` 检查通过（run `49002210594`、`49002206510`），但它们不覆盖本地未提交的评审修复。本地当前工作树含针对独立评审发现的修复及 Ubuntu 运维文档，须在新提交上重新 CI 和独立复审后才可合并。此前 Head 的独立评审已复现仓库配置更新的旧 MAEF 状态残留、原生 required_tests 对象显示异常和适配器异常被当作空任务；本轮已补修复和回归用例，尚待新 Head 复审。
+- **当前开发与 MAEF 依赖**：项目工作空间现分别呈现 GitHub Issues 和 MAEF 原生任务摘要、阶段筛选/看板/详情及显式证据关联。Issue #112 跟踪的完整 MAEF 只读任务查询契约尚未交付；MAEF 0.3.25 `progress recover` 不提供真实标题/描述、依赖、需求关联及研发里程碑对象，AECC 不自行解析账本或猜测关联。未从权威 MAEF 来源取得的字段不声称已接入。
+- **本轮本地验证**：最新工作树 `npm run build` 成功；`npm run check` 成功（22 项服务端/安全检查）；Playwright 成功（12 项）。独立修复覆盖旧仓库状态清理、异步加载隔离、空/异常返回、原生测试对象结构、诊断可见性及 `task_ids` 精确关联。该结果是本地工作树证据，不等同 PR CI 或正式验收。
+- **AECC 自身真实 v3 消费**：MAEF 0.3.25 原生 `progress check --project /workspace/aecc` 返回 `VALID`，账本包含 1 项任务、3 项历史测试；阶段是 `VERIFYING`，验收仍 `NOT_ASSESSED`。真实 CLI recover 返回 `NEEDS_REVALIDATION`，旧测试关联因验证输入未声明为 `REQUIRED_UNKNOWN`，实现差异未匹配、远端 PR 身份核对在此 CLI 环境未知。本地隔离 AECC 实例（配置在 `/tmp`、只监听 `127.0.0.1:3210`、无 GitHub Token）经真实 adapter API 读取 v3 账本；Playwright 浏览器打开 AECC 空间的 MAEF 任务列表与详情，显示 `TASK-PROJECT-TASK-VIEW`、`VERIFYING` 和 `NEEDS_REVALIDATION`，页面脚本错误为 0。以上依次证明原生账本结构、CLI 查询、AECC adapter 消费和浏览器呈现；不证明该任务完成、测试当前适用或正式验收。
+- **MAEF 当前记录**：原生 v3 task 阶段已核对为 `VERIFYING`；当前工作树验证记录仍绑定旧实现提交，尚未为最终新提交追加 MAEF 证据。本轮继续保留其阶段，不提前改成 DONE。授权引用只说明用户授权开发，账本不认证授权主体，也不表示正式验收。
+- **Ubuntu 与长期使用**：新增 `deploy/ubuntu/aecc.service` 和 [Ubuntu 运维说明](UBUNTU.md)，覆盖安装、loopback 启动、停止、升级/回滚、权限及故障恢复。`systemd-analyze verify` 在此受限容器无法创建 `/run/systemd` 而未能完成；容器也没有 systemd manager，因此 unit 校验和真实 systemd 生命周期验证均未完成。隔离 Node 服务和真实 MAEF adapter 在 loopback 工作正常。Ubuntu 主机部署、代理认证、私有仓库读取及公网开放均未执行。
+- **正式验收范围**：V0.2 既有的限定验收不扩大。真实私有仓库、真实非空 GitHub 里程碑、真实 MAEF v2/v3 项目群以及多用户远程部署仍未做正式验证。PR 合并与 CI 成功都不代表正式验收。
 
-恢复时先核对 branch/HEAD/工作树、GitHub PR/CI 与 MAEF 版本；检查本节与 `progress recover --summary`。不得把 CI、合并、MAEF `ready_to_resume` 或账本状态推断成正式验收。
+恢复时先核对分支、工作树、PR 最新 Head/CI/评审，再执行 MAEF `progress check` 与 `recover`；不得把 `VERIFYING`、`ready_to_resume`、CI 或合并推断为授权或验收。
 
-**当前授权**：用户在 2026-12-12 明确授权完成 V0.2 限定验收及持续研发独立项目任务管理、AECC 自身 MAEF 最小账本接入和本地/Ubuntu 部署准备。普通功能可继续开发、测试、修复、提交独立分支及 PR。公网开放、多用户远程正式部署、真实凭据读取、重大架构/权限变更与正式验收超出本次授权边界。合并授权须以质量门禁、当前 PR Head 证据及会话内用户授权为准。
+**当前授权**：用户授权 V0.3 范围内的 PR #4 整改、独立复审、必要验证与普通 PR 合并，以及 MAEF 只读消费和 Ubuntu 隔离部署准备。公网开放、真实私有凭据读取、真实服务器部署、多用户正式部署、重大权限/架构变化及正式验收超出范围。PR #4 只有在最新 Head 的独立评审及质量门禁通过后才可按授权合并。
 
 ## 历史恢复记录
 

@@ -1,0 +1,26 @@
+[Unit]
+Description=AECC AI Engineering Control Center
+After=network.target
+
+[Service]
+Type=simple
+User=aecc
+Group=aecc
+WorkingDirectory=/opt/aecc/current
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+Environment=AECC_DATA_DIR=/var/lib/aecc
+EnvironmentFile=/etc/aecc/aecc.env
+ExecStart=/usr/bin/npm start
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/aecc
+
+[Install]
+WantedBy=multi-user.target
