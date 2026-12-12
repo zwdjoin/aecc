@@ -26,7 +26,7 @@ AECC 不绑定单一模型、Agent 框架或执行平台。长期支持人类开
 
 ## 当前状态
 
-V0.1 已通过限定验收并合入 main（PR #1，merge commit `9021e808163bddac54d97914420bae52f342f210`）。限定范围仅覆盖可信本地环境及公开 GitHub 仓库只读访问。私有仓库凭据读取、真实非空里程碑和多用户远程部署未验证，不计入通过范围。V0.2 MAEF 原生恢复面板正在开发；进展与证据见 [验收报告](docs/development/ACCEPTANCE.md)、[恢复入口](docs/development/STATUS.md) 和 [V0.2 技术记录](docs/development/V0.2-MAEF-ADAPTER.md)。
+V0.1 已通过限定验收并合入 main（PR #1，merge commit `9021e808163bddac54d97914420bae52f342f210`）。限定范围仅覆盖可信本地环境及公开 GitHub 仓库只读访问。私有仓库凭据读取、真实非空里程碑和多用户远程部署未验证，不计入通过范围。V0.2 MAEF 原生恢复面板已通过 PR #2 集成（merge commit `f524212035ad25b8cc2fe65721ae82e5852bcd53`），尚未正式验收。MAEF 当前任务详情 API 缺口由 Issue #112 跟踪；实现与验证边界见 [验收报告](docs/development/ACCEPTANCE.md)、[恢复入口](docs/development/STATUS.md) 和 [V0.2 技术记录](docs/development/V0.2-MAEF-ADAPTER.md)。
 
 ## 本地运行
 

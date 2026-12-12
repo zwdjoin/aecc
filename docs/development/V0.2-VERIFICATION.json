@@ -2,6 +2,8 @@
   "date": "2026-12-12",
   "branch": "feature/v0.2-maef-recovery",
   "verified_code_head": "38f5235c965ba811f9328281792d191534448cb0",
+  "final_pull_request_head": "ec6481a7d356fd73aba7c6d14e948427c59e327c",
+  "integrated_main_commit": "f524212035ad25b8cc2fe65721ae82e5852bcd53",
   "pull_request": 2,
   "scope": "MAEF progress recover read-only adapter and panel; no MAEF framework code changes",
   "environment": "local isolated project workspaces; public/source workspace data only; no private GitHub token configured",
@@ -88,18 +90,19 @@
     "live_application_ui": "all four project recovery routes rendered native status with no browser page errors"
   },
   "independent_review": {
-    "reviewed_head": "38f5235c965ba811f9328281792d191534448cb0",
-    "result": "passed; prior execution-boundary and repository-isolation blockers are closed"
+    "reviewed_code_head": "38f5235c965ba811f9328281792d191534448cb0",
+    "reviewed_final_pr_head": "ec6481a7d356fd73aba7c6d14e948427c59e327c",
+    "result": "passed; prior execution-boundary and repository-isolation blockers are closed; later commits only updated verification records"
   },
   "github_ci": {
-    "run_id": 48997590507,
-    "head": "38f5235c965ba811f9328281792d191534448cb0",
+    "run_id": 48997822315,
+    "head": "ec6481a7d356fd73aba7c6d14e948427c59e327c",
     "conclusion": "success"
   },
   "limitations": [
     "Real workspaces had ledger schema v1 only; v2/v3 support was fixture pass-through testing.",
     "Private GitHub repositories and GitHub token authentication were not tested in this V0.2 adapter run.",
     "The MAEF CLI does not supply current task titles/descriptions; MAEF Issue #112 tracks a readonly structured query API request.",
-    "The recovery panel has not been formally accepted or merged."
+    "The recovery panel has been merged but has not been formally accepted."
   ]
 }
