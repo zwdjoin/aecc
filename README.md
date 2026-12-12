@@ -26,7 +26,7 @@ AECC 不绑定单一模型、Agent 框架或执行平台。长期支持人类开
 
 ## 当前状态
 
-V0.1 已通过限定验收并合入 main（PR #1，merge commit `9021e808163bddac54d97914420bae52f342f210`）。限定范围仅覆盖可信本地环境及公开 GitHub 仓库只读访问。私有仓库凭据读取、真实非空里程碑和多用户远程部署未验证，不计入通过范围。V0.2 MAEF 原生恢复面板已通过 PR #2 集成（merge commit `f524212035ad25b8cc2fe65721ae82e5852bcd53`），尚未正式验收。MAEF 当前任务详情 API 缺口由 Issue #112 跟踪；实现与验证边界见 [验收报告](docs/development/ACCEPTANCE.md)、[恢复入口](docs/development/STATUS.md) 和 [V0.2 技术记录](docs/development/V0.2-MAEF-ADAPTER.md)。
+V0.1 已通过限定验收并合入 main（PR #1，merge commit `9021e808163bddac54d97914420bae52f342f210`）。限定范围仅覆盖可信本地环境及公开 GitHub 仓库只读访问。私有仓库凭据读取、真实非空里程碑和多用户远程部署未验证，不计入通过范围。V0.2 MAEF 原生恢复面板已在 PR #2 合入（merge commit `f524212035ad25b8cc2fe65721ae82e5852bcd53`），在可信本地环境和 MAEF 0.3.25 已验证只读恢复能力范围内完成限定验收。私有仓库、真实非空里程碑、真实 MAEF v2/v3 工作区及多用户远程部署未验证。独立 MAEF 任务视图正开发中；标题/描述/依赖/需求关联等详情等待 Issue #112 的只读任务契约。实现与验证边界见 [验收报告](docs/development/ACCEPTANCE.md)、[恢复入口](docs/development/STATUS.md) 和 [V0.2 技术记录](docs/development/V0.2-MAEF-ADAPTER.md)。
 
 ## 本地运行
 
@@ -69,3 +69,12 @@ TLS 终止代理如需保留浏览器的 `https` Origin，可用 `AECC_ALLOWED_O
 通过服务端 `AECC_MAEF_BIN` 指定可信、固定版本的 MAEF CLI 绝对路径；`AECC_WORKSPACE_ROOTS` 配置允许的本地项目根目录（逗号分隔）。每个 AECC 项目的绑定写在 `.data/workspaces.json`，格式为 `{ "maef": { "repository": "zwdjoin/maef", "root": "/trusted/projects/maef" } }`。仓库身份必须与 AECC 当前项目配置匹配；仓库配置变更后旧绑定会被拒绝，需由管理员重新绑定。绑定文件由管理员在可信机器配置，不通过浏览器提交任意路径。面板只运行 `maef --version` 与固定参数 `maef progress recover --project ROOT --summary`，子进程从 CLI 所在可信目录运行并使用最小环境变量，不继承 GitHub 凭据或模块注入设置；不启用远程查询或任何写入命令。没有 MAEF 安装、允许根或匹配的项目绑定时明确显示未配置或身份不匹配。
 
 MAEF 输出按纯文本/原始只读数据展示。缺账本、原生诊断退出、异常 JSON、超时及输出过限分别显示。`ready_to_resume`、授权引用和正式验收仅展示原生信息，不触发操作或推断授权。MAEF 0.3.25 不提供 progress 账本中的任务标题/描述，因此面板展示任务 ID 与原生阶段并显示接口限制。配置 MAEF 前端无需安装 Python 包；CLI 由管理员在受控系统环境预先安装。
+
+
+### 升级与运行维护
+
+从 Git 工作树升级时，先备份 `.data/`（项目配置、工作区绑定及运行数据）和本地秘密配置，再获取目标提交，执行 `npm ci && npm run build`，最后重启同一 `npm start` 进程。MAEF CLI 版本按验证记录固定；更新 MAEF 前先在隔离工作区验证 `--version` 与只读恢复输出。AECC 当前无数据库迁移；仍需保留 `.data/` 备份以恢复项目注册和绑定。升级失败可回退到上一个应用提交并恢复对应 Node 依赖与配置备份。不要把 `.data/`、Token 或绑定文件提交。
+
+### Ubuntu 长期运行方案（未部署）
+
+最小方案为 Ubuntu LTS 专用非特权系统用户、loopback 监听的单实例 Node 服务、systemd 管理及日志轮转；TLS 反向代理通过 VPN 或已有身份认证网关提供访问，防火墙只允许代理/VPN入口。`GITHUB_TOKEN` 通过 root/服务用户权限保护的 EnvironmentFile 或秘密管理器注入，权限限于目标仓库只读；工作区绑定与 `.data/` 限制为服务账户可读写（建议目录 0700、秘密文件 0600），备份加密并限制保留期。MAEF 工作区仅显式允许根目录，CLI 路径固定且版本受控。运行时健康检查、磁盘空间、日志轮转、备份恢复和安全更新需由运维配置。当前应用没有登录与用户角色模型，所以仅有网络代理还不能证明多用户项目授权隔离；需先确定可信单用户/VPN场景或设计正式认证/授权方案。此方案未部署，不开放公网，也不将临时 Cloud 预览作为服务地址。

@@ -1,6 +1,6 @@
 # AECC V0.1 — 最小可用产品
 
-状态：V0.1 需求基线；候选实现见 PR #1，尚未合并或正式验收。验证范围及缺口见 docs/development/ACCEPTANCE.md。
+状态：V0.1 已在 PR #1 合并并通过限定验收。未覆盖场景见 docs/development/ACCEPTANCE.md。
 
 ## 目标
 

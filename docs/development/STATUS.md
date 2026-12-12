@@ -2,19 +2,21 @@
 
 ## 当前状态（2026-12-12）
 
-- V0.1 PR #1 已按用户授权合并。合并前 Head `f19b5b95e08ff2698ef819b843e8cf8144bd2aed`，CI run `48992010991` 成功，独立评审绑定同一 SHA 且无阻断；main 集成 merge commit `9021e808163bddac54d97914420bae52f342f210`。V0.1 限定验收已通过，边界与未验证场景见 [ACCEPTANCE.md](ACCEPTANCE.md)。
-- V0.2 只读 MAEF 恢复面板已由 PR #2 合入 main。最终 PR Head `ec6481a7d356fd73aba7c6d14e948427c59e327c` 独立复评通过，PR CI run `48997822315` 成功；main merge commit `f524212035ad25b8cc2fe65721ae82e5852bcd53` 已由远端及本地 fast-forward 核实。V0.2 功能已集成，尚未正式验收。
-- 实际只读调用 MAEF 0.3.25 `progress recover --summary` 验证 MAEF、IMU Analyzer、UIM 三个工作区返回原生诊断 JSON（非零退出仍保留）；AECC 隔离副本无账本，返回 `RECOVERY_INFO_ONLY`。四个工作区均显示正式验收未知。详情与数量见 V0.2 验证记录。
-- 自动化结果：生产构建通过，22 项服务端测试、凭据安全检查和 8 项 Playwright 测试通过。覆盖 v1/v2/v3 结构透传、缺账本、陈旧证据、异常结构、工作目录越权与 symlink、项目仓库身份、恶意模块隔离、真实子进程超时与输出上限、异步隔离。真实四工作区并不代表 schema v1/v2/v3 的各自真实项目验证；证据详见 [V0.2-VERIFICATION.json](V0.2-VERIFICATION.json)。
-- MAEF 最新核对版本为 0.3.25。完整当前任务对象/标题/描述查询仍缺失，已依据授权在 MAEF 登记消费需求 Issue #112：<https://github.com/zwdjoin/maef/issues/112>。AECC 不解析 MAEF 账本、不调用有数据库初始化副作用的 `task show`；该缺口不阻塞恢复摘要功能。
-- 恢复状态、`ready_to_resume`、授权引用及原生验收字段都仅展示；不会推断实施授权或正式验收。MAEF 原生恢复面板已集成，但未标记正式验收。
-- 历史审查修复记录：首次 V0.2 Head `d5e9af7` 独立评审发现两个阻断（仓库绑定身份缺失；Python/Node 包装器可从消费仓库导入模块），并指出超时/输出上限初测仅模拟错误。已修复为仓库身份+异步代次隔离、可信 CLI 目录+最小环境；加入恶意同名模块与真实子进程超时/stdout/stderr 限额测试。最终代码 Head `38f5235c965ba811f9328281792d191534448cb0` 复评通过，后续 `ec6481a7d356fd73aba7c6d14e948427c59e327c` 仅为文档修正且获复核。
+- **基线与 PR #4**：开发分支 `feature/project-task-views` 基于 main `8eb57e432ace4f3b3e16857d34c6c45cc918c84c`。本轮代码评审目标 Head `497bb1a4061b65ee982bc45d3062ba8ac54a229d` 已通过独立复审和两个 CI `verify` 检查（run `49005610180`、`49005605494`）；PR #4 在该检查点为 OPEN，是否有后续状态须以 GitHub 实时查询为准。独立复审发现的列表状态串项已按 task ID 修复并测试。
+- **当前开发与 MAEF 依赖**：项目工作空间现分别呈现 GitHub Issues 和 MAEF 原生任务摘要、阶段筛选/看板/详情及显式证据关联。Issue #112 跟踪的完整 MAEF 只读任务查询契约尚未交付；MAEF 0.3.25 `progress recover` 不提供真实标题/描述、依赖、需求关联及研发里程碑对象，AECC 不自行解析账本或猜测关联。未从权威 MAEF 来源取得的字段不声称已接入。
+- **本轮本地验证**：最新工作树 `npm run build` 成功；`npm run check` 成功（22 项服务端/安全检查）；Playwright 成功（12 项）。独立修复覆盖旧仓库状态清理、异步加载隔离、空/异常返回、原生测试对象结构、诊断可见性及 `task_ids` 精确关联。该结果是本地工作树证据，不等同 PR CI 或正式验收。
+- **AECC 自身真实 v3 消费**：MAEF 0.3.25 原生账本包含 1 项任务、3 项历史测试；任务阶段是 `VERIFYING`，验收仍 `NOT_ASSESSED`。本轮最初在更新状态文档前 `progress check` 返回 `VALID`；由于三项旧不可变测试工件都指向 `docs/development/STATUS.md` 的旧 SHA，更新该状态文件后，当前 `progress check` 现为 `INVALID`（三个 artifact digest mismatch）。MAEF 原生 `task-record` 拒绝更新实现提交/验证输入；没有绕过 CLI 或修改旧证据。真实 CLI recover 返回 `NEEDS_REVALIDATION`，旧测试适用性 `REQUIRED_UNKNOWN`、实现差异未匹配、远端 PR 身份核对在此 CLI 环境未知。本地隔离 AECC 实例（配置在 `/tmp`、只监听 `127.0.0.1:3210`、无 GitHub Token）经真实 adapter API 读取 v3 账本；Playwright 浏览器打开 AECC 空间的 MAEF 任务列表与详情，显示 `TASK-PROJECT-TASK-VIEW`、`VERIFYING` 和 `NEEDS_REVALIDATION`，页面脚本错误为 0。以上依次证明原生账本结构、CLI 查询、AECC adapter 消费和浏览器呈现；不证明该任务完成、测试当前适用或正式验收。
+- **MAEF 当前记录**：原生 v3 task 阶段已核对为 `VERIFYING`；任务记录仍绑定旧实现提交 `0020c0b85dab9a4ef2228bcc866c5f64daf528ba`。尝试通过 MAEF 原生 `task-record` 更新实现提交与验证输入时，MAEF 拒绝操作：关联的三个不可变旧测试记录仍引用已更新前的 `STATUS.md` SHA，报告 `artifact digest mismatch`。未绕过原生写入接口或改写历史证据；需 MAEF 侧提供保留旧证据的更新路径后再绑定最终提交。本轮继续保留阶段，不提前改成 DONE。授权引用只说明用户授权开发，账本不认证授权主体，也不表示正式验收。
+- **Ubuntu 与长期使用**：新增 `deploy/ubuntu/aecc.service` 和 [Ubuntu 运维说明](UBUNTU.md)，覆盖安装、loopback 启动、停止、升级/回滚、权限及故障恢复。`systemd-analyze verify` 在此受限容器无法创建 `/run/systemd` 而未能完成；容器也没有 systemd manager，因此 unit 校验和真实 systemd 生命周期验证均未完成。隔离 Node 服务和真实 MAEF adapter 在 loopback 工作正常。Ubuntu 主机部署、代理认证、私有仓库读取及公网开放均未执行。
+- **正式验收范围**：V0.2 既有的限定验收不扩大。真实私有仓库、真实非空 GitHub 里程碑、真实 MAEF v2/v3 项目群以及多用户远程部署仍未做正式验证。PR 合并与 CI 成功都不代表正式验收。
 
-恢复时先核对当前 branch、HEAD、工作树、PR/CI 与最新 MAEF 版本；读本段及 V0.2 技术记录、验收报告，然后继续现有工作，不覆盖未提交修改。
+恢复时先核对分支、工作树、PR 最新 Head/CI/评审，再执行 MAEF `progress check` 与 `recover`；不得把 `VERIFYING`、`ready_to_resume`、CI 或合并推断为授权或验收。
 
-授权来源：2026-12-12 用户在本会话明确要求持续实施 docs/MVP.md 第一版范围；允许普通设计、代码、测试、修复、独立分支及 PR。未授权主线合并、外部业务写入或正式验收。产品愿景和长期规划沿用现有文件。
+**当前授权**：用户授权 V0.3 范围内的 PR #4 整改、独立复审、必要验证与普通 PR 合并，以及 MAEF 只读消费和 Ubuntu 隔离部署准备。公网开放、真实私有凭据读取、真实服务器部署、多用户正式部署、重大权限/架构变化及正式验收超出范围。PR #4 只有在最新 Head 的独立评审及质量门禁通过后才可按授权合并。
 
-基线 main：644703637122ee534e076a6fe4f2bacde4fb34fd；开发分支 feature/v0.1。初始仓库只有三份产品文档，无待恢复实现或其他远程开发分支。
+## 历史恢复记录
+
+以下内容为历史快照；其授权和“当前状态/下一步”只适用于当时，不覆盖本节。历史失败及后续修复保留供审计。
 
 ## 路线和需求追踪
 

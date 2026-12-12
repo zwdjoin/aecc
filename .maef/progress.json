@@ -1,0 +1,15 @@
+{
+  "schema_version": 3,
+  "project_id": "zwdjoin/aecc",
+  "revision": 2,
+  "changes": {
+    "CHG-TASK-VIEW": {
+      "title": "Add independent project MAEF task workspace",
+      "source_ref": "user request: AECC V0.2 limited acceptance and next-stage continuous development, section 2",
+      "status": "AUTHORIZED"
+    }
+  },
+  "checkpoint": null,
+  "migration_backup_sha256": null,
+  "migration_manifest_sha256": null
+}
