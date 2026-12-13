@@ -2,6 +2,25 @@
 
 ## 当前状态（2026-12-13）
 
+- **main 与 PR #4/#5**：PR #4 合并至 main `4f436c51473374e9f202f60e72a80d9424550724`；PR #5（跨项目 MAEF 原生任务总览）合并至 main `6234c4513c715e673e996c17b08427f251064042`。PR #5 Head `be6a80ad0d00e2825ae24337e5596b7270fd4d0f` 的两个 CI 检查通过，main 集成 CI run `49057173821` 成功。本地 main 已同步；当前分支 `docs/v03-main-checkpoint` 只整理恢复状态快照。
+- **已交付的 V0.3 总览**：首页分别展示 GitHub 与 MAEF 原生统计，不通过名称合并任务；从绑定身份匹配的 MAEF `task_stages` 统计总任务、阶段分布和原生 `BLOCKED` 阶段任务；项目重新验证状态只在 MAEF 明确提供布尔 `revalidation_required` 时显示，否则未知。空 `task_stages` 表示当前账本未记录阶段项，不等于项目没有其他任务。无完成百分比，也不推断正式验收。
+- **MAEF 接口跟踪**：MAEF main `5d1192fa91f4fbe69661601bd3f2165f85122c7c`，版本 `0.3.25`；Issue #112 仍 OPEN，尚无结构化只读任务详情契约。AECC 不解析账本、不猜测标题、描述、依赖、需求关联或里程碑。待框架提供稳定只读接口及安全历史证据恢复/重新验证路径后，再更新自身任务绑定并接入详情字段。
+- **AECC 自身 v3 账本**：`TASK-PROJECT-TASK-VIEW` 原生阶段 `VERIFYING`，账本实现提交仍绑定 `0020c0b85dab9a4ef2228bcc866c5f64daf528ba`；`progress check` 当前 `INVALID`，三项不可变旧证据的 `STATUS.md` artifact 摘要与现文件不一致。原生 `task-record` 拒绝更新；未修改/删除旧证据或绕过 MAEF。`progress recover` 为 `NEEDS_REVALIDATION`，正式验收 `NOT_ASSESSED`。这项账本问题不代表 PR5 验收或开发完成。
+- **实际工作区浏览器验证**：隔离 loopback AECC 绑定 MAEF、IMU Analyzer、UIM、AECC 四个真实本地工作区（配置在 `/tmp`，无 GitHub Token）。浏览器展示 36 项有阶段任务、1 项原生 `BLOCKED`、4 个项目 `revalidation_required=true`，逐项目有来源、版本、更新时间和异常状态，页面脚本错误为 0。UIM 空摘要按原生空阶段记录显示；数据是该次只读快照，不是完成度或正式验收。
+- **自动化与构建证据**：`npm run build` 成功；`npm run check` 成功（22 项服务端/安全检查）；Playwright 13 项通过，其中含跨项目总览聚合、未知字段和原生阻塞任务回归；PR5 双 CI 与 main 集成 CI 均通过。正式验收仍未进行。
+- **Ubuntu 部署边界**：当前执行容器是 Debian 13 且无 systemd manager，未验证真实 Ubuntu 的安装、启停、重启、权限、升级、回滚或访问控制。复用现有 systemd unit 和 [Ubuntu 运维说明](UBUNTU.md)；等待真实 Ubuntu 环境及部署授权。不开放公网，不使用真实私有凭据。
+- **其他未验收场景**：真实私有仓库、真实非空里程碑、多用户远程部署仍未验证。任务 DONE、CI 成功、PR 合并不表示正式验收。
+
+恢复时先核对 main、当前分支、MAEF 版本、Issue #112、PR/CI 和原生账本；`progress check` 当前会报告历史 artifact digest mismatch。不要覆盖不可变测试记录，或把阶段、CI、合并与正式验收混为一谈。
+
+**当前授权**：继续普通 V0.3 产品研发和只读 MAEF 集成。不得修改 MAEF 产品代码、绕过 MAEF 历史证据保护、公网开放或使用真实私有凭据；真实 Ubuntu 部署和正式验收需要相应环境与明确授权。
+
+## 历史恢复记录
+
+以下内容为历史快照；其授权和“当前状态/下一步”只适用于当时，不覆盖本节。历史失败及后续修复保留供审计。
+
+### PR #5 合并前检查点（2026-12-13）
+
 - **main 与 PR #4**：PR #4 已于 2026-12-12 squash 合并，main 集成提交 `4f436c51473374e9f202f60e72a80d9424550724`；合并后 CI run `49006016024` 成功。PR #4 Head `1d9eac74854c6d975ecdc33632e5f2ab103a825c`，集成提交 `4f436c5`。本地 main 与 origin/main 一致，工作树已切至新开发分支 `feature/maef-global-overview`。
 - **MAEF 接口跟踪**：MAEF 当前 main `5d1192fa91f4fbe69661601bd3f2165f85122c7c`，版本 `0.3.25`；Issue #112 仍 OPEN，尚无结构化只读任务详情契约。AECC 继续仅用 `progress recover --summary` 原生字段，不解析账本、不猜测标题、描述、依赖、需求关联或里程碑。
 - **AECC v3 自身账本**：任务 `TASK-PROJECT-TASK-VIEW` 原生阶段 `VERIFYING`，实现提交字段仍是 `0020c0b85dab9a4ef2228bcc866c5f64daf528ba`。`progress check` 当前 `INVALID`，原因是三项不可变旧测试证据均引用更新前的 `docs/development/STATUS.md` 摘要。MAEF `task-record` 拒绝更新；未改写历史测试/摘要或绕过原生接口。`progress recover` 返回 `NEEDS_REVALIDATION`，正式验收 `NOT_ASSESSED`。等待 MAEF 提供安全的证据保留及重新验证路径后再更新任务记录。
@@ -14,9 +33,6 @@
 
 **当前授权**：用户授权继续 AECC V0.3 普通产品开发和只读 MAEF 集成。MAEF 产品代码修改、MAEF 原生历史证据修复、公网开放、真实私有凭据、真实 Ubuntu 服务器部署和正式验收均不在授权内；只有在框架提供安全接口后再更新 MAEF 任务证据。
 
-## 历史恢复记录
-
-以下内容为历史快照；其授权和“当前状态/下一步”只适用于当时，不覆盖本节。历史失败及后续修复保留供审计。
 
 ### PR #4 合并前检查点（2026-12-12）
 
