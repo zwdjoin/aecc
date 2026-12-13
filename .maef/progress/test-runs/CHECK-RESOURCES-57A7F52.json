@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "CHECK-RESOURCES-57A7F52",
+  "test": {
+    "task_ids": [
+      "TASK-MODEL-RESOURCE-CENTER"
+    ],
+    "commit": "57a7f5272cce2a36cc87ad7f1554d30780bb26b3",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/v0.5-resources-20261213/CHECK-RESOURCES-57A7F52.log",
+      "sha256": "c010937bae80ed6cb856c60af527a62359e6eeebda2ce20f4e6cb574ee250965"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "57a7f5272cce2a36cc87ad7f1554d30780bb26b3",
+      "tasks": {
+        "TASK-MODEL-RESOURCE-CENTER": {
+          "verification_revision": 1,
+          "implementation_commit": "57a7f5272cce2a36cc87ad7f1554d30780bb26b3",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "server/**",
+            "src/**",
+            "tests/**",
+            "scripts/**",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "5da309113636cba19560f6b38398ef4d3729ef9dcb694e853741b90af213eefe",
+          "verification_basis": {
+            "title": "Build persistent model and resource center with two real development sessions",
+            "change_ids": [
+              "CHG-MODEL-RESOURCE-CENTER"
+            ],
+            "dependencies": [],
+            "implementation_commit": "57a7f5272cce2a36cc87ad7f1554d30780bb26b3",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "server/**",
+              "src/**",
+              "tests/**",
+              "scripts/**",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "4c54ac6475c511eaffeb12f39e0b3d38dd1c339ea0028f4ace91aaf230d3d106",
+          "task_revision": {
+            "kind": "task",
+            "revision": 2,
+            "task_sha256": "eea3318c81c5c20bb2890f55484248404dc018ff831adf4f592d72ca07771d56"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}

@@ -151,3 +151,5 @@ MAEF 原生更新已落地：仅 TASK-AGENT-RUN-MONITORING revision 8（IN_PROGR
 两个新真实 CLI Session 用于 AECC 工程任务，分别产出 counter/reset 测试向量和 coverage 测试向量（已核对并用于自动化测试），没有重复无意义模型问答。仅使用既有 Mac 系统代理和官方登录，未购额度或配置 API Key；采集器未保存 prompt、回复、raw JSONL、认证或 stderr。真实安全快照在 evidence/v0.5-resources-20261213/session-a.json、session-b.json。两者均 turn.completed；输入 153661、输出 978、缓存读取 111872、缓存写入 0、推理输出 0，输入+输出算术合计 154639。模型 ID、原生时间、费用/额度保持未知；本地观测耗时与 CPU/推理时间严格区分。
 
 真实 smoke 已通过全局/项目页面、详情、两个独立 Session 与 Agent/MAEF 归属、重复读取合计不变、移除采集源后的应用重启恢复、其他项目隔离；保存历史数 2。模型未再次调用。当前 53 项服务端测试、18 项浏览器测试、构建、安全扫描通过，后续精确实现 SHA、原生测试记录和 CI 以本功能 PR 及追加记录为准。V0.5 交付后建议限定范围验收，不宣称完整资源覆盖、成本核算、所有事件历史或多进程写入支持。V0.4 继续 IN_PROGRESS，剩余接入事项不阻塞本批。
+
+V0.5 精确实现提交 `57a7f5272cce2a36cc87ad7f1554d30780bb26b3`；MAEF 原生 task-record 更新至 revision 3 / VERIFYING（待验收），三条 CHECK/E2E/REAL-RESOURCES-57A7F52 为 REQUIRED_CURRENT，LOCAL_EVIDENCE_CLEAR。全项目仍 NEEDS_REVALIDATION，不以新任务证据覆盖其他任务。独立复评针对该实现无集成阻断，资源/HTTP 专项 9 项独立测试通过。原生记录与测试日志随同一功能 PR 保存，CI/合并事实以 PR 实时状态为准。

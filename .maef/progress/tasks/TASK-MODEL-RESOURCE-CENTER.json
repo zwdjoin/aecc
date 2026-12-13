@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MODEL-RESOURCE-CENTER",
-  "revision": 1,
+  "revision": 3,
   "task": {
     "title": "Build persistent model and resource center with two real development sessions",
     "change_ids": [
@@ -19,8 +19,12 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-v05-resources-20261213",
-    "stage": "IN_PROGRESS",
-    "required_tests": [],
+    "stage": "VERIFYING",
+    "required_tests": [
+      "CHECK-RESOURCES-57A7F52",
+      "E2E-RESOURCES-57A7F52",
+      "REAL-RESOURCES-57A7F52"
+    ],
     "verification_inputs": [
       "server/**",
       "src/**",
@@ -30,7 +34,7 @@
       "package-lock.json",
       "tsconfig.json"
     ],
-    "implementation_commit": null,
-    "verification_revision": 0
+    "implementation_commit": "57a7f5272cce2a36cc87ad7f1554d30780bb26b3",
+    "verification_revision": 1
   }
 }
