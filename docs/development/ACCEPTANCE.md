@@ -69,3 +69,26 @@ PR #8 最终 Head `b8fd40a` 经独立评审无可操作问题，两个 CI `verif
 ## 未验证及边界
 
 真实私有仓库/凭据、真实非空 GitHub 里程碑、真实 Ubuntu/systemd 生命周期、公网访问、多用户生产部署和正式产品验收均未验证。Fixture 测试只验证模拟数据行为，不能替代真实数据或正式验收。
+
+
+# V0.3 限定验收补充（2026-12-13）
+
+## 验收范围与结论
+
+按用户本轮明确授权，可信本地环境、公开 GitHub 只读访问及 MAEF 0.3.28 的真实 v1/v3 查询能力完成限定验收：**该范围内的 V0.3 产品功能通过**。PR #8 最终 Head `b8fd40a` 有独立技术评审（无可操作发现）和两项通过的 CI；功能 squash 合并为 `5aaafa3`，合并 CI `49069008079` 成功，后续恢复文档提交 `f185978` 的 CI `49069182030` 成功。
+
+实测工作区 MAEF、IMU Analyzer、UIM、AECC 分别返回 4、31、0、1 条任务；覆盖 v1/v3 及空工作区。前三个工作区按 MAEF 原生异常诊断显示；AECC 真实 v3 任务详情和 task ID 查询成功。五项测试在合并快照当时均为 `REQUIRED_CURRENT`。三条历史记录内容及摘要保留证明见 `evidence/maef-task-query-0.3.28/OLD-TEST-RECORD-PRESERVATION.json`，各自摘要未被更新。
+
+## MAEF 完整 recover 的剩余原因
+
+MAEF 0.3.28 `progress recover --remote --pr 8 --evidence-path docs/development/evidence/maef-task-query-0.3.28` 返回 `NEEDS_REVALIDATION`。当时五项记录本地均为 `REQUIRED_CURRENT`、任务输入 `CURRENT`、没有本地任务 blocker；恢复不是因测试缺失。PR #8 已合并且 mainline ancestry 被验证，implementation SHA `ae1c8dd` 属于该 PR。MAEF 将任务维持在 `VERIFYING` 时的 PR 诊断标为 `PR_MERGED_TASK_NOT_DONE`。Squash merge tree 含测试后追加的记录与证据文件，和测试实际提交 tree 不同，因此五项 test-to-PR 集成关系为 `UNKNOWN_NEEDS_REVIEW`，没有被 MAEF 声明为内容完全集成。历史 BUILD/CHECK/E2E 三条摘要差异仍是三项历史警告。完整 recover 原文及筛选后的查询输出见 `evidence/v0.4-agent-monitoring-20261213/` 和 V0.3 证据目录。
+
+MAEF 恢复状态、任务阶段及正式验收是不同字段。本限定产品验收不篡改 MAEF 对测试内容关系的保守诊断，也不把任务阶段改成 DONE；MAEF 正式验收仍 `UNKNOWN_NOT_INFERRED`。从 V0.4 代码开始后，既有 task verification inputs 命中 `server/**` 与 `src/main.tsx` 的真实更改，五项 V0.3 证据目前被原生接口判为 `REQUIRED_STALE`。这是新的代码变更后当前快照的状态，不改写历史合并时的验证结果；本轮会按原生安全流程为当前代码建立新证据周期并保留旧记录。
+
+真实私有仓库/凭据、v2 工作区、非空 GitHub 里程碑、Ubuntu/systemd 及多用户部署未验证。此限定结论不构成超出上述范围的产品验收。
+
+# V0.4 Agent 运行监控 MVP 状态
+
+Agent 平台字段调查、真实接口探测和数据隐私结论见 [V0.4 接口调查](V0.4-AGENT-INTERFACES.md)。本轮实现本地 Agent 注册、能力/模型/环境标签、显式项目/MAEF task/session 关联，以及全局和项目视图；不存储凭据、prompt、日志或会话正文。可访问的 Codex Scheduled Tasks Connector 只在当前助手会话，不可供 AECC 服务端调用；Codex CLI App Server schema 显示可能的 thread read/status/usage 接口，但当前无本地 daemon，且本轮未读取任何其他会话。Claude Code 当前环境无 CLI/已验证接口。
+
+因此，注册/配置与项目隔离有可运行的最小产品能力；真实 Agent 运行列表、状态/活动时间、会话详情、日志和 Token 用量仍标记不可用/未知。连接该数据需要后续具备明确的用户授权、单一会话 allowlist 和安全凭据边界的服务端接口；当前不扩展到外部会话读取或任何任务控制。
