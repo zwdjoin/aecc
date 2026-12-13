@@ -137,3 +137,5 @@ MAEF 最新 main 5d1192f / 0.3.25 已实际核对。V0.2-MAEF-ADAPTER.md 记录�
 本轮功能验证：44 项服务端/契约/采集器测试、构建和安全扫描通过，17 项本机 Chrome 浏览器测试通过。独立复审发现并修复无界读取竞态、持久化错误吞掉和不合法时间/事件组合；专项独立复测 5 项通过。采集器首个安全快照即输出 Session ID，支持运行中登记。真实新 CLI 样本与功能的模拟回归证据明确分开。
 
 MAEF 原生更新已落地：仅 TASK-AGENT-RUN-MONITORING revision 8（IN_PROGRESS）绑定实现 `891afb05bd7716b371f0e27bc5417f885f9bc46e`，追加 CHECK-CLI-891AFB0 与 E2E-CLI-891AFB0；recover 对两项均返回 REQUIRED_CURRENT，任务 LOCAL_EVIDENCE_CLEAR。全项目 recover 仍 NEEDS_REVALIDATION，涉及旧 V0.3 记录及历史证据，未伪造为全项目恢复通过。V0.3 任务文件和历史测试原文未改写，云端 DONE 尚未同步核对。
+
+当前功能 PR #11 已建立；V0.4 通过原生 task-record 追加该 PR 关联至 revision 9，原 PR #9 关联保留。代码实现仍为 891afb0，证据输入基准与测试适用性未变。集成/CI 实时状态以 PR #11 为准，不预填合并结论。

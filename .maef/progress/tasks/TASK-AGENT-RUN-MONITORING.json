@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-AGENT-RUN-MONITORING",
-  "revision": 8,
+  "revision": 9,
   "task": {
     "title": "Add read-only Agent registration and runtime monitoring",
     "change_ids": [
@@ -51,6 +51,11 @@
       {
         "repository": "zwdjoin/aecc",
         "number": 9,
+        "base_branch": "main"
+      },
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 11,
         "base_branch": "main"
       }
     ]
