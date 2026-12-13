@@ -64,7 +64,7 @@ AECC 当前任务 `TASK-PROJECT-TASK-VIEW` 由 MAEF 0.3.28 原生安全接口更
 
 最新原生结果：`progress check` 为 `VALID_WITH_HISTORICAL_WARNINGS`，3 条历史警告仍存在；`progress recover --summary` 为 `NEEDS_REVALIDATION`；`progress tasks --task-id TASK-PROJECT-TASK-VIEW` 返回完整当前任务及五项当前必需测试。该状态不等同正式验收，原生正式验收语义保持未评估。MAEF/IMU/UIM 账本未被 AECC 查询改动；AECC 自身账本仅通过授权的 MAEF 原生 `task-record`/`test-record` 写入。
 
-PR #8 当前实现 Head `ae1c8dd` 的两个 CI `verify` 检查成功。独立评审、最终提交门禁及合并后主线验证尚未完成；本报告只记录实现及验证事实，不构成正式产品验收。
+PR #8 最终 Head `b8fd40a` 经独立评审无可操作问题，两个 CI `verify` 检查通过；于 2026-12-13 合并至 main `5aaafa3bd805daaa8f0a6a78330093230fb2f65b`，合并后 main CI run `49069008079` 成功。合并后 MAEF check/recover/tasks 再次运行：五项新证据仍为 `REQUIRED_CURRENT`，recover 仍为 `NEEDS_REVALIDATION`，mainline integration 事实已由 Git/CI 实际核验。该报告仅记录交付及验证事实，不构成正式产品验收。
 
 ## 未验证及边界
 

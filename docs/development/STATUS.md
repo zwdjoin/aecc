@@ -2,15 +2,15 @@
 
 ## 当前状态（2026-12-13）
 
-- **研发基线与 PR**：从 main `152fab67f74fb7ac42af8761f61f51cc6e5474a3` 开发；PR #4/#5/#6/#7 已合并，基线 CI `49057719713` 成功。V0.3 任务查询实现提交 `ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179` 已推送 PR #8（当前 Head 同此 SHA）；该 Head 的两个 `verify` CI 检查成功。独立评审及合并尚未完成，PR 保持 OPEN。
+- **研发基线与 PR**：从 main `152fab67f74fb7ac42af8761f61f51cc6e5474a3` 开发；PR #4/#5/#6/#7 已合并，基线 CI `49057719713` 成功。V0.3 任务查询实现提交 `ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179` 已推送 PR #8 的最终 Head `b8fd40aceeb7af63b59387f30134df3001c11a60` 经独立评审无可操作问题，两个 `verify` CI 检查通过，并已于 2026-12-13 squash 合并为 main `5aaafa3bd805daaa8f0a6a78330093230fb2f65b`；合并后 main CI run `49069008079` 成功。工作树与 `origin/main` 一致且干净。
 - **MAEF 版本及契约**：MAEF main `993d2adfc8bbc650abe25eb4f0358242bd8ffc6c`，版本 0.3.28，已从该精确源码提交安装并核验 CLI 版本。`progress tasks` 契约版本 1 支持 v1/v2/v3、分页、task ID 查询、证据限制、输出预算及非零退出诊断 JSON；Issue #112/#113 已由 MAEF PR #115/#116、#114 实现。AECC 不解析原始账本。
 - **产品实现**：MAEF 任务视图通过 `progress tasks` 显示分页列表、标题/ID 查询、阶段筛选、看板及详情，保留来源字段、缺失/未知字段、依赖、需求/变更关联、提交/PR、验证输入、证据适用性、契约版本、诊断和历史警告。恢复面板单独读取 `progress recover --summary`。当前 MAEF 契约未提供权威研发里程碑，界面保持未知。
-- **自动化验证**：`npm run check`（27 项服务端/适配器测试及安全扫描）、`npm run build`、Playwright E2E（14 项）在实现 SHA `ae1c8dd` 通过。PR CI 两项成功；完整提交头仍待独立评审与质量门禁。日志和 JSON 输出保存在 `docs/development/evidence/maef-task-query-0.3.28/`。
+- **自动化验证**：`npm run check`（27 项服务端/适配器测试及安全扫描）、`npm run build`、Playwright E2E（14 项）在实现 SHA `ae1c8dd` 通过。PR CI 两项成功；PR 最终提交头的独立评审与 CI 均已通过；合并后 main CI run `49069008079` 成功。日志和 JSON 输出保存在 `docs/development/evidence/maef-task-query-0.3.28/`。
 - **真实工作区**：使用 MAEF 0.3.28 和本地 AECC 页面读取 MAEF、IMU Analyzer、UIM、AECC，分别得到 4、31、0、1 条任务，覆盖 v1/v3 和空账本；MAEF/IMU/UIM 返回原生诊断/退出码 1，作为异常状态显示。AECC 精确 ID 查询和新验证周期后详情通过；真实页面 smoke 脚本错误为 0。四个工作区只读消费前后内容摘要未变；AECC 账本仅经授权的 MAEF 原生 `task-record`/`test-record` 更新。
 - **AECC 原生账本**：任务 `TASK-PROJECT-TASK-VIEW` revision 10，stage `VERIFYING`，实现 SHA `ae1c8dd`，5 条新必需测试记录均绑定此 SHA。原三条旧测试记录、摘要与提交引用均逐字节保留（摘要见 `OLD-TEST-RECORD-PRESERVATION.json`）。最终 `progress check` 为 `VALID_WITH_HISTORICAL_WARNINGS`（3 条历史警告）；`progress recover` 为 `NEEDS_REVALIDATION`；`progress tasks --task-id ...` 返回该任务及五项当前证据。正式验收仍为 `NOT_ASSESSED`/未推断；空 required_tests 的中间状态未视为通过。
 - **未验证范围**：真实私有仓库/凭据、真实非空 GitHub 里程碑、真实 Ubuntu/systemd 部署、公网访问、多用户部署及正式产品验收未验证。见 `ACCEPTANCE.md` 和各原始证据文件。
 
-恢复时先核对 main、PR #8 Head/CI/独立评审、MAEF 版本及原生 check/recover/tasks 输出；不改写历史测试记录，不把 CI、阶段或合并推断为正式验收。
+恢复时先核对 main `5aaafa3`、PR #8 合并及 CI/评审、MAEF 版本及原生 check/recover/tasks 输出；不改写历史测试记录，不把 CI、阶段或合并推断为正式验收。
 ## 历史恢复记录
 
 以下内容为历史快照；其授权和“当前状态/下一步”只适用于当时，不覆盖本节。历史失败及后续修复保留供审计。
