@@ -1,15 +1,15 @@
 # AECC 研发恢复入口
 
-## 当前状态（2026-12-13）
+## 当前状态（2026-12-13，PR #9 最终核对）
 
-- **主线与功能基线**：main `f185978f55db5c87806ceaeb2699604b2b23f5af`，PR #8 的功能集成提交 `5aaafa3bd805daaa8f0a6a78330093230fb2f65b` 已合入；PR CI、集成 CI `49069008079`、后续文档 CI `49069182030` 均成功。当前功能分支 `feature/v0.4-agent-monitoring-mvp` 的产品实现提交为 `af076d3794585395d362790d53a1899b5a98d982`，PR #9 当前 OPEN，最终 Head 将在最终评审后核实；PR CI 正在运行。
-- **V0.3 限定验收**：可信本地、公开 GitHub 只读和真实 MAEF 0.3.28 v1/v3 查询范围已通过产品限定验收。PR #8 最终 Head `b8fd40a` 有独立评审且无可操作发现。私有仓库、v2、真实非空里程碑、Ubuntu/systemd、多用户部署仍未验证。
-- **V0.3 MAEF 恢复**：PR 合并时的五项 required tests 曾均为 `REQUIRED_CURRENT`，三条旧记录摘要/提交引用未改。V0.4 代码改动命中旧任务声明的验证输入，故已按原生安全周期将当前实现更新到 `af076d3` 并追加新测试记录；四项当前测试 `BUILD/CHECK/E2E/REAL-WORKSPACES-AF076D3` 均 `REQUIRED_CURRENT`，旧五项保留为历史记录。revision 12，stage `VERIFYING`。`progress check` 为 `VALID_WITH_HISTORICAL_WARNINGS`，仍保留三条旧摘要警告；`progress recover --remote --pr 8` 为 `NEEDS_REVALIDATION`，完整远程 recover 使用 PR #9 后记录为 `PR_OPEN`；新测试到合并主线的关系仍未知，等待 PR 完成后再核对。旧 PR #8 的实现提交关系不能证明当前新提交集成。正式验收保持 `UNKNOWN_NOT_INFERRED`。
-- **V0.4 Agent MVP**：MAEF task `TASK-AGENT-RUN-MONITORING` revision 4，当前提交 `af076d3`，stage `IN_PROGRESS`，四项当前测试均 `REQUIRED_CURRENT`。本地服务已有 Agent 注册 API、全局和项目列表、明确项目/task/session 关联；运行时仍明确显示不可用/未知。未接入真实状态、日志、Token 或运行活动。
-- **平台调查**：当前助手的 Codex Scheduled Tasks Connector 可只读读取真实自动化记录和部分运行元数据，但不是 AECC 服务端 API；Codex CLI 的实验 app-server v2 schema 描述 thread/list/read、status、model、cwd 和 token usage 类型，本机 daemon/socket 未运行，本轮未读取其他会话；Claude Code 在此环境未发现 CLI/已验证接口。详见 `V0.4-AGENT-INTERFACES.md`。
-- **测试**：精确提交 `af076d3` 的 `npm run check` 29 项测试及安全扫描通过，`npm run build` 成功，Playwright 15 项通过。实际 AECC loopback 应用读取 MAEF、IMU Analyzer、UIM、AECC 工作区分别显示 4、31、0、2 条任务；AECC ID 查询和详情可用，Agent 页诚实显示运行遥测不可用，页面错误为 0。读取前后四个 `.maef` 文件树摘要一致。证据位于 `docs/development/evidence/v0.4-agent-monitoring-20261213/`。
+- **主线与 V0.3 基线**：main `f185978f55db5c87806ceaeb2699604b2b23f5af`，PR #8 功能集成提交 `5aaafa3bd805daaa8f0a6a78330093230fb2f65b` 与后续文档提交 `f185978` 的 CI 均成功。PR #8 已完成独立评审；V0.3 限定产品验收通过范围为可信本地、公开 GitHub 只读及实际验证的 MAEF 0.3.28 v1/v3 查询能力。私有仓库、v2、真实非空 GitHub 里程碑、Ubuntu/systemd、多用户部署仍未验证。
+- **PR #9 当前状态**：`feature/v0.4-agent-monitoring-mvp` 最新 Head `c9533abb2b7cc6c426e2caf8ad6fb77da0217f1f`，PR #9 OPEN 且可合并；两项 CI `49076050179`、`49076046848` 均成功。独立评审针对该精确 Head 未发现可操作阻断问题。用户授权下，质量门禁已满足，PR #9 可按 merge commit 合并以保留测试提交祖先关系；合并后仍需核对主线 CI 与 MAEF recover，不据此标记正式验收。
+- **MAEF 0.3.28 原生账本**：`progress check` 为 `VALID_WITH_HISTORICAL_WARNINGS`，没有当前结构问题，三条历史摘要警告保留。原 V0.3 合并快照中的五项测试曾为 `REQUIRED_CURRENT`；V0.4 修改命中任务验证输入后，这五项已被原生安全周期取代。当前 `TASK-PROJECT-TASK-VIEW`（revision 13，`VERIFYING`）与 `TASK-AGENT-RUN-MONITORING`（revision 5，`IN_PROGRESS`）各有四项 `BUILD/CHECK/E2E/REAL-WORKSPACES-AF076D3`，均 `REQUIRED_CURRENT`，绑定实现提交 `af076d3794585395d362790d53a1899b5a98d982`。旧 `BUILD-V0-3`、`CHECK-V0-3`、`E2E-V0-3` 记录及原摘要未改写；保留证明见 `evidence/maef-task-query-0.3.28/OLD-TEST-RECORD-PRESERVATION.json`。
+- **MAEF 完整 recover**：最新原生远程 recover 已查询 PR #9 当前 Head，状态仍为 `NEEDS_REVALIDATION`：两项任务均有 `LOCAL_EVIDENCE_CLEAR`，四项所需测试当前、无本地 blocker；两项任务分别仍是 `VERIFYING`/`IN_PROGRESS`，PR #9 仍 OPEN，测试与合并主线的关系为 `UNKNOWN_NEEDS_REVIEW`。三个历史摘要警告继续存在，正式验收为 `UNKNOWN_NOT_INFERRED`。原生输出见 `evidence/v0.4-agent-monitoring-20261213/PROGRESS-RECOVER-FINAL-PR9.json`、`PROGRESS-CHECK-FINAL.json` 与 `PROGRESS-TASKS-FINAL.json`。
+- **V0.4 Agent MVP**：已提供本地 Agent 注册、能力配置、显式项目/MAEF task/session 关联，以及全局和项目视图；不存储凭据、prompt、日志或会话正文。没有获得适用于 AECC 服务端的真实运行状态接口，所以运行状态/活动时间、会话详情、日志与 Token 用量明确显示不可用或未知；注册信息不冒充真实运行。平台接口调查与隐私边界见 `V0.4-AGENT-INTERFACES.md`。
+- **实现与实际验证**：代码提交 `af076d3` 的 `npm run check`（29 项及安全扫描）、`npm run build` 和 Playwright（15 项）通过。loopback AECC 实际读取四个 MAEF 0.3.28 工作区任务数为 MAEF 4、IMU Analyzer 31、UIM 0、AECC 2；AECC task ID 查询及详情可用，Agent 视图明确呈现遥测不可用，页面错误为 0。四个 `.maef` 文件树查询前后摘要一致。证据保存在 `evidence/v0.4-agent-monitoring-20261213/`。
 
-恢复时先核对 main、feature PR #9、MAEF 0.3.28 原生 check/recover/tasks 及真实工作区绑定；不把 Connector 列表、注册记录、测试通过或任务阶段解释为真实 Agent 运行或正式验收。
+恢复时复核 main、PR #9 Head/CI/评审、MAEF 0.3.28 原生 check/recover/tasks 及工作区身份。即使 PR 合并或 CI 成功，也不把任务阶段、Agent 注册、MAEF recover 状态解释为真实运行数据或正式产品验收。
 
 ## 历史恢复记录
 
