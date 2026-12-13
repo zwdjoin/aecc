@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rm, symlink, stat } from 'node:fs/promises';
+import { realpath, mkdtemp, mkdir, readFile, rm, symlink, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../app.js';
 import { Registry, WorkspaceBindings } from '../registry.js';
 
 test('MAEF route uses only the registered project binding and confines it to allowed roots', async () => {
- const dir=await mkdtemp(join(tmpdir(),'aecc-maef-route-'));
+ const dir=await realpath(await mkdtemp(join(tmpdir(),'aecc-maef-route-')));
  const allowed=join(dir,'projects');const maefRoot=join(allowed,'maef');const otherRoot=join(allowed,'uim');const outside=join(dir,'outside');
  await Promise.all([mkdir(maefRoot,{recursive:true}),mkdir(otherRoot,{recursive:true}),mkdir(outside,{recursive:true})]);
  const bindings=new WorkspaceBindings(join(dir,'data','workspaces.json'));

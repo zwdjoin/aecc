@@ -18,3 +18,11 @@ test('agent registry validates explicit project/task links and preserves unavail
   await assert.rejects(registry.save({ name: 'invalid', platform: 'codex', capabilities: [], bindings: [{ projectId: 'aecc', maefTaskIds: [''] }] }, defaults));
  } finally { await rm(dir, { recursive: true, force: true }); }
 });
+
+test('concurrent project-scoped saves preserve each other and do not overwrite other task associations',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'aecc-scoped-'));try{
+ const registry=new AgentRegistry(join(dir,'agents.json'));const input={name:'shared',platform:'codex',capabilities:[],bindings:[{projectId:'aecc',maefTaskIds:['old-a']},{projectId:'maef',maefTaskIds:['old-b']}]};const record=await registry.save(input,defaults);
+ await Promise.all([registry.save({...input,bindings:[{projectId:'aecc',maefTaskIds:['new-a']}]},defaults,record.id,'aecc'),registry.save({...input,bindings:[{projectId:'maef',maefTaskIds:['new-b']}]},defaults,record.id,'maef')]);
+ const result=(await registry.list())[0];assert.deepEqual(result.bindings.find(b=>b.projectId==='aecc')?.maefTaskIds,['new-a']);assert.deepEqual(result.bindings.find(b=>b.projectId==='maef')?.maefTaskIds,['new-b']);
+ }finally{await rm(dir,{recursive:true,force:true})}
+});
