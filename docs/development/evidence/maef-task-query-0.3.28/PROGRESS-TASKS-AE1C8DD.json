@@ -1,0 +1,328 @@
+{
+  "command": [
+    "/tmp/maef-0.3.28-venv/bin/maef",
+    "progress",
+    "tasks",
+    "--project",
+    "/workspace/aecc",
+    "--format",
+    "json",
+    "--task-id",
+    "TASK-PROJECT-TASK-VIEW",
+    "--limit",
+    "10",
+    "--offset",
+    "0",
+    "--evidence-limit",
+    "20",
+    "--max-bytes",
+    "4194304"
+  ],
+  "process_exit_code": 0,
+  "output": {
+    "query_schema_version": 1,
+    "status": "OK",
+    "exit_code": 0,
+    "ledger_schema_version": 3,
+    "ledger_revision": 2,
+    "ledger_validation": {
+      "status": "VALID_WITH_HISTORICAL_WARNINGS",
+      "issues": [],
+      "historical_evidence_warnings": [
+        {
+          "record": "BUILD-V0-3",
+          "kind": "ARTIFACT_DIGEST_MISMATCH",
+          "path": "docs/development/STATUS.md",
+          "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
+          "actual_sha256": "c5e4c5ca5c793a1340676d51d33641391b04b044f22beb02a9473b74b5e1768e",
+          "message": "BUILD-V0-3: artifact digest mismatch"
+        },
+        {
+          "record": "CHECK-V0-3",
+          "kind": "ARTIFACT_DIGEST_MISMATCH",
+          "path": "docs/development/STATUS.md",
+          "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
+          "actual_sha256": "c5e4c5ca5c793a1340676d51d33641391b04b044f22beb02a9473b74b5e1768e",
+          "message": "CHECK-V0-3: artifact digest mismatch"
+        },
+        {
+          "record": "E2E-V0-3",
+          "kind": "ARTIFACT_DIGEST_MISMATCH",
+          "path": "docs/development/STATUS.md",
+          "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
+          "actual_sha256": "c5e4c5ca5c793a1340676d51d33641391b04b044f22beb02a9473b74b5e1768e",
+          "message": "E2E-V0-3: artifact digest mismatch"
+        }
+      ]
+    },
+    "recovery_assessment": "LOCAL_EVIDENCE_ASSESSED",
+    "diagnostics": [],
+    "tasks": [
+      {
+        "task_id": "TASK-PROJECT-TASK-VIEW",
+        "source_record": {
+          "path": ".maef/progress/tasks/TASK-PROJECT-TASK-VIEW.json#/task",
+          "ledger_schema_version": 3,
+          "ledger_revision": 2,
+          "task_revision": 9,
+          "task_sha256": "1cb48853cbf2fc09b76615a40bf634d0f009a3f4fea9d6b73a9a221485743d3d"
+        },
+        "title": "Add independent project MAEF task workspace",
+        "description": {
+          "value": null,
+          "state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+        },
+        "stage": "VERIFYING",
+        "stage_source": "DECLARED_TASK_RECORD",
+        "dependencies": [],
+        "change_references": [
+          {
+            "change_id": "CHG-TASK-VIEW",
+            "status": "PRESENT",
+            "title": "Add independent project MAEF task workspace",
+            "source_ref": "user request: AECC V0.2 limited acceptance and next-stage continuous development, section 2",
+            "proposal_status": "AUTHORIZED"
+          }
+        ],
+        "implementation_commit": {
+          "value": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+          "state": "PRESENT"
+        },
+        "pull_requests": {
+          "value": [
+            {
+              "repository": "zwdjoin/aecc",
+              "number": 4,
+              "base_branch": "main"
+            },
+            {
+              "repository": "zwdjoin/aecc",
+              "number": 5,
+              "base_branch": "main"
+            },
+            {
+              "repository": "zwdjoin/aecc",
+              "number": 8,
+              "base_branch": "main"
+            }
+          ],
+          "state": "PRESENT"
+        },
+        "verification_inputs": {
+          "value": [
+            "src/main.tsx",
+            "src/style.css",
+            "server/**",
+            "tests/**",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "vite.config.ts",
+            "playwright.config.ts",
+            "deploy/ubuntu/**"
+          ],
+          "state": "PRESENT"
+        },
+        "required_test_ids": [
+          "BUILD-AE1C8DD",
+          "CHECK-AE1C8DD",
+          "E2E-AE1C8DD",
+          "REAL-WORKSPACE-AE1C8DD"
+        ],
+        "test_evidence": [
+          {
+            "test_id": "BUILD-AE1C8DD",
+            "required": true,
+            "source_record": {
+              "path": ".maef/progress/test-runs/BUILD-AE1C8DD.json#/test",
+              "ledger_schema_version": 3,
+              "ledger_revision": 2
+            },
+            "result": "PASS",
+            "commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+            "artifact": {
+              "path": "docs/development/evidence/maef-task-query-0.3.28/BUILD-AE1C8DD.log",
+              "sha256": "8e70f54f5b56d3e2fae8f204d455ed6907aa83c57ad97ebb96d359cf466d474c"
+            },
+            "applicability_status": "CURRENT",
+            "evidence_status": "REQUIRED_CURRENT",
+            "test_contract_version": 1,
+            "evidence_snapshot_sha256": "d43566e3995ad793501e2459fbcd32dfbf8c2809cd04658ccbc1eaf252a6c72b",
+            "test_integration_status": "NOT_QUERIED"
+          },
+          {
+            "test_id": "BUILD-V0-3",
+            "required": false,
+            "source_record": {
+              "path": ".maef/progress/test-runs/BUILD-V0-3.json#/test",
+              "ledger_schema_version": 3,
+              "ledger_revision": 2
+            },
+            "result": "PASS",
+            "commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+            "artifact": {
+              "path": "docs/development/STATUS.md",
+              "sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38"
+            },
+            "applicability_status": "UNKNOWN_NEEDS_REVIEW",
+            "evidence_status": "SUPERSEDED",
+            "test_contract_version": 1,
+            "evidence_snapshot_sha256": "09446656f665e959b8b84e5a9baee5bfeaa72ffd1e851276fd81e20c6b95c837",
+            "test_integration_status": "NOT_QUERIED"
+          },
+          {
+            "test_id": "CHECK-AE1C8DD",
+            "required": true,
+            "source_record": {
+              "path": ".maef/progress/test-runs/CHECK-AE1C8DD.json#/test",
+              "ledger_schema_version": 3,
+              "ledger_revision": 2
+            },
+            "result": "PASS",
+            "commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+            "artifact": {
+              "path": "docs/development/evidence/maef-task-query-0.3.28/CHECK-AE1C8DD.log",
+              "sha256": "1ba6686c84e2b76a804d0e070d0c9e12d47dc05d1a8a5d13e403dbd571478847"
+            },
+            "applicability_status": "CURRENT",
+            "evidence_status": "REQUIRED_CURRENT",
+            "test_contract_version": 1,
+            "evidence_snapshot_sha256": "d43566e3995ad793501e2459fbcd32dfbf8c2809cd04658ccbc1eaf252a6c72b",
+            "test_integration_status": "NOT_QUERIED"
+          },
+          {
+            "test_id": "CHECK-V0-3",
+            "required": false,
+            "source_record": {
+              "path": ".maef/progress/test-runs/CHECK-V0-3.json#/test",
+              "ledger_schema_version": 3,
+              "ledger_revision": 2
+            },
+            "result": "PASS",
+            "commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+            "artifact": {
+              "path": "docs/development/STATUS.md",
+              "sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38"
+            },
+            "applicability_status": "UNKNOWN_NEEDS_REVIEW",
+            "evidence_status": "SUPERSEDED",
+            "test_contract_version": 1,
+            "evidence_snapshot_sha256": "09446656f665e959b8b84e5a9baee5bfeaa72ffd1e851276fd81e20c6b95c837",
+            "test_integration_status": "NOT_QUERIED"
+          },
+          {
+            "test_id": "E2E-AE1C8DD",
+            "required": true,
+            "source_record": {
+              "path": ".maef/progress/test-runs/E2E-AE1C8DD.json#/test",
+              "ledger_schema_version": 3,
+              "ledger_revision": 2
+            },
+            "result": "PASS",
+            "commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+            "artifact": {
+              "path": "docs/development/evidence/maef-task-query-0.3.28/E2E-AE1C8DD.log",
+              "sha256": "a376eb4f816f651d907fe0477c4abcd04808cf919ed8189c69cd1e8e375265a5"
+            },
+            "applicability_status": "CURRENT",
+            "evidence_status": "REQUIRED_CURRENT",
+            "test_contract_version": 1,
+            "evidence_snapshot_sha256": "d43566e3995ad793501e2459fbcd32dfbf8c2809cd04658ccbc1eaf252a6c72b",
+            "test_integration_status": "NOT_QUERIED"
+          },
+          {
+            "test_id": "E2E-V0-3",
+            "required": false,
+            "source_record": {
+              "path": ".maef/progress/test-runs/E2E-V0-3.json#/test",
+              "ledger_schema_version": 3,
+              "ledger_revision": 2
+            },
+            "result": "PASS",
+            "commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+            "artifact": {
+              "path": "docs/development/STATUS.md",
+              "sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38"
+            },
+            "applicability_status": "UNKNOWN_NEEDS_REVIEW",
+            "evidence_status": "SUPERSEDED",
+            "test_contract_version": 1,
+            "evidence_snapshot_sha256": "09446656f665e959b8b84e5a9baee5bfeaa72ffd1e851276fd81e20c6b95c837",
+            "test_integration_status": "NOT_QUERIED"
+          },
+          {
+            "test_id": "REAL-WORKSPACE-AE1C8DD",
+            "required": true,
+            "source_record": {
+              "path": ".maef/progress/test-runs/REAL-WORKSPACE-AE1C8DD.json#/test",
+              "ledger_schema_version": 3,
+              "ledger_revision": 2
+            },
+            "result": "PASS",
+            "commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+            "artifact": {
+              "path": "docs/development/evidence/maef-task-query-0.3.28/REAL-WORKSPACE-AE1C8DD.json",
+              "sha256": "c38d4491e360903aaf6991aa9c98183ad87a68c3b868c08de69a3145c8c5af80"
+            },
+            "applicability_status": "CURRENT",
+            "evidence_status": "REQUIRED_CURRENT",
+            "test_contract_version": 1,
+            "evidence_snapshot_sha256": "d43566e3995ad793501e2459fbcd32dfbf8c2809cd04658ccbc1eaf252a6c72b",
+            "test_integration_status": "NOT_QUERIED"
+          }
+        ],
+        "test_evidence_truncated": 0,
+        "verification": {
+          "status": "CURRENT",
+          "changed_paths": [
+            "docs/development/evidence/maef-task-query-0.3.28/BUILD-AE1C8DD.log",
+            "docs/development/evidence/maef-task-query-0.3.28/CHECK-AE1C8DD.log",
+            "docs/development/evidence/maef-task-query-0.3.28/E2E-AE1C8DD.log",
+            "docs/development/evidence/maef-task-query-0.3.28/PROGRESS-CHECK-AE1C8DD.json",
+            "docs/development/evidence/maef-task-query-0.3.28/PROGRESS-RECOVER-AE1C8DD.json",
+            "docs/development/evidence/maef-task-query-0.3.28/REAL-WORKSPACE-AE1C8DD.json"
+          ],
+          "matched_inputs": [],
+          "reason": "DECLARED_INPUTS_UNCHANGED",
+          "verification_inputs_state": "DECLARED"
+        },
+        "recovery": {
+          "stage": "VERIFYING",
+          "input_applicability": "CURRENT",
+          "required_tests": [
+            {
+              "test_id": "BUILD-AE1C8DD",
+              "status": "REQUIRED_CURRENT"
+            },
+            {
+              "test_id": "CHECK-AE1C8DD",
+              "status": "REQUIRED_CURRENT"
+            },
+            {
+              "test_id": "E2E-AE1C8DD",
+              "status": "REQUIRED_CURRENT"
+            },
+            {
+              "test_id": "REAL-WORKSPACE-AE1C8DD",
+              "status": "REQUIRED_CURRENT"
+            }
+          ],
+          "local_status": "LOCAL_EVIDENCE_CLEAR",
+          "blockers": [],
+          "authority_note": "Informational recovery assessment only; does not grant execution or acceptance authority."
+        },
+        "authority_note": "Read-only record projection; stage is declared project data, not authenticated authorization or formal acceptance."
+      }
+    ],
+    "missing_task_ids": [],
+    "pagination": {
+      "offset": 0,
+      "limit": 10,
+      "total": 1,
+      "returned": 1,
+      "next_offset": null
+    },
+    "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+  },
+  "stderr": ""
+}

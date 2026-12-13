@@ -1,0 +1,28 @@
+{
+  "archive_purpose": "byte-for-byte preservation baseline before MAEF 0.3.28 native verification-cycle recovery",
+  "source_main": "152fab67f74fb7ac42af8761f61f51cc6e5474a3",
+  "source_ledger_schema": 3,
+  "records": [
+    {
+      "test_id": "BUILD-V0-3",
+      "source_path": ".maef/progress/test-runs/BUILD-V0-3.json",
+      "archive_path": "BUILD-V0-3.json",
+      "size_bytes": 1748,
+      "sha256": "574323aa1beafd7105508007a028a26d4368d373a29070229da5971e067c708e"
+    },
+    {
+      "test_id": "CHECK-V0-3",
+      "source_path": ".maef/progress/test-runs/CHECK-V0-3.json",
+      "archive_path": "CHECK-V0-3.json",
+      "size_bytes": 1748,
+      "sha256": "5cce942eefc11c36798e64da42e873ff09bba9bf3d64e170e0ac85eb8a2f7783"
+    },
+    {
+      "test_id": "E2E-V0-3",
+      "source_path": ".maef/progress/test-runs/E2E-V0-3.json",
+      "archive_path": "E2E-V0-3.json",
+      "size_bytes": 1825,
+      "sha256": "2710fe07e50a074fe329f70898962ea119be0fd26db24405724a42a2b7baaf68"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "BUILD-V0-3",
+  "test": {
+    "task_ids": [
+      "TASK-PROJECT-TASK-VIEW"
+    ],
+    "commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/STATUS.md",
+      "sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+      "tasks": {
+        "TASK-PROJECT-TASK-VIEW": {
+          "verification_revision": 1,
+          "implementation_commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+          "verification_inputs_state": "NOT_DECLARED",
+          "verification_inputs": null,
+          "verification_inputs_sha256": "117679c64862e780c90c954320308ea5e88cdc974c175c47175e30df13ee29c2",
+          "verification_basis": {
+            "title": "Add independent project MAEF task workspace",
+            "change_ids": [
+              "CHG-TASK-VIEW"
+            ],
+            "dependencies": [],
+            "implementation_commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+            "verification_inputs_state": "NOT_DECLARED",
+            "verification_inputs": null
+          },
+          "verification_basis_sha256": "88e57af2823417bcc96645296e426424e77fd199b2dcca03d7c6c01959e22bbf",
+          "task_revision": {
+            "kind": "task",
+            "revision": 3,
+            "task_sha256": "206e45434f2c26ed3e4f6d1540b8819e1fcc88d87ca03d14e1935ce50587351e"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}

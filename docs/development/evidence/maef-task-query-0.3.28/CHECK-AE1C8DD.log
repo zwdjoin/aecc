@@ -1,0 +1,63 @@
+
+> aecc@0.1.0 check
+> npm test && npm run security:check
+
+
+> aecc@0.1.0 test
+> tsx --test server/*.test.ts server/maef/*.test.ts
+
+✔ registry persistence, validation, concurrent duplicate isolation (20.772768ms)
+✔ GitHub paginates, excludes PR issues, uses only GET and isolates repositories (20.131507ms)
+✔ GitHub distinguishes failures, retains cached data explicitly stale (1.127706ms)
+✔ GitHub classifies permission, invalid payload, network, pagination truncation (1.57248ms)
+✔ API isolates unknown ids and rejects cross origin config writes (50.854213ms)
+✔ body consumption timeout and first failed read never claims successful fetch (10.073736ms)
+✔ partial refresh preserves only failed resources and tracks source timestamps (1.007895ms)
+✔ fake authenticated reads redact exact token in successful payloads and never expose upstream failures (0.987284ms)
+✔ config edits cannot reuse or race old repository cache, and concurrent consumers cannot mutate each other (1.100486ms)
+✔ pagination request budget, bounded cache eviction and failure cooldown are explicit (2.004904ms)
+✔ API rejects DNS rebinding Host without Origin and accepts only explicitly configured external host (14.835642ms)
+✔ HTTP snapshots keep fake server credential out of responses for successful reads and permission errors (8.324688ms)
+✔ uses fixed argv and native read-only recover, preserving no-ledger and acceptance-unknown states (10.12271ms)
+✔ passes v1, v2 and v3 recovery payloads through without interpreting their state machines (2.74228ms)
+✔ preserves useful native diagnostic JSON on non-zero exit codes (1.415232ms)
+✔ separates CLI stderr errors, malformed JSON and exit-code mismatch (4.995901ms)
+✔ translates injected runner failures without losing project identity (4.17562ms)
+✔ isolates module lookup from consumer repositories and strips service environment (62.135552ms)
+✔ enforces real child-process timeout and stdout/stderr limits (297.92771ms)
+✔ rejects unconfigured, untrusted, out-of-root and symlink-escaped workspaces before invoking CLI (2.191336ms)
+✔ rejects unsupported version and mismatched repository identity (2.736041ms)
+✔ structured task query preserves current task fields, evidence and bounded pagination argv (1.881417ms)
+✔ valid task diagnostic JSON with nonzero exit remains diagnostic and retains tasks (1.238504ms)
+✔ task query distinguishes empty, no-ledger, invalid contract, unsupported schema and truncation status (4.541123ms)
+✔ task query rejects out-of-contract bounds without invoking CLI (1.214278ms)
+✔ task query reports missing CLI, unsupported versions, malformed JSON and runner limits (3.854994ms)
+✔ MAEF route uses only the registered project binding and confines it to allowed roots (74.301358ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1210.482772
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> aecc@0.1.0 security:check
+> node scripts/security-check.mjs
+
+PASS: generated credential absent from build logs/artifacts/tracked files/history; no recognized GitHub credential patterns in tracked files/history.
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

@@ -49,4 +49,23 @@ PR #1 核对结果：合并前 Head `f19b5b95e08ff2698ef819b843e8cf8144bd2aed`�
 
 真实读取 MAEF、IMU Analyzer、UIM 三个本地工作区的 MAEF v1 账本产生原生 `NEEDS_REVALIDATION` 诊断及非零退出，AECC 隔离副本无账本返回 `RECOVERY_INFO_ONLY`。这些结果被保留为诊断，不作为任务失败、完成或验收。四个工作区的正式验收均保持未知。自动化 fixture 验证 v1/v2/v3 形状透传；实际工作区只验证 v1/无账本。
 
-**仍未验证且不计入通过范围**：GitHub 私有仓库及真实 Token 认证；真实非空 GitHub 里程碑（本地 fixture 的非空功能验证不等于真实数据）；真实 MAEF v2/v3 工作区；多用户远程部署及其用户间权限隔离。MAEF Issue #112 的结构化只读任务详情契约未交付，真实任务标题/描述/依赖/需求关联/里程碑对象尚未接入。
+**仍未验证且不计入通过范围**：GitHub 私有仓库及真实 Token 认证；真实非空 GitHub 里程碑（本地 fixture 的非空功能验证不等于真实数据）；真实 MAEF v2/v3 工作区；多用户远程部署及其用户间权限隔离。AECC 已接入 MAEF 0.3.28 的 `progress tasks` 契约版本 1。实际 MAEF/IMU v1 与 AECC v3 工作区有真实任务记录；UIM 当前原生返回 EMPTY。MAEF/IMU/UIM 返回的验证问题按诊断保留；AECC v3 历史警告保留。0.3.28 投影不提供的描述/负责人/独立 requirement refs 保持缺失/未知，尚无权威研发里程碑对象。真实私有仓库、非空 GitHub milestone、Ubuntu 多用户部署和正式产品验收不属于验证范围。
+
+
+# V0.3 MAEF 完整任务查询交付记录（2026-12-13）
+
+## 实现与验证状态
+
+MAEF 0.3.28 `progress tasks` 只读契约接入 AECC 独立任务视图；恢复面板仍单独使用 `progress recover`。实现支持版本/账本兼容性检查、分页、原生 task ID 查询、证据与输出限制、结构化诊断和原生非零退出语义，并保留缺失字段的未知状态。真实里程碑对象在契约中缺失，未构造。GitHub Issues 与 MAEF 任务继续独立展示。
+
+在实现提交 `ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179` 上，`npm run check` 27 项通过、生产构建成功、Playwright 14 项通过。MAEF、IMU Analyzer、UIM、AECC 四个实际工作区分别返回 4、31、0、1 条任务；前三者的原生无效/历史问题以诊断显示，UIM 为空结果；AECC v3 任务标题、阶段、ID 查询及新证据展示均已验证。查询前后工作区内容摘要未变，真实浏览器 smoke 错误为 0。测试日志、原生输出、工作区快照和查询前后摘要见 `docs/development/evidence/maef-task-query-0.3.28/`。
+
+AECC 当前任务 `TASK-PROJECT-TASK-VIEW` 由 MAEF 0.3.28 原生安全接口更新至 revision 10，阶段仍为 `VERIFYING`，实现提交与五项必需测试证据均绑定 SHA `ae1c8dd`。三条旧记录 `BUILD-V0-3`、`CHECK-V0-3`、`E2E-V0-3` 原始文件逐字节保留，原摘要和提交引用未改写；保留证明及 SHA-256 见 `OLD-TEST-RECORD-PRESERVATION.json` 与 `maef-v3-pre-cycle-20261213/`。
+
+最新原生结果：`progress check` 为 `VALID_WITH_HISTORICAL_WARNINGS`，3 条历史警告仍存在；`progress recover --summary` 为 `NEEDS_REVALIDATION`；`progress tasks --task-id TASK-PROJECT-TASK-VIEW` 返回完整当前任务及五项当前必需测试。该状态不等同正式验收，原生正式验收语义保持未评估。MAEF/IMU/UIM 账本未被 AECC 查询改动；AECC 自身账本仅通过授权的 MAEF 原生 `task-record`/`test-record` 写入。
+
+PR #8 当前实现 Head `ae1c8dd` 的两个 CI `verify` 检查成功。独立评审、最终提交门禁及合并后主线验证尚未完成；本报告只记录实现及验证事实，不构成正式产品验收。
+
+## 未验证及边界
+
+真实私有仓库/凭据、真实非空 GitHub 里程碑、真实 Ubuntu/systemd 生命周期、公网访问、多用户生产部署和正式产品验收均未验证。Fixture 测试只验证模拟数据行为，不能替代真实数据或正式验收。

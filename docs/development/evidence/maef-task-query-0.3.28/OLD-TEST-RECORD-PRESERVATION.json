@@ -1,0 +1,20 @@
+{
+  "records": [
+    {
+      "test_id": "BUILD-V0-3",
+      "sha256": "574323aa1beafd7105508007a028a26d4368d373a29070229da5971e067c708e",
+      "unchanged": true
+    },
+    {
+      "test_id": "CHECK-V0-3",
+      "sha256": "5cce942eefc11c36798e64da42e873ff09bba9bf3d64e170e0ac85eb8a2f7783",
+      "unchanged": true
+    },
+    {
+      "test_id": "E2E-V0-3",
+      "sha256": "2710fe07e50a074fe329f70898962ea119be0fd26db24405724a42a2b7baaf68",
+      "unchanged": true
+    }
+  ],
+  "all_identical": true
+}
