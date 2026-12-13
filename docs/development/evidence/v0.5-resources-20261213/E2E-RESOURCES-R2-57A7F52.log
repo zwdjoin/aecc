@@ -1,0 +1,41 @@
+
+> aecc@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node:70467) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:70489) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 18 tests using 5 workers
+
+(node:70494) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:70491) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:70495) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:70492) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:70493) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   3 tests/isolation.spec.ts:46:1 › filters, board, empty state and milestone filtering (851ms)
+  ✓   1 tests/isolation.spec.ts:63:1 › milestone, PR and CI resources display actual fixture states and source links (875ms)
+  ✓   5 tests/isolation.spec.ts:82:1 › repository edit accepts new identity and clears old data, details and filters (1.1s)
+  ✓   6 tests/isolation.spec.ts:105:1 › mismatched snapshot identity is rejected rather than displayed (276ms)
+  ✓   7 tests/isolation.spec.ts:111:1 › MAEF recovery panel preserves native task evidence, staleness and unknown acceptance per project (411ms)
+  ✓   2 tests/isolation.spec.ts:12:1 › four independent project routes isolate delayed responses, filters and details (1.5s)
+  ✓   4 tests/isolation.spec.ts:37:1 › failed project data is unknown in overview and excluded from known counts (1.5s)
+  ✓   9 tests/isolation.spec.ts:136:1 › MAEF task workspace uses structured task records, preserves diagnostics and keeps task recovery separate (590ms)
+  ✓  10 tests/isolation.spec.ts:162:1 › MAEF task view paginates and performs native exact task ID lookup (523ms)
+  ✓  13 tests/isolation.spec.ts:219:1 › empty and unavailable structured task queries preserve native status and diagnostics (387ms)
+  ✓  14 tests/isolation.spec.ts:226:1 › global MAEF overview aggregates only native task summaries and preserves unknown projects (292ms)
+  ✓  11 tests/isolation.spec.ts:170:1 › editing repository clears MAEF selection, query, badge cache and GitHub errors (787ms)
+  ✓  17 tests/isolation.spec.ts:270:1 › CLI resource snapshots are visibly distinct from native App Server state and show actual components (238ms)
+  ✓  16 tests/isolation.spec.ts:260:1 › simulated Codex events preserve active, interrupted, unknown tokens and stale connection labels (440ms)
+  ✓  15 tests/isolation.spec.ts:250:1 › Agent registry links projects and MAEF tasks explicitly while showing live telemetry unavailable (490ms)
+  ✓   8 tests/isolation.spec.ts:125:1 › repository edits invalidate old asynchronous MAEF recovery responses (1.9s)
+  ✓  18 tests/isolation.spec.ts:275:1 › resource center isolates global and project views, renders native fields and filters history (511ms)
+  ✓  12 tests/isolation.spec.ts:211:1 › MAEF task query loading and data stay isolated while switching projects (1.8s)
+
+  18 passed (4.7s)

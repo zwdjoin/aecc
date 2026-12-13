@@ -57,3 +57,11 @@ CLI 原生 thread.started、turn.started、turn.completed/failed 独立展示；
 用量按 Session 累计快照存储和覆盖，键为 `(source, sessionId)`；项目/MAEF 关联仅引用，不复制用量。0.166.0 源码 `usage_from_last_total()` 从 ThreadTokenUsage.total 取 input/cached/cache_write/output/reasoning；所以 turn.completed 的 usage 不当作增量重复相加。新建一次调用的样本与该 Session 累计量一致，resume、多轮和跨来源差额尚未验证。缓存读取是输入维度的子项，推理输出是输出子项，不另加到总量；总量明确标为输入+输出的算术合计。缺失字段为 null；CLI 缺通知时可能输出默认全零，整体全零保守视为未知。
 
 第一份真实样本见 `docs/development/evidence/codex-cli-resources-20261213/real-usage.json`。当前只显示所提供字段和口径，不推算费用，不将订阅配额当余额、API Token 或费用。无新增数据库、分布式消息组件或独立 Agent Bridge。CLI JSON 不提供 provider model ID，显示未知；手工模型配置继续独立。可持续研发来源的推荐路径是用户自己在指定目录执行官方 CLI 并管道采集，取得 Session ID 后显式登记授权；既有 Desktop 私人会话需用户给出准确 Session ID，并对其实际 daemon 版本单独验证。
+
+## V0.5 资源中心实施基线（2026-12-13）
+
+用户本轮授权 CHG-MODEL-RESOURCE-CENTER / TASK-MODEL-RESOURCE-CENTER：复用注册、Session 身份及 CLI 采集器，交付全局/项目资源视图、Session/Agent 详情、原生组件与已知汇总、筛选和持久历史。当前采用单进程本地原子 JSON（资源历史独立于 MAEF），不引入 SQLite、消息系统或计费引擎。
+
+身份键为 Codex Session；计数来源固定，跨来源不叠加。模拟与真实计数周期隔离；累计快照覆盖，不求刷新次数之和。乱序、冲突、计数回退均保存处理决策，回退后冻结已知量并提示不完整。首次归属冻结避免重新关联篡改过去统计，多项目歧义不重复分摊。用量证据与最新采集心跳分别保存，防止把新时间或模拟来源拼到旧真实用量上。
+
+验收建议：在可信本机、CLI 0.166.0、安全元数据文件、单进程服务范围内检查两个真实 Session 的身份、项目/MAEF 归属、原生组件、总量及重启恢复；再查重复/乱序/回退/缺失/跨来源/模拟隔离与筛选提示。测试通过和主线集成不代替用户正式验收。模型 ID、成本、额度、CPU/真实推理时间仍未知；Token 资源消耗不代表研发质量。V0.4 其余版本、Desktop 私人会话、云端、跨设备和 Ubuntu 长期部署仍为独立未验证事项。

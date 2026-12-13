@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "E2E-RESOURCES-A104A7A",
+  "test": {
+    "task_ids": [
+      "TASK-MODEL-RESOURCE-CENTER"
+    ],
+    "commit": "a104a7af490082eb9334e9e5845047ef0051ac63",
+    "command": [
+      "npm",
+      "run",
+      "test:e2e"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/v0.5-resources-20261213/E2E-RESOURCES-A104A7A.log",
+      "sha256": "dfd769a016f4b5a2d3241c75eeb7ec7bd321e51181a8417f392c327416bb424e"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "a104a7af490082eb9334e9e5845047ef0051ac63",
+      "tasks": {
+        "TASK-MODEL-RESOURCE-CENTER": {
+          "verification_revision": 3,
+          "implementation_commit": "a104a7af490082eb9334e9e5845047ef0051ac63",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "server/**",
+            "src/**",
+            "tests/**",
+            "scripts/**",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "docs/development/evidence/v0.5-resources-20261213/session-a.json",
+            "docs/development/evidence/v0.5-resources-20261213/session-b.json"
+          ],
+          "verification_inputs_sha256": "33ccf05c802839f8d70f3b3147340037a70f2331aec6b297c0436b56a93e16cf",
+          "verification_basis": {
+            "title": "Build persistent model and resource center with two real development sessions",
+            "change_ids": [
+              "CHG-MODEL-RESOURCE-CENTER"
+            ],
+            "dependencies": [],
+            "implementation_commit": "a104a7af490082eb9334e9e5845047ef0051ac63",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "server/**",
+              "src/**",
+              "tests/**",
+              "scripts/**",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "docs/development/evidence/v0.5-resources-20261213/session-a.json",
+              "docs/development/evidence/v0.5-resources-20261213/session-b.json"
+            ]
+          },
+          "verification_basis_sha256": "272aeeec9a81363df167ff9afcf707bdf410668a42686beb913d934a437b568e",
+          "task_revision": {
+            "kind": "task",
+            "revision": 5,
+            "task_sha256": "30a9926e0ce1456ee48158318b50b52a0a0c6b96a5ea52ef9a963d53bc4a591d"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}

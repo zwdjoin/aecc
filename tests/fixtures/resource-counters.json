@@ -1,0 +1,31 @@
+[
+  {
+    "name": "cumulative_session_deduplication",
+    "inputs": [
+      {"inputTokens": 10, "outputTokens": 3, "observedAt": "2026-01-01T00:00:00Z"},
+      {"inputTokens": 18, "outputTokens": 7, "observedAt": "2026-01-01T00:01:00Z"},
+      {"inputTokens": 18, "outputTokens": 7, "observedAt": "2026-01-01T00:02:00Z"}
+    ],
+    "expectedInputTokens": 18,
+    "expectedOutputTokens": 7
+  },
+  {
+    "name": "out_of_order_input",
+    "inputs": [
+      {"inputTokens": 20, "outputTokens": 6, "observedAt": "2026-01-01T00:01:00Z"},
+      {"inputTokens": 25, "outputTokens": 8, "observedAt": "2026-01-01T00:00:00Z"}
+    ],
+    "expectedInputTokens": 20,
+    "expectedOutputTokens": 6
+  },
+  {
+    "name": "counter_reset_freezes_session",
+    "inputs": [
+      {"inputTokens": 30, "outputTokens": 9, "observedAt": "2026-01-01T00:00:00Z"},
+      {"inputTokens": 29, "outputTokens": 12, "observedAt": "2026-01-01T00:01:00Z"},
+      {"inputTokens": 40, "outputTokens": 15, "observedAt": "2026-01-01T00:02:00Z"}
+    ],
+    "expectedInputTokens": 30,
+    "expectedOutputTokens": 9
+  }
+]

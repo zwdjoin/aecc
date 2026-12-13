@@ -139,3 +139,21 @@ MAEF 最新 main 5d1192f / 0.3.25 已实际核对。V0.2-MAEF-ADAPTER.md 记录�
 MAEF 原生更新已落地：仅 TASK-AGENT-RUN-MONITORING revision 8（IN_PROGRESS）绑定实现 `891afb05bd7716b371f0e27bc5417f885f9bc46e`，追加 CHECK-CLI-891AFB0 与 E2E-CLI-891AFB0；recover 对两项均返回 REQUIRED_CURRENT，任务 LOCAL_EVIDENCE_CLEAR。全项目 recover 仍 NEEDS_REVALIDATION，涉及旧 V0.3 记录及历史证据，未伪造为全项目恢复通过。V0.3 任务文件和历史测试原文未改写，云端 DONE 尚未同步核对。
 
 当前功能 PR #11 已建立；V0.4 通过原生 task-record 追加该 PR 关联至 revision 9，原 PR #9 关联保留。代码实现仍为 891afb0，证据输入基准与测试适用性未变。集成/CI 实时状态以 PR #11 为准，不预填合并结论。
+
+## 当前恢复入口：V0.5 模型与资源中心（2026-12-13）
+
+用户完整授权为本轮“AECC V0.5 模型与资源管理中心研发”，基线 `4204b305e9ed156967a4fc466cd541d936915cd4` / main CI `49090437621`。使用 MAEF 0.3.28 原生 project-record 追加 CHG-MODEL-RESOURCE-CENTER（project revision 4），原生 task-record 新建 TASK-MODEL-RESOURCE-CENTER。V0.3 和 V0.4 任务原文及全部历史测试保留；不可读云端现场仍未覆盖。
+
+已实现全局 `/resources` 与项目“资源统计”、Session/Agent 详情、六个用量组件及已知合计、来源/接口版本/时间/口径、筛选和独立持久历史。后台仅采集明确注册+白名单 Codex Session。资源历史使用 AECC_DATA_DIR/resources.json，累计量去重、独立最新观测、乱序/回退/冲突/重关联诊断、模拟隔离、冻结历史归属。达到容量上限保留旧历史可读，不自动丢弃记录。首次默认误将重复测试中“移除共享 Agent”当普通刷新导致历史数断言失败，已修正夹具使重复读取使用同样关联集合；真实关联变化仍保留诊断。
+
+独立审查修复：新鲜度/终态被去重吞掉、accepted 用量与其他观测来源混合、模拟回退影响真实计数、写出超过读上限的文件、其他平台同 Session 遮蔽 Codex、采集失败导致历史接口不可读。分别补存储和 HTTP 回归。真实/模拟诊断也按来源隔离。
+
+两个新真实 CLI Session 用于 AECC 工程任务，分别产出 counter/reset 测试向量和 coverage 测试向量（已核对并用于自动化测试），没有重复无意义模型问答。仅使用既有 Mac 系统代理和官方登录，未购额度或配置 API Key；采集器未保存 prompt、回复、raw JSONL、认证或 stderr。真实安全快照在 evidence/v0.5-resources-20261213/session-a.json、session-b.json。两者均 turn.completed；输入 153661、输出 978、缓存读取 111872、缓存写入 0、推理输出 0，输入+输出算术合计 154639。模型 ID、原生时间、费用/额度保持未知；本地观测耗时与 CPU/推理时间严格区分。
+
+真实 smoke 已通过全局/项目页面、详情、两个独立 Session 与 Agent/MAEF 归属、重复读取合计不变、移除采集源后的应用重启恢复、其他项目隔离；保存历史数 2。模型未再次调用。当前 53 项服务端测试、18 项浏览器测试、构建、安全扫描通过，后续精确实现 SHA、原生测试记录和 CI 以本功能 PR 及追加记录为准。V0.5 交付后建议限定范围验收，不宣称完整资源覆盖、成本核算、所有事件历史或多进程写入支持。V0.4 继续 IN_PROGRESS，剩余接入事项不阻塞本批。
+
+V0.5 精确实现提交 `57a7f5272cce2a36cc87ad7f1554d30780bb26b3`；MAEF 原生 task-record 更新至 revision 3 / VERIFYING（待验收），三条 CHECK/E2E/REAL-RESOURCES-57A7F52 为 REQUIRED_CURRENT，LOCAL_EVIDENCE_CLEAR。全项目仍 NEEDS_REVALIDATION，不以新任务证据覆盖其他任务。独立复评针对该实现无集成阻断，资源/HTTP 专项 9 项独立测试通过。原生记录与测试日志随同一功能 PR 保存，CI/合并事实以 PR 实时状态为准。
+
+补录核对将 session-a/b 两份真实样本显式加入 verification_inputs，并关联实际 PR #12，任务 revision 4。旧 PASS 记录保留，按新基准重跑。REAL-RESOURCES-R2-57A7F52 在项目页面导航超时，已原生登记 FAIL，未覆盖为成功。后续定位发现验证静态副本置于 .data 点目录导致 SPA sendFile 返回500；改用独立非点临时目录固定静态构建，并在验证结束清理。资源页也不再触发无关 GitHub/MAEF 查询。修复后两个真实历史 Session 的全局/项目页面、去重及无来源重启均已重新通过，未重跑模型；下一组精确实现证据替代旧要求，历史失败继续保留。
+
+最终修复实现 a104a7af490082eb9334e9e5845047ef0051ac63，三条 CHECK/E2E/REAL-RESOURCES-A104A7A 新记录已原生登记，任务 revision 6 / VERIFYING。补齐两份样本输入和 PR #12 关联后，最终53项服务端、18项浏览器及真实历史页面复验通过；R2 FAIL 保留为历史，不冒充原尝试成功。最新独立复评无代码阻断，9项专项独立通过。仅本机预览3015使用本轮已保存历史，未接入其他会话。CI/集成状态从 PR #12 查询，不另建状态PR。

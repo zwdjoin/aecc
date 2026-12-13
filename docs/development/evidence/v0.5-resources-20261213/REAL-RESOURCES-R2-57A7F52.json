@@ -1,0 +1,8 @@
+{
+  "result": "FAIL",
+  "stage": "project_page_navigation",
+  "diagnostic": "resource tab not available within 30000ms",
+  "exitCode": 1,
+  "sourceCommit": "57a7f5272cce2a36cc87ad7f1554d30780bb26b3",
+  "modelReexecuted": false
+}

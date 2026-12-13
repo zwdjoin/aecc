@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MODEL-RESOURCE-CENTER",
+  "revision": 6,
+  "task": {
+    "title": "Build persistent model and resource center with two real development sessions",
+    "change_ids": [
+      "CHG-MODEL-RESOURCE-CENTER"
+    ],
+    "dependencies": [],
+    "allowed_paths": [
+      "server/**",
+      "src/**",
+      "tests/**",
+      "scripts/**",
+      "docs/**",
+      "README.md"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-v05-resources-20261213",
+    "stage": "VERIFYING",
+    "required_tests": [
+      "CHECK-RESOURCES-A104A7A",
+      "E2E-RESOURCES-A104A7A",
+      "REAL-RESOURCES-A104A7A"
+    ],
+    "verification_inputs": [
+      "server/**",
+      "src/**",
+      "tests/**",
+      "scripts/**",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json",
+      "docs/development/evidence/v0.5-resources-20261213/session-a.json",
+      "docs/development/evidence/v0.5-resources-20261213/session-b.json"
+    ],
+    "implementation_commit": "a104a7af490082eb9334e9e5845047ef0051ac63",
+    "verification_revision": 3,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 12,
+        "base_branch": "main"
+      }
+    ]
+  }
+}
