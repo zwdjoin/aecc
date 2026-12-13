@@ -1,0 +1,205 @@
+{
+  "maef_source_commit": "993d2adfc8bbc650abe25eb4f0358242bd8ffc6c",
+  "maef_version": "0.3.28",
+  "query_schema_version": 1,
+  "cli": [
+    {
+      "project": "MAEF",
+      "root": "/workspace/work/maef",
+      "exit_code": 1,
+      "status": "OK_WITH_VALIDATION_ISSUES",
+      "query_schema_version": 1,
+      "ledger_schema_version": 1,
+      "ledger_revision": 11,
+      "tasks_count": 4,
+      "tasks": [
+        {
+          "task_id": "TASK-CONSUMER-COMPAT-READONLY",
+          "title": "对消费项目现有协作规则作只读兼容核对",
+          "stage": "DONE",
+          "dependencies": [
+            {
+              "task_id": "TASK-MAEF-PHASE1",
+              "state": "PRESENT",
+              "stage": "DONE"
+            }
+          ],
+          "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA",
+          "required_test_ids": [
+            "TEST-CONSUMER-COMPAT-FINAL"
+          ],
+          "evidence_truncated": 0
+        },
+        {
+          "task_id": "TASK-MAEF-PHASE1",
+          "title": "完善MAEF项目接入、任务推进和跨会话恢复规则",
+          "stage": "DONE",
+          "dependencies": [],
+          "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA",
+          "required_test_ids": [
+            "TEST-MAEF-PHASE1-FINAL"
+          ],
+          "evidence_truncated": 0
+        },
+        {
+          "task_id": "TASK-PROGRESS-001",
+          "title": "实现并独立验证轻量进度账本及Skill约定",
+          "stage": "DONE",
+          "dependencies": [],
+          "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA",
+          "required_test_ids": [
+            "TEST-PROGRESS-6CB",
+            "TEST-MAINTAINED-6CB"
+          ],
+          "evidence_truncated": 0
+        }
+      ],
+      "ledger_validation": "INVALID",
+      "historical_warnings": 3,
+      "diagnostics": [],
+      "before_sha256": "1d166b83d974a37297fac3b049f47b14bde8e9d96ae5cee6787fb065b8eb7824",
+      "after_sha256": "1d166b83d974a37297fac3b049f47b14bde8e9d96ae5cee6787fb065b8eb7824",
+      "read_only_unchanged": true
+    },
+    {
+      "project": "IMU Analyzer",
+      "root": "/workspace/work/imu-analyzer",
+      "exit_code": 1,
+      "status": "OK_WITH_VALIDATION_ISSUES",
+      "query_schema_version": 1,
+      "ledger_schema_version": 1,
+      "ledger_revision": 93,
+      "tasks_count": 31,
+      "tasks": [
+        {
+          "task_id": "M1-GUI-FILE-FLOW",
+          "title": "GUI 文件打开、保存与元数据往返集成验证",
+          "stage": "DONE",
+          "dependencies": [],
+          "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA",
+          "required_test_ids": [
+            "TEST-M1-GUI-FLOW-FULL-070",
+            "TEST-M1-GUI-FLOW-RUFF-070",
+            "TEST-M1-GUI-FLOW-CI-070"
+          ],
+          "evidence_truncated": 0
+        },
+        {
+          "task_id": "M1-GUI-SELECTION-BOUNDS",
+          "title": "传感器切换时同步 GUI 选择区边界",
+          "stage": "DONE",
+          "dependencies": [],
+          "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA",
+          "required_test_ids": [
+            "TEST-M1-GUI-BOUNDS-FA7"
+          ],
+          "evidence_truncated": 0
+        },
+        {
+          "task_id": "M1-PERFORMANCE-BASELINE",
+          "title": "测量长记录性能与资源基线",
+          "stage": "DONE",
+          "dependencies": [],
+          "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA",
+          "required_test_ids": [
+            "TEST-M1-PERF-CLEANPATH-AD67",
+            "TEST-M1-PERF-RUFF-AD67"
+          ],
+          "evidence_truncated": 0
+        }
+      ],
+      "ledger_validation": "INVALID",
+      "historical_warnings": 98,
+      "diagnostics": [],
+      "before_sha256": "12cf19abd2a168713c1a367b05a486b1393bc1a0745adce7749783673d718013",
+      "after_sha256": "12cf19abd2a168713c1a367b05a486b1393bc1a0745adce7749783673d718013",
+      "read_only_unchanged": true
+    },
+    {
+      "project": "UIM",
+      "root": "/workspace/work/uim",
+      "exit_code": 1,
+      "status": "EMPTY",
+      "query_schema_version": 1,
+      "ledger_schema_version": 1,
+      "ledger_revision": 6,
+      "tasks_count": 0,
+      "tasks": [],
+      "ledger_validation": "INVALID",
+      "historical_warnings": 0,
+      "diagnostics": [],
+      "before_sha256": "6d068675b26efdd4580b34232a2d1db8a72ba3380e020c1af23add34948da186",
+      "after_sha256": "6d068675b26efdd4580b34232a2d1db8a72ba3380e020c1af23add34948da186",
+      "read_only_unchanged": true
+    },
+    {
+      "project": "AECC",
+      "root": "/workspace/aecc",
+      "exit_code": 0,
+      "status": "OK",
+      "query_schema_version": 1,
+      "ledger_schema_version": 3,
+      "ledger_revision": 2,
+      "tasks_count": 1,
+      "tasks": [
+        {
+          "task_id": "TASK-PROJECT-TASK-VIEW",
+          "title": "Add independent project MAEF task workspace",
+          "stage": "VERIFYING",
+          "dependencies": [],
+          "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA",
+          "required_test_ids": [],
+          "evidence_truncated": 0
+        }
+      ],
+      "ledger_validation": "VALID_WITH_HISTORICAL_WARNINGS",
+      "historical_warnings": 3,
+      "diagnostics": [],
+      "before_sha256": "d12c1a3ab09b9ae584e682c8a15b67fe67117f480efc283e3d53077993cfc318",
+      "after_sha256": "d12c1a3ab09b9ae584e682c8a15b67fe67117f480efc283e3d53077993cfc318",
+      "read_only_unchanged": true
+    }
+  ],
+  "browser_smoke": {
+    "base_url": "http://127.0.0.1:3213",
+    "host": "loopback",
+    "github_snapshot_requests": "intercepted by fixture to avoid external API calls",
+    "maef_recovery_and_tasks": "real MAEF CLI and real workspace bindings",
+    "page_errors": [],
+    "projects": [
+      {
+        "project": "MAEF",
+        "task_count_first_page": 4,
+        "adapter_status": "diagnostic",
+        "native_status": "OK_WITH_VALIDATION_ISSUES",
+        "details_opened": true,
+        "historical_warnings_displayed": true
+      },
+      {
+        "project": "IMU Analyzer",
+        "task_count_first_page": 31,
+        "adapter_status": "diagnostic",
+        "native_status": "OK_WITH_VALIDATION_ISSUES",
+        "details_opened": true,
+        "historical_warnings_displayed": true
+      },
+      {
+        "project": "UIM",
+        "task_count_first_page": 0,
+        "adapter_status": "diagnostic",
+        "native_status": "EMPTY",
+        "empty_state_displayed": true
+      },
+      {
+        "project": "AECC",
+        "task_count_first_page": 1,
+        "adapter_status": "available",
+        "native_status": "OK",
+        "details_opened": true,
+        "exact_id_lookup": "TASK-PROJECT-TASK-VIEW",
+        "historical_warnings_displayed": true
+      }
+    ]
+  },
+  "scope": "real local workspace read-only smoke; not formal product acceptance"
+}

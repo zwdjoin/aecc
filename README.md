@@ -68,12 +68,12 @@ TLS 终止代理如需保留浏览器的 `https` Origin，可用 `AECC_ALLOWED_O
 
 通过服务端 `AECC_MAEF_BIN` 指定可信、固定版本的 MAEF CLI 绝对路径；`AECC_WORKSPACE_ROOTS` 配置允许的本地项目根目录（逗号分隔）。每个 AECC 项目的绑定写在 `.data/workspaces.json`，格式为 `{ "maef": { "repository": "zwdjoin/maef", "root": "/trusted/projects/maef" } }`。仓库身份必须与 AECC 当前项目配置匹配；仓库配置变更后旧绑定会被拒绝，需由管理员重新绑定。绑定文件由管理员在可信机器配置，不通过浏览器提交任意路径。面板只运行 `maef --version` 与固定参数 `maef progress recover --project ROOT --summary`，子进程从 CLI 所在可信目录运行并使用最小环境变量，不继承 GitHub 凭据或模块注入设置；不启用远程查询或任何写入命令。没有 MAEF 安装、允许根或匹配的项目绑定时明确显示未配置或身份不匹配。
 
-MAEF 输出按纯文本/原始只读数据展示。缺账本、原生诊断退出、异常 JSON、超时及输出过限分别显示。`ready_to_resume`、授权引用和正式验收仅展示原生信息，不触发操作或推断授权。MAEF 0.3.25 不提供 progress 账本中的任务标题/描述，因此面板展示任务 ID 与原生阶段并显示接口限制。配置 MAEF 前端无需安装 Python 包；CLI 由管理员在受控系统环境预先安装。
+MAEF 恢复面板固定调用 `maef progress recover --project ROOT --summary`；任务页独立调用 `maef progress tasks --project ROOT --format json`，携带有界的 `--limit`、`--offset`、`--evidence-limit`、`--max-bytes` 参数，可选精确 `--task-id`。适配器当前只接受已核实的 MAEF 0.3.28 和查询契约 1，校验工作目录绑定及可选原生仓库身份，采用固定 CLI 路径、无 shell、最小子进程环境、20 秒超时和 4 MiB 输出上限。MAEF 有效的诊断 JSON 即使退出码非零也会保留并展示，不当作空任务；分页、历史证据警告、字段缺失状态、证据截断及异常状态均显示。标题搜索作用于当前返回页；任务 ID 支持调用 MAEF 原生 `--task-id` 精确查找，列表可前后翻页。AECC 不读取 MAEF 原始账本、不写入消费项目账本；用户授权下 AECC 自身账本另按 MAEF 原生 task-record/test-record 流程维护。正式验收状态仍不得由任务阶段、测试、PR 或 CI 推断。安装 MAEF 前端无需安装 Python 包；CLI 由管理员在受控系统环境预先安装。
 
 
 ### 升级与运行维护
 
-从 Git 工作树升级时，先备份 `.data/`（项目配置、工作区绑定及运行数据）和本地秘密配置，再获取目标提交，执行 `npm ci && npm run build`，最后重启同一 `npm start` 进程。MAEF CLI 版本按验证记录固定；更新 MAEF 前先在隔离工作区验证 `--version` 与只读恢复输出。AECC 当前无数据库迁移；仍需保留 `.data/` 备份以恢复项目注册和绑定。升级失败可回退到上一个应用提交并恢复对应 Node 依赖与配置备份。不要把 `.data/`、Token 或绑定文件提交。
+从 Git 工作树升级时，先备份 `.data/`（项目配置、工作区绑定及运行数据）和本地秘密配置，再获取目标提交，执行 `npm ci && npm run build`，最后重启同一 `npm start` 进程。MAEF CLI 版本固定为经核实的 0.3.28；更新 MAEF 前先在隔离工作区验证 `--version`、只读恢复与任务查询输出。AECC 当前无数据库迁移；仍需保留 `.data/` 备份以恢复项目注册和绑定。升级失败可回退到上一个应用提交并恢复对应 Node 依赖与配置备份。不要把 `.data/`、Token 或绑定文件提交。
 
 ### Ubuntu 长期运行方案（未部署）
 

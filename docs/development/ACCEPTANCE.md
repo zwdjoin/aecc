@@ -49,4 +49,19 @@ PR #1 核对结果：合并前 Head `f19b5b95e08ff2698ef819b843e8cf8144bd2aed`�
 
 真实读取 MAEF、IMU Analyzer、UIM 三个本地工作区的 MAEF v1 账本产生原生 `NEEDS_REVALIDATION` 诊断及非零退出，AECC 隔离副本无账本返回 `RECOVERY_INFO_ONLY`。这些结果被保留为诊断，不作为任务失败、完成或验收。四个工作区的正式验收均保持未知。自动化 fixture 验证 v1/v2/v3 形状透传；实际工作区只验证 v1/无账本。
 
-**仍未验证且不计入通过范围**：GitHub 私有仓库及真实 Token 认证；真实非空 GitHub 里程碑（本地 fixture 的非空功能验证不等于真实数据）；真实 MAEF v2/v3 工作区；多用户远程部署及其用户间权限隔离。MAEF Issue #112 的结构化只读任务详情契约未交付，真实任务标题/描述/依赖/需求关联/里程碑对象尚未接入。
+**仍未验证且不计入通过范围**：GitHub 私有仓库及真实 Token 认证；真实非空 GitHub 里程碑（本地 fixture 的非空功能验证不等于真实数据）；真实 MAEF v2/v3 工作区；多用户远程部署及其用户间权限隔离。AECC 已接入 MAEF 0.3.28 的 `progress tasks` 契约版本 1。实际 MAEF/IMU v1 与 AECC v3 工作区有真实任务记录；UIM 当前原生返回 EMPTY。MAEF/IMU/UIM 返回的验证问题按诊断保留；AECC v3 历史警告保留。0.3.28 投影不提供的描述/负责人/独立 requirement refs 保持缺失/未知，尚无权威研发里程碑对象。真实私有仓库、非空 GitHub milestone、Ubuntu 多用户部署和正式产品验收不属于验证范围。
+
+
+# V0.3 MAEF 完整任务查询交付记录（2026-12-13）
+
+## 实现与验证状态
+
+V0.3 任务查询新增独立后端路由与 MAEF 0.3.28 只读适配器；任务工作区使用 `progress tasks`，恢复视图继续使用 `progress recover --summary`。查询契约版本固定校验为 1；支持有界分页、证据上限、字节预算、未知字段原样呈现、原生历史证据警告及非零退出时有效 JSON 保留。项目身份只取注册项目和服务端绑定，不接受浏览器传入的任意工作目录；CLI 路径固定、无 shell、最小环境、超时与输出限制沿用既有安全边界。GitHub Issues 与 MAEF 任务仍分离，标题/ID 搜索按当前页执行；未提供的负责人/需求关联等字段显示未知，不构造 MAEF 里程碑。
+
+适配器/路由/安全测试、`npm run check` 通过（27 项），生产构建成功；Playwright 回归通过（14 项），覆盖项目隔离、筛选、任务详情、分页、原生 task ID 精确查询、诊断与异常状态。真实 MAEF、IMU Analyzer、UIM、AECC 工作区由 0.3.28 CLI 和本地运行应用读取/显示；四个 `.maef` 目录查询前后摘要一致。真实浏览器 smoke 页面脚本错误为 0。Fixture UI 测试证明分页和切换模拟行为，真实本地工作区烟测另行证明真实任务查询/展示，两者不代替 PR CI 或正式验收。PR 独立评审、CI、合并后 main CI 与最终 MAEF required_tests 关联仍待完成。
+
+AECC 的历史 BUILD-V0-3、CHECK-V0-3、E2E-V0-3 原始内容 SHA-256 已归档于 `docs/development/evidence/maef-v3-pre-cycle-20261213/`。MAEF 原生安全恢复已将当前任务实现 SHA/验证输入更新、暂时清空必需测试引用；这是中间验证状态，尚不构成通过。正式验收状态保持原生记录语义，不能从测试/阶段/PR/CI 推断。
+
+## 未验证边界
+
+真实私有仓库及私有凭据、真实非空 GitHub 里程碑、多用户远程部署、Ubuntu/systemd 生命周期、公网访问以及正式产品验收不在本轮已验证范围。确切 PR Head、独立评审、CI、真实四工作区输出摘要和新 MAEF 测试记录将在通过门禁后随本报告补录。
