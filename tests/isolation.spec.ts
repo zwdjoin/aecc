@@ -226,3 +226,27 @@ test('empty MAEF task response shows zero while unavailable adapter remains diag
  await expect(page.getByText('固定 MAEF CLI 不可用')).toBeVisible();
  await expect(page.getByText(/任务数量未知/)).toBeVisible();
 });
+
+test('global MAEF overview aggregates only native task summaries and preserves unknown projects',async({page})=>{
+ const alpha={...recovery('alpha','fixture/alpha','NEEDS_REVALIDATION'),native:{status:'NEEDS_REVALIDATION',schema_version:3,revalidation_required:true,task_stages:{alphaDone:'DONE',alphaBlocked:'BLOCKED'},task_recovery:{alphaBlocked:{blockers:['native blocker']}}}};
+ const beta={...recovery('beta','fixture/beta','RECOVERY_INFO_ONLY'),native:{status:'RECOVERY_INFO_ONLY'}};
+ await page.route('**/api/projects/alpha/maef-recovery',route=>route.fulfill({json:alpha}));
+ await page.route('**/api/projects/beta/maef-recovery',route=>route.fulfill({json:beta}));
+ await page.goto('/');
+ await expect(page.getByRole('heading',{name:'MAEF 原生研发概览'})).toBeVisible();
+ await expect(page.locator('.maef-overview-card')).toHaveCount(4);
+ const metrics=page.locator('.maef-overview-metrics .metric');
+ await expect(metrics.nth(0).locator('strong')).toHaveText('6');
+ await expect(metrics.nth(0).locator('small')).toContainText('1 个工作区任务摘要未知');
+ await expect(metrics.nth(1).locator('strong')).toHaveText('1');
+ await expect(metrics.nth(1).locator('small')).toContainText('1 个工作区阻塞状态未知');
+ await expect(metrics.nth(2).locator('strong')).toHaveText('3');
+ await expect(metrics.nth(2).locator('small')).toContainText('1 个工作区重新验证状态未知');
+ const alphaCard=page.locator('.maef-overview-card').filter({hasText:'fixture/alpha'});
+ await expect(alphaCard).toContainText('alphaBlocked');
+ await expect(alphaCard).toContainText('native blocker');
+ const betaCard=page.locator('.maef-overview-card').filter({hasText:'fixture/beta'});
+ await expect(betaCard).toContainText('任务数未知');
+ await expect(betaCard).toContainText('需重新验证未知');
+ await expect(page.locator('.maef-overview')).toContainText('不代表正式验收');
+});

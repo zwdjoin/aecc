@@ -26,7 +26,7 @@ AECC 不绑定单一模型、Agent 框架或执行平台。长期支持人类开
 
 ## 当前状态
 
-V0.1 已通过限定验收并合入 main（PR #1，merge commit `9021e808163bddac54d97914420bae52f342f210`）。限定范围仅覆盖可信本地环境及公开 GitHub 仓库只读访问。私有仓库凭据读取、真实非空里程碑和多用户远程部署未验证，不计入通过范围。V0.2 MAEF 原生恢复面板已在 PR #2 合入（merge commit `f524212035ad25b8cc2fe65721ae82e5852bcd53`），在可信本地环境和 MAEF 0.3.25 已验证只读恢复能力范围内完成限定验收。私有仓库、真实非空里程碑、真实 MAEF v2/v3 工作区及多用户远程部署未验证。独立 MAEF 任务视图正开发中；标题/描述/依赖/需求关联等详情等待 Issue #112 的只读任务契约。实现与验证边界见 [验收报告](docs/development/ACCEPTANCE.md)、[恢复入口](docs/development/STATUS.md) 和 [V0.2 技术记录](docs/development/V0.2-MAEF-ADAPTER.md)。
+V0.1 已通过限定验收并合入 main（PR #1，merge commit `9021e808163bddac54d97914420bae52f342f210`）。限定范围仅覆盖可信本地环境及公开 GitHub 仓库只读访问。私有仓库凭据读取、真实非空里程碑和多用户远程部署未验证，不计入通过范围。V0.2 MAEF 原生恢复面板已在 PR #2 合入（merge commit `f524212035ad25b8cc2fe65721ae82e5852bcd53`），在可信本地环境和 MAEF 0.3.25 已验证只读恢复能力范围内完成限定验收。PR #4（merge commit `4f436c51473374e9f202f60e72a80d9424550724`）已合入独立 MAEF 原生任务列表、看板及详情视图；MAEF 任务标题、描述、依赖和需求关联仍等待 Issue #112 的结构化只读契约。当前 V0.3 正在完善跨项目 MAEF 原生任务总览。私有仓库、真实非空里程碑、真实 MAEF v2/v3 工作区及多用户远程部署未完成正式验证。实现边界见 [验收报告](docs/development/ACCEPTANCE.md)、[恢复入口](docs/development/STATUS.md) 和 [V0.2 技术记录](docs/development/V0.2-MAEF-ADAPTER.md)。
 
 ## 本地运行
 
