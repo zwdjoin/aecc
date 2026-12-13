@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "CHECK-DELEGATION-93D235E",
+  "test": {
+    "task_ids": [
+      "TASK-CONTROLLED-DELEGATION"
+    ],
+    "commit": "93d235e7c717673632d62fe865e4081182f488e8",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/v0.6-delegation-20261213/CHECK-93D235E.log",
+      "sha256": "647c494add6719592b54aaa7e71dbcfa72028828aa52671aace15be6126a03a7"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "93d235e7c717673632d62fe865e4081182f488e8",
+      "tasks": {
+        "TASK-CONTROLLED-DELEGATION": {
+          "verification_revision": 3,
+          "implementation_commit": "93d235e7c717673632d62fe865e4081182f488e8",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "server/**",
+            "src/**",
+            "tests/**",
+            "scripts/**",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "docs/development/evidence/v0.6-delegation-20261213/real-delegation.json"
+          ],
+          "verification_inputs_sha256": "f091d1b58219729cf65220cb05450b07f5294716705d794096bcd6e5816b3485",
+          "verification_basis": {
+            "title": "Implement local confirmed Codex delegation in isolated workspace",
+            "change_ids": [
+              "CHG-CONTROLLED-DELEGATION"
+            ],
+            "dependencies": [],
+            "implementation_commit": "93d235e7c717673632d62fe865e4081182f488e8",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "server/**",
+              "src/**",
+              "tests/**",
+              "scripts/**",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "docs/development/evidence/v0.6-delegation-20261213/real-delegation.json"
+            ]
+          },
+          "verification_basis_sha256": "9afdd4f4ef45f3506f02f31dcc18851646da5a5991c1c13ec49250a44ddca2f9",
+          "task_revision": {
+            "kind": "task",
+            "revision": 5,
+            "task_sha256": "d0ce24ec6cc9deb3dbb2d9ff89dd47e8e00b8fb8109b317451d5c86f1799f9d8"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}

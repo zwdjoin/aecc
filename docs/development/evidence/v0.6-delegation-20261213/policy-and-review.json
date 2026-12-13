@@ -1,0 +1,20 @@
+{
+  "implementationCommit": "93d235e7c717673632d62fe865e4081182f488e8",
+  "containment": true,
+  "modelExecutedForPolicyCheck": false,
+  "controls": [
+    "workspace read allowed",
+    "outside and symlink reads denied",
+    "workspace writes denied",
+    "local HTTP positive and negative network controls"
+  ],
+  "review": {
+    "independent": true,
+    "blockingFindings": 0,
+    "previousFinding": "reused fixture wrote README before identity check",
+    "resolution": "reuse verifies identity without workspace writes",
+    "wrongRepositoryRejected": true,
+    "sentinelUnchanged": true
+  },
+  "realModelRunCaveat": "Capability disabling flags were added after the sole authorized model run; latest policy verified without another model call."
+}

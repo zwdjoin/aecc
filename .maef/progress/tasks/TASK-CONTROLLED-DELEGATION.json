@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-CONTROLLED-DELEGATION",
-  "revision": 2,
+  "revision": 6,
   "task": {
     "title": "Implement local confirmed Codex delegation in isolated workspace",
     "change_ids": [
@@ -19,9 +19,13 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-v06-delegation-20261213",
-    "stage": "IN_PROGRESS",
-    "implementation_commit": null,
-    "required_tests": [],
+    "stage": "VERIFYING",
+    "implementation_commit": "93d235e7c717673632d62fe865e4081182f488e8",
+    "required_tests": [
+      "CHECK-DELEGATION-93D235E",
+      "E2E-DELEGATION-93D235E",
+      "REAL-AUDIT-DELEGATION-93D235E"
+    ],
     "verification_inputs": [
       "server/**",
       "src/**",
@@ -32,6 +36,13 @@
       "tsconfig.json",
       "docs/development/evidence/v0.6-delegation-20261213/real-delegation.json"
     ],
-    "verification_revision": 1
+    "verification_revision": 3,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 13,
+        "base_branch": "main"
+      }
+    ]
   }
 }

@@ -1,0 +1,84 @@
+
+> aecc@0.1.0 check
+> npm test && npm run security:check
+
+
+> aecc@0.1.0 test
+> tsx --test server/*.test.ts server/maef/*.test.ts
+
+✔ agent registry validates explicit project/task links and preserves unavailable runtime as unknown (17.039208ms)
+✔ concurrent project-scoped saves preserve each other and do not overwrite other task associations (10.623708ms)
+✔ registry persistence, validation, concurrent duplicate isolation (16.2385ms)
+✔ Agent registry exposes honest unavailable telemetry and isolates explicitly bound projects (48.314125ms)
+✔ GitHub paginates, excludes PR issues, uses only GET and isolates repositories (1.130042ms)
+✔ GitHub distinguishes failures, retains cached data explicitly stale (0.37025ms)
+✔ GitHub classifies permission, invalid payload, network, pagination truncation (0.54175ms)
+✔ API isolates unknown ids and rejects cross origin config writes (8.677375ms)
+✔ body consumption timeout and first failed read never claims successful fetch (12.465292ms)
+✔ partial refresh preserves only failed resources and tracks source timestamps (0.406542ms)
+✔ fake authenticated reads redact exact token in successful payloads and never expose upstream failures (0.399709ms)
+✔ config edits cannot reuse or race old repository cache, and concurrent consumers cannot mutate each other (0.398833ms)
+✔ pagination request budget, bounded cache eviction and failure cooldown are explicit (0.733042ms)
+✔ API rejects DNS rebinding Host without Origin and accepts only explicitly configured external host (5.225459ms)
+✔ HTTP snapshots keep fake server credential out of responses for successful reads and permission errors (3.177792ms)
+✔ only explicitly registered and operator-approved project sessions are queried; protocol contains no controls (3.708667ms)
+✔ metadata whitelist excludes preview, body, paths and errors; states retain interrupted semantics and provenance (1.314334ms)
+✔ 0.172.0-alpha.2 gets separate fail-closed compatibility result; no metadata query assumed compatible (0.216334ms)
+✔ unknown states and malformed token values never become success or zero (0.289125ms)
+✔ endpoint configuration forbids nonlocal hosts and credential-bearing URLs (0.239542ms)
+✔ non-status events do not extend state freshness, and reconnect initialization gates old status (0.342666ms)
+✔ stuck connecting socket times out without exposing transport exception text (31.672125ms)
+✔ latest turn metadata uses notLoaded and retains original interrupted result and source timestamp (0.274666ms)
+✔ metadata success cannot hide independent turn metadata failure (0.167042ms)
+✔ CLI whitelist omits bodies; cumulative snapshots are idempotent; optional cache fields remain unknown (4.871083ms)
+✔ registered session file only; explicit scopes, no enumeration, snapshot duration and terminal status are faithful (12.981333ms)
+✔ stream closure never infers completed/interrupted and missing usage stays unknown (0.11325ms)
+✔ invalid event/time combinations and default all-zero usage cannot claim completed real work (5.881125ms)
+✔ collector drops raw item bodies and fails closed on persistence errors (230.017167ms)
+✔ preview persists digests only, rejects arbitrary execution fields and fails closed without verified containment (695.486167ms)
+✔ fixed adapter is idempotent, streams only safe metadata and distinguishes exit from turn success (647.449709ms)
+✔ repository changes invalidate authorization and restart never relaunches uncertain runs (346.382208ms)
+✔ persisted record field injection is projected away and oversize state fails closed (296.072458ms)
+✔ timeout force-kills an ignoring child and records timeout independently of exit code (2610.833083ms)
+✔ loopback API requires its own preview confirmation and rejects arbitrary execution fields (375.039375ms)
+✔ leader exit after TERM does not cancel owned group cleanup (3216.127333ms)
+✔ record leaf values reject nested body objects (791.274709ms)
+✔ unsupported version, fake MAEF target and workspace escape cannot be confirmed (373.473375ms)
+✔ zero process exit without native completed event is failed (430.096917ms)
+✔ uses fixed argv and native read-only recover, preserving no-ledger and acceptance-unknown states (9.214542ms)
+✔ passes v1, v2 and v3 recovery payloads through without interpreting their state machines (7.078959ms)
+✔ preserves useful native diagnostic JSON on non-zero exit codes (5.18725ms)
+✔ separates CLI stderr errors, malformed JSON and exit-code mismatch (19.479834ms)
+✔ translates injected runner failures without losing project identity (16.587792ms)
+✔ isolates module lookup from consumer repositories and strips service environment (426.424958ms)
+✔ enforces real child-process timeout and stdout/stderr limits (3626.264917ms)
+✔ rejects unconfigured, untrusted, out-of-root and symlink-escaped workspaces before invoking CLI (1.419625ms)
+✔ rejects unsupported version and mismatched repository identity (1.756333ms)
+✔ structured task query preserves current task fields, evidence and bounded pagination argv (1.080958ms)
+✔ valid task diagnostic JSON with nonzero exit remains diagnostic and retains tasks (0.891792ms)
+✔ task query distinguishes empty, no-ledger, invalid contract, unsupported schema and truncation status (3.820541ms)
+✔ task query rejects out-of-contract bounds without invoking CLI (0.69525ms)
+✔ task query reports missing CLI, unsupported versions, malformed JSON and runner limits (3.295ms)
+✔ MAEF route uses only the registered project binding and confines it to allowed roots (58.0975ms)
+✔ resource HTTP integration only reads Codex sources and keeps history readable after collection failure (45.52ms)
+✔ real engineering-generated counter vectors preserve cumulative identity without refresh sums (49.5185ms)
+✔ coverage vectors distinguish zero, unknown and simulated values (23.787208ms)
+✔ restart, duplicate polls, independent sessions and agent duplication have stable totals (15.12475ms)
+✔ cross-source counts ignored and re-association cannot move historical spend (11.445833ms)
+✔ missing or conflicting data preserve last accepted resource counts and diagnostics (8.764208ms)
+✔ filters are snapshot selection, reject invalid dates; disk projection excludes raw fields (7.081167ms)
+✔ freshness updates without duplicating usage history and terminal changes persist (12.84175ms)
+✔ simulated reset and source timestamps never contaminate accepted real evidence (14.262208ms)
+ℹ tests 63
+ℹ suites 0
+ℹ pass 63
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9932.434083
+
+> aecc@0.1.0 security:check
+> node scripts/security-check.mjs
+
+PASS: generated credential absent from build logs/artifacts/tracked files/history; no recognized GitHub credential patterns in tracked files/history.
