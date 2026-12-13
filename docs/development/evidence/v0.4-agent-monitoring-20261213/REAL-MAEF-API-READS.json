@@ -1,0 +1,100 @@
+{
+  "MAEF": {
+    "adapter_status": "diagnostic",
+    "maef_version": "0.3.28",
+    "query_schema_version": 1,
+    "native_status": "OK_WITH_VALIDATION_ISSUES",
+    "native_exit_code": 1,
+    "task_count": 4,
+    "first_task_ids": [
+      "TASK-CONSUMER-COMPAT-READONLY",
+      "TASK-MAEF-PHASE1",
+      "TASK-PROGRESS-001"
+    ],
+    "stage_counts": null,
+    "ledger_status": "INVALID",
+    "recovery_status": "NEEDS_REVALIDATION",
+    "historical_warnings": 0
+  },
+  "IMU Analyzer": {
+    "adapter_status": "diagnostic",
+    "maef_version": "0.3.28",
+    "query_schema_version": 1,
+    "native_status": "OK_WITH_VALIDATION_ISSUES",
+    "native_exit_code": 1,
+    "task_count": 31,
+    "first_task_ids": [
+      "M1-GUI-FILE-FLOW",
+      "M1-GUI-SELECTION-BOUNDS",
+      "M1-PERFORMANCE-BASELINE"
+    ],
+    "stage_counts": null,
+    "ledger_status": "INVALID",
+    "recovery_status": "NEEDS_REVALIDATION",
+    "historical_warnings": 0
+  },
+  "UIM": {
+    "adapter_status": "diagnostic",
+    "maef_version": "0.3.28",
+    "query_schema_version": 1,
+    "native_status": "EMPTY",
+    "native_exit_code": 1,
+    "task_count": 0,
+    "first_task_ids": [],
+    "stage_counts": null,
+    "ledger_status": "INVALID",
+    "recovery_status": "NEEDS_REVALIDATION",
+    "historical_warnings": 0
+  },
+  "AECC": {
+    "adapter_status": "available",
+    "maef_version": "0.3.28",
+    "query_schema_version": 1,
+    "native_status": "OK",
+    "native_exit_code": 0,
+    "task_count": 2,
+    "first_task_ids": [
+      "TASK-AGENT-RUN-MONITORING",
+      "TASK-PROJECT-TASK-VIEW"
+    ],
+    "stage_counts": null,
+    "ledger_status": "VALID_WITH_HISTORICAL_WARNINGS",
+    "recovery_status": "NEEDS_REVALIDATION",
+    "historical_warnings": 0
+  },
+  "aecc_exact_id": "TASK-PROJECT-TASK-VIEW",
+  "agent_registry": {
+    "agents": [],
+    "queriedAt": "2026-12-13T06:08:38.753Z",
+    "platforms": [
+      {
+        "id": "codex",
+        "label": "Codex / Scheduled Tasks",
+        "status": "connector_only",
+        "runtimeStatus": "unavailable_in_app",
+        "details": "当前对话的只读 Connector 可列出获准的自动化及部分运行历史，但它不是 AECC 服务端 API，当前服务不能实时查询 Codex 会话或运行。"
+      },
+      {
+        "id": "claude-code",
+        "label": "Claude Code",
+        "status": "not_verified",
+        "runtimeStatus": "unavailable",
+        "details": "未发现并验证可由此 AECC 服务调用的只读运行状态接口。"
+      },
+      {
+        "id": "self-hosted",
+        "label": "自托管 Agent",
+        "status": "not_configured",
+        "runtimeStatus": "unavailable",
+        "details": "没有配置经授权的本地只读监控源。"
+      },
+      {
+        "id": "other",
+        "label": "其他平台",
+        "status": "not_configured",
+        "runtimeStatus": "unavailable",
+        "details": "未配置并验证平台接口。"
+      }
+    ]
+  }
+}

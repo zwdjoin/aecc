@@ -83,7 +83,7 @@ PR #8 最终 Head `b8fd40a` 经独立评审无可操作问题，两个 CI `verif
 
 MAEF 0.3.28 `progress recover --remote --pr 8 --evidence-path docs/development/evidence/maef-task-query-0.3.28` 返回 `NEEDS_REVALIDATION`。当时五项记录本地均为 `REQUIRED_CURRENT`、任务输入 `CURRENT`、没有本地任务 blocker；恢复不是因测试缺失。PR #8 已合并且 mainline ancestry 被验证，implementation SHA `ae1c8dd` 属于该 PR。MAEF 将任务维持在 `VERIFYING` 时的 PR 诊断标为 `PR_MERGED_TASK_NOT_DONE`。Squash merge tree 含测试后追加的记录与证据文件，和测试实际提交 tree 不同，因此五项 test-to-PR 集成关系为 `UNKNOWN_NEEDS_REVIEW`，没有被 MAEF 声明为内容完全集成。历史 BUILD/CHECK/E2E 三条摘要差异仍是三项历史警告。完整 recover 原文及筛选后的查询输出见 `evidence/v0.4-agent-monitoring-20261213/` 和 V0.3 证据目录。
 
-MAEF 恢复状态、任务阶段及正式验收是不同字段。本限定产品验收不篡改 MAEF 对测试内容关系的保守诊断，也不把任务阶段改成 DONE；MAEF 正式验收仍 `UNKNOWN_NOT_INFERRED`。从 V0.4 代码开始后，既有 task verification inputs 命中 `server/**` 与 `src/main.tsx` 的真实更改，五项 V0.3 证据目前被原生接口判为 `REQUIRED_STALE`。这是新的代码变更后当前快照的状态，不改写历史合并时的验证结果；本轮会按原生安全流程为当前代码建立新证据周期并保留旧记录。
+MAEF 恢复状态、任务阶段及正式验收是不同字段。本限定产品验收不篡改 MAEF 对测试内容关系的保守诊断，也不把任务阶段改成 DONE；MAEF 正式验收仍 `UNKNOWN_NOT_INFERRED`。V0.4 代码开始时，旧 task verification inputs 命中 `server/**` 与 `src/main.tsx` 的真实更改，原五项证据按 MAEF 标记为 `REQUIRED_STALE`。随后按原生安全流程重新绑定当前实现 `af076d3`，旧五条记录及三条更老历史记录均未改写；新 `BUILD/CHECK/E2E/REAL-WORKSPACES-AF076D3` 四项记录现在均 `REQUIRED_CURRENT`。任务仍为 `VERIFYING`，这不自动转为 DONE 或正式验收。
 
 真实私有仓库/凭据、v2 工作区、非空 GitHub 里程碑、Ubuntu/systemd 及多用户部署未验证。此限定结论不构成超出上述范围的产品验收。
 
@@ -91,4 +91,6 @@ MAEF 恢复状态、任务阶段及正式验收是不同字段。本限定产品
 
 Agent 平台字段调查、真实接口探测和数据隐私结论见 [V0.4 接口调查](V0.4-AGENT-INTERFACES.md)。本轮实现本地 Agent 注册、能力/模型/环境标签、显式项目/MAEF task/session 关联，以及全局和项目视图；不存储凭据、prompt、日志或会话正文。可访问的 Codex Scheduled Tasks Connector 只在当前助手会话，不可供 AECC 服务端调用；Codex CLI App Server schema 显示可能的 thread read/status/usage 接口，但当前无本地 daemon，且本轮未读取任何其他会话。Claude Code 当前环境无 CLI/已验证接口。
 
-因此，注册/配置与项目隔离有可运行的最小产品能力；真实 Agent 运行列表、状态/活动时间、会话详情、日志和 Token 用量仍标记不可用/未知。连接该数据需要后续具备明确的用户授权、单一会话 allowlist 和安全凭据边界的服务端接口；当前不扩展到外部会话读取或任何任务控制。
+因此，注册/配置与项目隔离有可运行的最小产品能力；真实 Agent 运行列表、状态/活动时间、会话详情、日志和 Token 用量仍标记不可用/未知。连接该数据需要后续具备明确的用户授权、单一会话 allowlist 和安全凭据边界的服务端接口；当前不扩展到外部会话读取或任何任务控制。V0.4 实现提交 `af076d3` 的 29 项单测/适配器测试及安全扫描、构建、15 项 Playwright 均通过。四个真实工作区由 loopback AECC 应用读取 MAEF 0.3.28，分别显示 4、31、0、2 条任务；AECC 真实 ID 查询与详情、Agent 页不可用状态展示通过，页面错误为 0，四个 `.maef` 文件树查询前后摘要相同。完整应用 smoke 输出与 MAEF test records 保存在 `evidence/v0.4-agent-monitoring-20261213/`。
+
+MAEF 当前 check 为 `VALID_WITH_HISTORICAL_WARNINGS`（3 条旧摘要警告）；完整本地/远程 recover 仍为 `NEEDS_REVALIDATION`。新证据与输入均 current，但 `progress recover --remote --pr 8` 看到实现 SHA `af076d3` 不属于旧 PR #8，当前 V0.4 PR #9 尚未创建；故不能用 #8 证明新提交集成。MAEF task stage 保持 `VERIFYING`/`IN_PROGRESS`，正式验收为 `UNKNOWN_NOT_INFERRED`。

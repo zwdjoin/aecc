@@ -1,0 +1,40 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 3214,
+    "data_dir": "/tmp/aecc-v04-live",
+    "github_token_present": false
+  },
+  "projects": [
+    {
+      "id": "maef",
+      "task_count_first_page": 4,
+      "real_task_records_visible": true
+    },
+    {
+      "id": "imu-analyzer",
+      "task_count_first_page": 31,
+      "real_task_records_visible": true
+    },
+    {
+      "id": "uim",
+      "task_count_first_page": 0,
+      "empty_native_status_visible": true
+    },
+    {
+      "id": "aecc",
+      "task_count_first_page": 2,
+      "real_task_records_visible": true,
+      "exact_task_id_query": "TASK-PROJECT-TASK-VIEW",
+      "detail_opened": true
+    }
+  ],
+  "agent_page": {
+    "registration_form_visible": true,
+    "Codex_source": "connector_only",
+    "runtime_status": "unavailable_in_app",
+    "no_live_activity_fabricated": true
+  },
+  "page_errors": [],
+  "github_panels": "Fixture response intercepted solely for GitHub snapshot route; MAEF tasks and recoveries used real bound workspaces."
+}
