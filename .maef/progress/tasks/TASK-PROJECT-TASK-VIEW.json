@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-PROJECT-TASK-VIEW",
-  "revision": 10,
+  "revision": 13,
   "task": {
     "title": "Add independent project MAEF task workspace",
     "change_ids": [
@@ -19,13 +19,12 @@
     "owner": "primary-agent",
     "run_id": "aecc-v03-cycle-20261213",
     "stage": "VERIFYING",
-    "implementation_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+    "implementation_commit": "af076d3794585395d362790d53a1899b5a98d982",
     "required_tests": [
-      "BUILD-AE1C8DD",
-      "CHECK-AE1C8DD",
-      "E2E-AE1C8DD",
-      "REAL-WORKSPACE-AE1C8DD",
-      "REAL-AECC-POST-CYCLE-AE1C8DD"
+      "BUILD-AF076D3",
+      "CHECK-AF076D3",
+      "E2E-AF076D3",
+      "REAL-WORKSPACES-AF076D3"
     ],
     "pull_requests": [
       {
@@ -42,6 +41,11 @@
         "repository": "zwdjoin/aecc",
         "number": 8,
         "base_branch": "main"
+      },
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 9,
+        "base_branch": "main"
       }
     ],
     "verification_inputs": [
@@ -56,6 +60,6 @@
       "playwright.config.ts",
       "deploy/ubuntu/**"
     ],
-    "verification_revision": 3
+    "verification_revision": 4
   }
 }

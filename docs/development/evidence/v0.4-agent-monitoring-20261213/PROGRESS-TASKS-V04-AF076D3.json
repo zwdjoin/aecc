@@ -1,0 +1,244 @@
+{
+  "query_schema_version": 1,
+  "status": "OK",
+  "exit_code": 0,
+  "ledger_schema_version": 3,
+  "ledger_revision": 3,
+  "ledger_validation": {
+    "status": "VALID_WITH_HISTORICAL_WARNINGS",
+    "issues": [],
+    "historical_evidence_warnings": [
+      {
+        "record": "BUILD-V0-3",
+        "kind": "ARTIFACT_DIGEST_MISMATCH",
+        "path": "docs/development/STATUS.md",
+        "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
+        "actual_sha256": "9c0e994a4f31a96a2b26784ca10d5e5df67b4ad2dfb4c9ee5cb661fc2eaa13db",
+        "message": "BUILD-V0-3: artifact digest mismatch"
+      },
+      {
+        "record": "CHECK-V0-3",
+        "kind": "ARTIFACT_DIGEST_MISMATCH",
+        "path": "docs/development/STATUS.md",
+        "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
+        "actual_sha256": "9c0e994a4f31a96a2b26784ca10d5e5df67b4ad2dfb4c9ee5cb661fc2eaa13db",
+        "message": "CHECK-V0-3: artifact digest mismatch"
+      },
+      {
+        "record": "E2E-V0-3",
+        "kind": "ARTIFACT_DIGEST_MISMATCH",
+        "path": "docs/development/STATUS.md",
+        "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
+        "actual_sha256": "9c0e994a4f31a96a2b26784ca10d5e5df67b4ad2dfb4c9ee5cb661fc2eaa13db",
+        "message": "E2E-V0-3: artifact digest mismatch"
+      }
+    ]
+  },
+  "recovery_assessment": "LOCAL_EVIDENCE_ASSESSED",
+  "diagnostics": [],
+  "tasks": [
+    {
+      "task_id": "TASK-AGENT-RUN-MONITORING",
+      "source_record": {
+        "path": ".maef/progress/tasks/TASK-AGENT-RUN-MONITORING.json#/task",
+        "ledger_schema_version": 3,
+        "ledger_revision": 3,
+        "task_revision": 5,
+        "task_sha256": "6ea0d6e36aa71555ec9dc5d8d687dc98b06bd346bea42d4d860bc8408c0cb856"
+      },
+      "title": "Add read-only Agent registration and runtime monitoring",
+      "description": {
+        "value": null,
+        "state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+      },
+      "stage": "IN_PROGRESS",
+      "stage_source": "DECLARED_TASK_RECORD",
+      "dependencies": [],
+      "change_references": [
+        {
+          "change_id": "CHG-AGENT-RUN-MONITORING",
+          "status": "PRESENT",
+          "title": "Add read-only Agent registration and run monitoring capability",
+          "source_ref": "user request: AECC V0.3 limited acceptance and V0.4 Agent runtime monitoring development, sections 3-7",
+          "proposal_status": "AUTHORIZED"
+        }
+      ],
+      "implementation_commit": {
+        "value": "af076d3794585395d362790d53a1899b5a98d982",
+        "state": "PRESENT"
+      },
+      "pull_requests": {
+        "value": [
+          {
+            "repository": "zwdjoin/aecc",
+            "number": 9,
+            "base_branch": "main"
+          }
+        ],
+        "state": "PRESENT"
+      },
+      "verification_inputs": {
+        "value": [
+          "server/**",
+          "src/main.tsx",
+          "src/style.css",
+          "tests/**",
+          "package.json",
+          "package-lock.json",
+          "tsconfig.json",
+          "vite.config.ts",
+          "playwright.config.ts"
+        ],
+        "state": "PRESENT"
+      },
+      "required_test_ids": [
+        "BUILD-AF076D3",
+        "CHECK-AF076D3",
+        "E2E-AF076D3",
+        "REAL-WORKSPACES-AF076D3"
+      ],
+      "test_evidence": [
+        {
+          "test_id": "BUILD-AF076D3",
+          "required": true,
+          "source_record": {
+            "path": ".maef/progress/test-runs/BUILD-AF076D3.json#/test",
+            "ledger_schema_version": 3,
+            "ledger_revision": 3
+          },
+          "result": "PASS",
+          "commit": "af076d3794585395d362790d53a1899b5a98d982",
+          "artifact": {
+            "path": "docs/development/evidence/v0.4-agent-monitoring-20261213/BUILD-AF076D3.log",
+            "sha256": "de27053d1ef7af026bcec804ebbd702e64a1f5daf013249b5505b31157eef409"
+          },
+          "applicability_status": "CURRENT",
+          "evidence_status": "REQUIRED_CURRENT",
+          "test_contract_version": 1,
+          "evidence_snapshot_sha256": "ce770ab6dcfd42be2815bcc46eb6860e074ebd3fb968b82746edbb218e44f850",
+          "test_integration_status": "NOT_QUERIED"
+        },
+        {
+          "test_id": "CHECK-AF076D3",
+          "required": true,
+          "source_record": {
+            "path": ".maef/progress/test-runs/CHECK-AF076D3.json#/test",
+            "ledger_schema_version": 3,
+            "ledger_revision": 3
+          },
+          "result": "PASS",
+          "commit": "af076d3794585395d362790d53a1899b5a98d982",
+          "artifact": {
+            "path": "docs/development/evidence/v0.4-agent-monitoring-20261213/CHECK-AF076D3.log",
+            "sha256": "6448b55b30b3cff8f8532fedb5c2bbe488b7371ca2c8886e9202731ec4975aba"
+          },
+          "applicability_status": "CURRENT",
+          "evidence_status": "REQUIRED_CURRENT",
+          "test_contract_version": 1,
+          "evidence_snapshot_sha256": "ce770ab6dcfd42be2815bcc46eb6860e074ebd3fb968b82746edbb218e44f850",
+          "test_integration_status": "NOT_QUERIED"
+        },
+        {
+          "test_id": "E2E-AF076D3",
+          "required": true,
+          "source_record": {
+            "path": ".maef/progress/test-runs/E2E-AF076D3.json#/test",
+            "ledger_schema_version": 3,
+            "ledger_revision": 3
+          },
+          "result": "PASS",
+          "commit": "af076d3794585395d362790d53a1899b5a98d982",
+          "artifact": {
+            "path": "docs/development/evidence/v0.4-agent-monitoring-20261213/E2E-AF076D3.log",
+            "sha256": "6def928580dbdf4f4bfd79526db8ebeeb11e42299360919d11835c5f31400634"
+          },
+          "applicability_status": "CURRENT",
+          "evidence_status": "REQUIRED_CURRENT",
+          "test_contract_version": 1,
+          "evidence_snapshot_sha256": "ce770ab6dcfd42be2815bcc46eb6860e074ebd3fb968b82746edbb218e44f850",
+          "test_integration_status": "NOT_QUERIED"
+        },
+        {
+          "test_id": "REAL-WORKSPACES-AF076D3",
+          "required": true,
+          "source_record": {
+            "path": ".maef/progress/test-runs/REAL-WORKSPACES-AF076D3.json#/test",
+            "ledger_schema_version": 3,
+            "ledger_revision": 3
+          },
+          "result": "PASS",
+          "commit": "af076d3794585395d362790d53a1899b5a98d982",
+          "artifact": {
+            "path": "docs/development/evidence/v0.4-agent-monitoring-20261213/REAL-WORKSPACES-AF076D3.json",
+            "sha256": "00fcf099bb2d89aff434c2005ac14fe0e57e8dddd75a37f5e100febec216d063"
+          },
+          "applicability_status": "CURRENT",
+          "evidence_status": "REQUIRED_CURRENT",
+          "test_contract_version": 1,
+          "evidence_snapshot_sha256": "ce770ab6dcfd42be2815bcc46eb6860e074ebd3fb968b82746edbb218e44f850",
+          "test_integration_status": "NOT_QUERIED"
+        }
+      ],
+      "test_evidence_truncated": 0,
+      "verification": {
+        "status": "CURRENT",
+        "changed_paths": [
+          "docs/development/ACCEPTANCE.md",
+          "docs/development/STATUS.md",
+          "docs/development/evidence/v0.4-agent-monitoring-20261213/BUILD-AF076D3.log",
+          "docs/development/evidence/v0.4-agent-monitoring-20261213/CHECK-AF076D3.log",
+          "docs/development/evidence/v0.4-agent-monitoring-20261213/E2E-AF076D3.log",
+          "docs/development/evidence/v0.4-agent-monitoring-20261213/PROGRESS-CHECK-AF076D3.json",
+          "docs/development/evidence/v0.4-agent-monitoring-20261213/PROGRESS-RECOVER-FULL-AF076D3.json",
+          "docs/development/evidence/v0.4-agent-monitoring-20261213/PROGRESS-RECOVER-REMOTE-PR8-AF076D3.json",
+          "docs/development/evidence/v0.4-agent-monitoring-20261213/PROGRESS-RECOVER-REMOTE-PR9-AF076D3.json",
+          "docs/development/evidence/v0.4-agent-monitoring-20261213/PROGRESS-TASKS-V03-AF076D3.json",
+          "docs/development/evidence/v0.4-agent-monitoring-20261213/PROGRESS-TASKS-V04-AF076D3.json",
+          "docs/development/evidence/v0.4-agent-monitoring-20261213/REAL-AECC-BROWSER.json",
+          "docs/development/evidence/v0.4-agent-monitoring-20261213/REAL-MAEF-API-READS.json",
+          "docs/development/evidence/v0.4-agent-monitoring-20261213/REAL-WORKSPACES-AF076D3.json",
+          "docs/development/evidence/v0.4-agent-monitoring-20261213/WORKSPACE-LEDGER-READONLY-CHECK.json",
+          "docs/development/evidence/v0.4-agent-monitoring-20261213/verify-real-workspaces.mjs"
+        ],
+        "matched_inputs": [],
+        "reason": "DECLARED_INPUTS_UNCHANGED",
+        "verification_inputs_state": "DECLARED"
+      },
+      "recovery": {
+        "stage": "IN_PROGRESS",
+        "input_applicability": "CURRENT",
+        "required_tests": [
+          {
+            "test_id": "BUILD-AF076D3",
+            "status": "REQUIRED_CURRENT"
+          },
+          {
+            "test_id": "CHECK-AF076D3",
+            "status": "REQUIRED_CURRENT"
+          },
+          {
+            "test_id": "E2E-AF076D3",
+            "status": "REQUIRED_CURRENT"
+          },
+          {
+            "test_id": "REAL-WORKSPACES-AF076D3",
+            "status": "REQUIRED_CURRENT"
+          }
+        ],
+        "local_status": "LOCAL_EVIDENCE_CLEAR",
+        "blockers": [],
+        "authority_note": "Informational recovery assessment only; does not grant execution or acceptance authority."
+      },
+      "authority_note": "Read-only record projection; stage is declared project data, not authenticated authorization or formal acceptance."
+    }
+  ],
+  "missing_task_ids": [],
+  "pagination": {
+    "offset": 0,
+    "limit": 50,
+    "total": 1,
+    "returned": 1,
+    "next_offset": null
+  },
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+}

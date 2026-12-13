@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-AGENT-RUN-MONITORING",
+  "revision": 5,
+  "task": {
+    "title": "Add read-only Agent registration and runtime monitoring",
+    "change_ids": [
+      "CHG-AGENT-RUN-MONITORING"
+    ],
+    "dependencies": [],
+    "allowed_paths": [
+      "server/agent-registry.ts",
+      "server/agent-registry.test.ts",
+      "server/backend.test.ts",
+      "server/app.ts",
+      "src/main.tsx",
+      "src/style.css",
+      "tests/isolation.spec.ts",
+      "docs/development/**",
+      "README.md"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-v04-agent-monitoring-20261213",
+    "stage": "IN_PROGRESS",
+    "implementation_commit": "af076d3794585395d362790d53a1899b5a98d982",
+    "required_tests": [
+      "BUILD-AF076D3",
+      "CHECK-AF076D3",
+      "E2E-AF076D3",
+      "REAL-WORKSPACES-AF076D3"
+    ],
+    "verification_inputs": [
+      "server/**",
+      "src/main.tsx",
+      "src/style.css",
+      "tests/**",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json",
+      "vite.config.ts",
+      "playwright.config.ts"
+    ],
+    "verification_revision": 2,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 9,
+        "base_branch": "main"
+      }
+    ]
+  }
+}

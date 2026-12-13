@@ -26,7 +26,9 @@ AECC 不绑定单一模型、Agent 框架或执行平台。长期支持人类开
 
 ## 当前状态
 
-V0.1 已通过限定验收并合入 main（PR #1，merge commit `9021e808163bddac54d97914420bae52f342f210`）。限定范围仅覆盖可信本地环境及公开 GitHub 仓库只读访问。私有仓库凭据读取、真实非空里程碑和多用户远程部署未验证，不计入通过范围。V0.2 MAEF 原生恢复面板已在 PR #2 合入（merge commit `f524212035ad25b8cc2fe65721ae82e5852bcd53`），在可信本地环境和 MAEF 0.3.25 已验证只读恢复能力范围内完成限定验收。PR #4（merge commit `4f436c51473374e9f202f60e72a80d9424550724`）已合入独立 MAEF 原生任务列表、看板及详情视图；MAEF 任务标题、描述、依赖和需求关联仍等待 Issue #112 的结构化只读契约。当前 V0.3 正在完善跨项目 MAEF 原生任务总览。私有仓库、真实非空里程碑、真实 MAEF v2/v3 工作区及多用户远程部署未完成正式验证。实现边界见 [验收报告](docs/development/ACCEPTANCE.md)、[恢复入口](docs/development/STATUS.md) 和 [V0.2 技术记录](docs/development/V0.2-MAEF-ADAPTER.md)。
+V0.1、V0.2 及 V0.3 已在各自限定范围交付。V0.3 结构化 MAEF 任务查询通过 PR #8 合入 main（merge commit `5aaafa3bd805daaa8f0a6a78330093230fb2f65b`），恢复状态与验收边界见 [验收记录](docs/development/ACCEPTANCE.md)。MAEF 0.3.28 完整恢复仍报告 `NEEDS_REVALIDATION`：历史证据警告保留，且 MAEF 对 squash 合并后的测试内容关系保持 `UNKNOWN_NEEDS_REVIEW`；不将其伪装为 READY 或正式验收。
+
+V0.4 正在实现 Agent 注册与运行监控最小版。当前可注册平台/能力、项目和明确的 MAEF task/session 引用；Codex Scheduled Tasks Connector 已在助手会话进行只读元数据实测，但该 Connector 未开放给 AECC 服务端，Codex App Server 守护进程也未运行。产品如实显示运行状态、活动时间、日志和 Token 用量不可用/未知，不展示模拟活动。调查结论见 [Agent 接口调查](docs/development/V0.4-AGENT-INTERFACES.md)。
 
 ## 本地运行
 

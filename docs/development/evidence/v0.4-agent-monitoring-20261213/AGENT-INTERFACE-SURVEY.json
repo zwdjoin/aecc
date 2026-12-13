@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-13",
+  "scope": "Read-only interface discovery. Do not reproduce user automation names, prompts, session IDs, result contents, credentials, or logs.",
+  "codex_scheduled_tasks_connector": {
+    "interface": "mcp__codex_apps__automations_peek",
+    "live_read_test": "passed",
+    "observed": "A live, connected-account read returned automation records; a selected record exposed last-run metadata and recent run history.",
+    "available_fields": [
+      "automation/task id",
+      "title",
+      "schedule status",
+      "configured model when present",
+      "schedule/next run",
+      "environment selection metadata",
+      "last run id",
+      "recorded status",
+      "scheduled/start/completion timestamps",
+      "chat reference (type and opaque id)",
+      "latest result metadata and content truncation indicator",
+      "bounded run history (up to 25 records; has_more)"
+    ],
+    "limits": [
+      "A Scheduled Task is not a general Agent identity.",
+      "Recorded in_progress is not proof of worker liveness; no_update is ambiguous.",
+      "Configured model and inherited environment do not prove the effective model/environment of a historical run.",
+      "Latest result text may contain sensitive data; not suitable for default ingestion.",
+      "No token usage or explicit interruption-reason field was available in this connector contract.",
+      "The tool is available to this assistant session only; no callable API/credential is exposed to the AECC server.",
+      "No explicit per-project/task scope is provided by the connector; links must be user-declared and exact."
+    ],
+    "application_integration": "unavailable without a separately authorized server-side integration"
+  },
+  "codex_cli_app_server": {
+    "binary": "codex-cli 0.172.0-alpha.2",
+    "interface_declaration": "Generated local JSON Schema from the installed CLI; experimental app-server v2 includes thread/list and thread/read, thread status/model/cwd/created/updated metadata, and token-usage notification types.",
+    "declared_status_values": [
+      "notLoaded",
+      "idle",
+      "systemError",
+      "active"
+    ],
+    "sensitive_scope": "thread/read can optionally include conversation turns; content may be sensitive.",
+    "runtime_probe": "codex app-server daemon version reported no local control socket; daemon was not started and no session list/read was issued.",
+    "verified_live_session_access": false
+  },
+  "claude_code": {
+    "binary_on_path": false,
+    "verified_read_only_runtime_interface": false,
+    "status": "not available in this environment; no global nonexistence claim"
+  },
+  "self_hosted_or_other": {
+    "verified_endpoint": false,
+    "status": "not configured"
+  },
+  "privacy_boundary": "AECC stores only human-entered agent registration and explicit project/task/session references. It does not store connector prompts/results, tokens, or runtime logs. Live status/time remain unavailable until a separately authorized server interface exists."
+}

@@ -1,0 +1,64 @@
+{
+  "scope": "Trusted local use; public GitHub read-only; MAEF 0.3.28 structured task query against verified real v1/v3 workspaces.",
+  "result": "PASS_WITHIN_DECLARED_SCOPE",
+  "feature_merge_commit": "5aaafa3bd805daaa8f0a6a78330093230fb2f65b",
+  "feature_pr": {
+    "number": 8,
+    "head": "b8fd40aceeb7af63b59387f30134df3001c11a60",
+    "state": "MERGED",
+    "independent_review": "no actionable findings",
+    "ci": [
+      "SUCCESS",
+      "SUCCESS"
+    ]
+  },
+  "post_merge_ci": [
+    {
+      "run": "49069008079",
+      "head": "5aaafa3bd805daaa8f0a6a78330093230fb2f65b",
+      "result": "SUCCESS"
+    },
+    {
+      "run": "49069182030",
+      "head": "f185978f55db5c87806ceaeb2699604b2b23f5af",
+      "result": "SUCCESS"
+    }
+  ],
+  "real_workspaces": {
+    "MAEF": 4,
+    "IMU Analyzer": 31,
+    "UIM": 0,
+    "AECC": 1
+  },
+  "pre_v04_required_tests": {
+    "BUILD-AE1C8DD": "REQUIRED_CURRENT",
+    "CHECK-AE1C8DD": "REQUIRED_CURRENT",
+    "E2E-AE1C8DD": "REQUIRED_CURRENT",
+    "REAL-WORKSPACE-AE1C8DD": "REQUIRED_CURRENT",
+    "REAL-AECC-POST-CYCLE-AE1C8DD": "REQUIRED_CURRENT"
+  },
+  "old_evidence": {
+    "BUILD-V0-3": "preserved",
+    "CHECK-V0-3": "preserved",
+    "E2E-V0-3": "preserved",
+    "proof": "docs/development/evidence/maef-task-query-0.3.28/OLD-TEST-RECORD-PRESERVATION.json"
+  },
+  "recover": {
+    "status": "NEEDS_REVALIDATION",
+    "reasons": [
+      "PR_MERGED_TASK_NOT_DONE while task stage is VERIFYING",
+      "test-to-PR content relation UNKNOWN_NEEDS_REVIEW because squash merge tree differs from tested commit tree",
+      "three historical artifact digest warnings retained"
+    ],
+    "formal_acceptance": "UNKNOWN_NOT_INFERRED"
+  },
+  "not_in_scope_or_unverified": [
+    "private repositories or credentials",
+    "real MAEF v2 workspace",
+    "non-empty real GitHub milestone",
+    "Ubuntu/systemd",
+    "multi-user remote deployment",
+    "formal product acceptance"
+  ],
+  "note": "V0.4 source edits subsequently touched paths declared in V0.3 verification inputs; the native MAEF interface now reports the five prior tests REQUIRED_STALE in the current in-progress branch. History was not rewritten; new verification cycle is being recorded."
+}

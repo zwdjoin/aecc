@@ -14,6 +14,17 @@ test('registry persistence, validation, concurrent duplicate isolation',async()=
  await assert.rejects(registry.save({name:'Bad',repository:'../../etc'}));await assert.rejects(registry.save({name:'x',repository:'a/b'},'missing'));
  }finally{await rm(dir,{recursive:true,force:true});}
 });
+test('Agent registry exposes honest unavailable telemetry and isolates explicitly bound projects',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'aecc-agent-api-'));const previous=process.env.AECC_DATA_DIR;process.env.AECC_DATA_DIR=dir;
+ const server=createApp({registry:new Registry(join(dir,'projects.json'))}).listen(0,'127.0.0.1');await new Promise<void>(resolve=>server.once('listening',resolve));const root=`http://127.0.0.1:${(server.address() as any).port}`;
+ try{
+  const created=await fetch(root+'/api/agents',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:'Codex read only',platform:'codex',capabilities:['review'],bindings:[{projectId:'aecc',maefTaskIds:['TASK-PROJECT-TASK-VIEW']}]})});assert.equal(created.status,201);
+  const global=await (await fetch(root+'/api/agents')).json() as any;assert.equal(global.agents.length,1);assert.equal(global.agents[0].runtime.status,'unavailable');assert.equal(global.agents[0].runtime.observedAt,null);assert.equal(global.agents[0].bindings[0].maefTaskIds[0],'TASK-PROJECT-TASK-VIEW');assert.equal(global.agents[0].runtime.sourceStatus,'not_connected');assert.ok(!JSON.stringify(global).includes('content_text'));
+  const edited=await fetch(root+`/api/agents/${global.agents[0].id}`,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({...global.agents[0],name:'Updated Codex'})});assert.equal(edited.status,200);assert.equal((await edited.json() as any).id,global.agents[0].id);
+  const scoped=await (await fetch(root+'/api/agents?project_id=imu-analyzer')).json() as any;assert.equal(scoped.agents.length,0);const bad=await fetch(root+'/api/agents?project_id=missing');assert.equal(bad.status,404);
+  await assert.rejects(fetch(root+'/api/agents',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:'bad',platform:'codex',capabilities:[],bindings:[{projectId:'missing',maefTaskIds:[]}]})}).then(async response=>{if(!response.ok)throw new Error(String(response.status));}));
+ }finally{server.close();if(previous===undefined)delete process.env.AECC_DATA_DIR;else process.env.AECC_DATA_DIR=previous;await rm(dir,{recursive:true,force:true});}
+});
 test('GitHub paginates, excludes PR issues, uses only GET and isolates repositories',async()=>{
  const calls:string[]=[];const api=new GitHub((async(url:any,init:any)=>{calls.push(String(url));assert.equal(init.method,undefined);assert.equal(new URL(url).hostname,'api.github.com');assert.equal(init.headers.Authorization,'Bearer secret');if(String(url).includes('/issues?'))return String(url).includes('page=2')?json([{id:2,repository:String(url)}]):json([{id:1},{id:3,pull_request:{}}],200,{link:'<https://api.github.com/repos/x/y/issues?page=2>; rel="next"'});return json(String(url).includes('actions/runs')?{workflow_runs:[]}:[]);}) as typeof fetch,'secret');
  const a=await api.snapshot(defaults[0]);const b=await api.snapshot(defaults[1]);assert.equal(a.issues.length,2);assert.equal(b.projectId,'imu-analyzer');assert.match(b.issues[1].repository,/imu-analyzer/);assert.equal(a.errors.length,0);await api.snapshot(defaults[0]);assert.equal(calls.length,10);assert.ok(!JSON.stringify(a).includes('secret'));

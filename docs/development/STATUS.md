@@ -1,16 +1,16 @@
 # AECC 研发恢复入口
 
-## 当前状态（2026-12-13）
+## 当前状态（2026-12-13，PR #9 最终核对）
 
-- **研发基线与 PR**：从 main `152fab67f74fb7ac42af8761f61f51cc6e5474a3` 开发；PR #4/#5/#6/#7 已合并，基线 CI `49057719713` 成功。V0.3 任务查询实现提交 `ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179` 已推送 PR #8 的最终 Head `b8fd40aceeb7af63b59387f30134df3001c11a60` 经独立评审无可操作问题，两个 `verify` CI 检查通过，并已于 2026-12-13 squash 合并为 main `5aaafa3bd805daaa8f0a6a78330093230fb2f65b`；合并后 main CI run `49069008079` 成功。工作树与 `origin/main` 一致且干净。
-- **MAEF 版本及契约**：MAEF main `993d2adfc8bbc650abe25eb4f0358242bd8ffc6c`，版本 0.3.28，已从该精确源码提交安装并核验 CLI 版本。`progress tasks` 契约版本 1 支持 v1/v2/v3、分页、task ID 查询、证据限制、输出预算及非零退出诊断 JSON；Issue #112/#113 已由 MAEF PR #115/#116、#114 实现。AECC 不解析原始账本。
-- **产品实现**：MAEF 任务视图通过 `progress tasks` 显示分页列表、标题/ID 查询、阶段筛选、看板及详情，保留来源字段、缺失/未知字段、依赖、需求/变更关联、提交/PR、验证输入、证据适用性、契约版本、诊断和历史警告。恢复面板单独读取 `progress recover --summary`。当前 MAEF 契约未提供权威研发里程碑，界面保持未知。
-- **自动化验证**：`npm run check`（27 项服务端/适配器测试及安全扫描）、`npm run build`、Playwright E2E（14 项）在实现 SHA `ae1c8dd` 通过。PR CI 两项成功；PR 最终提交头的独立评审与 CI 均已通过；合并后 main CI run `49069008079` 成功。日志和 JSON 输出保存在 `docs/development/evidence/maef-task-query-0.3.28/`。
-- **真实工作区**：使用 MAEF 0.3.28 和本地 AECC 页面读取 MAEF、IMU Analyzer、UIM、AECC，分别得到 4、31、0、1 条任务，覆盖 v1/v3 和空账本；MAEF/IMU/UIM 返回原生诊断/退出码 1，作为异常状态显示。AECC 精确 ID 查询和新验证周期后详情通过；真实页面 smoke 脚本错误为 0。四个工作区只读消费前后内容摘要未变；AECC 账本仅经授权的 MAEF 原生 `task-record`/`test-record` 更新。
-- **AECC 原生账本**：任务 `TASK-PROJECT-TASK-VIEW` revision 10，stage `VERIFYING`，实现 SHA `ae1c8dd`，5 条新必需测试记录均绑定此 SHA。原三条旧测试记录、摘要与提交引用均逐字节保留（摘要见 `OLD-TEST-RECORD-PRESERVATION.json`）。最终 `progress check` 为 `VALID_WITH_HISTORICAL_WARNINGS`（3 条历史警告）；`progress recover` 为 `NEEDS_REVALIDATION`；`progress tasks --task-id ...` 返回该任务及五项当前证据。正式验收仍为 `NOT_ASSESSED`/未推断；空 required_tests 的中间状态未视为通过。
-- **未验证范围**：真实私有仓库/凭据、真实非空 GitHub 里程碑、真实 Ubuntu/systemd 部署、公网访问、多用户部署及正式产品验收未验证。见 `ACCEPTANCE.md` 和各原始证据文件。
+- **主线与 V0.3 基线**：main `f185978f55db5c87806ceaeb2699604b2b23f5af`，PR #8 功能集成提交 `5aaafa3bd805daaa8f0a6a78330093230fb2f65b` 与后续文档提交 `f185978` 的 CI 均成功。PR #8 已完成独立评审；V0.3 限定产品验收通过范围为可信本地、公开 GitHub 只读及实际验证的 MAEF 0.3.28 v1/v3 查询能力。私有仓库、v2、真实非空 GitHub 里程碑、Ubuntu/systemd、多用户部署仍未验证。
+- **PR #9 当前状态**：`feature/v0.4-agent-monitoring-mvp` 最新 Head `c9533abb2b7cc6c426e2caf8ad6fb77da0217f1f`，PR #9 OPEN 且可合并；两项 CI `49076050179`、`49076046848` 均成功。独立评审针对该精确 Head 未发现可操作阻断问题。用户授权下，质量门禁已满足，PR #9 可按 merge commit 合并以保留测试提交祖先关系；合并后仍需核对主线 CI 与 MAEF recover，不据此标记正式验收。
+- **MAEF 0.3.28 原生账本**：`progress check` 为 `VALID_WITH_HISTORICAL_WARNINGS`，没有当前结构问题，三条历史摘要警告保留。原 V0.3 合并快照中的五项测试曾为 `REQUIRED_CURRENT`；V0.4 修改命中任务验证输入后，这五项已被原生安全周期取代。当前 `TASK-PROJECT-TASK-VIEW`（revision 13，`VERIFYING`）与 `TASK-AGENT-RUN-MONITORING`（revision 5，`IN_PROGRESS`）各有四项 `BUILD/CHECK/E2E/REAL-WORKSPACES-AF076D3`，均 `REQUIRED_CURRENT`，绑定实现提交 `af076d3794585395d362790d53a1899b5a98d982`。旧 `BUILD-V0-3`、`CHECK-V0-3`、`E2E-V0-3` 记录及原摘要未改写；保留证明见 `evidence/maef-task-query-0.3.28/OLD-TEST-RECORD-PRESERVATION.json`。
+- **MAEF 完整 recover**：最新原生远程 recover 已查询 PR #9 当前 Head，状态仍为 `NEEDS_REVALIDATION`：两项任务均有 `LOCAL_EVIDENCE_CLEAR`，四项所需测试当前、无本地 blocker；两项任务分别仍是 `VERIFYING`/`IN_PROGRESS`，PR #9 仍 OPEN，测试与合并主线的关系为 `UNKNOWN_NEEDS_REVIEW`。三个历史摘要警告继续存在，正式验收为 `UNKNOWN_NOT_INFERRED`。原生输出见 `evidence/v0.4-agent-monitoring-20261213/PROGRESS-RECOVER-FINAL-PR9.json`、`PROGRESS-CHECK-FINAL.json` 与 `PROGRESS-TASKS-FINAL.json`。
+- **V0.4 Agent MVP**：已提供本地 Agent 注册、能力配置、显式项目/MAEF task/session 关联，以及全局和项目视图；不存储凭据、prompt、日志或会话正文。没有获得适用于 AECC 服务端的真实运行状态接口，所以运行状态/活动时间、会话详情、日志与 Token 用量明确显示不可用或未知；注册信息不冒充真实运行。平台接口调查与隐私边界见 `V0.4-AGENT-INTERFACES.md`。
+- **实现与实际验证**：代码提交 `af076d3` 的 `npm run check`（29 项及安全扫描）、`npm run build` 和 Playwright（15 项）通过。loopback AECC 实际读取四个 MAEF 0.3.28 工作区任务数为 MAEF 4、IMU Analyzer 31、UIM 0、AECC 2；AECC task ID 查询及详情可用，Agent 视图明确呈现遥测不可用，页面错误为 0。四个 `.maef` 文件树查询前后摘要一致。证据保存在 `evidence/v0.4-agent-monitoring-20261213/`。
 
-恢复时先核对 main `5aaafa3`、PR #8 合并及 CI/评审、MAEF 版本及原生 check/recover/tasks 输出；不改写历史测试记录，不把 CI、阶段或合并推断为正式验收。
+恢复时复核 main、PR #9 Head/CI/评审、MAEF 0.3.28 原生 check/recover/tasks 及工作区身份。即使 PR 合并或 CI 成功，也不把任务阶段、Agent 注册、MAEF recover 状态解释为真实运行数据或正式产品验收。
+
 ## 历史恢复记录
 
 以下内容为历史快照；其授权和“当前状态/下一步”只适用于当时，不覆盖本节。历史失败及后续修复保留供审计。

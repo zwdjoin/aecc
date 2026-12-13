@@ -1,0 +1,54 @@
+{
+  "status": "VALID_WITH_HISTORICAL_WARNINGS",
+  "exit_code": 0,
+  "schema_version": 3,
+  "revision": 3,
+  "issues": [],
+  "historical_evidence_warnings": [
+    {
+      "record": "BUILD-V0-3",
+      "kind": "ARTIFACT_DIGEST_MISMATCH",
+      "path": "docs/development/STATUS.md",
+      "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
+      "actual_sha256": "9c0e994a4f31a96a2b26784ca10d5e5df67b4ad2dfb4c9ee5cb661fc2eaa13db",
+      "message": "BUILD-V0-3: artifact digest mismatch"
+    },
+    {
+      "record": "CHECK-V0-3",
+      "kind": "ARTIFACT_DIGEST_MISMATCH",
+      "path": "docs/development/STATUS.md",
+      "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
+      "actual_sha256": "9c0e994a4f31a96a2b26784ca10d5e5df67b4ad2dfb4c9ee5cb661fc2eaa13db",
+      "message": "CHECK-V0-3: artifact digest mismatch"
+    },
+    {
+      "record": "E2E-V0-3",
+      "kind": "ARTIFACT_DIGEST_MISMATCH",
+      "path": "docs/development/STATUS.md",
+      "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
+      "actual_sha256": "9c0e994a4f31a96a2b26784ca10d5e5df67b4ad2dfb4c9ee5cb661fc2eaa13db",
+      "message": "E2E-V0-3: artifact digest mismatch"
+    }
+  ],
+  "counts": {
+    "changes": 2,
+    "tasks": 2,
+    "tests": 12
+  },
+  "task_revisions": {
+    "TASK-AGENT-RUN-MONITORING": 5,
+    "TASK-PROJECT-TASK-VIEW": 13
+  },
+  "execution": {
+    "status": "INCOMPLETE",
+    "incomplete_tasks": [
+      "TASK-AGENT-RUN-MONITORING",
+      "TASK-PROJECT-TASK-VIEW"
+    ]
+  },
+  "acceptance": {
+    "status": "NOT_ASSESSED",
+    "reason": "进度检查只验证记录一致性，不代表产品验收"
+  },
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+}

@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "CHECK-AF076D3",
+  "test": {
+    "task_ids": [
+      "TASK-PROJECT-TASK-VIEW",
+      "TASK-AGENT-RUN-MONITORING"
+    ],
+    "commit": "af076d3794585395d362790d53a1899b5a98d982",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/v0.4-agent-monitoring-20261213/CHECK-AF076D3.log",
+      "sha256": "6448b55b30b3cff8f8532fedb5c2bbe488b7371ca2c8886e9202731ec4975aba"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "af076d3794585395d362790d53a1899b5a98d982",
+      "tasks": {
+        "TASK-PROJECT-TASK-VIEW": {
+          "verification_revision": 4,
+          "implementation_commit": "af076d3794585395d362790d53a1899b5a98d982",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "src/main.tsx",
+            "src/style.css",
+            "server/**",
+            "tests/**",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "vite.config.ts",
+            "playwright.config.ts",
+            "deploy/ubuntu/**"
+          ],
+          "verification_inputs_sha256": "97c7f31c3b658c204b018509f68a56bbf0e0b8884357e8bcbd537bbec8138fa0",
+          "verification_basis": {
+            "title": "Add independent project MAEF task workspace",
+            "change_ids": [
+              "CHG-TASK-VIEW"
+            ],
+            "dependencies": [],
+            "implementation_commit": "af076d3794585395d362790d53a1899b5a98d982",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "src/main.tsx",
+              "src/style.css",
+              "server/**",
+              "tests/**",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "vite.config.ts",
+              "playwright.config.ts",
+              "deploy/ubuntu/**"
+            ]
+          },
+          "verification_basis_sha256": "d9e4604c1378c0aa13d4e5574d6721a4031c86f427843ea43c9ccbdfcb2535b3",
+          "task_revision": {
+            "kind": "task",
+            "revision": 11,
+            "task_sha256": "9e97f2ea1e963ecf44f6401d1416bd73f8896d0175d52eebf527c4673de50be7"
+          },
+          "dependencies": {}
+        },
+        "TASK-AGENT-RUN-MONITORING": {
+          "verification_revision": 2,
+          "implementation_commit": "af076d3794585395d362790d53a1899b5a98d982",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "server/**",
+            "src/main.tsx",
+            "src/style.css",
+            "tests/**",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "vite.config.ts",
+            "playwright.config.ts"
+          ],
+          "verification_inputs_sha256": "e4795bef38904994cecbd70ea321d92c5caceb190ec49914b2300c773e28c4e5",
+          "verification_basis": {
+            "title": "Add read-only Agent registration and runtime monitoring",
+            "change_ids": [
+              "CHG-AGENT-RUN-MONITORING"
+            ],
+            "dependencies": [],
+            "implementation_commit": "af076d3794585395d362790d53a1899b5a98d982",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "server/**",
+              "src/main.tsx",
+              "src/style.css",
+              "tests/**",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "vite.config.ts",
+              "playwright.config.ts"
+            ]
+          },
+          "verification_basis_sha256": "8b77cafea4aaf6493a89d2f21b8421f6d749cd039461ed76f3622ada41c5489f",
+          "task_revision": {
+            "kind": "task",
+            "revision": 3,
+            "task_sha256": "a8238c63ced75f2e6272ccf16b8b54dd3e5ea1de1d8f0507764b460832e95af9"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}

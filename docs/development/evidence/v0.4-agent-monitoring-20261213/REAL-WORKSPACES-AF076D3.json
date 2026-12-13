@@ -1,0 +1,132 @@
+{
+  "base": "http://127.0.0.1:3214",
+  "projects": [
+    {
+      "project": "maef",
+      "repository": "zwdjoin/maef",
+      "adapterStatus": "diagnostic",
+      "maefVersion": "0.3.28",
+      "querySchemaVersion": 1,
+      "nativeStatus": "OK_WITH_VALIDATION_ISSUES",
+      "nativeExitCode": 1,
+      "taskCount": 4,
+      "taskIds": [
+        "TASK-CONSUMER-COMPAT-READONLY",
+        "TASK-MAEF-PHASE1",
+        "TASK-PROGRESS-001",
+        "TASK-REFERENCE-001"
+      ],
+      "recoveryStatus": "NEEDS_REVALIDATION"
+    },
+    {
+      "project": "imu-analyzer",
+      "repository": "zwdjoin/imu-analyzer",
+      "adapterStatus": "diagnostic",
+      "maefVersion": "0.3.28",
+      "querySchemaVersion": 1,
+      "nativeStatus": "OK_WITH_VALIDATION_ISSUES",
+      "nativeExitCode": 1,
+      "taskCount": 31,
+      "taskIds": [
+        "M1-GUI-FILE-FLOW",
+        "M1-GUI-SELECTION-BOUNDS",
+        "M1-PERFORMANCE-BASELINE",
+        "M1-PLATFORM-ACCEPTANCE",
+        "M1-RECORDING-PLAYBACK",
+        "M1-RESIDUAL-FIXES",
+        "M1-REVIEW-FIXES",
+        "M1-SIGNAL-CORE",
+        "M1-TXT-DIAGNOSTIC",
+        "M2-ANALYSIS-WORKFLOW-018",
+        "M2-CALIBRATION-013",
+        "M2-CALIBRATION-FIT-013",
+        "M2-FILTERING-014",
+        "M2-FREQUENCY-016",
+        "M2-SAMPLING-017",
+        "M2-SAMPLING-017-ANTI-ALIAS",
+        "M2-TEMPERATURE-COMP-013",
+        "M2-TEMPERATURE-SERIES-013",
+        "M2-TIME-DOMAIN-015",
+        "M3-BASELINE-SEGMENTATION",
+        "M3-EVENT-WORKFLOW",
+        "M3-INTENSITY-MORPHOLOGY",
+        "M4-EMBEDDED-COLLECTOR-C1",
+        "M4-EMBEDDED-COLLECTOR-C2",
+        "M4-EMBEDDED-COLLECTOR-C3",
+        "M4-EMBEDDED-COLLECTOR-C4",
+        "M4-EMBEDDED-COLLECTOR-C5",
+        "M4-HW-DEPLOYMENT-PREP",
+        "M4-HW01-SYSFS-POLLING",
+        "M4-PROVIDER-CORE",
+        "M4-STREAM-RECORDER"
+      ],
+      "recoveryStatus": "NEEDS_REVALIDATION"
+    },
+    {
+      "project": "uim",
+      "repository": "zwdjoin/uim",
+      "adapterStatus": "diagnostic",
+      "maefVersion": "0.3.28",
+      "querySchemaVersion": 1,
+      "nativeStatus": "EMPTY",
+      "nativeExitCode": 1,
+      "taskCount": 0,
+      "taskIds": [],
+      "recoveryStatus": "NEEDS_REVALIDATION"
+    },
+    {
+      "project": "aecc",
+      "repository": "zwdjoin/aecc",
+      "adapterStatus": "available",
+      "maefVersion": "0.3.28",
+      "querySchemaVersion": 1,
+      "nativeStatus": "OK",
+      "nativeExitCode": 0,
+      "taskCount": 2,
+      "taskIds": [
+        "TASK-AGENT-RUN-MONITORING",
+        "TASK-PROJECT-TASK-VIEW"
+      ],
+      "recoveryStatus": "NEEDS_REVALIDATION"
+    }
+  ],
+  "exactTaskId": "TASK-PROJECT-TASK-VIEW",
+  "ui": [
+    {
+      "project": "maef",
+      "taskCount": 4
+    },
+    {
+      "project": "imu-analyzer",
+      "taskCount": 31
+    },
+    {
+      "project": "uim",
+      "taskCount": 0
+    },
+    {
+      "project": "aecc",
+      "taskCount": 2
+    }
+  ],
+  "aeccDetailOpened": true,
+  "agentRegistryRendered": true,
+  "codexConnectorOnlyVisible": true,
+  "agentRuntimeUnavailable": true,
+  "workspaceLedgerHashes": {
+    "before": {
+      "maef": "f0a8e6fad1d1f6c026e45c088ba178c516c046e51799d44d205202866499072b",
+      "imu-analyzer": "cf8446e1d905c7da522785a0f3b8185b81a054e7659bcfa4dc883e092d3c0b8c",
+      "uim": "23f24673b4cc39e439f063d138aca09c5566b7f023d17b2b3648c2f7a9744589",
+      "aecc": "75c550f64184a6f2baafd45f2cd0e6950bb15f6dd95692b8768d95fb48a37b27"
+    },
+    "after": {
+      "maef": "f0a8e6fad1d1f6c026e45c088ba178c516c046e51799d44d205202866499072b",
+      "imu-analyzer": "cf8446e1d905c7da522785a0f3b8185b81a054e7659bcfa4dc883e092d3c0b8c",
+      "uim": "23f24673b4cc39e439f063d138aca09c5566b7f023d17b2b3648c2f7a9744589",
+      "aecc": "75c550f64184a6f2baafd45f2cd0e6950bb15f6dd95692b8768d95fb48a37b27"
+    },
+    "unchanged": true
+  },
+  "pageErrors": []
+}
