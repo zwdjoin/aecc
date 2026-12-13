@@ -1,0 +1,17 @@
+{
+ "source": "codex exec --ephemeral --ignore-user-config --ignore-rules --json",
+ "cliVersion": "0.166.0",
+ "sessionId": "01a26e97-cb19-70d1-b232-81d84e481abc",
+ "dataKind": "real_observation",
+ "execution": "single_new_readonly_task",
+ "terminalEvent": "turn.completed",
+ "exitCode": 0,
+ "usage": {"input_tokens":18873,"cached_input_tokens":0,"cache_write_input_tokens":0,"output_tokens":7,"reasoning_output_tokens":0},
+ "usageSemantics": "session_cumulative_snapshot_from_ThreadTokenUsage.total",
+ "providerReportedModel": null,
+ "nativeEventTime": null,
+ "durationMs": null,
+ "network": "existing_system_loopback_proxy",
+ "priorAttempt": {"network":"no_proxy_environment","outcome":"request_timed_out_and_client_stopped_after_90s","usage":null},
+ "containsPromptOrResponse": false
+}

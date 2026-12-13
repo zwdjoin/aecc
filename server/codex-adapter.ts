@@ -2,9 +2,10 @@ import type { AgentRecord } from './agent-registry.js';
 
 export interface Runtime {
  status: string; sourceStatus: string; observedAt: string | null; sourceAt: string | null;
- source: 'codex-app-server'; dataKind: 'real' | 'unknown'; protocolVersion: string | null;
+ source: 'codex-app-server' | 'codex-cli-json'; dataKind: 'real' | 'unknown' | 'simulated'; protocolVersion: string | null;
  compatibility: string; nativeStatus: string | null; turnStatus: string | null;
- eventSource: string | null; model: string | null; tokenUsage: {inputTokens:number;outputTokens:number;totalTokens:number} | null;
+ eventSource: string | null; model: string | null; tokenUsage: {inputTokens:number;outputTokens:number;totalTokens:number;cachedInputTokens?:number|null;cacheWriteInputTokens?:number|null;reasoningOutputTokens?:number|null} | null;
+ usageScope?:'session_cumulative_snapshot'; durationMs?:number|null;
  reason: string; expiresAt: string | null;
 }
 export interface SocketLike {

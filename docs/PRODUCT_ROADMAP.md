@@ -47,3 +47,13 @@ AECC 是控制与展示层；MAEF 是工程协作契约、恢复、校验层；C
 ## 工程与资源原则
 
 采用增量实现、持续测试和持续集成。简单任务单 Agent，复杂任务默认总计最多四个 Agent。避免重复分析、无效文档和重复调度。订阅额度与 API Token 不混为一谈，未知用量保持未知。保留必要的工作记录与恢复入口，使不同会话和设备能够接续研发。
+
+## V0.5 最小资源统计设计（2026-12-13）
+
+复用 Agent/Session/project/MAEF task 关联与现有只读适配器。第一批数据源为已验证的 0.166.0 App Server 元数据与官方 `codex exec --json` 白名单输出。运维自行执行真实研发命令，stdout 直接管道给字段过滤器，禁止保存或 tee 原始 JSONL；AECC 只读取操作者明确配置的 Session→元数据文件，不扫描 `.codex`、会话目录或日志，不代替操作者启动或控制任务。
+
+CLI 原生 thread.started、turn.started、turn.completed/failed 独立展示；不把这些事件翻译成 App Server 原生 idle/active。没有正常结束事件的 EOF 是 stream.closed，不推断 interrupted/completed。开始/结束的本地接收时间之差标“本地观测耗时”，不是原生运行时间或 CPU 时间。没有匹配开始/结束就未知；不统计跨来源重叠时间，不制作 CPU/GPU/内存估计。
+
+用量按 Session 累计快照存储和覆盖，键为 `(source, sessionId)`；项目/MAEF 关联仅引用，不复制用量。0.166.0 源码 `usage_from_last_total()` 从 ThreadTokenUsage.total 取 input/cached/cache_write/output/reasoning；所以 turn.completed 的 usage 不当作增量重复相加。新建一次调用的样本与该 Session 累计量一致，resume、多轮和跨来源差额尚未验证。缓存读取是输入维度的子项，推理输出是输出子项，不另加到总量；总量明确标为输入+输出的算术合计。缺失字段为 null；CLI 缺通知时可能输出默认全零，整体全零保守视为未知。
+
+第一份真实样本见 `docs/development/evidence/codex-cli-resources-20261213/real-usage.json`。当前只显示所提供字段和口径，不推算费用，不将订阅配额当余额、API Token 或费用。无新增数据库、分布式消息组件或独立 Agent Bridge。CLI JSON 不提供 provider model ID，显示未知；手工模型配置继续独立。可持续研发来源的推荐路径是用户自己在指定目录执行官方 CLI 并管道采集，取得 Session ID 后显式登记授权；既有 Desktop 私人会话需用户给出准确 Session ID，并对其实际 daemon 版本单独验证。

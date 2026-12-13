@@ -94,3 +94,11 @@ Agent 平台字段调查、真实接口探测和数据隐私结论见 [V0.4 接�
 因此，注册/配置与项目隔离有可运行的最小产品能力；真实 Agent 运行列表、状态/活动时间、会话详情、日志和 Token 用量仍标记不可用/未知。连接该数据需要后续具备明确的用户授权、单一会话 allowlist 和安全凭据边界的服务端接口；当前不扩展到外部会话读取或任何任务控制。V0.4 功能 PR #9 当前 Head `c9533abb2b7cc6c426e2caf8ad6fb77da0217f1f` 保持 OPEN；两项 CI 均通过，独立评审针对该 Head 未发现可操作阻断问题。本轮不以 Connector 读权限替代应用服务端的接口能力。V0.4 实现提交 `af076d3` 的 29 项单测/适配器测试及安全扫描、构建、15 项 Playwright 均通过。四个真实工作区由 loopback AECC 应用读取 MAEF 0.3.28，分别显示 4、31、0、2 条任务；AECC 真实 ID 查询与详情、Agent 页不可用状态展示通过，页面错误为 0，四个 `.maef` 文件树查询前后摘要相同。完整应用 smoke 输出与 MAEF test records 保存在 `evidence/v0.4-agent-monitoring-20261213/`。
 
 MAEF 当前 check 为 `VALID_WITH_HISTORICAL_WARNINGS`（3 条旧摘要警告）。最新完整 `progress recover --remote --pr 9` 对精确 Head `c9533abb2b7cc6c426e2caf8ad6fb77da0217f1f` 返回 `NEEDS_REVALIDATION`：两项任务各有四项 `REQUIRED_CURRENT` 证据、输入适用、无本地 blocker；PR #9 仍 OPEN，因此测试与主线集成关系仍未知。任务阶段分别为 `VERIFYING` 与 `IN_PROGRESS`，正式验收为 `UNKNOWN_NOT_INFERRED`。原生完整输出见 `evidence/v0.4-agent-monitoring-20261213/PROGRESS-RECOVER-FINAL-PR9.json`。
+
+# V0.4 限定验收（2026-12-13，用户明确授权）
+
+验收基线：PR #10 集成 `d4f2cded748248ba0b428cd6c666b096998fbc26`，main CI `49088475045` 成功；沿用已记录的真实 Mac + CLI 0.166.0 + 浏览器证据，不重复基础协议测试。
+
+**限定范围通过**：可信本地环境、明确 Session 白名单与登记身份、项目/MAEF task 显式关联、只读监控、原生 idle/active、interrupted、返回 idle、原生来源时间和本地观测时间、已验证的字段/项目隔离、断线与过期语义。用户本轮授权是限定验收来源，不将本段写成完整 V0.4 验收；任务保持 IN_PROGRESS。
+
+本次新验证取得一份真实 CLI JSON 正常完成与资源样本，详见 `evidence/codex-cli-resources-20261213/real-usage.json`。它是独立新增证据，**不追溯扩大上述限定验收范围**。App Server 通知中的真实 Token、提供者返回的模型 ID、其他版本、日常私人 Desktop 会话、云端运行、跨设备接入均未验证。CLI 资源样本没有原生事件时间或模型 ID，保留 null；不能由默认模型或手工配置补造。订阅额度不是 Token 计量或费用。
