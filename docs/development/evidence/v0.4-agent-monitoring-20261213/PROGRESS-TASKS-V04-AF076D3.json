@@ -13,7 +13,7 @@
         "kind": "ARTIFACT_DIGEST_MISMATCH",
         "path": "docs/development/STATUS.md",
         "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
-        "actual_sha256": "00ea34f7e2aeb423012f9b469221e95de49aef288a56a7ae07f3b495c5779672",
+        "actual_sha256": "9c0e994a4f31a96a2b26784ca10d5e5df67b4ad2dfb4c9ee5cb661fc2eaa13db",
         "message": "BUILD-V0-3: artifact digest mismatch"
       },
       {
@@ -21,7 +21,7 @@
         "kind": "ARTIFACT_DIGEST_MISMATCH",
         "path": "docs/development/STATUS.md",
         "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
-        "actual_sha256": "00ea34f7e2aeb423012f9b469221e95de49aef288a56a7ae07f3b495c5779672",
+        "actual_sha256": "9c0e994a4f31a96a2b26784ca10d5e5df67b4ad2dfb4c9ee5cb661fc2eaa13db",
         "message": "CHECK-V0-3: artifact digest mismatch"
       },
       {
@@ -29,7 +29,7 @@
         "kind": "ARTIFACT_DIGEST_MISMATCH",
         "path": "docs/development/STATUS.md",
         "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
-        "actual_sha256": "00ea34f7e2aeb423012f9b469221e95de49aef288a56a7ae07f3b495c5779672",
+        "actual_sha256": "9c0e994a4f31a96a2b26784ca10d5e5df67b4ad2dfb4c9ee5cb661fc2eaa13db",
         "message": "E2E-V0-3: artifact digest mismatch"
       }
     ]
@@ -43,8 +43,8 @@
         "path": ".maef/progress/tasks/TASK-AGENT-RUN-MONITORING.json#/task",
         "ledger_schema_version": 3,
         "ledger_revision": 3,
-        "task_revision": 4,
-        "task_sha256": "1fa45bcd0e4eacbe376e4b863efc49617d380fed39f5fe6ab1638a71a8661b92"
+        "task_revision": 5,
+        "task_sha256": "6ea0d6e36aa71555ec9dc5d8d687dc98b06bd346bea42d4d860bc8408c0cb856"
       },
       "title": "Add read-only Agent registration and runtime monitoring",
       "description": {
@@ -68,8 +68,14 @@
         "state": "PRESENT"
       },
       "pull_requests": {
-        "value": null,
-        "state": "NOT_PROVIDED"
+        "value": [
+          {
+            "repository": "zwdjoin/aecc",
+            "number": 9,
+            "base_branch": "main"
+          }
+        ],
+        "state": "PRESENT"
       },
       "verification_inputs": {
         "value": [
@@ -177,11 +183,15 @@
       "verification": {
         "status": "CURRENT",
         "changed_paths": [
+          "docs/development/ACCEPTANCE.md",
+          "docs/development/STATUS.md",
           "docs/development/evidence/v0.4-agent-monitoring-20261213/BUILD-AF076D3.log",
           "docs/development/evidence/v0.4-agent-monitoring-20261213/CHECK-AF076D3.log",
           "docs/development/evidence/v0.4-agent-monitoring-20261213/E2E-AF076D3.log",
           "docs/development/evidence/v0.4-agent-monitoring-20261213/PROGRESS-CHECK-AF076D3.json",
           "docs/development/evidence/v0.4-agent-monitoring-20261213/PROGRESS-RECOVER-FULL-AF076D3.json",
+          "docs/development/evidence/v0.4-agent-monitoring-20261213/PROGRESS-RECOVER-REMOTE-PR8-AF076D3.json",
+          "docs/development/evidence/v0.4-agent-monitoring-20261213/PROGRESS-RECOVER-REMOTE-PR9-AF076D3.json",
           "docs/development/evidence/v0.4-agent-monitoring-20261213/PROGRESS-TASKS-V03-AF076D3.json",
           "docs/development/evidence/v0.4-agent-monitoring-20261213/PROGRESS-TASKS-V04-AF076D3.json",
           "docs/development/evidence/v0.4-agent-monitoring-20261213/REAL-AECC-BROWSER.json",

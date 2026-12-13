@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-AGENT-RUN-MONITORING",
-  "revision": 4,
+  "revision": 5,
   "task": {
     "title": "Add read-only Agent registration and runtime monitoring",
     "change_ids": [
@@ -41,6 +41,13 @@
       "vite.config.ts",
       "playwright.config.ts"
     ],
-    "verification_revision": 2
+    "verification_revision": 2,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 9,
+        "base_branch": "main"
+      }
+    ]
   }
 }

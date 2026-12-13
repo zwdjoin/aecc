@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-PROJECT-TASK-VIEW",
-  "revision": 12,
+  "revision": 13,
   "task": {
     "title": "Add independent project MAEF task workspace",
     "change_ids": [
@@ -40,6 +40,11 @@
       {
         "repository": "zwdjoin/aecc",
         "number": 8,
+        "base_branch": "main"
+      },
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 9,
         "base_branch": "main"
       }
     ],
