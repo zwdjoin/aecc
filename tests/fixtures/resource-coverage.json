@@ -1,0 +1,23 @@
+[
+  {
+    "name": "Unknown cache usage",
+    "usage": {"inputTokens": 12, "outputTokens": 3, "cachedInputTokens": null},
+    "dataKind": "real",
+    "expectedKnownSessionCount": 1,
+    "expectedCachedInputTokens": null
+  },
+  {
+    "name": "Real zero cache usage",
+    "usage": {"inputTokens": 12, "outputTokens": 3, "cachedInputTokens": 0},
+    "dataKind": "real",
+    "expectedKnownSessionCount": 1,
+    "expectedCachedInputTokens": 0
+  },
+  {
+    "name": "Simulated usage excluded from real totals",
+    "usage": {"inputTokens": 12, "outputTokens": 3, "cachedInputTokens": 5},
+    "dataKind": "simulated",
+    "expectedKnownSessionCount": 0,
+    "expectedCachedInputTokens": null
+  }
+]

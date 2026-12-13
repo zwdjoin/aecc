@@ -118,3 +118,17 @@ AECC_CODEX_CLI_FILES='{"<session-id>":"/absolute/path/to/.data/my-run.json"}' np
 不扫描任何会话或文件目录。不传入原始 rollout、认证文件或敏感日志作为快照。CLI 事件没有 App Server 原生 idle/active、原生时间或 provider model ID，这些字段保持未知；它的“运行/停止”是 CLI 流状态。缓存字段缺失为未知，存在的真实 0 正常显示。Session 累计用量快照覆盖读取，不随页面刷新累加。已结束快照作为历史结果展示，不能证明 Session 当前仍存活。本地观测耗时不代表 CPU 时间。没有费用估计。
 
 同一 Session 同时配置两种来源时，显式 CLI 文件优先展示，不跨来源合计。用量口径依据 [0.166.0 精确源码](https://github.com/openai/codex/blob/rust-v0.166.0/codex-rs/exec/src/event_processor_with_jsonl_output.rs#L108)。
+
+### V0.5 模型与资源中心
+
+访问 `/resources` 查看全局资源，项目空间的“资源统计”提供独立视图。可按 Agent、Session、来源、真实/模拟类型和快照观测时间筛选，展开查看项目/MAEF 任务、原生用量组件、接口版本及观测耗时。时间范围选择的是累计快照，不代表该期间新增消耗。模型 ID、费用和额度没有真实依据时保持未知。
+
+服务复用 `AECC_DATA_DIR`，将资源历史独立保存在 `resources.json`（0600），不会写进 MAEF 工程账本。正式启动的 AECC 服务每 5 秒只采集登记且位于 `AECC_CODEX_SESSION_IDS` 白名单中的来源；页面读取也触发采集。关闭页面后仍采集；重启后可恢复已保存历史。应用未运行时，只能在重启后补读每个配置 CLI 文件的最新安全快照，不宣称完整捕获离线期间所有事件。
+
+用量按 Codex Session 去重：同一 Session 首个已接受的真实来源固定为计数来源，其他来源只留证据和冲突提示，不加总。模拟与真实分开，模拟不进入真实合计。相同累计值的刷新不新增用量，最新观测状态单独持久化；乱序/同时间冲突/计数回退保留诊断，回退后冻结该来源的已知高水位，不猜测新的计数周期。缺失值保留未知，已知用量合计只覆盖确实取得的字段；缓存和推理子项不再次计入总数。增量事件和单次任务消耗目前不做未经验证的转换。
+
+首次资源观测冻结 Agent、单一项目与 MAEF task 归属；重新关联不会把过去累计消耗转移。多项目归属有歧义时列为未分配，不复制到多个项目求和。若要划分后续消耗，需新的明确 Session 或后续经验证的增量分配机制。共享 Agent/Session 的详情可按历史 ID 查找，全局合计仍只计一次。
+
+资源文件为单 AECC 进程写入，原子替换、进程内串行。首批上限 10,000 条语义历史／16 MiB；达到上限不删除旧证据，采集受限但已有历史仍可读并显示部分覆盖。查询最多展示最近 500 条筛选历史，并显式提示截断；合计使用完整已保存范围。此规模不需要 SQLite，暂不支持多进程共写。
+
+本轮两个真实 AECC 研发 Session 的安全快照及测试向量见 `docs/development/evidence/v0.5-resources-20261213/`、`tests/fixtures/resource-*.json`。可运行既有采集命令后，使用 `npx tsx scripts/resource-center-smoke.ts SAFE_A SAFE_B DATA_DIR [SCREENSHOT]` 验证只读页面、重复读取和重启恢复（需要本机 Chrome，不调用模型）。
