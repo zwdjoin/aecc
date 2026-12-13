@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 4,
+  "revision": 5,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -16,6 +16,11 @@
     "CHG-MODEL-RESOURCE-CENTER": {
       "title": "Add persistent model and resource center",
       "source_ref": "user request: AECC V0.5 模型与资源管理中心研发, sections 2-9",
+      "status": "AUTHORIZED"
+    },
+    "CHG-CONTROLLED-DELEGATION": {
+      "title": "Add trusted local controlled development delegation",
+      "source_ref": "User request AECC V0.5 limited acceptance and V0.6 controlled delegation, sections 3-9",
       "status": "AUTHORIZED"
     }
   },

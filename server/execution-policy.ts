@@ -1,0 +1,27 @@
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {mkdtemp,writeFile,symlink,rm} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {randomUUID} from 'node:crypto';
+import {createServer} from 'node:http';
+import {once} from 'node:events';
+const exec=promisify(execFile);
+export const policyOverrides=['-c','permissions.aecc.filesystem={":root"="deny",":minimal"="read",":slash_tmp"="deny",":tmpdir"="deny",":workspace_roots"={"."="read"}}','-c','permissions.aecc.network.enabled=false','-c','web_search="disabled"','--disable','multi_agent','--disable','multi_agent_v2','--disable','browser_use','--disable','browser_use_external','--disable','browser_use_full_cdp_access','--disable','computer_use','--disable','in_app_browser'];
+// Fixed no-model preflight. Never inspect a credential or a private-session canary.
+export async function verifyContainment(executable:string,workspace:string):Promise<boolean>{
+ if(process.platform!=='darwin')return false;
+ const inside=join(workspace,'.aecc-policy-'+randomUUID()),outside=await mkdtemp(join(tmpdir(),'aecc-policy-'));
+ let hits=0;const server=createServer((_req,res)=>{hits++;res.end('canary')});server.listen(0,'127.0.0.1');await once(server,'listening');const port=(server.address() as any).port;
+ const env={PATH:'/usr/bin:/bin',HOME:process.env.HOME,LANG:'en_US.UTF-8'};
+ const run=async(args:string[],network=false)=>{try{const v=await exec(executable,['sandbox',...policyOverrides,...(network?['-c','permissions.aecc.network.enabled=true']:[]),'-P','aecc','-C',workspace,...args],{cwd:workspace,env,timeout:10000,maxBuffer:4096});return {code:0,stdout:v.stdout};}catch(e:any){return {code:typeof e.code==='number'?e.code:-1,stdout:''};}};
+ try{await writeFile(inside,'inside',{flag:'wx',mode:0o600});await writeFile(join(outside,'outside'),'outside',{mode:0o600});await symlink(join(outside,'outside'),inside+'-link');
+  const allowed=await run(['/bin/cat',inside]);if(allowed.code!==0||allowed.stdout!=='inside')return false;
+  if((await run(['/bin/cat',join(outside,'outside')])).code===0)return false;
+  if((await run(['/bin/cat',inside+'-link'])).code===0)return false;
+  if((await run(['/usr/bin/touch',inside+'-write'])).code===0)return false;
+  const curl=['/usr/bin/curl','--silent','--max-time','2',`http://127.0.0.1:${port}/`];const positive=await run(curl,true);if(positive.code!==0||positive.stdout!=='canary'||hits!==1)return false;
+  if((await run(['/usr/bin/curl','--silent','--max-time','2',`http://127.0.0.1:${port}/`])).code===0||hits!==1)return false;
+  return true;
+ }finally{await Promise.all([rm(inside,{force:true}),rm(inside+'-link',{force:true}),rm(inside+'-write',{force:true}),rm(outside,{recursive:true,force:true})]);await new Promise<void>(r=>server.close(()=>r()));}
+}

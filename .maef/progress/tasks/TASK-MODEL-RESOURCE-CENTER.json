@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MODEL-RESOURCE-CENTER",
-  "revision": 6,
+  "revision": 7,
   "task": {
     "title": "Build persistent model and resource center with two real development sessions",
     "change_ids": [
@@ -19,7 +19,7 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-v05-resources-20261213",
-    "stage": "VERIFYING",
+    "stage": "DONE",
     "required_tests": [
       "CHECK-RESOURCES-A104A7A",
       "E2E-RESOURCES-A104A7A",
