@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "CHECK-CLI-891AFB0",
+  "test": {
+    "task_ids": [
+      "TASK-AGENT-RUN-MONITORING"
+    ],
+    "commit": "891afb05bd7716b371f0e27bc5417f885f9bc46e",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/codex-cli-resources-20261213/CHECK-CLI-891AFB0.log",
+      "sha256": "886475a7ca86919d7b91d0c3cee46173ba65c73c11102e1e0ba69d3a4f46fd20"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "891afb05bd7716b371f0e27bc5417f885f9bc46e",
+      "tasks": {
+        "TASK-AGENT-RUN-MONITORING": {
+          "verification_revision": 4,
+          "implementation_commit": "891afb05bd7716b371f0e27bc5417f885f9bc46e",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "server/**",
+            "src/main.tsx",
+            "src/style.css",
+            "tests/**",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "vite.config.ts",
+            "playwright.config.ts",
+            "scripts/collect-codex-events.ts"
+          ],
+          "verification_inputs_sha256": "7fc251b33ad6c21e1d850cbb7ac630a7c4c54085f0c6090809d3ee92c276237a",
+          "verification_basis": {
+            "title": "Add read-only Agent registration and runtime monitoring",
+            "change_ids": [
+              "CHG-AGENT-RUN-MONITORING"
+            ],
+            "dependencies": [],
+            "implementation_commit": "891afb05bd7716b371f0e27bc5417f885f9bc46e",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "server/**",
+              "src/main.tsx",
+              "src/style.css",
+              "tests/**",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "vite.config.ts",
+              "playwright.config.ts",
+              "scripts/collect-codex-events.ts"
+            ]
+          },
+          "verification_basis_sha256": "1ba8da121a5ddd624bc6eb059c096449e1225411a12fd6c0e6c549dc8c340c9b",
+          "task_revision": {
+            "kind": "task",
+            "revision": 7,
+            "task_sha256": "2126fdb9545dd5cd82e2043da2f0fc149bcbcc3738e977ae5c2df2affdf84937"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}
