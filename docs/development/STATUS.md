@@ -111,3 +111,15 @@ Node 原生 fetch 初始未采用 Cloud 环境代理导致四项目网络失败�
 MAEF 最新 main 5d1192f / 0.3.25 已实际核对。V0.2-MAEF-ADAPTER.md 记录原生只读恢复能力及真实命令结果：无账本不是无成果，非零退出的诊断 JSON 仍需展示，授权引用不等于授权，正式验收未知不能升级。recover 不提供完整任务标题/描述，不能用可能写 SQLite 的 task show 冒充只读补足。未开发 Adapter 产品代码。
 
 下一步：核对本 PR 最新 Head 的 CI、独立评审及验收报告；用户决定正式验收与后续合并。真实私有仓库凭据仅安全绑定于服务进程，未配置不阻塞公开/模拟验证，保留缺口。V0.2 本地受控工作空间只读恢复方案待独立实施授权。运行 3000 的实例为显式 Cloud 预览配置，代码默认仍仅本机。
+
+## V0.4 Codex Adapter 实施与本机验证（2026-12-13）
+
+本批授权来源为用户“AECC V0.4 Codex Adapter 实施任务”及指定仓库 `git@github.com:zwdjoin/aecc.git`。基线 main `9ee1649`（注册 MVP 已合并）。新增 `server/codex-adapter.ts`、契约测试、显式本机 smoke 驱动属于本次用户明确授权的 Adapter/测试范围；未改 MAEF 框架和历史证据，也未直接修改原生账本。V0.4 继续 **IN_PROGRESS**。本机是全新检出，云端尚未提交的 V0.3 DONE 记录未带入，未触碰或回退该现场；旧 STATUS/验收段落保留为历史，不当作当前云端账本事实。
+
+已实现：本机运维配置的 WebSocket 只读连接、服务端 Session allowlist 与 Agent 登记/项目绑定交集、0.166.0 版本门控、原生会话状态、最新 Turn 状态、来源/本地观测时间、断线/过期/未知诊断。没有任意 Agent 控制 HTTP 接口。注册模型配置与观测模型独立；Token 缺失为 null。原生状态与研发验收不互相推断。
+
+实测发现第二个只读连接没有接收到执行客户端的 Turn 结束通知，故补充 `thread/turns/list` 最新一条元数据轮询，`itemsView=notLoaded` 不获取 items；0.166.0 需要在 initialize 声明 experimentalApi。调用源和原生时间明确展示，未将轮询结果标成通知。原始 thread/read 自带的 preview 等立即投影丢弃，不保存或输出。0.172.0-alpha.2 只做契约级版本拒绝测试，未在当前 Mac 安装/运行该版本。
+
+验证：39 项服务端/契约测试、构建、安全扫描通过；16 项本机 Chrome Playwright 回归通过（含明确标注模拟的状态测试）。旧 MAEF 测试在 Mac 的临时目录别名及 120ms Node 启动时限导致失败，已仅修测试夹具为 canonical 路径及 1500ms 时限，再全部通过。真实 smoke 前两次分别暴露跨连接事件不可见、缺 experimentalApi；已按错误最小修复，保留失败说明。
+
+真实 CLI 0.166.0 + AECC HTTP + Chrome 页面 smoke 成功：新测试 Session 的 id/sessionId 相同，idle → active → idle，Turn interrupted；来源时间 `2026-12-13T08:36:54.000Z`，本地观测 `2026-12-13T08:36:54.051Z`，Token null，控制路由返回 404。未进行模型正常完成或真实 Token 验证，也不宣称支持。独立审查发现并修复了跨项目绑定保存、断线/TTL/连接初始化门控、无观测来源标记问题；后续复审与 CI 以功能 PR 为权威。云端现场浏览器验证仍待实际环境，当前仅有本机验证，不能冒称云端通过。

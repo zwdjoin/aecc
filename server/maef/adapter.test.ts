@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {chmod,mkdtemp,mkdir,rm,symlink,writeFile} from 'node:fs/promises';
+import {realpath,chmod,mkdtemp,mkdir,rm,symlink,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
 import {MaefAdapter,type Runner,type RunnerResult} from './adapter.js';
 
 const native=(status='RECOVERY_INFO_ONLY',exit_code=0,more={})=>JSON.stringify({status,exit_code,progress_ledger:{available:false,status:'NOT_INITIALIZED'},task_stages:{},task_recovery:{},test_results:{},test_evidence:[],handover:{authorization_refs:[],consistency:{status:'NO_HANDOVER'}},formal_acceptance:{status:'UNKNOWN_NOT_INFERRED'},...more});
 const tasksNative=(status='OK',exit_code=0,more={})=>JSON.stringify({query_schema_version:1,status,exit_code,ledger_schema_version:3,ledger_revision:9,tasks:[{task_id:'TASK-1',title:'real task',description:{value:null,state:'NOT_PROVIDED_BY_LEDGER_SCHEMA'},stage:'VERIFYING',dependencies:['TASK-0'],change_references:[{change_id:'CHG-1'}],required_test_ids:['TEST-1'],test_evidence:[{test_id:'TEST-1',applicability_status:'CURRENT'}]}],pagination:{offset:0,limit:10,total:1,returned:1,next_offset:null},diagnostics:[],...more});
-async function fixture(run:Runner){const dir=await mkdtemp(join(tmpdir(),'aecc-maef-'));const root=join(dir,'projects');const one=join(root,'one');const two=join(root,'two');await mkdir(one,{recursive:true});await mkdir(two);const bin=join(dir,'maef');await writeFile(bin,'trusted fixture executable');const adapter=new MaefAdapter(bin,[root],run,100,1024);return {dir,root,one,two,bin,adapter};}
+async function fixture(run:Runner){const dir=await realpath(await mkdtemp(join(tmpdir(),'aecc-maef-')));const root=join(dir,'projects');const one=join(root,'one');const two=join(root,'two');await mkdir(one,{recursive:true});await mkdir(two);const bin=join(dir,'maef');await writeFile(bin,'trusted fixture executable');const adapter=new MaefAdapter(bin,[root],run,100,1024);return {dir,root,one,two,bin,adapter};}
 const good:Runner=async(_command,args)=>args[0]==='--version'?{code:0,stdout:'maef 0.3.28\n',stderr:''}:{code:0,stdout:native(),stderr:''};
 
 test('uses fixed argv and native read-only recover, preserving no-ledger and acceptance-unknown states',async()=>{
@@ -46,7 +46,7 @@ test('translates injected runner failures without losing project identity',async
 });
 
 test('isolates module lookup from consumer repositories and strips service environment',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'aecc-maef-import-'));const root=join(dir,'projects');const project=join(root,'repo');const binDir=join(dir,'trusted','bin');const trustedModule=join(binDir,'node_modules','maef');const hostileModule=join(project,'node_modules','maef');const marker=join(project,'module-was-loaded');
+ const dir=await realpath(await mkdtemp(join(tmpdir(),'aecc-maef-import-')));const root=join(dir,'projects');const project=join(root,'repo');const binDir=join(dir,'trusted','bin');const trustedModule=join(binDir,'node_modules','maef');const hostileModule=join(project,'node_modules','maef');const marker=join(project,'module-was-loaded');
  await Promise.all([mkdir(project,{recursive:true}),mkdir(trustedModule,{recursive:true}),mkdir(hostileModule,{recursive:true})]);
  const cli=join(binDir,'maef-cli');
  await writeFile(cli,`#!/bin/sh\nexec '${process.execPath}' -e 'require("maef").main(process.argv.slice(1))' -- "$@"\n`);await chmod(cli,0o700);
@@ -60,16 +60,16 @@ test('isolates module lookup from consumer repositories and strips service envir
 
 test('enforces real child-process timeout and stdout/stderr limits',async()=>{
  for(const [label,body,error] of [['timeout','while(true){}','MAEF 命令超时'],['stdout',`process.stdout.write('x'.repeat(4096));`,'MAEF 输出超过限制'],['stderr',`process.stderr.write('x'.repeat(70*1024));`,'MAEF 错误输出超过限制']] as const){
-  const dir=await mkdtemp(join(tmpdir(),'aecc-maef-process-'));const root=join(dir,'projects');const project=join(root,'repo');const binDir=join(dir,'trusted');await Promise.all([mkdir(project,{recursive:true}),mkdir(binDir)]);
+  const dir=await realpath(await mkdtemp(join(tmpdir(),'aecc-maef-process-')));const root=join(dir,'projects');const project=join(root,'repo');const binDir=join(dir,'trusted');await Promise.all([mkdir(project,{recursive:true}),mkdir(binDir)]);
   const executable=join(binDir,'maef');const script=`#!${process.execPath}\nif(process.argv[2]==='--version'){process.stdout.write('maef 0.3.28\\n');process.exit(0)}\n${body}\n`;
   await writeFile(executable,script);await chmod(executable,0o700);
-  try{const result=await new MaefAdapter(executable,[root],undefined,120,256).recover('repo',project);assert.equal(result.adapterStatus,'unavailable',label);assert.equal(result.diagnostics[0],error,label);}
+  try{const result=await new MaefAdapter(executable,[root],undefined,1500,256).recover('repo',project);assert.equal(result.adapterStatus,'unavailable',label);assert.equal(result.diagnostics[0],error,label);}
   finally{await rm(dir,{recursive:true,force:true});}
  }
 });
 
 test('rejects unconfigured, untrusted, out-of-root and symlink-escaped workspaces before invoking CLI',async()=>{
- const dir=await mkdtemp(join(tmpdir(),'aecc-maef-boundary-'));const allowed=join(dir,'allowed');const project=join(allowed,'one');const outside=join(dir,'outside');await mkdir(project,{recursive:true});await mkdir(outside);const bin=join(dir,'maef');await writeFile(bin,'fake');let calls=0;const runner:Runner=async()=>{calls++;return {code:0,stdout:'maef 0.3.28',stderr:''}};
+ const dir=await realpath(await mkdtemp(join(tmpdir(),'aecc-maef-boundary-')));const allowed=join(dir,'allowed');const project=join(allowed,'one');const outside=join(dir,'outside');await mkdir(project,{recursive:true});await mkdir(outside);const bin=join(dir,'maef');await writeFile(bin,'fake');let calls=0;const runner:Runner=async()=>{calls++;return {code:0,stdout:'maef 0.3.28',stderr:''}};
  try{
   assert.equal((await new MaefAdapter(undefined,[allowed],runner).recover('one',project)).adapterStatus,'not_configured');
   assert.equal((await new MaefAdapter(bin,[],runner).recover('one',project)).adapterStatus,'not_configured');

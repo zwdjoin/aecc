@@ -80,3 +80,18 @@ MAEF 恢复面板固定调用 `maef progress recover --project ROOT --summary`�
 ### Ubuntu 长期运行方案（未部署）
 
 最小方案为 Ubuntu LTS 专用非特权系统用户、loopback 监听的单实例 Node 服务、systemd 管理及日志轮转；TLS 反向代理通过 VPN 或已有身份认证网关提供访问，防火墙只允许代理/VPN入口。`GITHUB_TOKEN` 通过 root/服务用户权限保护的 EnvironmentFile 或秘密管理器注入，权限限于目标仓库只读；工作区绑定与 `.data/` 限制为服务账户可读写（建议目录 0700、秘密文件 0600），备份加密并限制保留期。MAEF 工作区仅显式允许根目录，CLI 路径固定且版本受控。运行时健康检查、磁盘空间、日志轮转、备份恢复和安全更新需由运维配置。当前应用没有登录与用户角色模型，所以仅有网络代理还不能证明多用户项目授权隔离；需先确定可信单用户/VPN场景或设计正式认证/授权方案。此方案未部署，不开放公网，也不将临时 Cloud 预览作为服务地址。
+
+### Codex 只读运行监控（0.166.0 基线）
+
+由本机运维启动并管理 App Server，AECC 不启动 Agent 或控制任务。仅允许 loopback WebSocket 地址；请将连接配置指向隔离且可信的服务，不使用公网服务或带凭据的 URL。
+
+```sh
+AECC_CODEX_URL=ws://127.0.0.1:4500 \
+AECC_CODEX_SESSION_IDS=<explicit-session-id> npm run dev
+```
+
+在 Agent 注册页选择 Codex，登记相同 Session ID 并绑定项目；只查询服务端白名单与登记记录的交集。仅初始化、`thread/read includeTurns=false`、`thread/turns/list limit=1 itemsView=notLoaded`，不枚举会话、不保存正文/preview/原始协议/凭据。App Server 的 metadata 响应自带 preview/path，适配器立即丢弃这些字段，不交付给页面或写盘。页面 5 秒刷新；原生会话状态和 Turn 结果独立显示。观测超过 15 秒变为 stale；断线保留最近快照并显示不可用。未知 Token 不显示零。
+
+0.166.0 为实测基线；其他版本（包括 0.172.0-alpha.2）记录实际握手版本并阻止继续查询，等待单独兼容验证。App Server 没有独立协议 semver，页面展示 CLI 握手版本与本适配器兼容性。最近事件来源时间来自通知 emittedAtMs 或最新 Turn 的原生 startedAt/completedAt，不从本地时间推算。
+
+显式本机端到端测试（需要本机 CLI 和 Chrome；与产品控制接口无关）：`npx tsx scripts/codex-local-smoke.ts`。它只创建一个临时测试会话，以独立测试客户端产生 active/interrupted，随后关闭测试服务并删除临时数据。无需登录或购买额度验证该状态路径；模型正常完成与 Token 计量仍待验证。

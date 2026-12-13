@@ -46,11 +46,12 @@ export class AgentRegistry {
    return value.map(item => validate(item, item.bindings?.map((binding: AgentBinding) => ({ id: binding.projectId })) as Project[], item.id, item.createdAt));
   } catch (error: any) { if (error.code === 'ENOENT') return []; throw error; }
  }
- save(input: unknown, projects: Project[], id?: string): Promise<AgentRecord> {
+ save(input: unknown, projects: Project[], id?: string, scope?: string): Promise<AgentRecord> {
   const run = async () => {
    const records = await this.list();
    if (id && !records.some(agent => agent.id === id)) throw new InputError('Agent 不存在');
    const prior = records.find(agent => agent.id === id);
+   if(scope){const value=input as any;if(!prior||!prior.bindings.some(b=>b.projectId===scope)||!Array.isArray(value?.bindings)||value.bindings.some((b:any)=>b.projectId!==scope))throw new InputError('项目范围 Agent 配置无效');input={...value,bindings:[...prior.bindings.filter(b=>b.projectId!==scope),...value.bindings]};}
    const nextRecord = validate(input, projects, id ?? randomUUID(), prior?.createdAt);
    const next = prior ? records.map(agent => agent.id === id ? nextRecord : agent) : [...records, nextRecord];
    await mkdir(dirname(this.path), { recursive: true, mode: 0o700 });
