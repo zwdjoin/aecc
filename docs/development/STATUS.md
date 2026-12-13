@@ -1,6 +1,24 @@
 # AECC 研发恢复入口
 
-## 当前状态（2026-12-12）
+## 当前状态（2026-12-13）
+
+- **main 与 PR #4**：PR #4 已于 2026-12-12 squash 合并，main 集成提交 `4f436c51473374e9f202f60e72a80d9424550724`；合并后 CI run `49006016024` 成功。PR #4 Head `1d9eac74854c6d975ecdc33632e5f2ab103a825c`，集成提交 `4f436c5`。本地 main 与 origin/main 一致，工作树已切至新开发分支 `feature/maef-global-overview`。
+- **MAEF 接口跟踪**：MAEF 当前 main `5d1192fa91f4fbe69661601bd3f2165f85122c7c`，版本 `0.3.25`；Issue #112 仍 OPEN，尚无结构化只读任务详情契约。AECC 继续仅用 `progress recover --summary` 原生字段，不解析账本、不猜测标题、描述、依赖、需求关联或里程碑。
+- **AECC v3 自身账本**：任务 `TASK-PROJECT-TASK-VIEW` 原生阶段 `VERIFYING`，实现提交字段仍是 `0020c0b85dab9a4ef2228bcc866c5f64daf528ba`。`progress check` 当前 `INVALID`，原因是三项不可变旧测试证据均引用更新前的 `docs/development/STATUS.md` 摘要。MAEF `task-record` 拒绝更新；未改写历史测试/摘要或绕过原生接口。`progress recover` 返回 `NEEDS_REVALIDATION`，正式验收 `NOT_ASSESSED`。等待 MAEF 提供安全的证据保留及重新验证路径后再更新任务记录。
+- **本阶段产品工作**：当前分支正在加入项目总览中的独立 MAEF 原生任务统计、阶段分布、`BLOCKED` 阶段任务和 `revalidation_required` 原生标记展示。GitHub 与 MAEF 分区显示，不按名称关联；缺失字段保持未知，不计算完成百分比，不推断验收。
+- **实际工作区浏览器检查**：隔离 AECC 实例只绑定 `/workspace` 下 MAEF、IMU Analyzer、UIM、AECC 四个本地工作区，运行于 `127.0.0.1:3211`，配置位于 `/tmp`，没有 GitHub Token。浏览器读到四项目的真实 MAEF 0.3.25 摘要：36 项有阶段任务、1 项原生 `BLOCKED`、4 个项目原生 `revalidation_required=true`，且逐项目显示阶段与更新时间；页面脚本错误为 0。UIM 返回空 `task_stages`，展示为原生账本未记录任务阶段（0 项），不等于整个项目无任务。该烟测是本地工作区的原生摘要消费，不是正式验收。
+- **Ubuntu 部署边界**：当前环境是 Debian 13 容器，不是 Ubuntu，且没有 systemd manager。没有执行或声称完成 Ubuntu 安装、启停、重启、权限、升级、回滚、代理访问控制验证；复用已提交的 `deploy/ubuntu/aecc.service` 与 [运维说明](UBUNTU.md)，等待用户提供真实 Ubuntu 环境和部署授权。没有开放公网端口或使用私有凭据。
+- **验证与验收**：PR #4 的 build、22 项服务端/安全检查、12 项 Playwright 和合并 CI 证据保留。本轮跨项目总览通过 `npm run build`、`npm run check`（22 项服务端/安全检查）、Playwright（13 项，含未知项目/原生阻塞聚合回归）及四个真实本地 MAEF 工作区的浏览器烟测。四个本地摘要合计 36 项有阶段任务、1 项 BLOCKED、4 个项目要求重新验证；这些值是该次只读快照，不是完成度。真实私有仓库、真实非空里程碑、多用户远程部署和正式验收仍未验证/授权。
+
+恢复时先核对 main、当前分支、PR/CI、MAEF 版本及原生 `progress check`/`recover`。历史账本当前 INVALID，不得据此覆盖旧证据；CI、合并、任务阶段或 `ready_to_resume` 均不代表正式验收。
+
+**当前授权**：用户授权继续 AECC V0.3 普通产品开发和只读 MAEF 集成。MAEF 产品代码修改、MAEF 原生历史证据修复、公网开放、真实私有凭据、真实 Ubuntu 服务器部署和正式验收均不在授权内；只有在框架提供安全接口后再更新 MAEF 任务证据。
+
+## 历史恢复记录
+
+以下内容为历史快照；其授权和“当前状态/下一步”只适用于当时，不覆盖本节。历史失败及后续修复保留供审计。
+
+### PR #4 合并前检查点（2026-12-12）
 
 - **基线与 PR #4**：开发分支 `feature/project-task-views` 基于 main `8eb57e432ace4f3b3e16857d34c6c45cc918c84c`。本轮代码评审目标 Head `497bb1a4061b65ee982bc45d3062ba8ac54a229d` 已通过独立复审和两个 CI `verify` 检查（run `49005610180`、`49005605494`）；PR #4 在该检查点为 OPEN，是否有后续状态须以 GitHub 实时查询为准。独立复审发现的列表状态串项已按 task ID 修复并测试。
 - **当前开发与 MAEF 依赖**：项目工作空间现分别呈现 GitHub Issues 和 MAEF 原生任务摘要、阶段筛选/看板/详情及显式证据关联。Issue #112 跟踪的完整 MAEF 只读任务查询契约尚未交付；MAEF 0.3.25 `progress recover` 不提供真实标题/描述、依赖、需求关联及研发里程碑对象，AECC 不自行解析账本或猜测关联。未从权威 MAEF 来源取得的字段不声称已接入。
@@ -14,9 +32,6 @@
 
 **当前授权**：用户授权 V0.3 范围内的 PR #4 整改、独立复审、必要验证与普通 PR 合并，以及 MAEF 只读消费和 Ubuntu 隔离部署准备。公网开放、真实私有凭据读取、真实服务器部署、多用户正式部署、重大权限/架构变化及正式验收超出范围。PR #4 只有在最新 Head 的独立评审及质量门禁通过后才可按授权合并。
 
-## 历史恢复记录
-
-以下内容为历史快照；其授权和“当前状态/下一步”只适用于当时，不覆盖本节。历史失败及后续修复保留供审计。
 
 ## 路线和需求追踪
 
