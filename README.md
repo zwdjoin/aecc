@@ -95,3 +95,26 @@ AECC_CODEX_SESSION_IDS=<explicit-session-id> npm run dev
 0.166.0 为实测基线；其他版本（包括 0.172.0-alpha.2）记录实际握手版本并阻止继续查询，等待单独兼容验证。App Server 没有独立协议 semver，页面展示 CLI 握手版本与本适配器兼容性。最近事件来源时间来自通知 emittedAtMs 或最新 Turn 的原生 startedAt/completedAt，不从本地时间推算。
 
 显式本机端到端测试（需要本机 CLI 和 Chrome；与产品控制接口无关）：`npx tsx scripts/codex-local-smoke.ts`。它只创建一个临时测试会话，以独立测试客户端产生 active/interrupted，随后关闭测试服务并删除临时数据。无需登录或购买额度验证该状态路径；模型正常完成与 Token 计量仍待验证。
+
+### 日常 CLI 研发运行与资源快照
+
+V0.4 已完成可信本地、CLI 0.166.0、指定 Session 的**限定验收**；完整 V0.4、其他版本和跨设备未验收。官方 CLI 支持 `codex --remote <endpoint>`、`app-server proxy`；本机当前日常 daemon 实际为 0.177.4，不能把 CLI 0.166.0 的兼容结论套用到它。没有扫描或接入任何未授权的现有私人会话。
+
+对新发起的真实 CLI 研发任务，可由操作者在终端自行执行（CLI 和过滤器均不由 AECC HTTP 调用）：
+
+```sh
+set -o pipefail
+codex exec --json -C /path/to/project '你的研发任务' \
+  | npx tsx scripts/collect-codex-events.ts .data/my-run.json 0.166.0
+```
+
+仅在 `codex --version` 确认 0.166.0 时使用该契约。原始 stdout 不经过文件，不使用 tee；过滤器只写 Session、事件、时间及用量字段，丢弃 item 正文和错误文本。stdin 断开而没有原生完成/失败事件时，仅标流已关闭。管道右侧首次安全快照保存后立即输出 Session ID 和安全快照路径，结束时再次输出摘要，注册 Agent 后填入 Session ID，选择项目及明确 MAEF task ID；再由服务端配置同一 ID 与文件：
+
+```sh
+AECC_CODEX_SESSION_IDS=<session-id> \
+AECC_CODEX_CLI_FILES='{"<session-id>":"/absolute/path/to/.data/my-run.json"}' npm run dev
+```
+
+不扫描任何会话或文件目录。不传入原始 rollout、认证文件或敏感日志作为快照。CLI 事件没有 App Server 原生 idle/active、原生时间或 provider model ID，这些字段保持未知；它的“运行/停止”是 CLI 流状态。缓存字段缺失为未知，存在的真实 0 正常显示。Session 累计用量快照覆盖读取，不随页面刷新累加。已结束快照作为历史结果展示，不能证明 Session 当前仍存活。本地观测耗时不代表 CPU 时间。没有费用估计。
+
+同一 Session 同时配置两种来源时，显式 CLI 文件优先展示，不跨来源合计。用量口径依据 [0.166.0 精确源码](https://github.com/openai/codex/blob/rust-v0.166.0/codex-rs/exec/src/event_processor_with_jsonl_output.rs#L108)。

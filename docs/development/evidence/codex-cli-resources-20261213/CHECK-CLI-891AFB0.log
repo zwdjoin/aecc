@@ -1,0 +1,65 @@
+
+> aecc@0.1.0 check
+> npm test && npm run security:check
+
+
+> aecc@0.1.0 test
+> tsx --test server/*.test.ts server/maef/*.test.ts
+
+✔ agent registry validates explicit project/task links and preserves unavailable runtime as unknown (7.988833ms)
+✔ concurrent project-scoped saves preserve each other and do not overwrite other task associations (8.342167ms)
+✔ registry persistence, validation, concurrent duplicate isolation (7.400042ms)
+✔ Agent registry exposes honest unavailable telemetry and isolates explicitly bound projects (47.964417ms)
+✔ GitHub paginates, excludes PR issues, uses only GET and isolates repositories (1.183ms)
+✔ GitHub distinguishes failures, retains cached data explicitly stale (0.325458ms)
+✔ GitHub classifies permission, invalid payload, network, pagination truncation (0.546583ms)
+✔ API isolates unknown ids and rejects cross origin config writes (8.365667ms)
+✔ body consumption timeout and first failed read never claims successful fetch (11.493083ms)
+✔ partial refresh preserves only failed resources and tracks source timestamps (0.438667ms)
+✔ fake authenticated reads redact exact token in successful payloads and never expose upstream failures (0.409958ms)
+✔ config edits cannot reuse or race old repository cache, and concurrent consumers cannot mutate each other (0.580042ms)
+✔ pagination request budget, bounded cache eviction and failure cooldown are explicit (0.755375ms)
+✔ API rejects DNS rebinding Host without Origin and accepts only explicitly configured external host (4.955833ms)
+✔ HTTP snapshots keep fake server credential out of responses for successful reads and permission errors (2.611125ms)
+✔ only explicitly registered and operator-approved project sessions are queried; protocol contains no controls (1.6715ms)
+✔ metadata whitelist excludes preview, body, paths and errors; states retain interrupted semantics and provenance (1.271875ms)
+✔ 0.172.0-alpha.2 gets separate fail-closed compatibility result; no metadata query assumed compatible (0.124334ms)
+✔ unknown states and malformed token values never become success or zero (0.170959ms)
+✔ endpoint configuration forbids nonlocal hosts and credential-bearing URLs (0.139709ms)
+✔ non-status events do not extend state freshness, and reconnect initialization gates old status (0.130458ms)
+✔ stuck connecting socket times out without exposing transport exception text (31.293667ms)
+✔ latest turn metadata uses notLoaded and retains original interrupted result and source timestamp (0.397375ms)
+✔ metadata success cannot hide independent turn metadata failure (0.26375ms)
+✔ CLI whitelist omits bodies; cumulative snapshots are idempotent; optional cache fields remain unknown (2.041125ms)
+✔ registered session file only; explicit scopes, no enumeration, snapshot duration and terminal status are faithful (8.374125ms)
+✔ stream closure never infers completed/interrupted and missing usage stays unknown (0.135916ms)
+✔ invalid event/time combinations and default all-zero usage cannot claim completed real work (4.606667ms)
+✔ collector drops raw item bodies and fails closed on persistence errors (188.773541ms)
+✔ uses fixed argv and native read-only recover, preserving no-ledger and acceptance-unknown states (11.556458ms)
+✔ passes v1, v2 and v3 recovery payloads through without interpreting their state machines (2.740541ms)
+✔ preserves useful native diagnostic JSON on non-zero exit codes (2.629875ms)
+✔ separates CLI stderr errors, malformed JSON and exit-code mismatch (4.229709ms)
+✔ translates injected runner failures without losing project identity (5.646291ms)
+✔ isolates module lookup from consumer repositories and strips service environment (434.811625ms)
+✔ enforces real child-process timeout and stdout/stderr limits (2732.257458ms)
+✔ rejects unconfigured, untrusted, out-of-root and symlink-escaped workspaces before invoking CLI (1.445584ms)
+✔ rejects unsupported version and mismatched repository identity (3.012208ms)
+✔ structured task query preserves current task fields, evidence and bounded pagination argv (1.138667ms)
+✔ valid task diagnostic JSON with nonzero exit remains diagnostic and retains tasks (0.86625ms)
+✔ task query distinguishes empty, no-ledger, invalid contract, unsupported schema and truncation status (4.086834ms)
+✔ task query rejects out-of-contract bounds without invoking CLI (1.27125ms)
+✔ task query reports missing CLI, unsupported versions, malformed JSON and runner limits (3.251458ms)
+✔ MAEF route uses only the registered project binding and confines it to allowed roots (56.865375ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 44
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3306.2545
+
+> aecc@0.1.0 security:check
+> node scripts/security-check.mjs
+
+PASS: generated credential absent from build logs/artifacts/tracked files/history; no recognized GitHub credential patterns in tracked files/history.

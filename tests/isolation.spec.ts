@@ -266,3 +266,8 @@ test('simulated Codex events preserve active, interrupted, unknown tokens and st
  state={...state,status:'unknown',sourceStatus:'stale'};await page.getByRole('button',{name:'刷新',exact:true}).click();await expect(card).toContainText('连接：stale');
  state={...state,status:'unavailable',sourceStatus:'disconnected'};await page.getByRole('button',{name:'刷新',exact:true}).click();await expect(card).toContainText('连接：disconnected');await expect(card).toContainText('中断（interrupted）');
 });
+
+test('CLI resource snapshots are visibly distinct from native App Server state and show actual components',async({page})=>{
+ await page.route('**/api/agents*',r=>r.fulfill({json:{agents:[{id:'cli-fixture',name:'CLI resource fixture',platform:'codex',capabilities:[],bindings:[],sessionReference:'cli-fixture',runtime:{source:'codex-cli-json',dataKind:'simulated',sourceStatus:'closed',status:'stopped',nativeStatus:null,turnStatus:'completed',eventSource:'turn.completed',observedAt:'2026-12-13T08:49:00Z',sourceAt:null,expiresAt:null,protocolVersion:'0.166.0',compatibility:'baseline',durationMs:2000,tokenUsage:{inputTokens:100,outputTokens:7,totalTokens:107,cachedInputTokens:0,cacheWriteInputTokens:null,reasoningOutputTokens:0}}}],platforms:[]}}));
+ await page.goto('/agents');const card=page.locator('.agent-card').filter({hasText:'CLI resource fixture'});await expect(card).toContainText('Codex CLI JSON');await expect(card).toContainText('模拟事件（测试）');await expect(card).toContainText('原生会话状态：未知');await expect(card).toContainText('缓存读取：0');await expect(card).toContainText('缓存写入：未知');await expect(card).toContainText('Session 累计快照');await expect(card).toContainText('2000 ms');
+});

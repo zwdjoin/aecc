@@ -123,3 +123,19 @@ MAEF 最新 main 5d1192f / 0.3.25 已实际核对。V0.2-MAEF-ADAPTER.md 记录�
 验证：39 项服务端/契约测试、构建、安全扫描通过；16 项本机 Chrome Playwright 回归通过（含明确标注模拟的状态测试）。旧 MAEF 测试在 Mac 的临时目录别名及 120ms Node 启动时限导致失败，已仅修测试夹具为 canonical 路径及 1500ms 时限，再全部通过。真实 smoke 前两次分别暴露跨连接事件不可见、缺 experimentalApi；已按错误最小修复，保留失败说明。
 
 真实 CLI 0.166.0 + AECC HTTP + Chrome 页面 smoke 成功：新测试 Session 的 id/sessionId 相同，idle → active → idle，Turn interrupted；来源时间 `2026-12-13T08:36:54.000Z`，本地观测 `2026-12-13T08:36:54.051Z`，Token null，控制路由返回 404。未进行模型正常完成或真实 Token 验证，也不宣称支持。独立审查发现并修复了跨项目绑定保存、断线/TTL/连接初始化门控、无观测来源标记问题；后续复审与 CI 以功能 PR 为权威。云端现场浏览器验证仍待实际环境，当前仅有本机验证，不能冒称云端通过。
+
+## 当前：V0.4 限定验收与日常 CLI 来源（2026-12-13）
+
+用户明确授权对 `d4f2cde` / CI `49088475045` 的可信本地 0.166.0 指定 Session 只读监控进行限定验收，范围和排除项已追加到 ACCEPTANCE.md；不升级为完整 V0.4，仍 IN_PROGRESS。新增 CLI stdout 白名单过滤器及只读快照适配器，复用注册/Session/项目/MAEF task；没有新任务控制接口。设计与用量去重口径见 PRODUCT_ROADMAP.md 的 V0.5 最小设计。
+
+首次不带代理的只读 ephemeral 模型任务在 90 秒截止后停止，未取得用量；发现系统已有 127.0.0.1:10808 代理、CLI 没有代理环境变量后，无认证 HEAD 经代理收到 405（端点可达），仅重试一次：官方 CLI 0.166.0 新 Session 正常 turn.completed / exit 0，真实输入 18873、输出 7、缓存读/写 0、推理输出 0。没有追加模型调用。保留必要元数据于 real-usage.json，未保存 prompt、回复、认证、raw JSONL 或 stderr。提供者模型 ID、真实运行时长未提供，保持未知。0.166.0 精确源码确认 CLI usage 来自 session total，按覆盖快照处理，不能做 turn 增量求和。
+
+日常 CLI daemon 的官方只读 version 返回 CLI 0.166.0 / appServerVersion 0.177.4；未启动/停止/重启该 daemon，未查询其会话。官方支持 proxy/remote，但这个实际版本仍未验证，不能按 0.166.0 放行。用户提供 `chatgpt.com/local/6b1d6281-1794-83ea-bb29-fc292416f17a` 用于云端定位；元数据工具未找到该 ID，可访问云端配置仍无 AECC。因此未读取云端文件或未提交差异，未覆盖 V0.3 DONE 更新。没有用户指定的既有私人 Session，日常私人会话接入仍待准确 ID 与该版本授权验证。
+
+本机原 MAEF 检出只有 0.3.4，不用于写现行账本；临时检出官方仓库确认 0.3.28，后续只通过其原生 task/test-record 更新 V0.4，V0.3 任务及历史证据保持不动。新功能验证与精确实现提交、复审及 CI 以本功能 PR 和追加原生记录为准。
+
+本轮功能验证：44 项服务端/契约/采集器测试、构建和安全扫描通过，17 项本机 Chrome 浏览器测试通过。独立复审发现并修复无界读取竞态、持久化错误吞掉和不合法时间/事件组合；专项独立复测 5 项通过。采集器首个安全快照即输出 Session ID，支持运行中登记。真实新 CLI 样本与功能的模拟回归证据明确分开。
+
+MAEF 原生更新已落地：仅 TASK-AGENT-RUN-MONITORING revision 8（IN_PROGRESS）绑定实现 `891afb05bd7716b371f0e27bc5417f885f9bc46e`，追加 CHECK-CLI-891AFB0 与 E2E-CLI-891AFB0；recover 对两项均返回 REQUIRED_CURRENT，任务 LOCAL_EVIDENCE_CLEAR。全项目 recover 仍 NEEDS_REVALIDATION，涉及旧 V0.3 记录及历史证据，未伪造为全项目恢复通过。V0.3 任务文件和历史测试原文未改写，云端 DONE 尚未同步核对。
+
+当前功能 PR #11 已建立；V0.4 通过原生 task-record 追加该 PR 关联至 revision 9，原 PR #9 关联保留。代码实现仍为 891afb0，证据输入基准与测试适用性未变。集成/CI 实时状态以 PR #11 为准，不预填合并结论。
