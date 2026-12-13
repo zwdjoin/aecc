@@ -1,0 +1,31 @@
+{
+  "kind": "real",
+  "runId": "d12b1b4d-080e-48a7-97d9-ed946ec4ec50",
+  "projectId": "649b9863-ed7e-4579-b92f-4e1b9e906888",
+  "agentId": "b5244220-56c1-4bfd-871c-f7202b1581b9",
+  "sessionId": "01a26ffe-af1f-7cc0-a030-dd8e589d4b48",
+  "authorizedAt": "2026-12-13T15:21:31.197Z",
+  "startedAt": "2026-12-13T15:21:31.425Z",
+  "endedAt": "2026-12-13T15:22:03.115Z",
+  "state": "completed",
+  "exitCode": 0,
+  "modelLaunchCount": 1,
+  "plannedTokenBudget": 25000,
+  "budgetEnforced": false,
+  "policyDigest": "17c608589f9555d264a2f07ff8de17e4054743ddde76fa0209b586e2ae97622c",
+  "summary": {
+    "sessionCount": 1,
+    "knownSessionCount": 1,
+    "unknownSessionCount": 0,
+    "inputTokens": 35270,
+    "outputTokens": 73,
+    "cachedInputTokens": 29824,
+    "cacheWriteInputTokens": 0,
+    "reasoningOutputTokens": 0,
+    "totalTokens": 35343,
+    "coverage": "complete"
+  },
+  "promptOrReplyStored": false,
+  "pageVerified": true,
+  "approvalSource": "explicit user approval of one isolated test in this chat, followed by local UI confirmation"
+}

@@ -132,3 +132,15 @@ AECC_CODEX_CLI_FILES='{"<session-id>":"/absolute/path/to/.data/my-run.json"}' np
 资源文件为单 AECC 进程写入，原子替换、进程内串行。首批上限 10,000 条语义历史／16 MiB；达到上限不删除旧证据，采集受限但已有历史仍可读并显示部分覆盖。查询最多展示最近 500 条筛选历史，并显式提示截断；合计使用完整已保存范围。此规模不需要 SQLite，暂不支持多进程共写。
 
 本轮两个真实 AECC 研发 Session 的安全快照及测试向量见 `docs/development/evidence/v0.5-resources-20261213/`、`tests/fixtures/resource-*.json`。可运行既有采集命令后，使用 `npx tsx scripts/resource-center-smoke.ts SAFE_A SAFE_B DATA_DIR [SCREENSHOT]` 验证只读页面、重复读取和重启恢复（需要本机 Chrome，不调用模型）。
+
+### V0.6 受控委派（独立于只读监控）
+
+`/delegations` 或项目“受控委派”提供选择项目、已注册 Codex Agent、原生 MAEF task 或明确新目标、编辑目标/提示词、计划预算、预览及显式确认。默认没有执行器/工作区配置，不能启动；浏览器不能提交命令、参数、路径或环境变量。执行只在确认原始预览后进行一次，服务重启后不自动重跑未知任务。执行目标/提示词仅在内存保留最多10分钟，不持久保存正文；记录保存摘要、授权时间、绑定身份、状态与安全 Session 元数据。计划预算不是强制上限。
+
+可信操作者配置 `AECC_DELEGATION_EXECUTOR` 为已核实的0.166.0原生二进制绝对路径，`AECC_DELEGATION_WORKSPACES` 为 projectId → `{root,repository}` 的JSON映射；root必须canonical路径与独立普通Git仓库，origin须匹配注册仓库。首批拒绝Git工作树链接、Git include和项目/上级执行配置，不能把有敏感内容的目录作为测试工作区。可用已有本机 `AECC_DELEGATION_PROXY=http://127.0.0.1:10808` 代理；不继承API Key/GitHub凭据环境变量，不复制认证，官方CLI仍使用其支持的登录。`AECC_DELEGATION_CODEX_HOME` 仅供操作者指定已合法登录的官方home，不能通过浏览器设置。
+
+首批仅macOS：固定官方权限profile默认拒绝全盘读取，允许minimal运行路径与工作区只读，显式拒绝其他临时目录、工具禁网。每次启动前，以无敏感canary核实内读允许、外读/符号链接/写入拒绝，并用自建本机HTTP服务做网络正负控制。不使用 --sandbox 覆盖profile，不用 ignore-rules、dangerously 或自动审批；检查失败即不启动。默认120秒后终止自身CLI进程组，2秒后强制回收；不宣称硬Token限制、远程推理取消或CPU配额。没有通用Shell、暂停/终止/恢复HTTP接口。
+
+执行产生的Session通过明确授权记录自动关联项目/Agent；原生MAEF目标才记task ID，新目标不伪造MAEF任务。复用运行/资源页面和累计去重，不保存raw JSONL、stderr、prompt或回复。CLI正常退出、turn.completed、研发成果、测试、PR合并、正式验收分别判断；不自动修改MAEF任务阶段。只支持单实例可信本机服务，非多用户/公网执行平台；重启后的Agent锁及未知任务须由可信操作者核对，不能自动删除锁或重试。
+
+本轮真实隔离测试已在用户单独确认后启动一次，经页面确认、固定CLI、Session关联与资源展示完成；实际35343 Token超过25000计划预算，说明计划值非强制。后续真实项目任务必须取得对应执行授权，不由本轮开发授权自动代办。验证脚本 `delegation-browser-smoke.ts` 通过stdin取得明确授权与任务输入，会真实启动任务，禁止在CI自动运行；普通回归使用模拟执行器。

@@ -102,3 +102,9 @@ MAEF 当前 check 为 `VALID_WITH_HISTORICAL_WARNINGS`（3 条旧摘要警告）
 **限定范围通过**：可信本地环境、明确 Session 白名单与登记身份、项目/MAEF task 显式关联、只读监控、原生 idle/active、interrupted、返回 idle、原生来源时间和本地观测时间、已验证的字段/项目隔离、断线与过期语义。用户本轮授权是限定验收来源，不将本段写成完整 V0.4 验收；任务保持 IN_PROGRESS。
 
 本次新验证取得一份真实 CLI JSON 正常完成与资源样本，详见 `evidence/codex-cli-resources-20261213/real-usage.json`。它是独立新增证据，**不追溯扩大上述限定验收范围**。App Server 通知中的真实 Token、提供者返回的模型 ID、其他版本、日常私人 Desktop 会话、云端运行、跨设备接入均未验证。CLI 资源样本没有原生事件时间或模型 ID，保留 null；不能由默认模型或手工配置补造。订阅额度不是 Token 计量或费用。
+
+# V0.5 限定验收（用户明确授权，2026-12-13）
+
+基线 PR #12 / cd94e755da213fea23a42a844250bbaaefc1b175，main CI 49123496049 成功。核对既有 CHECK/E2E/REAL-RESOURCES-A104A7A 的 PASS、实际实现 SHA 与 artifact SHA-256 一致，未重复模型验证。可信本机、CLI 0.166.0、已明确授权的两个真实 Session、安全元数据文件、单进程存储范围的资源统计、累计去重、历史保留、重启恢复与项目隔离限定验收通过。
+
+TASK-MODEL-RESOURCE-CENTER 按原生契约更新为 DONE，含义仅为该既有实施任务在上述限定范围完成；不代表所有 V0.5 产品场景验收。模型 ID、费用/订阅额度、CPU/准确推理时间、跨设备、多进程写入仍未知。历史测试、R2 FAIL、V0.3/V0.4 及未知云端工作树均不改写。新 V0.6 改动命中旧测试输入后的当前适用性诊断，与该历史基线限定验收是不同事实。
