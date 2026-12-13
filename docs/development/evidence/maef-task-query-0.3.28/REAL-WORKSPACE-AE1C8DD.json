@@ -1,0 +1,515 @@
+{
+  "maef_version": "0.3.28",
+  "maef_source_commit": "993d2adfc8bbc650abe25eb4f0358242bd8ffc6c",
+  "query_schema_version": 1,
+  "readonly_ledger_checks": [
+    {
+      "project": "MAEF",
+      "workspace_root": "/workspace/work/maef",
+      "ledger_tree_sha256_before": "1d166b83d974a37297fac3b049f47b14bde8e9d96ae5cee6787fb065b8eb7824",
+      "ledger_tree_sha256_after": "1d166b83d974a37297fac3b049f47b14bde8e9d96ae5cee6787fb065b8eb7824",
+      "unchanged": true
+    },
+    {
+      "project": "IMU Analyzer",
+      "workspace_root": "/workspace/work/imu-analyzer",
+      "ledger_tree_sha256_before": "12cf19abd2a168713c1a367b05a486b1393bc1a0745adce7749783673d718013",
+      "ledger_tree_sha256_after": "12cf19abd2a168713c1a367b05a486b1393bc1a0745adce7749783673d718013",
+      "unchanged": true
+    },
+    {
+      "project": "UIM",
+      "workspace_root": "/workspace/work/uim",
+      "ledger_tree_sha256_before": "6d068675b26efdd4580b34232a2d1db8a72ba3380e020c1af23add34948da186",
+      "ledger_tree_sha256_after": "6d068675b26efdd4580b34232a2d1db8a72ba3380e020c1af23add34948da186",
+      "unchanged": true
+    },
+    {
+      "project": "AECC",
+      "workspace_root": "/workspace/aecc",
+      "ledger_tree_sha256_before": "e01115866223e7fcdb35ce7856cc4b4f3584a5b14a4e698391eb3b8e309b0d22",
+      "ledger_tree_sha256_after": "e01115866223e7fcdb35ce7856cc4b4f3584a5b14a4e698391eb3b8e309b0d22",
+      "unchanged": true
+    }
+  ],
+  "browser_smoke": {
+    "base_url": "http://127.0.0.1:3213",
+    "github_snapshot_requests": "intercepted to avoid external GitHub API reads",
+    "rendered": [
+      {
+        "project": "maef",
+        "rows_on_first_page": 4,
+        "status": "适配状态：diagnostic · 原生状态：OK_WITH_VALIDATION_ISSUES · CLI 退出码：1 · 查询契约：1 · 诊断：无 · MAEF 返回原生诊断状态；有效的任务与诊断内容已保留",
+        "detail_opened": true,
+        "historical_warning_displayed": true
+      },
+      {
+        "project": "imu-analyzer",
+        "rows_on_first_page": 31,
+        "status": "适配状态：diagnostic · 原生状态：OK_WITH_VALIDATION_ISSUES · CLI 退出码：1 · 查询契约：1 · 诊断：无 · MAEF 返回原生诊断状态；有效的任务与诊断内容已保留",
+        "detail_opened": true,
+        "historical_warning_displayed": true
+      },
+      {
+        "project": "uim",
+        "rows_on_first_page": 0,
+        "status": "适配状态：diagnostic · 原生状态：EMPTY · CLI 退出码：1 · 查询契约：1 · 诊断：无 · MAEF 返回原生诊断状态；有效的任务与诊断内容已保留",
+        "empty_state": "MAEF 返回 EMPTY：当前查询没有任务记录。"
+      },
+      {
+        "project": "aecc",
+        "rows_on_first_page": 1,
+        "status": "适配状态：available · 原生状态：OK · CLI 退出码：0 · 查询契约：1 · 诊断：无",
+        "detail_opened": true,
+        "historical_warning_displayed": true
+      }
+    ],
+    "task_api_responses": [
+      {
+        "project": "maef",
+        "status": "OK_WITH_VALIDATION_ISSUES",
+        "exit_code": 1,
+        "tasks": [
+          {
+            "task_id": "TASK-CONSUMER-COMPAT-READONLY",
+            "title": "对消费项目现有协作规则作只读兼容核对",
+            "stage": "DONE",
+            "dependencies": [
+              {
+                "task_id": "TASK-MAEF-PHASE1",
+                "state": "PRESENT",
+                "stage": "DONE"
+              }
+            ],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "TASK-MAEF-PHASE1",
+            "title": "完善MAEF项目接入、任务推进和跨会话恢复规则",
+            "stage": "DONE",
+            "dependencies": [],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "TASK-PROGRESS-001",
+            "title": "实现并独立验证轻量进度账本及Skill约定",
+            "stage": "DONE",
+            "dependencies": [],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "TASK-REFERENCE-001",
+            "title": "实现引用复核与对账恢复，独立验证交付",
+            "stage": "DONE",
+            "dependencies": [],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          }
+        ],
+        "historical_warning_count": 3
+      },
+      {
+        "project": "imu-analyzer",
+        "status": "OK_WITH_VALIDATION_ISSUES",
+        "exit_code": 1,
+        "tasks": [
+          {
+            "task_id": "M1-GUI-FILE-FLOW",
+            "title": "GUI 文件打开、保存与元数据往返集成验证",
+            "stage": "DONE",
+            "dependencies": [],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M1-GUI-SELECTION-BOUNDS",
+            "title": "传感器切换时同步 GUI 选择区边界",
+            "stage": "DONE",
+            "dependencies": [],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M1-PERFORMANCE-BASELINE",
+            "title": "测量长记录性能与资源基线",
+            "stage": "DONE",
+            "dependencies": [],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M1-PLATFORM-ACCEPTANCE",
+            "title": "Windows 与 macOS 实机及原生文件对话框验收",
+            "stage": "BLOCKED",
+            "dependencies": [],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M1-RECORDING-PLAYBACK",
+            "title": "记录播放、暂停、定位与异步时间轴保存往返",
+            "stage": "DONE",
+            "dependencies": [],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M1-RESIDUAL-FIXES",
+            "title": "M1 时间定位、空选区统计与 TXT 路径诊断修复",
+            "stage": "DONE",
+            "dependencies": [],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M1-REVIEW-FIXES",
+            "title": "修复独立评审发现的 M1 输入与选区缺陷",
+            "stage": "DONE",
+            "dependencies": [],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M1-SIGNAL-CORE",
+            "title": "六轴数据模型、确定性模拟、CSV 导入与区间统计",
+            "stage": "DONE",
+            "dependencies": [],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M1-TXT-DIAGNOSTIC",
+            "title": "明确拒绝未定义 TXT 格式",
+            "stage": "DONE",
+            "dependencies": [],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M2-ANALYSIS-WORKFLOW-018",
+            "title": "配置化分析工作流、GUI/CLI报告和可视化",
+            "stage": "DONE",
+            "dependencies": [
+              {
+                "task_id": "M2-TIME-DOMAIN-015",
+                "state": "PRESENT",
+                "stage": "DONE"
+              },
+              {
+                "task_id": "M2-FREQUENCY-016",
+                "state": "PRESENT",
+                "stage": "DONE"
+              },
+              {
+                "task_id": "M2-SAMPLING-017",
+                "state": "PRESENT",
+                "stage": "DONE"
+              }
+            ],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M2-CALIBRATION-013",
+            "title": "显式零偏校正、坐标变换与动态分量",
+            "stage": "DONE",
+            "dependencies": [],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M2-CALIBRATION-FIT-013",
+            "title": "多姿态传感器标定拟合与误差报告",
+            "stage": "DONE",
+            "dependencies": [
+              {
+                "task_id": "M2-CALIBRATION-013",
+                "state": "PRESENT",
+                "stage": "DONE"
+              }
+            ],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M2-FILTERING-014",
+            "title": "可配置低通、高通与带通滤波及原始对照",
+            "stage": "DONE",
+            "dependencies": [
+              {
+                "task_id": "M2-SAMPLING-017",
+                "state": "PRESENT",
+                "stage": "DONE"
+              }
+            ],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M2-FREQUENCY-016",
+            "title": "FFT、Welch PSD 与 STFT 核心分析",
+            "stage": "DONE",
+            "dependencies": [
+              {
+                "task_id": "M2-SAMPLING-017",
+                "state": "PRESENT",
+                "stage": "DONE"
+              }
+            ],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M2-SAMPLING-017",
+            "title": "非均匀采样诊断与显式重采样策略",
+            "stage": "DONE",
+            "dependencies": [],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M2-SAMPLING-017-ANTI-ALIAS",
+            "title": "在完整规则栅格上抗混叠并校验累计时钟漂移",
+            "stage": "DONE",
+            "dependencies": [
+              {
+                "task_id": "M2-SAMPLING-017",
+                "state": "PRESENT",
+                "stage": "DONE"
+              }
+            ],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M2-TEMPERATURE-COMP-013",
+            "title": "显式温度偏置补偿与拟合",
+            "stage": "DONE",
+            "dependencies": [
+              {
+                "task_id": "M2-CALIBRATION-FIT-013",
+                "state": "PRESENT",
+                "stage": "DONE"
+              }
+            ],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M2-TEMPERATURE-SERIES-013",
+            "title": "Interpolate explicit temperature series for time-varying calibration correction",
+            "stage": "DONE",
+            "dependencies": [
+              {
+                "task_id": "M2-TEMPERATURE-COMP-013",
+                "state": "PRESENT",
+                "stage": "DONE"
+              }
+            ],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M2-TIME-DOMAIN-015",
+            "title": "M2 时域振动特征计算与参考测试",
+            "stage": "DONE",
+            "dependencies": [
+              {
+                "task_id": "M2-CALIBRATION-013",
+                "state": "PRESENT",
+                "stage": "DONE"
+              },
+              {
+                "task_id": "M2-SAMPLING-017",
+                "state": "PRESENT",
+                "stage": "DONE"
+              }
+            ],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M3-BASELINE-SEGMENTATION",
+            "title": "环境噪声基线与有效振动起止分割（REQ-IMU-019/020）",
+            "stage": "DONE",
+            "dependencies": [],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M3-EVENT-WORKFLOW",
+            "title": "可追溯事件结果、模拟/实测分离及 GUI/CLI 事件工作流（REQ-IMU-023/024）",
+            "stage": "DONE",
+            "dependencies": [
+              {
+                "task_id": "M3-BASELINE-SEGMENTATION",
+                "state": "PRESENT",
+                "stage": "DONE"
+              },
+              {
+                "task_id": "M3-INTENSITY-MORPHOLOGY",
+                "state": "PRESENT",
+                "stage": "DONE"
+              }
+            ],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M3-INTENSITY-MORPHOLOGY",
+            "title": "动态强度与波形规则分类并分离行为推断（REQ-IMU-021/022/023）",
+            "stage": "DONE",
+            "dependencies": [
+              {
+                "task_id": "M3-BASELINE-SEGMENTATION",
+                "state": "PRESENT",
+                "stage": "DONE"
+              }
+            ],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M4-EMBEDDED-COLLECTOR-C1",
+            "title": "Collector framework、设备发现、只读 sysfs 诊断（REQ-IMU-045）",
+            "stage": "DONE",
+            "dependencies": [
+              {
+                "task_id": "M4-PROVIDER-CORE",
+                "state": "PRESENT",
+                "stage": "DONE"
+              }
+            ],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M4-EMBEDDED-COLLECTOR-C2",
+            "title": "Collector IIO Buffer provider 与 scan metadata parser（REQ-IMU-045）",
+            "stage": "DONE",
+            "dependencies": [
+              {
+                "task_id": "M4-EMBEDDED-COLLECTOR-C1",
+                "state": "PRESENT",
+                "stage": "DONE"
+              }
+            ],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M4-EMBEDDED-COLLECTOR-C3",
+            "title": "版本化 TCP Client/Ubuntu receiver 与现有分析链集成（REQ-IMU-045）",
+            "stage": "DONE",
+            "dependencies": [
+              {
+                "task_id": "M4-EMBEDDED-COLLECTOR-C2",
+                "state": "PRESENT",
+                "stage": "DONE"
+              }
+            ],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M4-EMBEDDED-COLLECTOR-C4",
+            "title": "Collector bounded diagnostics、断连恢复及部署集成（REQ-IMU-045）",
+            "stage": "IN_PROGRESS",
+            "dependencies": [
+              {
+                "task_id": "M4-EMBEDDED-COLLECTOR-C3",
+                "state": "PRESENT",
+                "stage": "DONE"
+              }
+            ],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M4-EMBEDDED-COLLECTOR-C5",
+            "title": "IIO Buffer 有界连续采集与 TCP/CSV 集成（REQ-IMU-045 C5）",
+            "stage": "VERIFYING",
+            "dependencies": [
+              {
+                "task_id": "M4-EMBEDDED-COLLECTOR-C3",
+                "state": "PRESENT",
+                "stage": "DONE"
+              }
+            ],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M4-HW-DEPLOYMENT-PREP",
+            "title": "REQ-IMU-045 的 Python 3.10 zipapp、只读 primary sysfs 检查/限时采集指南与 Ubuntu 分析回贴工具",
+            "stage": "DONE",
+            "dependencies": [
+              {
+                "task_id": "M4-EMBEDDED-COLLECTOR-C1",
+                "state": "PRESENT",
+                "stage": "DONE"
+              },
+              {
+                "task_id": "M4-EMBEDDED-COLLECTOR-C2",
+                "state": "PRESENT",
+                "stage": "DONE"
+              },
+              {
+                "task_id": "M4-EMBEDDED-COLLECTOR-C3",
+                "state": "PRESENT",
+                "stage": "DONE"
+              }
+            ],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M4-HW01-SYSFS-POLLING",
+            "title": "ASM330LHH 的只读 sysfs polling 接入与真实台架验证准备（REQ-IMU-025/028）",
+            "stage": "VERIFYING",
+            "dependencies": [
+              {
+                "task_id": "M4-PROVIDER-CORE",
+                "state": "PRESENT",
+                "stage": "DONE"
+              }
+            ],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M4-PROVIDER-CORE",
+            "title": "统一批次接口、fake/虚拟 IIO 解码、录制模型与来源/构建追溯基础（REQ-IMU-024/025）",
+            "stage": "DONE",
+            "dependencies": [
+              {
+                "task_id": "M3-BASELINE-SEGMENTATION",
+                "state": "PRESENT",
+                "stage": "DONE"
+              },
+              {
+                "task_id": "M3-INTENSITY-MORPHOLOGY",
+                "state": "PRESENT",
+                "stage": "DONE"
+              },
+              {
+                "task_id": "M3-EVENT-WORKFLOW",
+                "state": "PRESENT",
+                "stage": "DONE"
+              }
+            ],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          },
+          {
+            "task_id": "M4-STREAM-RECORDER",
+            "title": "TCP/GUI 连续采集、事件缓存、虚拟与 Linux IIO 录制（REQ-IMU-024–028）",
+            "stage": "IN_PROGRESS",
+            "dependencies": [
+              {
+                "task_id": "M4-PROVIDER-CORE",
+                "state": "PRESENT",
+                "stage": "DONE"
+              }
+            ],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          }
+        ],
+        "historical_warning_count": 98
+      },
+      {
+        "project": "uim",
+        "status": "EMPTY",
+        "exit_code": 1,
+        "tasks": [],
+        "historical_warning_count": 0
+      },
+      {
+        "project": "aecc",
+        "status": "OK",
+        "exit_code": 0,
+        "tasks": [
+          {
+            "task_id": "TASK-PROJECT-TASK-VIEW",
+            "title": "Add independent project MAEF task workspace",
+            "stage": "VERIFYING",
+            "dependencies": [],
+            "description_state": "NOT_PROVIDED_BY_LEDGER_SCHEMA"
+          }
+        ],
+        "historical_warning_count": 3
+      }
+    ],
+    "page_errors": []
+  },
+  "classification": "actual local project workspace and adapter/browser smoke; not formal product acceptance"
+}

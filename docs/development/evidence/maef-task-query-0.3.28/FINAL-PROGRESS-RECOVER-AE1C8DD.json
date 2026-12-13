@@ -1,0 +1,999 @@
+{
+  "command": [
+    "/tmp/maef-0.3.28-venv/bin/maef",
+    "progress",
+    "recover",
+    "--project",
+    "/workspace/aecc",
+    "--summary"
+  ],
+  "process_exit_code": 1,
+  "output": {
+    "detail_level": "summary",
+    "status": "NEEDS_REVALIDATION",
+    "exit_code": 1,
+    "revision": 2,
+    "schema_version": 3,
+    "task_revisions": {
+      "TASK-PROJECT-TASK-VIEW": 10
+    },
+    "current_head": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+    "current_branch": "feature/maef-task-query-0-3-28",
+    "repository_root": "/workspace/aecc",
+    "checkpoint": null,
+    "checkpoint_consistency": [],
+    "task_stages": {
+      "TASK-PROJECT-TASK-VIEW": "VERIFYING"
+    },
+    "task_verification": {
+      "TASK-PROJECT-TASK-VIEW": {
+        "status": "CURRENT",
+        "changed_paths": [
+          "docs/development/evidence/maef-task-query-0.3.28/BUILD-AE1C8DD.log",
+          "docs/development/evidence/maef-task-query-0.3.28/CHECK-AE1C8DD.log",
+          "docs/development/evidence/maef-task-query-0.3.28/E2E-AE1C8DD.log",
+          "docs/development/evidence/maef-task-query-0.3.28/FINAL-PROGRESS-CHECK-AE1C8DD.json",
+          "docs/development/evidence/maef-task-query-0.3.28/OLD-TEST-RECORD-PRESERVATION.json",
+          "docs/development/evidence/maef-task-query-0.3.28/PROGRESS-CHECK-AE1C8DD.json",
+          "docs/development/evidence/maef-task-query-0.3.28/PROGRESS-RECOVER-AE1C8DD.json",
+          "docs/development/evidence/maef-task-query-0.3.28/PROGRESS-TASKS-AE1C8DD.json",
+          "docs/development/evidence/maef-task-query-0.3.28/REAL-AECC-POST-CYCLE-AE1C8DD.json",
+          "docs/development/evidence/maef-task-query-0.3.28/REAL-WORKSPACE-AE1C8DD.json"
+        ],
+        "matched_inputs": [],
+        "reason": "DECLARED_INPUTS_UNCHANGED",
+        "verification_inputs_state": "DECLARED"
+      }
+    },
+    "task_recovery": {
+      "TASK-PROJECT-TASK-VIEW": {
+        "stage": "VERIFYING",
+        "input_applicability": "CURRENT",
+        "required_tests": [
+          {
+            "test_id": "BUILD-AE1C8DD",
+            "status": "REQUIRED_CURRENT"
+          },
+          {
+            "test_id": "CHECK-AE1C8DD",
+            "status": "REQUIRED_CURRENT"
+          },
+          {
+            "test_id": "E2E-AE1C8DD",
+            "status": "REQUIRED_CURRENT"
+          },
+          {
+            "test_id": "REAL-WORKSPACE-AE1C8DD",
+            "status": "REQUIRED_CURRENT"
+          },
+          {
+            "test_id": "REAL-AECC-POST-CYCLE-AE1C8DD",
+            "status": "REQUIRED_CURRENT"
+          }
+        ],
+        "local_status": "LOCAL_EVIDENCE_CLEAR",
+        "blockers": [],
+        "authority_note": "Informational recovery assessment only; does not grant execution or acceptance authority."
+      }
+    },
+    "task_pr_reconciliation": {
+      "TASK-PROJECT-TASK-VIEW": [
+        {
+          "repository": "zwdjoin/aecc",
+          "number": 4,
+          "expected_base": "main",
+          "status": "PR_REFERENCE_INVALID",
+          "diagnostics": [
+            "PR_REFERENCE_INVALID"
+          ],
+          "implementation_relation": "UNKNOWN",
+          "mainline_integration": "UNKNOWN",
+          "reason": "TASK_REFERENCE_REPOSITORY_DOES_NOT_MATCH_ORIGIN"
+        },
+        {
+          "repository": "zwdjoin/aecc",
+          "number": 5,
+          "expected_base": "main",
+          "status": "PR_REFERENCE_INVALID",
+          "diagnostics": [
+            "PR_REFERENCE_INVALID"
+          ],
+          "implementation_relation": "UNKNOWN",
+          "mainline_integration": "UNKNOWN",
+          "reason": "TASK_REFERENCE_REPOSITORY_DOES_NOT_MATCH_ORIGIN"
+        },
+        {
+          "repository": "zwdjoin/aecc",
+          "number": 8,
+          "expected_base": "main",
+          "status": "PR_REFERENCE_INVALID",
+          "diagnostics": [
+            "PR_REFERENCE_INVALID"
+          ],
+          "implementation_relation": "UNKNOWN",
+          "mainline_integration": "UNKNOWN",
+          "reason": "TASK_REFERENCE_REPOSITORY_DOES_NOT_MATCH_ORIGIN"
+        }
+      ]
+    },
+    "task_pr_candidates": {
+      "status": "NOT_REQUESTED",
+      "tasks": {},
+      "metrics": {
+        "task_count": 1,
+        "eligible_task_count": 0,
+        "unique_implementation_sha_count": 0,
+        "commit_to_pr_http_response_count": 0,
+        "pr_listing_query_command_count": 0,
+        "pr_commit_history_query_command_count": 0,
+        "candidate_pr_count": 0,
+        "unknown_association_count": 0,
+        "query_failure_count": 0
+      }
+    },
+    "test_integration": {
+      "CHECK-AE1C8DD": {
+        "status": "MISMATCH",
+        "test_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+        "relations": [
+          {
+            "task_id": "TASK-PROJECT-TASK-VIEW",
+            "status": "MISMATCH"
+          }
+        ]
+      },
+      "E2E-AE1C8DD": {
+        "status": "MISMATCH",
+        "test_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+        "relations": [
+          {
+            "task_id": "TASK-PROJECT-TASK-VIEW",
+            "status": "MISMATCH"
+          }
+        ]
+      },
+      "BUILD-V0-3": {
+        "status": "MISMATCH",
+        "test_commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+        "relations": [
+          {
+            "task_id": "TASK-PROJECT-TASK-VIEW",
+            "status": "MISMATCH",
+            "reason": "TEST_COMMIT_DIFFERS_FROM_TASK_IMPLEMENTATION"
+          }
+        ]
+      },
+      "CHECK-V0-3": {
+        "status": "MISMATCH",
+        "test_commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+        "relations": [
+          {
+            "task_id": "TASK-PROJECT-TASK-VIEW",
+            "status": "MISMATCH",
+            "reason": "TEST_COMMIT_DIFFERS_FROM_TASK_IMPLEMENTATION"
+          }
+        ]
+      },
+      "REAL-AECC-POST-CYCLE-AE1C8DD": {
+        "status": "MISMATCH",
+        "test_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+        "relations": [
+          {
+            "task_id": "TASK-PROJECT-TASK-VIEW",
+            "status": "MISMATCH"
+          }
+        ]
+      },
+      "E2E-V0-3": {
+        "status": "MISMATCH",
+        "test_commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+        "relations": [
+          {
+            "task_id": "TASK-PROJECT-TASK-VIEW",
+            "status": "MISMATCH",
+            "reason": "TEST_COMMIT_DIFFERS_FROM_TASK_IMPLEMENTATION"
+          }
+        ]
+      },
+      "BUILD-AE1C8DD": {
+        "status": "MISMATCH",
+        "test_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+        "relations": [
+          {
+            "task_id": "TASK-PROJECT-TASK-VIEW",
+            "status": "MISMATCH"
+          }
+        ]
+      },
+      "REAL-WORKSPACE-AE1C8DD": {
+        "status": "MISMATCH",
+        "test_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+        "relations": [
+          {
+            "task_id": "TASK-PROJECT-TASK-VIEW",
+            "status": "MISMATCH"
+          }
+        ]
+      }
+    },
+    "mainline_advancements": [],
+    "unknown_tasks": [],
+    "test_results": {
+      "CHECK-AE1C8DD": "PASS",
+      "E2E-AE1C8DD": "PASS",
+      "BUILD-V0-3": "PASS",
+      "CHECK-V0-3": "PASS",
+      "REAL-AECC-POST-CYCLE-AE1C8DD": "PASS",
+      "E2E-V0-3": "PASS",
+      "BUILD-AE1C8DD": "PASS",
+      "REAL-WORKSPACE-AE1C8DD": "PASS"
+    },
+    "test_evidence": [
+      {
+        "test_id": "CHECK-AE1C8DD",
+        "task_ids": [
+          "TASK-PROJECT-TASK-VIEW"
+        ],
+        "result": "PASS",
+        "commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+        "artifact": {
+          "path": "docs/development/evidence/maef-task-query-0.3.28/CHECK-AE1C8DD.log",
+          "sha256": "1ba6686c84e2b76a804d0e070d0c9e12d47dc05d1a8a5d13e403dbd571478847"
+        },
+        "matches_implementation": true,
+        "task_comparisons": [
+          {
+            "task_id": "TASK-PROJECT-TASK-VIEW",
+            "implementation_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+            "test_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+            "matches": true,
+            "applicability_status": "CURRENT",
+            "reason": "SNAPSHOT_INPUTS_UNCHANGED"
+          }
+        ],
+        "required_by": [
+          "TASK-PROJECT-TASK-VIEW"
+        ],
+        "applicability_status": "CURRENT",
+        "applicability_reason": "SNAPSHOT_INPUTS_UNCHANGED",
+        "test_contract_version": 1,
+        "evidence_snapshot_sha256": "d43566e3995ad793501e2459fbcd32dfbf8c2809cd04658ccbc1eaf252a6c72b",
+        "evidence_status": "REQUIRED_CURRENT",
+        "test_integration": {
+          "status": "MISMATCH",
+          "test_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+          "relations": [
+            {
+              "task_id": "TASK-PROJECT-TASK-VIEW",
+              "status": "MISMATCH"
+            }
+          ]
+        },
+        "superseded_by": {}
+      },
+      {
+        "test_id": "E2E-AE1C8DD",
+        "task_ids": [
+          "TASK-PROJECT-TASK-VIEW"
+        ],
+        "result": "PASS",
+        "commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+        "artifact": {
+          "path": "docs/development/evidence/maef-task-query-0.3.28/E2E-AE1C8DD.log",
+          "sha256": "a376eb4f816f651d907fe0477c4abcd04808cf919ed8189c69cd1e8e375265a5"
+        },
+        "matches_implementation": true,
+        "task_comparisons": [
+          {
+            "task_id": "TASK-PROJECT-TASK-VIEW",
+            "implementation_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+            "test_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+            "matches": true,
+            "applicability_status": "CURRENT",
+            "reason": "SNAPSHOT_INPUTS_UNCHANGED"
+          }
+        ],
+        "required_by": [
+          "TASK-PROJECT-TASK-VIEW"
+        ],
+        "applicability_status": "CURRENT",
+        "applicability_reason": "SNAPSHOT_INPUTS_UNCHANGED",
+        "test_contract_version": 1,
+        "evidence_snapshot_sha256": "d43566e3995ad793501e2459fbcd32dfbf8c2809cd04658ccbc1eaf252a6c72b",
+        "evidence_status": "REQUIRED_CURRENT",
+        "test_integration": {
+          "status": "MISMATCH",
+          "test_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+          "relations": [
+            {
+              "task_id": "TASK-PROJECT-TASK-VIEW",
+              "status": "MISMATCH"
+            }
+          ]
+        },
+        "superseded_by": {}
+      },
+      {
+        "test_id": "BUILD-V0-3",
+        "task_ids": [
+          "TASK-PROJECT-TASK-VIEW"
+        ],
+        "result": "PASS",
+        "commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+        "artifact": {
+          "path": "docs/development/STATUS.md",
+          "sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38"
+        },
+        "matches_implementation": false,
+        "task_comparisons": [
+          {
+            "task_id": "TASK-PROJECT-TASK-VIEW",
+            "implementation_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+            "test_commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+            "matches": false,
+            "applicability_status": "UNKNOWN_NEEDS_REVIEW",
+            "reason": "SNAPSHOT_VERIFICATION_INPUTS_UNKNOWN"
+          }
+        ],
+        "required_by": [],
+        "applicability_status": "UNKNOWN_NEEDS_REVIEW",
+        "applicability_reason": "SNAPSHOT_VERIFICATION_INPUTS_UNKNOWN",
+        "test_contract_version": 1,
+        "evidence_snapshot_sha256": "09446656f665e959b8b84e5a9baee5bfeaa72ffd1e851276fd81e20c6b95c837",
+        "evidence_status": "SUPERSEDED",
+        "test_integration": {
+          "status": "MISMATCH",
+          "test_commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+          "relations": [
+            {
+              "task_id": "TASK-PROJECT-TASK-VIEW",
+              "status": "MISMATCH",
+              "reason": "TEST_COMMIT_DIFFERS_FROM_TASK_IMPLEMENTATION"
+            }
+          ]
+        },
+        "superseded_by": {
+          "TASK-PROJECT-TASK-VIEW": [
+            "BUILD-AE1C8DD",
+            "CHECK-AE1C8DD",
+            "E2E-AE1C8DD",
+            "REAL-AECC-POST-CYCLE-AE1C8DD",
+            "REAL-WORKSPACE-AE1C8DD"
+          ]
+        }
+      },
+      {
+        "test_id": "CHECK-V0-3",
+        "task_ids": [
+          "TASK-PROJECT-TASK-VIEW"
+        ],
+        "result": "PASS",
+        "commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+        "artifact": {
+          "path": "docs/development/STATUS.md",
+          "sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38"
+        },
+        "matches_implementation": false,
+        "task_comparisons": [
+          {
+            "task_id": "TASK-PROJECT-TASK-VIEW",
+            "implementation_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+            "test_commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+            "matches": false,
+            "applicability_status": "UNKNOWN_NEEDS_REVIEW",
+            "reason": "SNAPSHOT_VERIFICATION_INPUTS_UNKNOWN"
+          }
+        ],
+        "required_by": [],
+        "applicability_status": "UNKNOWN_NEEDS_REVIEW",
+        "applicability_reason": "SNAPSHOT_VERIFICATION_INPUTS_UNKNOWN",
+        "test_contract_version": 1,
+        "evidence_snapshot_sha256": "09446656f665e959b8b84e5a9baee5bfeaa72ffd1e851276fd81e20c6b95c837",
+        "evidence_status": "SUPERSEDED",
+        "test_integration": {
+          "status": "MISMATCH",
+          "test_commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+          "relations": [
+            {
+              "task_id": "TASK-PROJECT-TASK-VIEW",
+              "status": "MISMATCH",
+              "reason": "TEST_COMMIT_DIFFERS_FROM_TASK_IMPLEMENTATION"
+            }
+          ]
+        },
+        "superseded_by": {
+          "TASK-PROJECT-TASK-VIEW": [
+            "BUILD-AE1C8DD",
+            "CHECK-AE1C8DD",
+            "E2E-AE1C8DD",
+            "REAL-AECC-POST-CYCLE-AE1C8DD",
+            "REAL-WORKSPACE-AE1C8DD"
+          ]
+        }
+      },
+      {
+        "test_id": "REAL-AECC-POST-CYCLE-AE1C8DD",
+        "task_ids": [
+          "TASK-PROJECT-TASK-VIEW"
+        ],
+        "result": "PASS",
+        "commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+        "artifact": {
+          "path": "docs/development/evidence/maef-task-query-0.3.28/REAL-AECC-POST-CYCLE-AE1C8DD.json",
+          "sha256": "5e0e396c729554ad8e3d6264374c8ca3e59e7bbf5d5ba0347e01d9718b03278a"
+        },
+        "matches_implementation": true,
+        "task_comparisons": [
+          {
+            "task_id": "TASK-PROJECT-TASK-VIEW",
+            "implementation_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+            "test_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+            "matches": true,
+            "applicability_status": "CURRENT",
+            "reason": "SNAPSHOT_INPUTS_UNCHANGED"
+          }
+        ],
+        "required_by": [
+          "TASK-PROJECT-TASK-VIEW"
+        ],
+        "applicability_status": "CURRENT",
+        "applicability_reason": "SNAPSHOT_INPUTS_UNCHANGED",
+        "test_contract_version": 1,
+        "evidence_snapshot_sha256": "bf6b94e07a0703358af520f17fe9d29f2975ab4396ea408e26bc1582407872eb",
+        "evidence_status": "REQUIRED_CURRENT",
+        "test_integration": {
+          "status": "MISMATCH",
+          "test_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+          "relations": [
+            {
+              "task_id": "TASK-PROJECT-TASK-VIEW",
+              "status": "MISMATCH"
+            }
+          ]
+        },
+        "superseded_by": {}
+      },
+      {
+        "test_id": "E2E-V0-3",
+        "task_ids": [
+          "TASK-PROJECT-TASK-VIEW"
+        ],
+        "result": "PASS",
+        "commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+        "artifact": {
+          "path": "docs/development/STATUS.md",
+          "sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38"
+        },
+        "matches_implementation": false,
+        "task_comparisons": [
+          {
+            "task_id": "TASK-PROJECT-TASK-VIEW",
+            "implementation_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+            "test_commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+            "matches": false,
+            "applicability_status": "UNKNOWN_NEEDS_REVIEW",
+            "reason": "SNAPSHOT_VERIFICATION_INPUTS_UNKNOWN"
+          }
+        ],
+        "required_by": [],
+        "applicability_status": "UNKNOWN_NEEDS_REVIEW",
+        "applicability_reason": "SNAPSHOT_VERIFICATION_INPUTS_UNKNOWN",
+        "test_contract_version": 1,
+        "evidence_snapshot_sha256": "09446656f665e959b8b84e5a9baee5bfeaa72ffd1e851276fd81e20c6b95c837",
+        "evidence_status": "SUPERSEDED",
+        "test_integration": {
+          "status": "MISMATCH",
+          "test_commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+          "relations": [
+            {
+              "task_id": "TASK-PROJECT-TASK-VIEW",
+              "status": "MISMATCH",
+              "reason": "TEST_COMMIT_DIFFERS_FROM_TASK_IMPLEMENTATION"
+            }
+          ]
+        },
+        "superseded_by": {
+          "TASK-PROJECT-TASK-VIEW": [
+            "BUILD-AE1C8DD",
+            "CHECK-AE1C8DD",
+            "E2E-AE1C8DD",
+            "REAL-AECC-POST-CYCLE-AE1C8DD",
+            "REAL-WORKSPACE-AE1C8DD"
+          ]
+        }
+      },
+      {
+        "test_id": "BUILD-AE1C8DD",
+        "task_ids": [
+          "TASK-PROJECT-TASK-VIEW"
+        ],
+        "result": "PASS",
+        "commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+        "artifact": {
+          "path": "docs/development/evidence/maef-task-query-0.3.28/BUILD-AE1C8DD.log",
+          "sha256": "8e70f54f5b56d3e2fae8f204d455ed6907aa83c57ad97ebb96d359cf466d474c"
+        },
+        "matches_implementation": true,
+        "task_comparisons": [
+          {
+            "task_id": "TASK-PROJECT-TASK-VIEW",
+            "implementation_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+            "test_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+            "matches": true,
+            "applicability_status": "CURRENT",
+            "reason": "SNAPSHOT_INPUTS_UNCHANGED"
+          }
+        ],
+        "required_by": [
+          "TASK-PROJECT-TASK-VIEW"
+        ],
+        "applicability_status": "CURRENT",
+        "applicability_reason": "SNAPSHOT_INPUTS_UNCHANGED",
+        "test_contract_version": 1,
+        "evidence_snapshot_sha256": "d43566e3995ad793501e2459fbcd32dfbf8c2809cd04658ccbc1eaf252a6c72b",
+        "evidence_status": "REQUIRED_CURRENT",
+        "test_integration": {
+          "status": "MISMATCH",
+          "test_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+          "relations": [
+            {
+              "task_id": "TASK-PROJECT-TASK-VIEW",
+              "status": "MISMATCH"
+            }
+          ]
+        },
+        "superseded_by": {}
+      },
+      {
+        "test_id": "REAL-WORKSPACE-AE1C8DD",
+        "task_ids": [
+          "TASK-PROJECT-TASK-VIEW"
+        ],
+        "result": "PASS",
+        "commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+        "artifact": {
+          "path": "docs/development/evidence/maef-task-query-0.3.28/REAL-WORKSPACE-AE1C8DD.json",
+          "sha256": "c38d4491e360903aaf6991aa9c98183ad87a68c3b868c08de69a3145c8c5af80"
+        },
+        "matches_implementation": true,
+        "task_comparisons": [
+          {
+            "task_id": "TASK-PROJECT-TASK-VIEW",
+            "implementation_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+            "test_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+            "matches": true,
+            "applicability_status": "CURRENT",
+            "reason": "SNAPSHOT_INPUTS_UNCHANGED"
+          }
+        ],
+        "required_by": [
+          "TASK-PROJECT-TASK-VIEW"
+        ],
+        "applicability_status": "CURRENT",
+        "applicability_reason": "SNAPSHOT_INPUTS_UNCHANGED",
+        "test_contract_version": 1,
+        "evidence_snapshot_sha256": "d43566e3995ad793501e2459fbcd32dfbf8c2809cd04658ccbc1eaf252a6c72b",
+        "evidence_status": "REQUIRED_CURRENT",
+        "test_integration": {
+          "status": "MISMATCH",
+          "test_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+          "relations": [
+            {
+              "task_id": "TASK-PROJECT-TASK-VIEW",
+              "status": "MISMATCH"
+            }
+          ]
+        },
+        "superseded_by": {}
+      }
+    ],
+    "stale_tests": [],
+    "unknown_tests": [],
+    "failed_tests": [],
+    "unresolved_tests": [],
+    "stale_tasks": [],
+    "dirty_paths": [
+      ".maef/progress/tasks/TASK-PROJECT-TASK-VIEW.json",
+      ".maef/progress/test-index/BUILD-AE1C8DD.json",
+      ".maef/progress/test-index/CHECK-AE1C8DD.json",
+      ".maef/progress/test-index/E2E-AE1C8DD.json",
+      ".maef/progress/test-index/REAL-AECC-POST-CYCLE-AE1C8DD.json",
+      ".maef/progress/test-index/REAL-WORKSPACE-AE1C8DD.json",
+      ".maef/progress/test-runs/BUILD-AE1C8DD.json",
+      ".maef/progress/test-runs/CHECK-AE1C8DD.json",
+      ".maef/progress/test-runs/E2E-AE1C8DD.json",
+      ".maef/progress/test-runs/REAL-AECC-POST-CYCLE-AE1C8DD.json",
+      ".maef/progress/test-runs/REAL-WORKSPACE-AE1C8DD.json",
+      "docs/development/evidence/maef-task-query-0.3.28/BUILD-AE1C8DD.log",
+      "docs/development/evidence/maef-task-query-0.3.28/CHECK-AE1C8DD.log",
+      "docs/development/evidence/maef-task-query-0.3.28/E2E-AE1C8DD.log",
+      "docs/development/evidence/maef-task-query-0.3.28/FINAL-PROGRESS-CHECK-AE1C8DD.json",
+      "docs/development/evidence/maef-task-query-0.3.28/OLD-TEST-RECORD-PRESERVATION.json",
+      "docs/development/evidence/maef-task-query-0.3.28/PROGRESS-CHECK-AE1C8DD.json",
+      "docs/development/evidence/maef-task-query-0.3.28/PROGRESS-RECOVER-AE1C8DD.json",
+      "docs/development/evidence/maef-task-query-0.3.28/PROGRESS-TASKS-AE1C8DD.json",
+      "docs/development/evidence/maef-task-query-0.3.28/REAL-AECC-POST-CYCLE-AE1C8DD.json",
+      "docs/development/evidence/maef-task-query-0.3.28/REAL-WORKSPACE-AE1C8DD.json"
+    ],
+    "issues": [],
+    "progress_ledger": {
+      "available": true,
+      "status": "VALID_WITH_HISTORICAL_WARNINGS",
+      "path": ".maef/progress.json",
+      "revision": 2,
+      "schema_version": 3,
+      "historical_evidence_warnings": [
+        {
+          "record": "BUILD-V0-3",
+          "kind": "ARTIFACT_DIGEST_MISMATCH",
+          "path": "docs/development/STATUS.md",
+          "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
+          "actual_sha256": "c5e4c5ca5c793a1340676d51d33641391b04b044f22beb02a9473b74b5e1768e",
+          "message": "BUILD-V0-3: artifact digest mismatch"
+        },
+        {
+          "record": "CHECK-V0-3",
+          "kind": "ARTIFACT_DIGEST_MISMATCH",
+          "path": "docs/development/STATUS.md",
+          "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
+          "actual_sha256": "c5e4c5ca5c793a1340676d51d33641391b04b044f22beb02a9473b74b5e1768e",
+          "message": "CHECK-V0-3: artifact digest mismatch"
+        },
+        {
+          "record": "E2E-V0-3",
+          "kind": "ARTIFACT_DIGEST_MISMATCH",
+          "path": "docs/development/STATUS.md",
+          "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
+          "actual_sha256": "c5e4c5ca5c793a1340676d51d33641391b04b044f22beb02a9473b74b5e1768e",
+          "message": "E2E-V0-3: artifact digest mismatch"
+        }
+      ]
+    },
+    "actual_development": {
+      "current_branch": "feature/maef-task-query-0-3-28",
+      "head": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+      "dirty_paths": [
+        ".maef/progress/tasks/TASK-PROJECT-TASK-VIEW.json",
+        ".maef/progress/test-index/BUILD-AE1C8DD.json",
+        ".maef/progress/test-index/CHECK-AE1C8DD.json",
+        ".maef/progress/test-index/E2E-AE1C8DD.json",
+        ".maef/progress/test-index/REAL-AECC-POST-CYCLE-AE1C8DD.json",
+        ".maef/progress/test-index/REAL-WORKSPACE-AE1C8DD.json",
+        ".maef/progress/test-runs/BUILD-AE1C8DD.json",
+        ".maef/progress/test-runs/CHECK-AE1C8DD.json",
+        ".maef/progress/test-runs/E2E-AE1C8DD.json",
+        ".maef/progress/test-runs/REAL-AECC-POST-CYCLE-AE1C8DD.json",
+        ".maef/progress/test-runs/REAL-WORKSPACE-AE1C8DD.json",
+        "docs/development/evidence/maef-task-query-0.3.28/BUILD-AE1C8DD.log",
+        "docs/development/evidence/maef-task-query-0.3.28/CHECK-AE1C8DD.log",
+        "docs/development/evidence/maef-task-query-0.3.28/E2E-AE1C8DD.log",
+        "docs/development/evidence/maef-task-query-0.3.28/FINAL-PROGRESS-CHECK-AE1C8DD.json",
+        "docs/development/evidence/maef-task-query-0.3.28/OLD-TEST-RECORD-PRESERVATION.json",
+        "docs/development/evidence/maef-task-query-0.3.28/PROGRESS-CHECK-AE1C8DD.json",
+        "docs/development/evidence/maef-task-query-0.3.28/PROGRESS-RECOVER-AE1C8DD.json",
+        "docs/development/evidence/maef-task-query-0.3.28/PROGRESS-TASKS-AE1C8DD.json",
+        "docs/development/evidence/maef-task-query-0.3.28/REAL-AECC-POST-CYCLE-AE1C8DD.json",
+        "docs/development/evidence/maef-task-query-0.3.28/REAL-WORKSPACE-AE1C8DD.json"
+      ],
+      "worktrees": [
+        {
+          "path": "/workspace/aecc",
+          "HEAD": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+          "branch": "feature/maef-task-query-0-3-28",
+          "dirty_paths": [
+            ".maef/progress/tasks/TASK-PROJECT-TASK-VIEW.json",
+            ".maef/progress/test-index/BUILD-AE1C8DD.json",
+            ".maef/progress/test-index/CHECK-AE1C8DD.json",
+            ".maef/progress/test-index/E2E-AE1C8DD.json",
+            ".maef/progress/test-index/REAL-AECC-POST-CYCLE-AE1C8DD.json",
+            ".maef/progress/test-index/REAL-WORKSPACE-AE1C8DD.json",
+            ".maef/progress/test-runs/BUILD-AE1C8DD.json",
+            ".maef/progress/test-runs/CHECK-AE1C8DD.json",
+            ".maef/progress/test-runs/E2E-AE1C8DD.json",
+            ".maef/progress/test-runs/REAL-AECC-POST-CYCLE-AE1C8DD.json",
+            ".maef/progress/test-runs/REAL-WORKSPACE-AE1C8DD.json",
+            "docs/development/evidence/maef-task-query-0.3.28/BUILD-AE1C8DD.log",
+            "docs/development/evidence/maef-task-query-0.3.28/CHECK-AE1C8DD.log",
+            "docs/development/evidence/maef-task-query-0.3.28/E2E-AE1C8DD.log",
+            "docs/development/evidence/maef-task-query-0.3.28/FINAL-PROGRESS-CHECK-AE1C8DD.json",
+            "docs/development/evidence/maef-task-query-0.3.28/OLD-TEST-RECORD-PRESERVATION.json",
+            "docs/development/evidence/maef-task-query-0.3.28/PROGRESS-CHECK-AE1C8DD.json",
+            "docs/development/evidence/maef-task-query-0.3.28/PROGRESS-RECOVER-AE1C8DD.json",
+            "docs/development/evidence/maef-task-query-0.3.28/PROGRESS-TASKS-AE1C8DD.json",
+            "docs/development/evidence/maef-task-query-0.3.28/REAL-AECC-POST-CYCLE-AE1C8DD.json",
+            "docs/development/evidence/maef-task-query-0.3.28/REAL-WORKSPACE-AE1C8DD.json"
+          ],
+          "status": "DIRTY"
+        }
+      ],
+      "candidate_branches": [
+        "feature/maef-task-query-0-3-28",
+        "feature/project-task-views",
+        "origin/feature/maef-task-query-0-3-28",
+        "origin/feature/project-task-views"
+      ],
+      "local_branch_count": 9,
+      "worktree_paths": [
+        "/workspace/aecc"
+      ]
+    },
+    "remote_sync": {
+      "query_status": "NOT_REQUESTED",
+      "live_remote_refs_checked": false,
+      "other_device_results": "UNKNOWN",
+      "ref_query": {
+        "status": "NOT_REQUESTED",
+        "remotes": []
+      },
+      "pull_request_query": {
+        "requested": false,
+        "status": "NOT_REQUESTED",
+        "repository": null
+      },
+      "task_pr_candidate_metrics": {
+        "task_count": 1,
+        "eligible_task_count": 0,
+        "unique_implementation_sha_count": 0,
+        "commit_to_pr_http_response_count": 0,
+        "pr_listing_query_command_count": 0,
+        "pr_commit_history_query_command_count": 0,
+        "candidate_pr_count": 0,
+        "unknown_association_count": 0,
+        "query_failure_count": 0
+      },
+      "pull_requests": [],
+      "branch_sync": [
+        {
+          "name": "docs/v0.2-merge-checkpoint",
+          "upstream": "origin/docs/v0.2-merge-checkpoint",
+          "sync_state": "MATCHES_CACHED_UPSTREAM",
+          "ahead_of_cached_upstream": 0,
+          "behind_cached_upstream": 0
+        },
+        {
+          "name": "docs/v03-final-checkpoint",
+          "upstream": "origin/docs/v03-final-checkpoint",
+          "sync_state": "MATCHES_CACHED_UPSTREAM",
+          "ahead_of_cached_upstream": 0,
+          "behind_cached_upstream": 0
+        },
+        {
+          "name": "docs/v03-main-checkpoint",
+          "upstream": "origin/docs/v03-main-checkpoint",
+          "sync_state": "MATCHES_CACHED_UPSTREAM",
+          "ahead_of_cached_upstream": 0,
+          "behind_cached_upstream": 0
+        },
+        {
+          "name": "feature/maef-global-overview",
+          "upstream": "origin/feature/maef-global-overview",
+          "sync_state": "MATCHES_CACHED_UPSTREAM",
+          "ahead_of_cached_upstream": 0,
+          "behind_cached_upstream": 0
+        },
+        {
+          "name": "feature/maef-task-query-0-3-28",
+          "upstream": "origin/feature/maef-task-query-0-3-28",
+          "sync_state": "MATCHES_CACHED_UPSTREAM",
+          "ahead_of_cached_upstream": 0,
+          "behind_cached_upstream": 0
+        },
+        {
+          "name": "feature/project-task-views",
+          "upstream": "origin/feature/project-task-views",
+          "sync_state": "MATCHES_CACHED_UPSTREAM",
+          "ahead_of_cached_upstream": 0,
+          "behind_cached_upstream": 0
+        },
+        {
+          "name": "feature/v0.1",
+          "upstream": "origin/feature/v0.1",
+          "sync_state": "MATCHES_CACHED_UPSTREAM",
+          "ahead_of_cached_upstream": 0,
+          "behind_cached_upstream": 0
+        },
+        {
+          "name": "feature/v0.2-maef-recovery",
+          "upstream": "origin/feature/v0.2-maef-recovery",
+          "sync_state": "MATCHES_CACHED_UPSTREAM",
+          "ahead_of_cached_upstream": 0,
+          "behind_cached_upstream": 0
+        },
+        {
+          "name": "main",
+          "upstream": "origin/main",
+          "sync_state": "MATCHES_CACHED_UPSTREAM",
+          "ahead_of_cached_upstream": 0,
+          "behind_cached_upstream": 0
+        },
+        {
+          "name": "origin",
+          "upstream": null,
+          "sync_state": "CACHED_REMOTE_TRACKING_REF",
+          "ahead_of_cached_upstream": null,
+          "behind_cached_upstream": null
+        },
+        {
+          "name": "origin/docs/v0.2-merge-checkpoint",
+          "upstream": null,
+          "sync_state": "CACHED_REMOTE_TRACKING_REF",
+          "ahead_of_cached_upstream": null,
+          "behind_cached_upstream": null
+        },
+        {
+          "name": "origin/docs/v03-final-checkpoint",
+          "upstream": null,
+          "sync_state": "CACHED_REMOTE_TRACKING_REF",
+          "ahead_of_cached_upstream": null,
+          "behind_cached_upstream": null
+        },
+        {
+          "name": "origin/docs/v03-main-checkpoint",
+          "upstream": null,
+          "sync_state": "CACHED_REMOTE_TRACKING_REF",
+          "ahead_of_cached_upstream": null,
+          "behind_cached_upstream": null
+        },
+        {
+          "name": "origin/feature/maef-global-overview",
+          "upstream": null,
+          "sync_state": "CACHED_REMOTE_TRACKING_REF",
+          "ahead_of_cached_upstream": null,
+          "behind_cached_upstream": null
+        },
+        {
+          "name": "origin/feature/maef-task-query-0-3-28",
+          "upstream": null,
+          "sync_state": "CACHED_REMOTE_TRACKING_REF",
+          "ahead_of_cached_upstream": null,
+          "behind_cached_upstream": null
+        },
+        {
+          "name": "origin/feature/project-task-views",
+          "upstream": null,
+          "sync_state": "CACHED_REMOTE_TRACKING_REF",
+          "ahead_of_cached_upstream": null,
+          "behind_cached_upstream": null
+        },
+        {
+          "name": "origin/feature/v0.1",
+          "upstream": null,
+          "sync_state": "CACHED_REMOTE_TRACKING_REF",
+          "ahead_of_cached_upstream": null,
+          "behind_cached_upstream": null
+        },
+        {
+          "name": "origin/feature/v0.2-maef-recovery",
+          "upstream": null,
+          "sync_state": "CACHED_REMOTE_TRACKING_REF",
+          "ahead_of_cached_upstream": null,
+          "behind_cached_upstream": null
+        },
+        {
+          "name": "origin/main",
+          "upstream": null,
+          "sync_state": "CACHED_REMOTE_TRACKING_REF",
+          "ahead_of_cached_upstream": null,
+          "behind_cached_upstream": null
+        }
+      ]
+    },
+    "mainline_integration": {
+      "references": {
+        "preferred": "main",
+        "compared": [
+          "main",
+          "origin/main"
+        ],
+        "commits": {
+          "main": "152fab67f74fb7ac42af8761f61f51cc6e5474a3",
+          "origin/main": "152fab67f74fb7ac42af8761f61f51cc6e5474a3"
+        }
+      },
+      "commits_since_current_head": [
+        {
+          "reference": "main",
+          "commits_ahead_of_current_head": 0,
+          "recent_commits_not_in_current_head": [],
+          "truncated": false
+        },
+        {
+          "reference": "origin/main",
+          "commits_ahead_of_current_head": 0,
+          "recent_commits_not_in_current_head": [],
+          "truncated": false
+        }
+      ],
+      "reference_freshness": "See remote_sync.ref_query and tracking_refs; comparisons use recorded commit IDs."
+    },
+    "handover": {
+      "latest": null,
+      "consistency": {
+        "status": "NO_HANDOVER",
+        "conflicts": [],
+        "historical_conflicts": [],
+        "stale_current_summaries": [],
+        "unknown_current_pr_states": []
+      },
+      "authorization_refs": [
+        {
+          "change_id": "CHG-TASK-VIEW",
+          "status": "AUTHORIZED",
+          "authenticated": false
+        }
+      ],
+      "formal_acceptance_references": []
+    },
+    "historical_evidence": {
+      "status": "NOT_REQUESTED",
+      "snapshot_sha": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+      "current_run": "NOT_RUN",
+      "formal_acceptance": "UNKNOWN_NOT_INFERRED",
+      "issues": []
+    },
+    "actual_development_progress": [
+      {
+        "name": "feature/maef-task-query-0-3-28",
+        "commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+        "upstream": "origin/feature/maef-task-query-0-3-28",
+        "sync_state": "MATCHES_CACHED_UPSTREAM",
+        "commits_not_in_mainline_ref": 1,
+        "integration_state": "INTEGRATION_NOT_CONFIRMED",
+        "pull_requests": []
+      },
+      {
+        "name": "feature/project-task-views",
+        "commit": "1d9eac74854c6d975ecdc33632e5f2ab103a825c",
+        "upstream": "origin/feature/project-task-views",
+        "sync_state": "MATCHES_CACHED_UPSTREAM",
+        "commits_not_in_mainline_ref": 7,
+        "integration_state": "INTEGRATION_NOT_CONFIRMED",
+        "pull_requests": []
+      },
+      {
+        "name": "origin/feature/maef-task-query-0-3-28",
+        "commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "commits_not_in_mainline_ref": 1,
+        "integration_state": "INTEGRATION_NOT_CONFIRMED",
+        "pull_requests": []
+      },
+      {
+        "name": "origin/feature/project-task-views",
+        "commit": "1d9eac74854c6d975ecdc33632e5f2ab103a825c",
+        "upstream": null,
+        "sync_state": "CACHED_REMOTE_TRACKING_REF",
+        "commits_not_in_mainline_ref": 7,
+        "integration_state": "INTEGRATION_NOT_CONFIRMED",
+        "pull_requests": []
+      }
+    ],
+    "formal_acceptance": {
+      "status": "UNKNOWN_NOT_INFERRED",
+      "references": []
+    },
+    "warnings": [
+      "PR state was not queried; local remote-tracking refs are a cached snapshot.",
+      "Branches and worktrees on other devices cannot be discovered from this repository.",
+      "Formal acceptance is project-specific and is not inferred from commits, tests, sync, or ledger status."
+    ],
+    "revalidation_required": true,
+    "ready_to_resume": false,
+    "next_action": null,
+    "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance.",
+    "omitted_detail_sections": [
+      "historical_evidence.entries",
+      "remote_sync.pr_commit_history",
+      "remote_sync.tracking_refs",
+      "remote_sync.live_refs",
+      "remote_sync.full pull request records and check annotations",
+      "remote_sync.full branch comparisons",
+      "mainline_integration.branches",
+      "handover.source document contents",
+      "handover.project_status_sources",
+      "test command and raw artifact contents"
+    ]
+  },
+  "stderr": ""
+}

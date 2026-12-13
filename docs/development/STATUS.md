@@ -2,18 +2,15 @@
 
 ## 当前状态（2026-12-13）
 
-- **研发基线**：本轮从 main `152fab67f74fb7ac42af8761f61f51cc6e5474a3` 创建 `feature/maef-task-query-0-3-28`；PR #4/#5/#6/#7 已合并，main 基线 CI run `49057719713` 成功。V0.3 完整任务查询实现已完成本地研发和验证；PR、独立评审、CI 与合并仍待执行。
-- **MAEF 版本及接口**：已从 GitHub 核实 MAEF main `993d2adfc8bbc650abe25eb4f0358242bd8ffc6c`、版本 0.3.28；在 `/tmp/maef-0.3.28-venv` 从该精确源码提交 editable 安装，`maef --version` 为 0.3.28。`progress tasks` 查询契约版本 1 支持 v1/v2/v3、分页、原生 task ID 查询、证据限制、输出预算及非零退出诊断 JSON。MAEF Issue #112/#113 需求已分别通过 PR #115/#116 与 #114 合并；AECC 不解析原始账本。
-- **产品功能**：MAEF 任务页以 `progress tasks` 查询结构化列表、当前页标题搜索、原生 task ID 精确查询、分页、阶段筛选、看板与详情；显示字段缺失状态、任务依赖、变更/需求关联（原生未提供的需求引用保持未知）、实现提交、PR、验证输入、验证/恢复评估、测试证据适用性、来源版本、诊断及历史警告。恢复面板独立使用 `progress recover --summary`。MAEF 当前接口未提供权威研发里程碑对象，页面保留未知，不构造里程碑。
-- **本地质量门禁**：`npm run check` 通过（27 项自动化服务端/适配器测试及安全扫描）；`npm run build` 成功；`PLAYWRIGHT_BROWSERS_PATH=/tmp/aecc-playwright npm run test:e2e` 通过（14 项）。Playwright Chromium 安装在 `/tmp`，没有改动仓库依赖。以上属于本地证据，PR CI 仍待执行。
-- **真实四项目工作区消费**：MAEF 0.3.28 原生 CLI 查询和运行中的 AECC 页面均验证 MAEF、IMU Analyzer、UIM、AECC：分别返回 4、31、0、1 项任务；v1/v3 与空结果兼容。MAEF/IMU/UIM 都带有原生 `INVALID`/验证问题，退出码 1；结构化任务仍按原生状态显示为诊断。AECC v3 返回 `TASK-PROJECT-TASK-VIEW`，标题、`VERIFYING`、来源修订及三条历史证据警告在详情/页面可见；用任务 ID 精确查询成功。浏览器脚本错误 0。四个工作区 `.maef` 查询前后摘要分别为 MAEF `1d166b83d974a37297fac3b049f47b14bde8e9d96ae5cee6787fb065b8eb7824`、IMU `12cf19abd2a168713c1a367b05a486b1393bc1a0745adce7749783673d718013`、UIM `6d068675b26efdd4580b34232a2d1db8a72ba3380e020c1af23add34948da186`、AECC `d12c1a3ab09b9ae584e682c8a15b67fe67117f480efc283e3d53077993cfc318`；CLI 与浏览器展示期间均未变化。
-- **AECC 自身原生 v3 任务**：`TASK-PROJECT-TASK-VIEW` 仍为 `VERIFYING`。MAEF 原生 `task-record` 已安全创建新验证周期（任务 revision 6），将旧必需测试暂置空、绑定输入并设置本轮 run id；中间状态不是验证通过。三条旧 BUILD/CHECK/E2E 不可变记录原始内容逐字节归档于 `docs/development/evidence/maef-v3-pre-cycle-20261213/`，原 SHA 分别为 `574323aa1beafd7105508007a028a26d4368d373a29070229da5971e067c708e`、`5cce942eefc11c36798e64da42e873ff09bba9bf3d64e170e0ac85eb8a2f7783`、`2710fe07e50a074fe329f70898962ea119be0fd26db24405724a42a2b7baaf68`。执行最终代码提交后，继续通过 MAEF 原生 `task-record` 更新实现 SHA，再追加唯一新测试记录并关联 required tests；不改写旧记录及历史警告。
-- **部署及验收边界**：运行容器是 Debian 13，无 systemd manager；未验证真实 Ubuntu 安装/启停/升级/回滚/访问控制。真实私有仓库/私有 Token、真实非空 GitHub 里程碑、多用户远程部署、公网访问及正式产品验收均未进行。真实工作区 CLI/浏览器验证与 fixture E2E 分开报告。
+- **研发基线与 PR**：从 main `152fab67f74fb7ac42af8761f61f51cc6e5474a3` 开发；PR #4/#5/#6/#7 已合并，基线 CI `49057719713` 成功。V0.3 任务查询实现提交 `ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179` 已推送 PR #8（当前 Head 同此 SHA）；该 Head 的两个 `verify` CI 检查成功。独立评审及合并尚未完成，PR 保持 OPEN。
+- **MAEF 版本及契约**：MAEF main `993d2adfc8bbc650abe25eb4f0358242bd8ffc6c`，版本 0.3.28，已从该精确源码提交安装并核验 CLI 版本。`progress tasks` 契约版本 1 支持 v1/v2/v3、分页、task ID 查询、证据限制、输出预算及非零退出诊断 JSON；Issue #112/#113 已由 MAEF PR #115/#116、#114 实现。AECC 不解析原始账本。
+- **产品实现**：MAEF 任务视图通过 `progress tasks` 显示分页列表、标题/ID 查询、阶段筛选、看板及详情，保留来源字段、缺失/未知字段、依赖、需求/变更关联、提交/PR、验证输入、证据适用性、契约版本、诊断和历史警告。恢复面板单独读取 `progress recover --summary`。当前 MAEF 契约未提供权威研发里程碑，界面保持未知。
+- **自动化验证**：`npm run check`（27 项服务端/适配器测试及安全扫描）、`npm run build`、Playwright E2E（14 项）在实现 SHA `ae1c8dd` 通过。PR CI 两项成功；完整提交头仍待独立评审与质量门禁。日志和 JSON 输出保存在 `docs/development/evidence/maef-task-query-0.3.28/`。
+- **真实工作区**：使用 MAEF 0.3.28 和本地 AECC 页面读取 MAEF、IMU Analyzer、UIM、AECC，分别得到 4、31、0、1 条任务，覆盖 v1/v3 和空账本；MAEF/IMU/UIM 返回原生诊断/退出码 1，作为异常状态显示。AECC 精确 ID 查询和新验证周期后详情通过；真实页面 smoke 脚本错误为 0。四个工作区只读消费前后内容摘要未变；AECC 账本仅经授权的 MAEF 原生 `task-record`/`test-record` 更新。
+- **AECC 原生账本**：任务 `TASK-PROJECT-TASK-VIEW` revision 10，stage `VERIFYING`，实现 SHA `ae1c8dd`，5 条新必需测试记录均绑定此 SHA。原三条旧测试记录、摘要与提交引用均逐字节保留（摘要见 `OLD-TEST-RECORD-PRESERVATION.json`）。最终 `progress check` 为 `VALID_WITH_HISTORICAL_WARNINGS`（3 条历史警告）；`progress recover` 为 `NEEDS_REVALIDATION`；`progress tasks --task-id ...` 返回该任务及五项当前证据。正式验收仍为 `NOT_ASSESSED`/未推断；空 required_tests 的中间状态未视为通过。
+- **未验证范围**：真实私有仓库/凭据、真实非空 GitHub 里程碑、真实 Ubuntu/systemd 部署、公网访问、多用户部署及正式产品验收未验证。见 `ACCEPTANCE.md` 和各原始证据文件。
 
-恢复步骤：先实时核对 main/分支/工作树、PR Head/CI/独立评审及 MAEF 版本；再运行本地门禁和 MAEF 0.3.28 `progress check`、`progress recover --summary`、`progress tasks`。不得改写旧测试记录、通过空 `required_tests` 宣称通过、根据 DONE/CI/合并推断正式验收，或修改 MAEF 与其他消费项目账本。
-
-**当前授权**：用户授权升级 AECC 使用 MAEF 到 0.3.28，按 MAEF Issue #113 安全更新 AECC 自身任务记录并追加真实测试证据；授权本功能研发、验证、普通 PR、独立评审及门禁通过后的合并。不授权修改其他项目账本、绕过历史证据保护、真实私有仓库访问、公网开放、多用户生产部署或正式产品验收。
-
+恢复时先核对 main、PR #8 Head/CI/独立评审、MAEF 版本及原生 check/recover/tasks 输出；不改写历史测试记录，不把 CI、阶段或合并推断为正式验收。
 ## 历史恢复记录
 
 以下内容为历史快照；其授权和“当前状态/下一步”只适用于当时，不覆盖本节。历史失败及后续修复保留供审计。

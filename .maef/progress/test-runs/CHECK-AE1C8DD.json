@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "CHECK-AE1C8DD",
+  "test": {
+    "task_ids": [
+      "TASK-PROJECT-TASK-VIEW"
+    ],
+    "commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/maef-task-query-0.3.28/CHECK-AE1C8DD.log",
+      "sha256": "1ba6686c84e2b76a804d0e070d0c9e12d47dc05d1a8a5d13e403dbd571478847"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+      "tasks": {
+        "TASK-PROJECT-TASK-VIEW": {
+          "verification_revision": 3,
+          "implementation_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "src/main.tsx",
+            "src/style.css",
+            "server/**",
+            "tests/**",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "vite.config.ts",
+            "playwright.config.ts",
+            "deploy/ubuntu/**"
+          ],
+          "verification_inputs_sha256": "97c7f31c3b658c204b018509f68a56bbf0e0b8884357e8bcbd537bbec8138fa0",
+          "verification_basis": {
+            "title": "Add independent project MAEF task workspace",
+            "change_ids": [
+              "CHG-TASK-VIEW"
+            ],
+            "dependencies": [],
+            "implementation_commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "src/main.tsx",
+              "src/style.css",
+              "server/**",
+              "tests/**",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "vite.config.ts",
+              "playwright.config.ts",
+              "deploy/ubuntu/**"
+            ]
+          },
+          "verification_basis_sha256": "5011d8b5a8570d6711667fac97695b754c829c607b351c4dca215df33889b136",
+          "task_revision": {
+            "kind": "task",
+            "revision": 8,
+            "task_sha256": "685a47ddc962b5a131f5476504b61a9f2a3ed610c188918dae9207b8f695f5b3"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}

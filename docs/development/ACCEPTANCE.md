@@ -56,12 +56,16 @@ PR #1 核对结果：合并前 Head `f19b5b95e08ff2698ef819b843e8cf8144bd2aed`�
 
 ## 实现与验证状态
 
-V0.3 任务查询新增独立后端路由与 MAEF 0.3.28 只读适配器；任务工作区使用 `progress tasks`，恢复视图继续使用 `progress recover --summary`。查询契约版本固定校验为 1；支持有界分页、证据上限、字节预算、未知字段原样呈现、原生历史证据警告及非零退出时有效 JSON 保留。项目身份只取注册项目和服务端绑定，不接受浏览器传入的任意工作目录；CLI 路径固定、无 shell、最小环境、超时与输出限制沿用既有安全边界。GitHub Issues 与 MAEF 任务仍分离，标题/ID 搜索按当前页执行；未提供的负责人/需求关联等字段显示未知，不构造 MAEF 里程碑。
+MAEF 0.3.28 `progress tasks` 只读契约接入 AECC 独立任务视图；恢复面板仍单独使用 `progress recover`。实现支持版本/账本兼容性检查、分页、原生 task ID 查询、证据与输出限制、结构化诊断和原生非零退出语义，并保留缺失字段的未知状态。真实里程碑对象在契约中缺失，未构造。GitHub Issues 与 MAEF 任务继续独立展示。
 
-适配器/路由/安全测试、`npm run check` 通过（27 项），生产构建成功；Playwright 回归通过（14 项），覆盖项目隔离、筛选、任务详情、分页、原生 task ID 精确查询、诊断与异常状态。真实 MAEF、IMU Analyzer、UIM、AECC 工作区由 0.3.28 CLI 和本地运行应用读取/显示；四个 `.maef` 目录查询前后摘要一致。真实浏览器 smoke 页面脚本错误为 0。Fixture UI 测试证明分页和切换模拟行为，真实本地工作区烟测另行证明真实任务查询/展示，两者不代替 PR CI 或正式验收。PR 独立评审、CI、合并后 main CI 与最终 MAEF required_tests 关联仍待完成。
+在实现提交 `ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179` 上，`npm run check` 27 项通过、生产构建成功、Playwright 14 项通过。MAEF、IMU Analyzer、UIM、AECC 四个实际工作区分别返回 4、31、0、1 条任务；前三者的原生无效/历史问题以诊断显示，UIM 为空结果；AECC v3 任务标题、阶段、ID 查询及新证据展示均已验证。查询前后工作区内容摘要未变，真实浏览器 smoke 错误为 0。测试日志、原生输出、工作区快照和查询前后摘要见 `docs/development/evidence/maef-task-query-0.3.28/`。
 
-AECC 的历史 BUILD-V0-3、CHECK-V0-3、E2E-V0-3 原始内容 SHA-256 已归档于 `docs/development/evidence/maef-v3-pre-cycle-20261213/`。MAEF 原生安全恢复已将当前任务实现 SHA/验证输入更新、暂时清空必需测试引用；这是中间验证状态，尚不构成通过。正式验收状态保持原生记录语义，不能从测试/阶段/PR/CI 推断。
+AECC 当前任务 `TASK-PROJECT-TASK-VIEW` 由 MAEF 0.3.28 原生安全接口更新至 revision 10，阶段仍为 `VERIFYING`，实现提交与五项必需测试证据均绑定 SHA `ae1c8dd`。三条旧记录 `BUILD-V0-3`、`CHECK-V0-3`、`E2E-V0-3` 原始文件逐字节保留，原摘要和提交引用未改写；保留证明及 SHA-256 见 `OLD-TEST-RECORD-PRESERVATION.json` 与 `maef-v3-pre-cycle-20261213/`。
 
-## 未验证边界
+最新原生结果：`progress check` 为 `VALID_WITH_HISTORICAL_WARNINGS`，3 条历史警告仍存在；`progress recover --summary` 为 `NEEDS_REVALIDATION`；`progress tasks --task-id TASK-PROJECT-TASK-VIEW` 返回完整当前任务及五项当前必需测试。该状态不等同正式验收，原生正式验收语义保持未评估。MAEF/IMU/UIM 账本未被 AECC 查询改动；AECC 自身账本仅通过授权的 MAEF 原生 `task-record`/`test-record` 写入。
 
-真实私有仓库及私有凭据、真实非空 GitHub 里程碑、多用户远程部署、Ubuntu/systemd 生命周期、公网访问以及正式产品验收不在本轮已验证范围。确切 PR Head、独立评审、CI、真实四工作区输出摘要和新 MAEF 测试记录将在通过门禁后随本报告补录。
+PR #8 当前实现 Head `ae1c8dd` 的两个 CI `verify` 检查成功。独立评审、最终提交门禁及合并后主线验证尚未完成；本报告只记录实现及验证事实，不构成正式产品验收。
+
+## 未验证及边界
+
+真实私有仓库/凭据、真实非空 GitHub 里程碑、真实 Ubuntu/systemd 生命周期、公网访问、多用户生产部署和正式产品验收均未验证。Fixture 测试只验证模拟数据行为，不能替代真实数据或正式验收。

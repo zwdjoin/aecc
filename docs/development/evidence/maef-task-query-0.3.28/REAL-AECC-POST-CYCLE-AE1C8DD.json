@@ -1,0 +1,70 @@
+{
+  "ledger_tree_sha256_before": "8b33b35b2b904748e4cfd2a47dabe2114dc43ca25492c2566a8ee6fcfa4ccf68",
+  "ledger_tree_sha256_after": "8b33b35b2b904748e4cfd2a47dabe2114dc43ca25492c2566a8ee6fcfa4ccf68",
+  "read_only_unchanged": true,
+  "browser": {
+    "project": "AECC",
+    "native_status": "OK",
+    "stage": "VERIFYING",
+    "task_id_query": "TASK-PROJECT-TASK-VIEW",
+    "required_test_ids": [
+      "BUILD-AE1C8DD",
+      "CHECK-AE1C8DD",
+      "E2E-AE1C8DD",
+      "REAL-WORKSPACE-AE1C8DD"
+    ],
+    "required_ids_visible_in_detail": {
+      "BUILD-AE1C8DD": true,
+      "CHECK-AE1C8DD": true,
+      "E2E-AE1C8DD": true,
+      "REAL-WORKSPACE-AE1C8DD": true
+    },
+    "evidence_applicability": [
+      {
+        "test_id": "BUILD-AE1C8DD",
+        "applicability_status": "CURRENT",
+        "evidence_status": "REQUIRED_CURRENT",
+        "commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179"
+      },
+      {
+        "test_id": "BUILD-V0-3",
+        "applicability_status": "UNKNOWN_NEEDS_REVIEW",
+        "evidence_status": "SUPERSEDED",
+        "commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba"
+      },
+      {
+        "test_id": "CHECK-AE1C8DD",
+        "applicability_status": "CURRENT",
+        "evidence_status": "REQUIRED_CURRENT",
+        "commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179"
+      },
+      {
+        "test_id": "CHECK-V0-3",
+        "applicability_status": "UNKNOWN_NEEDS_REVIEW",
+        "evidence_status": "SUPERSEDED",
+        "commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba"
+      },
+      {
+        "test_id": "E2E-AE1C8DD",
+        "applicability_status": "CURRENT",
+        "evidence_status": "REQUIRED_CURRENT",
+        "commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179"
+      },
+      {
+        "test_id": "E2E-V0-3",
+        "applicability_status": "UNKNOWN_NEEDS_REVIEW",
+        "evidence_status": "SUPERSEDED",
+        "commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba"
+      },
+      {
+        "test_id": "REAL-WORKSPACE-AE1C8DD",
+        "applicability_status": "CURRENT",
+        "evidence_status": "REQUIRED_CURRENT",
+        "commit": "ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179"
+      }
+    ],
+    "formal_acceptance_inferred": false,
+    "page_errors": [],
+    "scope": "actual AECC v3 workspace after native required-test association"
+  }
+}
