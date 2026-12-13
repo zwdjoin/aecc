@@ -155,3 +155,5 @@ MAEF 原生更新已落地：仅 TASK-AGENT-RUN-MONITORING revision 8（IN_PROGR
 V0.5 精确实现提交 `57a7f5272cce2a36cc87ad7f1554d30780bb26b3`；MAEF 原生 task-record 更新至 revision 3 / VERIFYING（待验收），三条 CHECK/E2E/REAL-RESOURCES-57A7F52 为 REQUIRED_CURRENT，LOCAL_EVIDENCE_CLEAR。全项目仍 NEEDS_REVALIDATION，不以新任务证据覆盖其他任务。独立复评针对该实现无集成阻断，资源/HTTP 专项 9 项独立测试通过。原生记录与测试日志随同一功能 PR 保存，CI/合并事实以 PR 实时状态为准。
 
 补录核对将 session-a/b 两份真实样本显式加入 verification_inputs，并关联实际 PR #12，任务 revision 4。旧 PASS 记录保留，按新基准重跑。REAL-RESOURCES-R2-57A7F52 在项目页面导航超时，已原生登记 FAIL，未覆盖为成功。后续定位发现验证静态副本置于 .data 点目录导致 SPA sendFile 返回500；改用独立非点临时目录固定静态构建，并在验证结束清理。资源页也不再触发无关 GitHub/MAEF 查询。修复后两个真实历史 Session 的全局/项目页面、去重及无来源重启均已重新通过，未重跑模型；下一组精确实现证据替代旧要求，历史失败继续保留。
+
+最终修复实现 a104a7af490082eb9334e9e5845047ef0051ac63，三条 CHECK/E2E/REAL-RESOURCES-A104A7A 新记录已原生登记，任务 revision 6 / VERIFYING。补齐两份样本输入和 PR #12 关联后，最终53项服务端、18项浏览器及真实历史页面复验通过；R2 FAIL 保留为历史，不冒充原尝试成功。最新独立复评无代码阻断，9项专项独立通过。仅本机预览3015使用本轮已保存历史，未接入其他会话。CI/集成状态从 PR #12 查询，不另建状态PR。
