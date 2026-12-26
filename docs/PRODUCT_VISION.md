@@ -4,11 +4,13 @@
 
 ## 1. 产品定位
 
-AECC（AI Engineering Control Center）是面向 AI 原生软件研发的统一控制与协作平台。它以项目愿景为起点，将持续演进的产品目标转化为可理解、可追踪、可执行和可验收的研发工作，并统一管理多项目、多仓库、需求、阶段目标、Workspace、Codex、Claude Code 等 Agent Provider、执行过程、质量证据和用户决策。
+**AECC（AI Engineering Control Center）是一个以产品愿景为中心的自主研发控制平台（An Autonomous Platform for Building Products）。** 用户负责定义方向、提出需求和关键决策；AECC 负责理解项目、细化目标、组织 AI 研发团队、协调 Codex / Claude 等 Provider，在 Local / Remote Runtime 中持续完成产品设计、开发、测试、Review、修复和交付，并积累可追溯的项目知识资产。
 
-AECC 不只是项目管理看板或多 Agent 终端。它连接软件研发完整生命周期：
+AECC 不只是项目管理看板、Agent 管理器或多 Agent 终端。它连接软件研发完整生命周期：
 
-**愿景提出 → 目标探索与细化 → 阶段规划 → 任务编排 → Agent 执行 → 测试与独立审查 → 缺陷修复 → 集成与交付 → 项目状态更新 → 下一轮目标规划。**
+**产品愿景 → 目标探索与细化 → 阶段规划 → 需求与架构设计 → Bot Team 协作 → 开发 / 测试 / 独立 Review / 修复 → 集成与交付 → 知识沉淀 → 下一轮目标规划。**
+
+AECC 的长期差异化能力是 Project Intelligence：跨领域理解产品目标、需求、技术架构、研发状态、证据和历史知识，支持持续规划与影响分析。它是由目标管理、知识中心、编排和上下文服务共同提供的系统能力，不是一个脱离权威数据的超级 Agent。
 
 AI 研发通常从高层、尚不完整的愿景开始。随着探索、设计、实现和验证，需求逐渐清晰，新的阶段目标和子目标持续产生；用户也会在过程中补充想法、调整优先级或作出关键决策。AECC 必须原生支持渐进式、非线性、多目标并行的研发方式，而不是要求用户在项目开始前一次性定义完整需求和固定计划。
 
@@ -26,6 +28,8 @@ AI 研发通常从高层、尚不完整的愿景开始。随着探索、设计�
 8. 允许用户在研发过程中随时提出新需求，由 AI 分析其与现有愿景和目标树的关系、依赖及影响，再按授权更新计划。
 9. 在会话结束、上下文压缩、Agent 崩溃或运行环境重启后，依靠持久化项目状态和执行证据继续工作，而不是依赖某个长期不间断的 Agent 会话。
 10. 在明确授权和质量门禁下持续推进项目，同时保留用户对产品方向、重大决策、权限和不可逆操作的控制权。
+11. 通过可复用的 Bot、Role 和 Team 组织 AI 研发能力，按任务动态组队，避免固定数量的常驻 Agent。
+12. 将研发各阶段形成的需求、设计、流程图、实现说明、测试报告、Review、故障分析和验收资料沉淀为可追溯、可检索的长期知识资产。
 
 ## 3. 核心产品原则
 
@@ -40,6 +44,9 @@ AI 研发通常从高层、尚不完整的愿景开始。随着探索、设计�
 - **历史可追溯：** 新需求、目标拆分、合并、取消、范围变化和决策均保留来源、时间、理由及前后关系，不静默覆盖历史。
 - **渐进交付与复用：** 优先复用 AECC、MAEF、Git、CI 和 Provider 原生能力；先验证端到端闭环，再扩展并行度和自动化程度。
 - **如实呈现不确定性：** 缺失、过期、冲突、未知、未授权和部分成功必须显式表达，不得伪造运行状态、资源用量、完成率或验收结论。
+- **Project Intelligence 跨域协同：** 以项目权威数据和证据为基础连接目标、技术、执行与知识，不建立脱离事实来源的超级 Agent。
+- **AI 组织按需运行：** Organization / Team / Bot / Role 定义可复用组织结构，Worker 和 Agent 按任务实例化；角色数量不等于 Agent 并发数量。
+- **研发知识是长期资产：** 文档、决策、问题分析和测试证据必须保留来源、版本、状态和关联；AI 检索不能把旧方案或未经验证的推测当作当前事实。
 
 ## 4. 产品总体目标
 
@@ -142,14 +149,43 @@ AECC 提供跨 Task 的项目级规划和调度能力：
 - 无法执行的硬件测试、外部依赖或真实环境验证标记为未验证/阻塞，不以模拟结果替代。
 - 交付记录关联目标、Task、Workspace、Agent Session、提交 SHA、PR、CI、测试和验收证据。
 
+### 4.9 AI 研发组织与 Bot Team
+
+AECC 提供项目级 AI 研发组织配置，但不要求用户预先维护一组始终运行的 Agent。
+
+- **Project AI Organization：** 项目范围内的 AI 研发组织配置，管理团队模板、Bot、Role、能力策略和项目级约束；不等同于 GitHub Organization 或平台多租户组织。
+- **Role：** 描述职责、输入输出和结果责任，不绑定 Provider、模型或 Runtime。可提供 Product Planner、Requirement Analyst、Architect、Developer、Test Engineer、Reviewer、Knowledge Manager、Release Manager 等模板。
+- **Bot：** 可复用的 AI 工作单元，拥有 Identity、Purpose、Role、Skills、Knowledge Access、Provider / Runtime Policy、权限上限、预算和输出契约。
+- **Team Template / Team Instance：** 模板定义职责组合、交接协议、Review 独立性和失败处理；实例是某个 Goal / Task 中按需形成的协作团队。
+- **Worker：** Task 执行中的短期工作实例；可从 Bot 或 Agent Profile 派生，结束后保留执行记录。
+- **Memory 边界：** Bot Memory 保存经过筛选的长期工作经验；Project Knowledge 保存项目权威需求、架构和技术结论；Session Context 保存当前执行所需短期上下文。三者不可互相替代。
+
+Orchestrator 按任务复杂度、风险、预算和授权动态分配角色与 Provider。简单任务可由单个 Worker 完成多个相容步骤；需要独立质量门禁时再分配独立 Test / Reviewer。协作任务默认控制总 Agent 数量，避免因角色模板数量造成不必要的 Token 和运行成本。
+
+### 4.10 项目知识与研发文档资产
+
+AECC 将研发过程资料视为产品之外的长期知识资本，并与 Artifact / Evidence Center 分工协作：
+
+- **Artifact / Evidence：** 保存原始日志、测试输出、Review 记录、Diff、CI、PR 和验收证据，保留来源、时间、提交和内容哈希。
+- **Project Knowledge：** 管理需求、PRD、架构设计、ADR、接口、流程图、实现说明、测试计划/报告、故障分析、RCA、发布和验收文档的类型、版本、权威性、关联和检索。
+- **文档生命周期：** 支持 Draft、Reviewing、Approved / Baseline、Superseded、Deprecated、Archived 和 Rejected；新版本不得覆盖历史版本，正式基线按项目审批策略确认。
+- **问题知识卡：** 记录现象、环境、复现步骤、证据、假设排除、根因、解决方案、修复提交、验证状态、未解决风险和适用范围。
+- **可追溯关系：** 文档和知识关联 Vision、Goal、Requirement、ADR、Task、Execution、Commit、PR、Test Run 和 Release，支持从目标追踪到交付，也支持从故障反查影响范围。
+- **AI 检索：** 按项目、任务、权限、版本和权威性分层检索，形成有限 Context Package；AI 可提出草稿和更新建议，但不能把未经验证的内容提升为事实。
+
+项目仓库或用户指定资料源仍是正式文档的权威位置。AECC 管理元数据、关系、检索和受控更新，不复制出相互竞争的事实来源。文档模板按任务复杂度和风险选择，不要求每个 Task 机械地产生全部资料。
+
 ## 5. 总体架构
 
 ### 5.1 逻辑分层
 
 | 层次 | 核心职责 |
 |---|---|
-| 用户交互层 | 项目总览、愿景与演进地图、树形/DAG/时间线/鱼骨视图、研发工作台、Agent 调度、交付中心、用户介入中心 |
+| 用户交互层 | 项目总览、愿景与演进地图、树形/DAG/时间线/鱼骨视图、研发工作台、Bot Team、Agent 调度、知识中心、交付中心、用户介入中心 |
 | 项目与目标管理层 | Project、Vision、Strategic Goal、Stage Goal、需求、Backlog、依赖、决策、目标版本和进度汇总 |
+| Project Intelligence（跨模块能力） | 综合目标、需求、架构、研发状态、风险、证据和历史知识，支持目标成熟度分析、影响分析与下一轮规划；不作为独立超级 Agent 或权威事实库 |
+| AI 研发组织层 | Project AI Organization、Team Template / Instance、Bot、Role、Worker、Bot Memory 和协作策略 |
+| 项目知识层 | 研发文档生命周期、知识关系、权威版本、技术问题知识卡、检索和知识演进 |
 | 编排控制层 | 目标评估、任务规划、依赖调度、Agent 分配、生命周期状态机、质量门禁、恢复和下一轮选择 |
 | Workspace Runtime 层 | 本地/远程环境、Git Worktree、多仓库、终端、工具链、文件访问、测试运行与资源隔离 |
 | Agent Provider 层 | Codex Adapter、Claude Code Adapter、未来 Provider；保留原生协议和权限模型 |
@@ -158,17 +194,19 @@ AECC 提供跨 Task 的项目级规划和调度能力：
 
 ### 5.2 关键领域对象
 
-Project、Repository、Vision、Goal、Requirement、Backlog Item、Task、Dependency、Decision / Change Proposal、Workspace、Agent Provider、Agent、Agent Session、Run、Review、Evidence 和 Intervention。
+Project、Repository、Vision、Goal、Requirement、Backlog Item、Task、Dependency、Decision / Change Proposal、Project AI Organization、Team Template / Instance、Bot、Role、Worker、Workspace、Agent Provider、Agent、Agent Session、Run、Project Document、Knowledge Article、Knowledge Relation、Review、Evidence 和 Intervention。
 
 目标、Task、Workspace、Session 和 Run 必须分离建模，不假设一对一关系。目标树是规划和理解视图，不复制或取代 GitHub Issue、MAEF Task 等权威任务记录。
 
 ### 5.3 关键架构边界
 
-- **AECC：** 负责跨项目/跨 Task 的规划、目标演进、编排、Workspace 与 Provider 管理、可视化、用户决策和交付协调。
+- **AECC：** 负责跨项目/跨 Task 的规划、目标演进、Project Intelligence、AI 研发组织、编排、Workspace 与 Provider 管理、项目知识、可视化、用户决策和交付协调。
 - **MAEF：** 负责单个 Task 的工程协作规范、进度记录、恢复证据和状态/证据校验；不负责 AECC 的跨 Task 调度，也不负责创建或管理 Codex/Claude Session。
 - **Codex / Claude Code：** 负责实际研发执行；AECC 通过 Provider Adapter 控制和观测，不复制原生执行引擎。
 - **Git / GitHub / CI：** 负责代码、分支、提交、Issue、PR、构建和检查的权威记录。
-- **项目仓库：** 继续保存项目自身需求、架构、ADR、Backlog 和研发证据。AECC 保存引用、索引和必要编排记录，不建立竞争的事实副本。
+- **项目仓库：** 继续保存项目自身需求、架构、ADR、Backlog 和研发证据。AECC Project Knowledge 管理其生命周期、关系和检索；保存引用、索引和必要编排记录，不建立竞争的事实副本。
+- **Bot / Team：** 定义可复用研发职责与协作组合；Agent / Session / Run 记录实际执行，不把 Bot 身份或 Role 模板误认为运行中的 Agent。
+- **Artifact / Evidence 与 Knowledge：** 前者保留原始执行证据，后者管理文档语义、权威性、版本和关系；两者共享底层存储但职责分离。
 - **用户：** 保留愿景、重大需求、架构、权限、预算例外、不可逆操作和正式验收的最终控制权。
 
 ### 5.4 数据与恢复原则
@@ -219,7 +257,9 @@ AECC 采用**桌面端优先（Desktop-first）**的产品策略。第一阶段�
 - **项目总览：** 愿景摘要、目标成熟度、阶段目标进展、近期交付、风险、阻塞、用户待决策事项和最近活动。
 - **愿景与演进地图：** 树形视图为默认主视图，支持多分支并行展开、目标详情、成熟度、实施进度、依赖和证据；提供 DAG、时间线和鱼骨根因分析。
 - **研发工作台：** Workspace、Git 分支、关联仓库、Provider、Session、终端、执行事件、Diff、测试和资源信息。
+- **AI 研发组织中心：** 项目组织、Team、Bot、Role、能力策略、Memory、团队模板和按需实例化。
 - **Agent 调度中心：** Agent 能力、Provider、运行状态、任务分配、并发、异常、资源和历史执行。
+- **项目知识中心：** 按阶段查看需求、设计、实现、测试、问题解决和交付资料，支持版本比较、追溯和 AI 检索。
 - **用户介入中心：** 风险、阻塞、需求确认、方案选择、权限申请和不可逆操作授权。
 - **交付与质量中心：** Review 发现、测试结果、CI、PR、提交、合并、验收和证据缺口。
 
@@ -249,12 +289,13 @@ AECC 采用**桌面端优先（Desktop-first）**的产品策略。第一阶段�
 以下为产品能力演进方向，不是已批准的版本承诺，也不代表当前功能已实现：
 
 1. **macOS 桌面基础工作台：** 复用现有 React/Node 能力，以 Tauri 2 候选宿主完成桌面生命周期、Local Runtime、Workspace/Worktree、Session 和执行可观测性；先做技术验证，不盲目重写。
-2. **多 Provider：** 完成 Codex Provider 能力梳理和兼容验证，新增 Claude Code Provider，建立统一但保留原生差异的 Adapter 契约。
-3. **愿景与目标演进：** 建立 Vision/Goal/Dependency/Decision 数据模型、目标版本和动态需求影响分析；先实现目标树和可追溯状态。
-4. **任务研发闭环：** 将目标规划、Task、Workspace、Agent 执行、测试、独立 Review、修复、PR、CI、合并和验收连接起来。
-5. **进度透明与人机决策：** 完成树形主视图、DAG、时间线、鱼骨根因图、用户介入中心和目标进度证据汇总。
-6. **自主持续研发：** 建立持久化项目级控制器，实现目标选择、依赖调度、串行/并行执行、异常恢复和下一轮规划。
-7. **远程 Runtime 与多终端：** 本地桌面 Runtime 可靠后，扩展受控远程 Linux/Cloud Runtime 和 Web 客户端；随后建设手机端，并通过受控 MCP/App 接口接入 ChatGPT 桌面端。
+2. **Provider 与单任务闭环：** 完成 Codex / Claude Code Provider 能力梳理和兼容验证，打通隔离 Workspace 中的开发、测试、Review、修复和交付。
+3. **愿景与目标演进：** 建立 Vision/Goal/Dependency/Decision 数据模型、目标版本、Project Intelligence 基础和动态需求影响分析。
+4. **进度透明与人机决策：** 完成树形主视图、DAG、时间线、鱼骨根因图、用户介入中心和证据驱动的目标进度汇总。
+5. **AI 研发组织：** 建立 Project AI Organization、Role、Bot、Team Template / Instance、Worker、Memory 边界和按需组队机制。
+6. **项目知识中心：** 建立文档生命周期、版本审批、知识关系、疑难问题知识卡、证据追溯和分层检索。
+7. **自主持续研发：** 建立持久化项目级控制器，实现目标选择、依赖调度、串并行执行、异常恢复、知识回写和下一轮规划。
+8. **远程 Runtime 与多终端：** 本地桌面 Runtime 可靠后，扩展受控远程 Linux/Cloud Runtime 和 Web 客户端；随后建设手机端，并通过受控 MCP/App 接口接入 ChatGPT 桌面端。
 
 实施时优先复用现有代码和已验收能力。每个阶段先盘点现状、明确增量范围和兼容边界，再制定可验证的交付任务；不得仅因本愿景文档存在就宣称相关能力已进入实施或获得授权。
 
@@ -268,3 +309,5 @@ AECC 采用**桌面端优先（Desktop-first）**的产品策略。第一阶段�
 - 一个研发任务可以从规划到 PR/验收形成可恢复闭环。
 - 项目在 Session 结束、上下文压缩和运行环境重启后仍能从权威记录继续。
 - 自动化在质量、权限和资源边界内持续交付，不以牺牲产品质量或用户控制权换取表面速度。
+- 项目可以配置可复用的 AI 研发组织，Bot 能按需调用 Codex / Claude 等 Provider，并在任务结束后保留可追溯执行记录。
+- 研发文档、架构决策、测试报告和疑难问题知识可以跨 Session 检索复用，并明确区分当前基线、历史方案和未验证假设。
