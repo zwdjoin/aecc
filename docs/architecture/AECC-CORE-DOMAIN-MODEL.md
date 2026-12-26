@@ -210,9 +210,11 @@ flowchart TB
   P --> PR[ProjectRepository]
   V --> G[Goal Tree]
   G --> GR[GoalRequirement]
-  REQ[Requirement] --> GR
+  REQ[Requirement Reference] --> GR
   G --> BI[External Backlog Reference]
   BI --> T[AECC Task]
+  T --> TEL[TaskEngineeringLink]
+  TEL --> MT[MAEF Task Reference]
   G --> T
   T --> TD[Task Dependency]
   T --> TW[TaskWorkspace]
@@ -231,8 +233,9 @@ flowchart TB
   WK --> WA[Work Assignment]
   WA --> T
 
-  WK --> AP[Agent Profile]
-  AP --> A[Agent Instance]
+  WK --> WAA[WorkerAgentAssignment]
+  WAA --> A[Agent Instance]
+  A --> AP[Agent Profile]
   A --> S[Provider Session]
   S --> SR[SessionRunLink]
   SR --> RUN[Run]
