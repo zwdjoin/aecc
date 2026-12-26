@@ -82,7 +82,8 @@ WAL 不是多主写入机制。所有写命令应由 Core 内部统一排队/短
 | planning_visions | id、project_id、current_version_id、status、version | project/status 索引 |
 | planning_vision_versions | id、vision_id、version_no、content、source、created_by、created_at、content_hash | vision + version_no 唯一 |
 | planning_goals | id、project_id、vision_id、parent_goal_id、goal_kind、current_version_id、maturity、execution_status、version | parent/project 索引；禁止自父节点 |
-| planning_goal_versions | id、goal_id、version_no、title、description、acceptance_json、assumptions_json、entry_criteria_json、exit_criteria_json、planned_window_json、created_at、content_hash | goal + version_no 唯一 |\n| planning_goal_tree_revisions | id、project_id、revision_no、change_set_json、reason、created_by、created_at | project + revision_no 唯一；仅结构变更递增 |
+| planning_goal_versions | id、goal_id、version_no、title、description、acceptance_json、assumptions_json、entry_criteria_json、exit_criteria_json、planned_window_json、created_at、content_hash | goal + version_no 唯一 |
+| planning_goal_tree_revisions | id、project_id、revision_no、change_set_json、reason、created_by、created_at | project + revision_no 唯一；仅结构变更递增 |
 | planning_goal_relations | id、from_goal_id、to_goal_id、relation_type、condition_json | 唯一关系键；服务层防环 |
 | planning_goal_requirements | id、goal_id、requirement_reference_id、relation_type | goal + requirement + type 唯一 |
 | planning_requirement_references | id、project_id、source_system、external_id、source_version、lifecycle_observed、verification_status、snapshot_json、observed_at | source + external ID 唯一 |
