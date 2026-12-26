@@ -97,7 +97,8 @@ Requirement 生命周期建议为 Draft、Proposed、Approved/Baseline、Impleme
 |---|---|---|
 | Backlog Reference / Projection | 项目仓库或项目工具中 Backlog Item 的外部身份及只读/受控同步视图 | 默认保留项目仓库/项目工具为 Backlog 权威来源；仅在项目明确选择 AECC 为权威源时，才由 AECC 原生管理候选项 |
 | Task | AECC 需要跨 Task 管理、协调或独立验收的工作单元 | 必须具有目标/工作类型、范围、完成定义和验收标准 |
-| Task Dependency | Task 之间的执行依赖 | 记录依赖类型和满足条件；依赖图不得形成无法调度的循环 |\n| TaskEngineeringLink | AECC Task 与 MAEF Task 的显式工程关联 | 记录 MAEF instance、external Task ID、关联类型和观察时间；MAEF 仍拥有单 Task 工程状态 |
+| Task Dependency | Task 之间的执行依赖 | 记录依赖类型和满足条件；依赖图不得形成无法调度的循环 |
+| TaskEngineeringLink | AECC Task 与 MAEF Task 的显式工程关联 | 记录 MAEF instance、external Task ID、关联类型和观察时间；MAEF 仍拥有单 Task 工程状态 |
 | Work Assignment | 将 Task 的某部分责任分配给 Worker/Team Instance 的关系 | 分配不代表已经开始执行 |
 | WorkerAgentAssignment | Worker 与实际 Agent 的关联 | 记录 Agent 分配和释放时间；Worker 可暂时没有 Agent |
 
@@ -443,7 +444,8 @@ Domain Model Draft 0.1 只有满足以下条件才可升级为领域基线：
 
 针对首轮草案的内部一致性检查，补充以下约束，避免后续实现出现重复事实源或对象职责漂移：
 
-8. **Stage 统一建模为 Goal 类型。** 阶段目标通过 goal_kind=Stage 表达，阶段进入/退出条件、预期窗口和验收标准放在 Goal Version；多个阶段可并行推进，依赖关系单独建模，不建立与 Goal 重复的 Stage Aggregate。\n9. **权威源按项目、按资料类型配置。** Requirement、Backlog、ADR 等默认由项目仓库/指定工具拥有；AECC 保存外部引用、版本快照和追踪关系。仅当项目明确将 AECC 配置为某类资料的权威源时，AECC 才直接维护其正文。缓存/Projection 不得伪装成权威对象。
+8. **Stage 统一建模为 Goal 类型。** 阶段目标通过 goal_kind=Stage 表达，阶段进入/退出条件、预期窗口和验收标准放在 Goal Version；多个阶段可并行推进，依赖关系单独建模，不建立与 Goal 重复的 Stage Aggregate。
+9. **权威源按项目、按资料类型配置。** Requirement、Backlog、ADR 等默认由项目仓库/指定工具拥有；AECC 保存外部引用、版本快照和追踪关系。仅当项目明确将 AECC 配置为某类资料的权威源时，AECC 才直接维护其正文。缓存/Projection 不得伪装成权威对象。
 2. **Backlog 与 AECC Task 不再默认形成双写。** 项目 Backlog 是外部候选工作来源；AECC Task 是跨 Task 协调和执行管理对象。两者通过稳定外部引用关联。
 3. **Decision、Intervention、Approval 归属唯一。** Decision 属于 Vision & Planning；Intervention 属于 Execution Control；Approval/Grant 属于 Policy & Audit。其他上下文仅保存引用。
 4. **Worker 与 Agent 分离。** Worker 是责任分配/委派实例，不是进程；Agent 是 Provider 执行主体。二者通过 WorkerAgentAssignment 关联，允许等待分配、一个 Worker 调用多个 Agent 或由人工处理。
