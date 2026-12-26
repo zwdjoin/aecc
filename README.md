@@ -39,8 +39,10 @@ AECC 负责跨项目 / 跨 Task 的目标管理、编排、Runtime / Workspace �
 
 ## 研发规划
 
-- [长期产品规划](docs/PRODUCT_ROADMAP.md)
-- [V0.1 首版范围与验收标准](docs/MVP.md)
+- [全产品研发计划（Draft 1.0）](docs/PRODUCT-DEVELOPMENT-PLAN.md)
+- [桌面端 MVP 详细实施计划（Draft 1.0）](docs/MVP-DETAILED-PLAN.md)
+- [长期产品能力版图](docs/PRODUCT_ROADMAP.md)
+- [历史 Web V0.1 范围与验收记录](docs/MVP.md)
 
 ## 当前状态
 
