@@ -106,7 +106,13 @@
 - 设计文件均为 Draft；尚未通过独立维护者评审，也没有执行 SQL、数据库迁移或真实 Provider/Runtime E2E。
 - 当前 CI 和最终 PR head 状态以 PR #16 实时结果为准。
 
-## 8. 设计阶段完成后的交付
+## 8. 后续产品研发计划
+
+- [AECC 全产品研发计划](../PRODUCT-DEVELOPMENT-PLAN.md)：P0–P8 完整阶段路线、里程碑、依赖、并行泳道、质量门禁和风险决策。
+- [AECC Desktop MVP 详细实施计划](../MVP-DETAILED-PLAN.md)：MVP-0 至 MVP-8 详细工作包、验收条件、Provider 策略、权限边界和发布门禁。
+- 历史 Web V0.1 仍由 [MVP.md](../MVP.md) 保存，不与新桌面 MVP 混淆。
+
+## 9. 设计阶段完成后的交付
 
 - 一套统一领域模型与状态/命令/事件契约；
 - 聚合/事务/并发/恢复约束；
