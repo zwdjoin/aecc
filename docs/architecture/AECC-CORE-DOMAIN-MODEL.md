@@ -37,14 +37,14 @@
 
 | 领域上下文 | 管理对象 | 主要职责 | 不负责 |
 |---|---|---|---|
-| Project & Portfolio | Project、Repository、External Reference | 项目身份、仓库关联、项目级配置 | 复制 GitHub/项目仓库中的权威事实 |
-| Vision & Planning | Vision、Goal、Requirement、Backlog Item、Task、Dependency、Decision | 目标演进、需求管理、跨 Task 规划 | 具体 Agent 进程管理 |
+| Project & Repository | Project、Repository、ProjectRepository、External Reference | 项目身份、仓库关联、项目级配置 | 复制 GitHub/项目仓库中的权威事实 |
+| Vision & Planning | Vision、Goal、Requirement Reference/Projection、Backlog Reference、Task、Dependency、Change Proposal、Decision | 目标演进、需求引用/受控管理、跨 Task 规划 | 具体 Agent 进程管理；不接管项目仓库已有 Backlog 的权威性 |
 | Organization & Workforce | Project AI Organization、Role、Bot、Team Template、Team Instance、Worker | 定义可复用 AI 工作单元并按任务组队 | Provider 原生会话生命周期 |
-| Execution Control | ExecutionPlan、Run、Intervention、Approval、Execution Result | 执行准入、尝试跟踪、审批、结果归档和对账 | 直接实现 Provider 协议 |
+| Execution Control | ExecutionPlan、Run、Intervention、Execution Result、Reconciliation | 执行准入、尝试跟踪、待介入事项、结果归档和对账 | 授权策略本身及 Approval/Grant 生命周期；不直接实现 Provider 协议 |
 | Provider & Agent | Provider、Provider Capability、Agent Profile、Agent、Session | Provider 适配、Agent 实例及原生 Session 引用 | 项目级目标和跨 Task 调度 |
 | Runtime & Workspace | Runtime Node、Workspace、Workspace Repository、Environment Profile | 执行节点能力、隔离工作区和环境生命周期 | 产品目标完成判定 |
 | Knowledge & Evidence | Project Document、Knowledge Article、Knowledge Relation、Artifact、Evidence | 文档知识生命周期、原始产物与可验证证据 | 替代 Git、CI、MAEF 成为原始事实来源 |
-| Policy & Audit | Policy、Grant、Approval、Audit Record、Domain Event | 权限边界、授权、审计与事件追踪 | 用“已批准”冒充“已执行成功” |
+| Policy & Audit | Policy、Grant、Approval、Audit Record、Domain Event | 权限边界、授权、审计与事件追踪 | 用“已批准”冒充“已执行成功”；不拥有业务 Decision |
 | Resource & Evaluation | Resource Budget、Usage Record、Evaluation | 预算、用量对账和效果评估 | 推测未知 Token 或费用 |
 
 Project Intelligence 是上述上下文协作形成的跨域能力，不单独拥有一套竞争性业务对象或事实数据库。
@@ -81,10 +81,10 @@ Goal 的层级归属与依赖关系分开：
 - 不允许父子循环；依赖图必须检测循环，不能把循环依赖伪装为普通层级。
 - 目标树版本记录结构性变化；普通进度事件不应导致整个目标树频繁复制。
 
-Goal 的成熟度和执行状态是两个维度：
+Goal 的成熟度和执行状态是两个维度。Requirement 也必须把业务生命周期与验证状态分开，不能仅用一个 status 同时表达批准、实施和验证：
 
 - 成熟度：Unexplored、Exploring、Refining、Defined。
-- 执行状态：Proposed、Active、Paused、Blocked、Achieved、Cancelled。
+- 执行状态：Proposed、Active、Paused、Blocked、Achieved、Cancelled。\n\nRequirement 生命周期建议为 Draft、Proposed、Approved/Baseline、Implementing、Verified、Superseded、Rejected、Cancelled；验证状态另设 Verified、Partially Verified、Unverified、Disputed。状态迁移需受批准策略和证据约束。
 - 实施进度和验证/验收进度由证据计算或明确标记 Unknown，不直接作为 Agent 可任意写入的百分比字段。
 
 ### 4.3 Backlog Item、Task 与 Dependency
@@ -93,12 +93,12 @@ Goal 的成熟度和执行状态是两个维度：
 
 | 对象 | 定义 | 说明 |
 |---|---|---|
-| Backlog Item | 项目范围内待评估、待细化或待安排的工作候选 | 可代表功能、缺陷、技术债、探索或维护事项；不一定已经可执行 |
+| Backlog Reference / Projection | 项目仓库或项目工具中 Backlog Item 的外部身份及只读/受控同步视图 | 默认保留项目仓库/项目工具为 Backlog 权威来源；仅在项目明确选择 AECC 为权威源时，才由 AECC 原生管理候选项 |
 | Task | AECC 需要跨 Task 管理、协调或独立验收的工作单元 | 必须具有目标/工作类型、范围、完成定义和验收标准 |
 | Task Dependency | Task 之间的执行依赖 | 记录依赖类型和满足条件；依赖图不得形成无法调度的循环 |
 | Work Assignment | 将 Task 的某部分责任分配给 Worker/Team Instance 的关系 | 分配不代表已经开始执行 |
 
-Backlog Item 可以被细化为一个或多个 Task；Task 也可以直接由已批准 Goal/Requirement 创建。不是每个 Agent 内部步骤都要成为 AECC Task。
+Backlog Reference 可以被 AECC 规划流程细化为一个或多个 AECC Task；Task 也可以直接由已批准 Goal/Requirement 创建。默认不复制项目仓库中的 Backlog 正文并形成第二套权威记录。只有项目明确配置 AECC 为 Backlog 权威源时，AECC 才创建和维护原生 Backlog Item。不是每个 Agent 内部步骤都要成为 AECC Task。
 
 Task 是长期工作身份，Task 状态建议为：
 
@@ -128,10 +128,10 @@ Decision 可批准、拒绝或要求修改 Change Proposal；Approval 则由 Pol
 | Bot | 可复用的 AI 工作单元定义，绑定 Role、能力偏好、Skills、知识访问和权限上限 | 是 |
 | Team Template | 一组 Bot/Role 的协作结构、交接契约、Review 独立性和失败处理策略 | 是 |
 | Team Instance | 为某个 Task/执行阶段实例化的团队组合及其配置快照 | 否 |
-| Worker | Team Instance 中一次具体责任分配/执行槽位 | 否 |
+| Worker | Team Instance 中一次短期工作分配实例，承载责任、输入输出契约和权限上限；不等同于 OS 进程或 Provider Agent | 否 |
 | Work Assignment | Task 与 Worker/Team Instance 的责任关联 | 否 |
 
-Bot 是可复用定义，不是一个正在运行的模型进程。Team Template 不等于 Team Instance。Role 数量、Bot 数量和同时运行的 Agent 数量是不同概念。
+Bot 是可复用定义，不是一个正在运行的模型进程。Worker 是 AECC 的工作责任/委派实例；Agent 是 Provider 侧实际执行主体，二者通过明确的 WorkerAgentAssignment 关联，可一对多或暂时无 Agent（排队/人工处理）。Team Template 不等于 Team Instance。Role 数量、Bot 数量和同时运行的 Agent 数量是不同概念。
 
 Project AI Organization 可以引用全局可复用模板，但项目级覆盖必须版本化并受项目策略约束。第一阶段不需要建立复杂的人类组织/多租户组织系统。
 
@@ -143,10 +143,10 @@ Project AI Organization 可以引用全局可复用模板，但项目级覆盖�
 | Provider Capability Snapshot | 某 Runtime 上某 Provider 在某时刻探测到的能力快照 | 能力会因版本、配置和宿主而变化；不能只保存全局布尔值 |
 | Agent Profile | 某类 Agent 的角色、工具、Skills、上下文、权限上限、预算和结果契约配置 | 版本化；Run 固定引用使用的版本 |
 | Agent | 一次具体可管理的执行主体实例 | 关联 Provider、Runtime、Profile 快照；不等于 Bot 定义 |
-| Session | Provider 原生会话引用及必要元数据 | 原生 ID 由 Provider 管理；AECC 保存映射、状态观察和恢复引用，不伪造原生 Session |
+| Session | Provider 原生会话引用及必要元数据 | 原生 ID 由 Provider 管理；AECC 保存映射、状态观察和恢复引用，不伪造原生 Session |\n| SessionRunLink | Run 与 Session 的显式参与关系 | 支持无 Session 的非交互执行、单 Run 多 Agent Session，以及 Session 延续参与多次 Run；每条关联记录参与角色和时间范围 |
 | Agent Event | Agent/Provider 产生的事件或状态观察 | 保存来源、序号、时间和去重标识 |
 
-关系不是一对一：一个 Provider 可部署在多个 Runtime；一个 Runtime 可运行多个 Agent；一个 Agent 可拥有多个 Session；一个 Session 可关联多个 Run（例如同一原生会话中的多次执行请求），但必须记录精确关联，不能推断。
+关系不是一对一：一个 Provider 可部署在多个 Runtime；一个 Runtime 可运行多个 Agent；一个 Agent 可拥有多个 Session。Run 与 Session 不强制一对一：Run 可没有 Session（非交互任务）、关联一个 Session，或通过多个 Session 完成多 Agent 协作；Session 也可跨多个 Run 延续。必须通过 SessionRunLink 记录参与角色和关联区间，不能仅凭时间相近推断。
 
 Bot 与 Agent Profile 可有关联但不等同：Bot 定义长期职责和可复用配置，Agent Profile 是执行时可解析、可版本化的技术配置快照。
 
@@ -252,15 +252,15 @@ flowchart TB
 
 ## 6. 聚合边界与一致性
 
-首期建议采用模块化单体。聚合边界用于明确事务和不变量，不等于必须创建独立服务或独立数据库。
+首期建议采用模块化单体。聚合边界用于明确事务和不变量，不等于必须创建独立服务或独立数据库。\n\n**权威源策略：** 每个 Project 对每类可变业务资料（Requirement、Backlog、ADR 等）配置唯一权威来源：Project Repository、指定外部系统或 AECC。AECC 可保存只读 Projection/Cache 和版本快照，但必须标注来源、observed_at、source_version 与 freshness；缓存不得被当作可写权威对象。变更通过权威源 Adapter 提交，并回读确认后更新观察状态。
 
 | 聚合根（建议） | 聚合内主要对象 | 核心不变量 |
 |---|---|---|
-| Project | Project、Project Settings | 项目身份稳定；项目级配置有版本 |
+| Project | Project、Project Settings、Source-of-Truth Policy | 项目身份稳定；项目级配置和各类资料权威源策略有版本 |
 | Vision | Vision Version | 每个版本不可变；当前基线显式指向一个版本 |
 | Goal | Goal、Goal Version | 父子归属无环；目标版本可追溯 |
-| Requirement | Requirement Version、Acceptance Criteria | 需求版本可追溯；批准基线不能被静默改写 |
-| Backlog Item | Backlog Item | 候选项不自动等于已批准 Task |
+| Requirement Projection / Aggregate | Requirement Reference、Requirement Version Snapshot、Acceptance Criteria Reference | 默认追踪外部权威需求；仅 AECC-owned 模式下由 AECC 维护正文与版本，批准基线不能静默改写 |
+| Backlog Reference | Backlog Reference / Projection | 外部 Backlog 身份和来源可追溯；不复制成第二权威源 |
 | Task | Task、Task Version、Task State | 状态迁移合法；Task 版本与执行计划关联 |
 | Team Template | Team Template Version、成员定义 | 模板版本冻结；实例不反向修改模板 |
 | Team Instance | Worker、Work Assignment | 实例成员及授权快照明确 |
@@ -268,7 +268,7 @@ flowchart TB
 | Runtime Node | Runtime Capability Snapshot | 节点身份与能力观测有版本/时间 |
 | Run | ExecutionPlan、Run Result、Evidence Links | 计划不可变；Run 结果只能按合法迁移推进 |
 | Change Proposal | Change Set | 影响范围和批准结果可追溯 |
-| Intervention | Decision Request / Approval Request | 处理状态与实际操作结果分离 |
+| Intervention | Intervention、Decision/Approval References | 处理状态与实际操作结果分离；Decision 和 Approval 分别归其权威上下文 |
 | Project Document | Document Version | 版本不可覆盖；权威位置明确 |
 | Knowledge Article | Knowledge Version / Relations | 来源、验证状态和适用范围完整 |
 
@@ -326,8 +326,8 @@ stateDiagram-v2
 
 | 数据类别 | 权威来源 | AECC Core 的职责 |
 |---|---|---|
-| Project Vision / 跨 Task Goal / 编排计划 / 用户决策 | AECC | 版本化管理与审计 |
-| 项目需求、架构、ADR、Backlog | 项目仓库或用户指定项目工具 | 索引、引用、按授权写入 |
+| Project Vision / 跨 Task Goal / 编排计划 / 用户决策 | AECC | 版本化管理与审计 |\n| Requirement / Backlog | 每个 Project 的 Source-of-Truth Policy 指定的唯一权威源 | AECC 默认引用、同步观察和维护追踪关系；不创建竞争性副本 |
+| 项目需求、架构、ADR、Backlog | 项目仓库或用户指定项目工具（项目可显式配置 AECC 为某类数据的权威源） | 默认保存外部引用和必要版本快照；只有权威源配置明确指向 AECC 时才接受原生写入 |
 | 单 Task 工程协作与恢复证据 | MAEF | 查询、关联、验证；不接管 MAEF 的单 Task 契约 |
 | Git Commit / Branch / Worktree 事实 | Git | 检查、关联和快照 |
 | Issue / PR / CI | GitHub 或实际托管平台 | 同步与引用 |
@@ -420,3 +420,18 @@ Domain Model Draft 0.1 只有满足以下条件才可升级为领域基线：
 6. **单任务端到端验证：** 选择一个真实 AECC Task 验证目标、任务、Workspace、Provider、Run、证据和验收闭环。
 
 本文件仅建立 Domain Model Draft 0.1，不自动批准后续数据库重构、桌面宿主建设、Remote Runtime 或多 Agent 自动调度实施。
+
+
+## 15. 本轮专项评审修订记录
+
+针对首轮草案的内部一致性检查，补充以下约束，避免后续实现出现重复事实源或对象职责漂移：
+
+1. **权威源按项目、按资料类型配置。** Requirement、Backlog、ADR 等默认由项目仓库/指定工具拥有；AECC 保存外部引用、版本快照和追踪关系。仅当项目明确将 AECC 配置为某类资料的权威源时，AECC 才直接维护其正文。缓存/Projection 不得伪装成权威对象。
+2. **Backlog 与 AECC Task 不再默认形成双写。** 项目 Backlog 是外部候选工作来源；AECC Task 是跨 Task 协调和执行管理对象。两者通过稳定外部引用关联。
+3. **Decision、Intervention、Approval 归属唯一。** Decision 属于 Vision & Planning；Intervention 属于 Execution Control；Approval/Grant 属于 Policy & Audit。其他上下文仅保存引用。
+4. **Worker 与 Agent 分离。** Worker 是责任分配/委派实例，不是进程；Agent 是 Provider 执行主体。二者通过 WorkerAgentAssignment 关联，允许等待分配、一个 Worker 调用多个 Agent 或由人工处理。
+5. **Run 与 Session 采用显式关联实体。** 允许非交互 Run 无 Session，也允许一个 Run 使用多个 Session 或 Session 延续参与多个 Run；通过 SessionRunLink 记录角色和时间范围。
+6. **状态维度拆开。** Goal maturity 与 execution status 独立；Requirement lifecycle 与 verification status 独立；取消请求与取消确认独立。
+7. **目标层级与依赖图分离。** Goal 只有一个直接父节点；跨树依赖通过显式依赖边表达，两个图分别做无环/约束校验。
+
+这些修订仍属于领域设计，不代表已批准数据库或 API 实施。
