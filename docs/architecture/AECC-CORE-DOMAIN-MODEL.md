@@ -98,7 +98,8 @@ Requirement 生命周期建议为 Draft、Proposed、Approved/Baseline、Impleme
 | Backlog Reference / Projection | 项目仓库或项目工具中 Backlog Item 的外部身份及只读/受控同步视图 | 默认保留项目仓库/项目工具为 Backlog 权威来源；仅在项目明确选择 AECC 为权威源时，才由 AECC 原生管理候选项 |
 | Task | AECC 需要跨 Task 管理、协调或独立验收的工作单元 | 必须具有目标/工作类型、范围、完成定义和验收标准 |
 | Task Dependency | Task 之间的执行依赖 | 记录依赖类型和满足条件；依赖图不得形成无法调度的循环 |
-| Work Assignment | 将 Task 的某部分责任分配给 Worker/Team Instance 的关系 | 分配不代表已经开始执行 |\n| WorkerAgentAssignment | Worker 与实际 Agent 的关联 | 记录 Agent 分配和释放时间；Worker 可暂时没有 Agent |
+| Work Assignment | 将 Task 的某部分责任分配给 Worker/Team Instance 的关系 | 分配不代表已经开始执行 |
+| WorkerAgentAssignment | Worker 与实际 Agent 的关联 | 记录 Agent 分配和释放时间；Worker 可暂时没有 Agent |
 
 Backlog Reference 可以被 AECC 规划流程细化为一个或多个 AECC Task；Task 也可以直接由已批准 Goal/Requirement 创建。默认不复制项目仓库中的 Backlog 正文并形成第二套权威记录。只有项目明确配置 AECC 为 Backlog 权威源时，AECC 才创建和维护原生 Backlog Item。不是每个 Agent 内部步骤都要成为 AECC Task。
 
@@ -145,7 +146,8 @@ Project AI Organization 可以引用全局可复用模板，但项目级覆盖�
 | Provider Capability Snapshot | 某 Runtime 上某 Provider 在某时刻探测到的能力快照 | 能力会因版本、配置和宿主而变化；不能只保存全局布尔值 |
 | Agent Profile | 某类 Agent 的角色、工具、Skills、上下文、权限上限、预算和结果契约配置 | 版本化；Run 固定引用使用的版本 |
 | Agent | 一次具体可管理的执行主体实例 | 关联 Provider、Runtime、Profile 快照；不等于 Bot 定义 |
-| Session | Provider 原生会话引用及必要元数据 | 原生 ID 由 Provider 管理；AECC 保存映射、状态观察和恢复引用，不伪造原生 Session |\n| SessionRunLink | Run 与 Session 的显式参与关系 | 支持无 Session 的非交互执行、单 Run 多 Agent Session，以及 Session 延续参与多次 Run；每条关联记录参与角色和时间范围 |
+| Session | Provider 原生会话引用及必要元数据 | 原生 ID 由 Provider 管理；AECC 保存映射、状态观察和恢复引用，不伪造原生 Session |
+| SessionRunLink | Run 与 Session 的显式参与关系 | 支持无 Session 的非交互执行、单 Run 多 Agent Session，以及 Session 延续参与多次 Run；每条关联记录参与角色和时间范围 |
 | Agent Event | Agent/Provider 产生的事件或状态观察 | 保存来源、序号、时间和去重标识 |
 
 关系不是一对一：一个 Provider 可部署在多个 Runtime；一个 Runtime 可运行多个 Agent；一个 Agent 可拥有多个 Session。Run 与 Session 不强制一对一：Run 可没有 Session（非交互任务）、关联一个 Session，或通过多个 Session 完成多 Agent 协作；Session 也可跨多个 Run 延续。必须通过 SessionRunLink 记录参与角色和关联区间，不能仅凭时间相近推断。
@@ -299,7 +301,33 @@ stateDiagram-v2
   Refining --> Cancelled
 ```
 
-**Goal 成熟度（独立维度）**\n\n```mermaid\nstateDiagram-v2\n  [*] --> Unexplored\n  Unexplored --> Exploring\n  Exploring --> Refining\n  Refining --> Defined\n  Defined --> Refining: 需求重新细化\n```\n\n**Goal 执行状态（独立维度）**\n\n```mermaid\nstateDiagram-v2\n  [*] --> Proposed\n  Proposed --> Active\n  Active --> Paused\n  Paused --> Active\n  Active --> Blocked\n  Blocked --> Active\n  Active --> Achieved\n  Proposed --> Cancelled\n  Active --> Cancelled\n```\n\n两组状态可以组合，例如 Defined + Paused、Exploring + Active；具体组合需由领域规则校验，不得把两个维度压成一个枚举。
+**Goal 成熟度（独立维度）**
+
+```mermaid
+stateDiagram-v2
+  [*] --> Unexplored
+  Unexplored --> Exploring
+  Exploring --> Refining
+  Refining --> Defined
+  Defined --> Refining: 需求重新细化
+```
+
+**Goal 执行状态（独立维度）**
+
+```mermaid
+stateDiagram-v2
+  [*] --> Proposed
+  Proposed --> Active
+  Active --> Paused
+  Paused --> Active
+  Active --> Blocked
+  Blocked --> Active
+  Active --> Achieved
+  Proposed --> Cancelled
+  Active --> Cancelled
+```
+
+两组状态可以组合，例如 Defined + Paused、Exploring + Active；具体组合需由领域规则校验，不得把两个维度压成一个枚举。
 
 ### 7.2 Task 与 Run
 
@@ -330,7 +358,8 @@ stateDiagram-v2
 
 | 数据类别 | 权威来源 | AECC Core 的职责 |
 |---|---|---|
-| Project Vision / 跨 Task Goal / 编排计划 / 用户决策 | AECC | 版本化管理与审计 |\n| Requirement / Backlog | 每个 Project 的 Source-of-Truth Policy 指定的唯一权威源 | AECC 默认引用、同步观察和维护追踪关系；不创建竞争性副本 |
+| Project Vision / 跨 Task Goal / 编排计划 / 用户决策 | AECC | 版本化管理与审计 |
+| Requirement / Backlog | 每个 Project 的 Source-of-Truth Policy 指定的唯一权威源 | AECC 默认引用、同步观察和维护追踪关系；不创建竞争性副本 |
 | 项目需求、架构、ADR、Backlog | 项目仓库或用户指定项目工具（项目可显式配置 AECC 为某类数据的权威源） | 默认保存外部引用和必要版本快照；只有权威源配置明确指向 AECC 时才接受原生写入 |
 | 单 Task 工程协作与恢复证据 | MAEF | 查询、关联、验证；不接管 MAEF 的单 Task 契约 |
 | Git Commit / Branch / Worktree 事实 | Git | 检查、关联和快照 |
