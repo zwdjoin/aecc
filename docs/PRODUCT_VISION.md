@@ -181,8 +181,41 @@ Project、Repository、Vision、Goal、Requirement、Backlog Item、Task、Depen
 - 对重复事件、重试、进程重启、部分成功和网络中断提供幂等处理。
 - 敏感提示词、源代码、环境变量和凭据按最小必要原则处理；凭据不进入前端、日志或 Git。
 
+### 5.5 桌面优先、多终端与 Runtime 解耦
+
+AECC 采用**桌面端优先（Desktop-first）**的产品策略。第一阶段以 macOS 原生桌面应用为主要交付形态，优先提供完整研发工作台和本地研发能力；Web、手机端和远程 Runtime 按后续阶段扩展。桌面端不是 Web 页面简单套壳，而是负责本机 Runtime 生命周期、Workspace、文件/终端访问、Agent Provider、权限确认和系统级交互的正式产品宿主。
+
+必须区分两条独立维度：
+
+- **客户端 / 交互终端：** macOS 桌面端（第一目标）、Web、手机端，以及 ChatGPT 桌面端的 MCP/App 入口。
+- **执行 Runtime：** Local Runtime（第一阶段，运行在用户 Mac）和 Remote Runtime（后续，运行在受控 Linux/Cloud 主机）。
+
+客户端不直接拥有研发业务状态，Runtime 也不绑定某一种 UI。AECC Core 提供统一领域服务、项目级编排、权限与决策、状态持久化和 API；客户端通过稳定接口访问 Core，Core 再通过 Runtime Adapter 调度本地或远端执行环境。
+
+**推荐的第一阶段桌面技术路线：**
+
+- 保留现有 React + TypeScript + Vite UI 和 Node.js/Express 服务能力，避免重写已经验证的 GitHub、MAEF、Codex、资源和委派逻辑。
+- 评估采用 Tauri 2 作为 macOS 桌面宿主；将现有 Node 服务打包为受桌面宿主管理的 sidecar，或在完成接口拆分后以受控本地服务启动。桌面宿主负责应用生命周期、自动启动/退出、单实例、窗口/菜单、系统托盘、通知、深链和安全 IPC。
+- 本地 Core/Runtime 默认只监听 loopback 或使用受控 IPC；不因桌面化而开放局域网或公网。进程身份、端口、凭据、路径和来源校验必须由宿主与服务端共同保护。
+- 先完成 macOS 的安装、升级、卸载、数据目录、权限提示、日志、崩溃恢复和版本兼容验证，再决定是否扩展 Windows/Linux 桌面支持。
+- Tauri 2 是推荐候选，不构成已经完成技术选型；在正式实现前通过最小技术验证比较 Node sidecar 生命周期、签名/公证、自动更新、文件权限、调试和打包体积。
+
+**后续多终端：**
+
+- Web 客户端复用 AECC Core API，用于浏览器访问、远程管理和团队协作；引入正式身份认证、授权、TLS 和多用户隔离后再开放远程访问。
+- 手机端优先提供项目状态、目标进度、事件通知、用户决策和显式授权；复杂 IDE/终端/代码编辑体验仍以桌面端为主。
+- 桌面端、Web 和手机端共享领域模型、权限策略、事件语义和 API，不复制各自独立的项目状态机。
+
+**ChatGPT 桌面端集成：**
+
+- 将 MCP 作为 AECC 的外部交互适配层，而不是 Core 或 Runtime 的替代品。提供受权限约束的项目/目标查询、进度与证据检索、待决策事项、任务规划建议，以及经过显式确认的有限写操作。
+- ChatGPT/Codex 可用的 MCP 接入方式取决于具体宿主和产品能力：支持本地 MCP 的宿主可使用受控 STDIO；ChatGPT Apps 的自定义 MCP 连接以远程 HTTPS Streamable HTTP 为主，私有本地服务需通过受支持的 Secure MCP Tunnel 或等效安全通道，不直接暴露本机服务到公网。
+- MCP 工具按只读、提案写入和执行授权分级；破坏性操作、扩大权限、启动真实研发任务、合并和部署仍执行 AECC 自身授权与确认流程，不能因为来自 ChatGPT 对话就绕过控制。
+- 通过 MCP instructions、工具描述和稳定的 API 契约提供项目上下文；不得把全部源码、历史会话或敏感数据无差别注入 ChatGPT 上下文。
+
 ## 6. 主要用户体验
 
+- **桌面主工作台（第一优先级）：** 原生窗口、项目/目标导航、可停靠研发面板、Workspace/终端/Agent 执行视图、通知与授权入口；能够在本机 Runtime 离线/异常时展示明确状态和恢复操作。
 - **项目总览：** 愿景摘要、目标成熟度、阶段目标进展、近期交付、风险、阻塞、用户待决策事项和最近活动。
 - **愿景与演进地图：** 树形视图为默认主视图，支持多分支并行展开、目标详情、成熟度、实施进度、依赖和证据；提供 DAG、时间线和鱼骨根因分析。
 - **研发工作台：** Workspace、Git 分支、关联仓库、Provider、Session、终端、执行事件、Diff、测试和资源信息。
@@ -215,13 +248,13 @@ Project、Repository、Vision、Goal、Requirement、Backlog Item、Task、Depen
 
 以下为产品能力演进方向，不是已批准的版本承诺，也不代表当前功能已实现：
 
-1. **基础工作台：** 在现有 AECC 基础上完善 Project、Repository、Workspace、Worktree、Session 和执行可观测性；保持现有 Web 项目管理能力。
+1. **macOS 桌面基础工作台：** 复用现有 React/Node 能力，以 Tauri 2 候选宿主完成桌面生命周期、Local Runtime、Workspace/Worktree、Session 和执行可观测性；先做技术验证，不盲目重写。
 2. **多 Provider：** 完成 Codex Provider 能力梳理和兼容验证，新增 Claude Code Provider，建立统一但保留原生差异的 Adapter 契约。
 3. **愿景与目标演进：** 建立 Vision/Goal/Dependency/Decision 数据模型、目标版本和动态需求影响分析；先实现目标树和可追溯状态。
 4. **任务研发闭环：** 将目标规划、Task、Workspace、Agent 执行、测试、独立 Review、修复、PR、CI、合并和验收连接起来。
 5. **进度透明与人机决策：** 完成树形主视图、DAG、时间线、鱼骨根因图、用户介入中心和目标进度证据汇总。
 6. **自主持续研发：** 建立持久化项目级控制器，实现目标选择、依赖调度、串行/并行执行、异常恢复和下一轮规划。
-7. **远程与规模化：** 本地 Runtime 可靠后，再扩展远程 Linux Runtime、多项目并发、团队权限和更复杂的自动化。
+7. **远程 Runtime 与多终端：** 本地桌面 Runtime 可靠后，扩展受控远程 Linux/Cloud Runtime 和 Web 客户端；随后建设手机端，并通过受控 MCP/App 接口接入 ChatGPT 桌面端。
 
 实施时优先复用现有代码和已验收能力。每个阶段先盘点现状、明确增量范围和兼容边界，再制定可验证的交付任务；不得仅因本愿景文档存在就宣称相关能力已进入实施或获得授权。
 
