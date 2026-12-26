@@ -74,7 +74,8 @@
 | CreateTeamTemplate / ReviseTeamTemplate | Bot/Role 组合、Review 和 handoff 契约 | TeamTemplateCreated / TeamTemplateVersionCreated |
 | InstantiateTeam | Template Version、Task、成员快照 | TeamInstanceCreated |
 | AssignWorker | Team Instance、职责、Task | WorkerAssigned |
-| BindWorkerAgent | Worker、Agent、参与角色 | WorkerAgentBound |\n| LinkSessionToRun | Session、Run、参与角色、时间范围 | SessionRunLinked |
+| BindWorkerAgent | Worker、Agent、参与角色 | WorkerAgentBound |
+| LinkSessionToRun | Session、Run、参与角色、时间范围 | SessionRunLinked |
 | ReleaseWorker | Worker、结果/原因 | WorkerReleased |
 
 Team Template/ Bot 的变更不能回写已实例化 Team 的历史快照。
