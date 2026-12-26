@@ -138,7 +138,7 @@ Resolved 需要 resolution summary 和关联 Decision/Approval/Run/Evidence。Di
 
 ## 7. Approval / Grant
 
-状态：`Draft`、`Pending`、`Granted`、`Denied`、`Expired`、`Revoked`、`Consumed`。
+状态：`Draft`、`Pending`、`Granted`、`Denied`、`Expired`、`Revoked`、`Exhausted`。每次授权使用通过 GrantUsage 记录；只有单次/限次授权达到使用上限后才进入 Exhausted。
 
 授权至少绑定：
 - principal / subject；
@@ -152,7 +152,7 @@ Resolved 需要 resolution summary 和关联 Decision/Approval/Run/Evidence。Di
 
 规则：
 - Granted 仅表示在约束和有效期内允许操作。
-- 消费型 Grant 在执行命令受理时记录 Consumed；不得因网络超时而静默重放。
+- 单次/限次 Grant 在执行命令受理时追加 GrantUsage；达到使用上限后进入 Exhausted。可重复使用的 Grant 不因一次命令而整体失效。不得因网络超时而静默重放。
 - Revoked / Expired 后的新命令必须拒绝；正在执行的操作按明确的中止策略处理并记录结果。
 - 子 Worker、Agent 和 Runtime 只能获得父授权的子集。
 
