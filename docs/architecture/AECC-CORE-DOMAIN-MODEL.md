@@ -86,7 +86,7 @@ Goal 的成熟度和执行状态是两个维度。Requirement 也必须把业务
 - 成熟度：Unexplored、Exploring、Refining、Defined。
 - 执行状态：Proposed、Active、Paused、Blocked、Achieved、Cancelled。
 
-Requirement 生命周期建议为 Draft、Proposed、Approved/Baseline、Implementing、Superseded、Rejected、Cancelled；验证状态另设 Verified、Partially Verified、Unverified、Disputed。生命周期描述需求管理状态，验证状态必须由 Evidence 支持。
+Requirement 生命周期建议为 Draft、Proposed、Baselined、Implementing、Superseded、Rejected、Cancelled；验证状态另设 Verified、PartiallyVerified、Unverified、Disputed。生命周期描述需求管理状态，验证状态必须由 Evidence 支持。
 - 实施进度和验证/验收进度由证据计算或明确标记 Unknown，不直接作为 Agent 可任意写入的百分比字段。
 
 ### 4.3 Backlog Reference、Task 与 Dependency
@@ -106,9 +106,9 @@ Backlog Reference 可以被 AECC 规划流程细化为一个或多个 AECC Task�
 
 Task 是长期工作身份，Task 状态建议为：
 
-`Proposed → Approved → Ready → Queued → In Progress → Reviewing → Completed`
+`Proposed → Approved → Ready → Queued → InProgress → Reviewing → Completed`
 
-异常/旁路状态包括 `Blocked`、`Awaiting Decision`、`Cancelled`、`Failed`、`Reconciliation Required`。实际实现应明确合法迁移，不允许任意状态跳转。
+异常/旁路状态包括 `Blocked`、`AwaitingDecision`、`Cancelled`、`Failed`、`ReconciliationRequired`。实际实现应明确合法迁移，不允许任意状态跳转。
 
 Task 的完成、PR 合并、CI 通过、Goal 达成和用户验收必须分别表达。
 
