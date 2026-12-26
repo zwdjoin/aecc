@@ -1,7 +1,7 @@
 # AECC Core 设计阶段总索引
 
-> 版本：Core Design Package Draft 0.1  
-> 状态：设计阶段交付包；整体评审中。  
+ > 版本：Core Design Package 1.0  
+> 状态：Merged Baseline（PR #16；squash commit `a815bd904464568857cf8646dee57959a2159946`）。运行时、真实 Provider、用户数据和 macOS 打包验证仍属于实施阶段 Gate。  
 > 基线：AECC 产品定位与总体架构 Draft 1.2（已合并 main）。  
 > 目标：在不改动现有产品运行行为的前提下，形成可实施、可验证的 AECC Core 领域与持久化设计。
 
