@@ -210,8 +210,8 @@ flowchart TB
   V --> G[Goal Tree]
   G --> GR[GoalRequirement]
   REQ[Requirement] --> GR
-  G --> BI[Backlog Item]
-  BI --> T[Task]
+  G --> BI[External Backlog Reference]
+  BI --> T[AECC Task]
   G --> T
   T --> TD[Task Dependency]
   T --> TW[TaskWorkspace]
@@ -233,7 +233,8 @@ flowchart TB
   WK --> AP[Agent Profile]
   AP --> A[Agent Instance]
   A --> S[Provider Session]
-  S --> RUN[Run]
+  S --> SR[SessionRunLink]
+  SR --> RUN[Run]
   T --> RUN
   RUN --> PLAN[Immutable ExecutionPlan]
   RUN --> RES[Run Result]
@@ -242,8 +243,8 @@ flowchart TB
 
   T --> CP[Change Proposal]
   CP --> D[Decision]
-  D --> INT[Intervention]
-  INT --> APR[Approval / Grant]
+  RUN --> INT[Intervention]
+  INT --> APR[Approval / Grant Reference]
   RUN --> INT
 
   P --> DOC[Project Document]
@@ -284,23 +285,6 @@ flowchart TB
 
 ### 7.1 目标与需求演进
 
-```mermaid
-stateDiagram-v2
-  [*] --> Proposed
-  Proposed --> Exploring
-  Exploring --> Refining
-  Refining --> Defined
-  Defined --> Active
-  Active --> Paused
-  Paused --> Active
-  Active --> Achieved
-  Active --> Blocked
-  Blocked --> Active
-  Proposed --> Cancelled
-  Exploring --> Cancelled
-  Refining --> Cancelled
-```
-
 **Goal 成熟度（独立维度）**
 
 ```mermaid
@@ -332,9 +316,9 @@ stateDiagram-v2
 ### 7.2 Task 与 Run
 
 - Task 生命周期描述工作项整体状态。
-- Run 生命周期描述一次执行尝试，例如 Created、Prepared、Dispatched、Running、Awaiting Input、Succeeded、Failed、Cancelled、Unknown、Reconciliation Required。
+- Run 生命周期描述一次执行尝试，例如 Created、Prepared、Dispatched、Running、Awaiting Input、Succeeded、Failed、Cancel Requested、Cancelled、Unknown、Reconciliation Required。
 - 进程断开不等于 Run Failed；如果无法确认 Provider 是否已执行，状态必须是 Unknown 或 Reconciliation Required。
-- 取消请求与取消成功是不同事实。
+- 取消请求与取消成功是不同事实；只有 Provider/Runtime 确认终止后才能进入 Cancelled。
 - Run 成功只说明本次执行按 Result Contract 返回成功，不自动把 Task、Goal 或 Requirement 标记为完成。
 
 ### 7.3 审批和授权
@@ -359,9 +343,9 @@ stateDiagram-v2
 | 数据类别 | 权威来源 | AECC Core 的职责 |
 |---|---|---|
 | Project Vision / 跨 Task Goal / 编排计划 / 用户决策 | AECC | 版本化管理与审计 |
-| Requirement / Backlog | 每个 Project 的 Source-of-Truth Policy 指定的唯一权威源 | AECC 默认引用、同步观察和维护追踪关系；不创建竞争性副本 |
-| 项目需求、架构、ADR、Backlog | 项目仓库或用户指定项目工具（项目可显式配置 AECC 为某类数据的权威源） | 默认保存外部引用和必要版本快照；只有权威源配置明确指向 AECC 时才接受原生写入 |
+| Requirement、Backlog、ADR 等项目资料 | 每个 Project 按资料类型配置的唯一权威源 | 默认保存外部引用和必要版本快照；只有权威源明确配置指向 AECC 时才接受原生写入 |
 | 单 Task 工程协作与恢复证据 | MAEF | 查询、关联、验证；不接管 MAEF 的单 Task 契约 |
+| Domain Event / Audit | AECC 对自身领域事件和审计记录负责；Provider/Runtime 原始事件归各自来源 | 记录来源、序号、时间和关联 ID；不混淆业务事件、执行事件与安全审计 |
 | Git Commit / Branch / Worktree 事实 | Git | 检查、关联和快照 |
 | Issue / PR / CI | GitHub 或实际托管平台 | 同步与引用 |
 | Provider Session / 原始事件 | Codex、Claude Code 等 Provider | 保存外部 ID、必要元数据和状态观测 |
@@ -420,7 +404,7 @@ AECC 不应把同步缓存包装成源系统的实时事实。每个外部事实
 | Requirement 与 Goal 的关系 | 多对多，通过 GoalRequirement/Requirement Reference | 默认引用项目权威需求；AECC-owned 模式才维护本地需求正文 |
 | Backlog 与 Task 是否合并 | 保持分离；外部 Backlog Reference 不自动成为 AECC Task | 通过实际用户流程验证是否过度拆分 |
 | Team Instance 生命周期 | 按 Task/阶段创建，保存成员与配置快照 | 长驻团队需求出现后再扩展 |
-| Agent 与 Worker 的区别 | Worker 是责任分配实例；Agent 是 Provider 侧实际执行主体 | 具体 Adapter 验证后确定关联基数 |
+| Agent 与 Worker 的区别 | Worker 是责任分配实例；Agent 是 Provider 侧实际执行主体，通过 WorkerAgentAssignment 关联 | 具体 Adapter 验证后冻结关联约束 |
 | Session 与 Run 关系 | Session 是 Provider 原生会话；Run 是 AECC 一次执行尝试；允许多对多关联但每次 Run 必须可追溯 | Codex/Claude 实测后冻结约束 |
 | Decision 与 Approval | 分离 | 不应合并；分别表达业务选择与操作授权 |
 | SQLite / PostgreSQL | 领域模型不依赖具体数据库；首期单机事务存储可优先评估 SQLite | 远程多用户、并发写入需求出现时再评估 PostgreSQL |
