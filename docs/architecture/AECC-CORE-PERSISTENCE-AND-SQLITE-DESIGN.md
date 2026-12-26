@@ -90,7 +90,8 @@ WAL 不是多主写入机制。所有写命令应由 Core 内部统一排队/短
 | planning_task_versions | id、task_id、version_no、title、scope、definition_of_done_json、acceptance_json、source_ref、created_at、content_hash | task + version_no 唯一 |
 | planning_task_goal_links | task_id、goal_id、relation_type | task + goal + type 唯一 |
 | planning_task_requirement_links | task_id、requirement_reference_id、relation_type | task + requirement + type 唯一 |
-| planning_task_backlog_links | task_id、backlog_reference_id、relation_type | task + backlog + type 唯一 |\n| planning_task_engineering_links | task_id、maef_instance_ref、maef_task_external_id、link_type、observed_at | task + MAEF instance + external task ID 唯一；仅保存关联，不复制 MAEF 状态机 |
+| planning_task_backlog_links | task_id、backlog_reference_id、relation_type | task + backlog + type 唯一 |
+| planning_task_engineering_links | task_id、maef_instance_ref、maef_task_external_id、link_type、observed_at | task + MAEF instance + external task ID 唯一；仅保存关联，不复制 MAEF 状态机 |
 | planning_task_dependencies | id、predecessor_task_id、successor_task_id、dependency_type、condition_json | predecessor + successor + type 唯一；服务层防环 |
 | planning_change_proposals | id、project_id、target_refs_json、change_set_ref、status、created_by、version | project/status 索引 |
 | planning_decisions | id、project_id、subject_ref、outcome、rationale、decided_by、decided_at、supersedes_id | 追加记录；不可覆盖 |
@@ -132,12 +133,16 @@ WAL 不是多主写入机制。所有写命令应由 Core 内部统一排队/短
 |---|---|---|
 | exec_agent_profiles / versions | id、version_no、provider_kind、tools_json、skills_json、context_policy_json、permission_ceiling_json | profile + version 唯一 |
 | exec_execution_plans | id、task_id、plan_version、snapshot_json、snapshot_hash、created_at | 不可变；task/time 索引 |
-| exec_runs | id、task_id、execution_plan_id、status、reconciliation_status、started_at、ended_at、external_run_ref、version | task/status/time 索引 |\n| exec_resource_budgets | id、scope_type、scope_id、budget_kind、limit_value、unit、enforcement_mode、policy_version_id、status | scope/type/status 索引；enforcement_mode 必须区分 advisory 与 enforced |\n| exec_usage_records | id、project_id、task_id、run_id、provider_ref、usage_scope、observed_at、source_at、data_kind、usage_json、attribution_status | project/task/run/time 索引；usage_scope 区分 cumulative snapshot 与 delta |
+| exec_runs | id、task_id、execution_plan_id、status、reconciliation_status、started_at、ended_at、external_run_ref、version | task/status/time 索引 |
+| exec_resource_budgets | id、scope_type、scope_id、budget_kind、limit_value、unit、enforcement_mode、policy_version_id、status | scope/type/status 索引；enforcement_mode 必须区分 advisory 与 enforced |
+| exec_usage_records | id、project_id、task_id、run_id、provider_ref、usage_scope、observed_at、source_at、data_kind、usage_json、attribution_status | project/task/run/time 索引；usage_scope 区分 cumulative snapshot 与 delta |
 | exec_run_observations | id、run_id、source、external_event_id、sequence_no、observed_at、payload_ref、payload_hash | source + external event 唯一 |
 | exec_process_managers | id、process_type、subject_ref、state、checkpoint_json、next_action_at、version | state/next_action 索引 |
 | policy_policies / versions | id、project_id/global_scope、version_no、rules_json | version 唯一 |
 | policy_grants | id、principal_ref、action、resource_scope_json、purpose_ref、constraints_json、status、valid_from、expires_at、policy_version_id、version | subject/status/expiry 索引 |
-| policy_approvals | id、grant_id、request_ref、approver_ref、decision、decided_at、rationale | 追加审计 |\n| policy_grant_usages | id、grant_id、command_id、run_id、used_at、usage_result | 记录一次授权使用；单次 Grant 可通过最大使用次数/次数约束耗尽，不把所有 Grant 都标成 Consumed |\n| exec_interventions | id、project_id、subject_ref、attention_status、severity、resolution_ref、version | project/status/severity 索引 |
+| policy_approvals | id、grant_id、request_ref、approver_ref、decision、decided_at、rationale | 追加审计 |
+| policy_grant_usages | id、grant_id、command_id、run_id、used_at、usage_result | 记录一次授权使用；单次 Grant 可通过最大使用次数/次数约束耗尽，不把所有 Grant 都标成 Consumed |
+| exec_interventions | id、project_id、subject_ref、attention_status、severity、resolution_ref、version | project/status/severity 索引 |
 | policy_audit_records | id、actor_ref、action、resource_ref、outcome、reason、occurred_at、correlation_id、payload_hash | 时间/项目索引；append-only |
 | knowledge_documents / versions | id、project_id、document_type、authority_ref、current_version_id、lifecycle、version | project/type 索引 |
 | knowledge_artifacts | id、storage_kind、locator_ref、content_hash、size_bytes、media_type、availability | hash 索引 |
