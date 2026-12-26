@@ -1,6 +1,6 @@
 # AECC Overall Architecture Diagram
 
-> Version: Architecture Draft 1.1  
+> Version: Architecture Draft 1.2  
 > Status: Discussion baseline; not an implementation or acceptance claim.  
 > The canonical explanatory document is [AECC-OVERALL-ARCHITECTURE.md](AECC-OVERALL-ARCHITECTURE.md).
 
@@ -25,12 +25,13 @@ flowchart TB
     API["Core API / Client Gateway"]
     PROJECT["Project & Repository Management"]
     GOAL["Goal Intelligence<br/>Vision / Goal / Requirement / Dependency"]
+    PINTEL["Project Intelligence<br/>Cross-domain understanding / Impact / Next-step planning"]
     ORCH["Project Orchestrator<br/>Planning / DAG / Scheduling / Recovery"]
     POLICY["Policy & Authorization<br/>Approval / Scope / Audit"]
     CONTEXT["Context Manager<br/>Context Package / Knowledge Retrieval"]
-    BOT["Bot & Team Management<br/>Bot / Role / Team Template / Memory"]
+    BOT["AI Organization & Bot Teams<br/>Organization / Team / Bot / Role / Worker / Memory"]
     AGENT["Agent Management<br/>Profile / Agent / Session Registry"]
-    KNOW["Project Knowledge & Documentation Center<br/>Lifecycle / Version / Relations / Retrieval"]
+    KNOW["Project Knowledge & Documentation Center<br/>Documents / Evidence Links / Knowledge / Retrieval"]
     PROVIDER["Provider Gateway<br/>Capability Contract / Adapters"]
     WORKSPACE["Workspace & Environment Manager"]
     EVIDENCE["Artifact & Evidence Center"]
@@ -82,6 +83,11 @@ flowchart TB
   API --> POLICY
   API --> AGENT
   ORCH --> GOAL
+  ORCH --> PINTEL
+  GOAL --> PINTEL
+  KNOW --> PINTEL
+  PINTEL --> CONTEXT
+  POLICY --> PINTEL
   ORCH --> POLICY
   ORCH --> CONTEXT
   ORCH --> BOT
