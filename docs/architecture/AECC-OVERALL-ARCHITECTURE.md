@@ -1,6 +1,6 @@
 # AECC 总体架构设计
 
-> 文档版本：Architecture Draft 1.1  
+> 文档版本：Architecture Draft 1.2  
 > 状态：架构讨论基线（待后续专项设计与评审，不代表功能已实现或获得实施授权）  
 > 关联产品愿景：[PRODUCT_VISION.md](../PRODUCT_VISION.md)  
 > 关联现状盘点：[PRODUCT_GAP_ANALYSIS.md](../PRODUCT_GAP_ANALYSIS.md)  
@@ -10,7 +10,7 @@
 
 本文保存 AECC（AI Engineering Control Center）的总体架构讨论结果，作为后续回顾、专项架构设计、需求拆分和实施决策的共同基线。
 
-AECC 的目标不是单纯的 Agent 管理器、项目看板或多 Agent 终端，而是一个以项目愿景和持续演进目标为中心的自主研发控制平台。它把项目目标逐步转化为任务，协调 Codex、Claude Code 等 Agent，在 Local/Remote Runtime 和隔离 Workspace 中执行研发工作，并通过测试、独立 Review、修复、集成、PR、CI 和验收证据形成可恢复的研发闭环。
+AECC 的目标不是单纯的 Agent 管理器、项目看板或多 Agent 终端，而是一个以产品愿景为中心的自主研发控制平台（An Autonomous Platform for Building Products）。用户负责定义方向、提出需求和关键决策；AECC 通过 Project Intelligence 理解产品目标、技术架构、研发状态和历史知识，组织可复用的 Bot Teams，协调 Codex、Claude Code 等 Provider，在 Local/Remote Runtime 和隔离 Workspace 中持续完成设计、开发、测试、独立 Review、修复与交付，并把研发过程沉淀为可追溯的知识资产。
 
 本文描述目标架构和设计原则。除现状盘点中明确标注的已有能力外，本文所述能力均不得被误认为已经实现、验收或获得具体实施授权。
 
@@ -51,6 +51,8 @@ AECC 是面向 AI 原生软件研发的统一控制与协作平台，管理：
 - 权限、用户审批、预算和资源。
 - 测试、Review、修复、PR、CI、合并和验收证据。
 - 跨会话恢复、事件、审计和多端状态同步。
+
+AECC 的差异化能力是 **Project Intelligence**：基于项目权威数据和证据，跨领域理解产品愿景、目标、需求、架构、实现、测试、风险和知识，支持目标成熟度判断、变更影响分析、下一步规划与知识检索。它是 Goal Intelligence、Project Knowledge、Context Manager、Orchestrator 和 Evidence 等模块协同形成的跨模块能力，不是独立的超级 Agent、第二套事实库或新的必需数据库。
 
 ### 3.2 核心原则
 
@@ -207,7 +209,7 @@ flowchart TB
 |---|---|
 | Client Layer | 桌面、Web、手机和 ChatGPT 等交互入口 |
 | Application Layer | 项目工作台、目标图、Agent 工作台、Review 和用户介入体验 |
-| Project Intelligence | 项目、愿景、目标、需求、依赖、决策和进度 |
+| Project Intelligence | 综合愿景、目标、需求、架构、研发状态、风险、证据和历史知识，支持成熟度判断、影响分析与下一步规划；作为跨模块能力，不是独立超级 Agent |
 | Bot & Team Management | 可复用 Bot、Role、Team Template、Bot Memory 和协作策略 |
 | Project Knowledge & Documentation | 研发文档生命周期、知识关系、权威版本、检索和知识演进 |
 | Orchestration Control Plane | 跨 Task 规划、调度、生命周期状态机、质量门禁和恢复 |
@@ -221,6 +223,7 @@ flowchart TB
 
 - 客户端只通过稳定 Core API 或受控本地 IPC 访问 Core。
 - Orchestrator 通过 Policy、Context、Bot/Team、Workspace、Provider 和 Runtime 契约执行任务。
+- Project Intelligence 通过 Goal、Knowledge、Context、Orchestration 和 Evidence 等现有领域能力协同提供，不另建超级 Agent 或独立事实库。
 - Bot & Team Management 定义可复用的角色化工作单元和团队配置；Agent Management 管理具体执行主体、Profile、Session 和 Run，两者不可混为一谈。
 - Project Knowledge Center 管理项目文档和知识资产的生命周期、关系与检索；Artifact & Evidence Center 保存原始产物及其真实性证据，两者共享存储但职责不同。
 - Provider 不拥有项目目标和跨 Task 状态。
@@ -248,10 +251,14 @@ flowchart TB
 | Environment Profile | 工具链、依赖、初始化和验证配置 |
 | Runtime Node | 真实执行节点及其能力、健康和身份 |
 | Provider | Codex、Claude Code 等执行平台 |
+| Project AI Organization | 项目范围内的 Bot / Team 配置与策略边界，不等同于 GitHub Organization 或平台多租户组织 |
+| Team Template / Instance | 团队协作模板与某次 Goal / Task 中的实际团队组合 |
 | Role | Bot 的职责定义，如 Product Planner、Architect、Developer、Test Engineer、Reviewer |
 | Bot | 可复用的 AI 工作单元身份、长期目的、角色绑定和能力策略 |
-| Team Template | 多个 Bot/Role 的协作组合、交接规则和团队级约束 |
+| Team Template / Instance | 多个 Bot/Role 的协作组合及某次执行中实例化的团队；记录交接和团队级约束 |
 | Bot Memory | 经筛选、可追溯的长期工作经验；与项目权威知识和 Session Context 分离 |
+| Project Document | 需求、架构、ADR、流程图、实现说明、测试计划/报告、RCA、发布与验收资料 |
+| Knowledge Article / Relation | 结构化技术知识及其与 Goal、Requirement、Task、ADR、Commit、PR、Test Run、Release 的关系 |
 | Agent Profile | 角色、能力、工具、Skills、上下文和权限上限 |
 | Agent | 可管理的 Agent 身份 |
 | Session | Provider 原生会话引用 |
@@ -271,7 +278,9 @@ flowchart TB
 - 一个 Runtime Node 可以承载多个 Workspace 和 Agent 进程。
 - 一个 Provider 可有多个版本和能力声明；一次 Run 固定记录实际 Provider 版本/能力快照。
 - 一个 Role 可被多个 Bot 采用；Bot 可绑定一个主要 Role，并按任务组合多个受控能力。
-- Team Template 组合多个 Bot/Role，定义职责、输入输出、交接和协作规则；Orchestrator 可按需实例化团队，不要求团队成员常驻运行。
+- Project AI Organization 为项目级配置边界，引用可复用 Role、Bot 和 Team Template；不与平台账户/多租户组织混淆。
+- Team Template 定义职责、输入输出、交接和协作规则；Team Instance 是某个 Goal / Task 中按需实例化的组合。
+- Orchestrator 根据复杂度、风险、预算和授权创建 Worker / Team Instance，不要求所有 Bot 常驻运行；角色模板数量不等于并发 Agent 数量。
 - Bot Memory、Project Knowledge 和 Session Context 是三种不同范围的记忆，不得互相替代。
 - 一个 Agent Profile 可被多个 Agent 使用，但执行时绑定不可变 Profile 版本。
 - 一个 Run 必须关联准确的 ExecutionPlan、授权快照、Context Package 摘要和结果证据。
@@ -608,7 +617,7 @@ PR 合并、CI 通过和 Task 完成不能代替正式目标验收。真实硬�
 
 ### 13.1 定位与职责
 
-Project Knowledge & Documentation Center 是 AECC 的一级领域模块，负责将研发过程中形成的文档和知识组织为长期项目资产。它不是简单的 Markdown 文件列表，也不取代项目 Git 仓库、MAEF、GitHub 或 Artifact/Evidence 存储。
+Project Knowledge & Documentation Center 是 AECC 的一级领域模块，负责将研发过程中形成的文档和知识组织为长期项目资产。它不是简单的 Markdown 文件列表，也不取代项目 Git 仓库、MAEF、GitHub 或 Artifact/Evidence 存储。该中心为 Project Intelligence 提供可追溯的知识输入，并接收经证据校验的知识沉淀。
 
 - Artifact & Evidence Center 保存原始文件、日志、测试结果、Diff、Review、CI 和验收证据，并保留来源、时间、提交和内容哈希。
 - Project Knowledge Center 管理文档类型、生命周期、版本、权威性、语义关系、检索索引和知识演进。
@@ -764,9 +773,11 @@ integrations/
 | D0：架构与桌面技术验证 | 领域边界、Tauri/sidecar、应用数据目录、IPC/loopback 安全 | 桌面技术路线有真实打包和生命周期证据 |
 | D1：Local Runtime 与 Workspace | Runtime Registry、Codex Provider、Worktree 身份/生命周期、环境配置 | Mac 上可安全创建、执行、恢复和回收一个隔离 Task |
 | D2：Provider 与自主闭环 | Claude Provider、ExecutionPlan、Policy、Context、测试/Review/修复/PR | 单 Task 完整闭环可恢复且证据完整 |
-| D3：Goal Intelligence 与多目标编排 | Vision/Goal/Dependency/Decision、树/DAG、用户介入、跨 Task 调度 | 多目标状态准确，阻塞与授权可控 |
-| D4：Remote Runtime 与 Web | 节点认证、心跳、能力协商、事件恢复、远端隔离 | Local/Remote 统一控制且断连可恢复 |
-| D5：Mobile 与 ChatGPT | 移动通知/审批、MCP Adapter、安全连接 | 多客户端复用同一 Core 和授权策略 |
+| D3：Goal Intelligence 与 Project Intelligence 基础 | Vision/Goal/Dependency/Decision、跨域状态、目标成熟度、影响分析和证据追踪 | 能从权威资料解释目标状态、影响和下一步建议 |
+| D4：Bot / Team 组织能力 | Project AI Organization、Role、Bot、Team Template / Instance、Worker、Provider 分配与 Memory 边界 | 可按任务组队并保留执行与权限边界 |
+| D5：Project Knowledge Center | 文档生命周期、版本审批、知识关系、问题知识卡、检索和 Context Package | 研发资产可追溯、可检索且不混淆权威性 |
+| D6：Remote Runtime 与 Web | 节点认证、心跳、能力协商、事件恢复、远端隔离 | Local/Remote 统一控制且断连可恢复 |
+| D7：Mobile 与 ChatGPT | 移动通知/审批、MCP Adapter、安全连接 | 多客户端复用同一 Core 和授权策略 |
 
 先验证单任务端到端，再开放自动并行和长期无人值守运行。
 
@@ -808,5 +819,6 @@ integrations/
 | 版本 | 内容 | 状态 |
 |---|---|---|
 | Architecture Draft 1.0 | 汇总混合式编排、Local/Remote Runtime、分级自主、总体结构图、领域模型、执行闭环、多端和演进建议 | 历史讨论基线，保留 |
-| Architecture Draft 1.1 | 新增 Bot & Team Management、Role/Worker/Memory 边界，以及 Project Knowledge & Documentation Center、文档生命周期、知识关系和 AI 检索；同步更新总体结构图 | 本轮架构修订基线 |
+| Architecture Draft 1.1 | 新增 Bot & Team Management、Role/Worker/Memory 边界，以及 Project Knowledge & Documentation Center、文档生命周期、知识关系和 AI 检索；同步更新总体结构图 | 历史讨论基线，保留 |
+| Architecture Draft 1.2 | 统一产品定位为愿景驱动的自主研发平台；明确 Project Intelligence 为跨模块能力；补充 Project AI Organization、Team Instance、按需 Worker，以及项目知识资产与完整研发闭环的关系；更新验证顺序 | 本轮产品定位与架构修订基线 |
 
