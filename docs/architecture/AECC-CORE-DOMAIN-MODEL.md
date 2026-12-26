@@ -97,7 +97,7 @@ Requirement 生命周期建议为 Draft、Proposed、Approved/Baseline、Impleme
 |---|---|---|
 | Backlog Reference / Projection | 项目仓库或项目工具中 Backlog Item 的外部身份及只读/受控同步视图 | 默认保留项目仓库/项目工具为 Backlog 权威来源；仅在项目明确选择 AECC 为权威源时，才由 AECC 原生管理候选项 |
 | Task | AECC 需要跨 Task 管理、协调或独立验收的工作单元 | 必须具有目标/工作类型、范围、完成定义和验收标准 |
-| Task Dependency | Task 之间的执行依赖 | 记录依赖类型和满足条件；依赖图不得形成无法调度的循环 |
+| Task Dependency | Task 之间的执行依赖 | 记录依赖类型和满足条件；依赖图不得形成无法调度的循环 |\n| TaskEngineeringLink | AECC Task 与 MAEF Task 的显式工程关联 | 记录 MAEF instance、external Task ID、关联类型和观察时间；MAEF 仍拥有单 Task 工程状态 |
 | Work Assignment | 将 Task 的某部分责任分配给 Worker/Team Instance 的关系 | 分配不代表已经开始执行 |
 | WorkerAgentAssignment | Worker 与实际 Agent 的关联 | 记录 Agent 分配和释放时间；Worker 可暂时没有 Agent |
 
@@ -324,7 +324,7 @@ stateDiagram-v2
 ### 7.3 审批和授权
 
 - Decision 回答“选择哪个方案”；Approval/Grant 回答“是否允许执行这个操作”。
-- Grant 至少绑定主体、操作、资源范围、用途、有效期和策略版本。
+- Grant 至少绑定主体、操作、资源范围、用途、有效期和策略版本；可通过 GrantUsage 记录每次消费，单次授权耗尽与可重复授权必须区分。
 - 授权在 Run 启动时形成快照；执行期间权限撤销应有明确的中止/收敛策略。
 - 子 Worker/Agent 继承上级权限上限，不允许自行扩大。
 - 审批记录不代表外部命令成功，必须由 Run Result / Evidence 证明结果。
