@@ -69,8 +69,8 @@ Repository 与 Workspace 中的本地检出不是同一对象。一个 Repositor
 | Vision | 用户定义的长期产品方向 | 按版本维护；允许长期保持不完整，不强制拆成完整需求 |
 | Goal | 可逐步细化的预期结果，包含战略、阶段、子目标或能力目标 | 通过 parent-child 形成目标树；状态、成熟度和实施进度分开表达 |
 | Goal Version | 某个 Goal 在某个版本中的内容、验收定义和基线 | 已被执行计划引用的版本不可原地改写 |
-| Requirement | 可追溯、可验证的产品或工程约束/能力需求 | 有来源、版本、优先级、验收条件和批准状态 |
-| GoalRequirement | Goal 与 Requirement 的关联 | 多对多；一个 Requirement 可支持多个 Goal，一个 Goal 可由多个 Requirement 支撑 |
+| Requirement Reference / Projection | 外部权威需求的稳定引用与只读版本快照；AECC-owned 模式下才是原生 Requirement Aggregate | 默认保存外部 ID、来源、版本、优先级、验收条件和观察时间；原生正文写入受 Source-of-Truth Policy 控制 |
+| GoalRequirement | Goal 与 Requirement Reference 的关联 | 多对多；一个外部 Requirement 可支持多个 Goal，一个 Goal 可由多个 Requirement 支撑 |
 
 **关键决定：Goal 不等于 Requirement。** Goal 关注“为什么/要达到什么结果”；Requirement 关注“系统必须满足什么”；两者均不等同于 Task。
 
@@ -86,7 +86,7 @@ Goal 的成熟度和执行状态是两个维度。Requirement 也必须把业务
 - 成熟度：Unexplored、Exploring、Refining、Defined。
 - 执行状态：Proposed、Active、Paused、Blocked、Achieved、Cancelled。
 
-Requirement 生命周期建议为 Draft、Proposed、Approved/Baseline、Implementing、Verified、Superseded、Rejected、Cancelled；验证状态另设 Verified、Partially Verified、Unverified、Disputed。状态迁移需受批准策略和证据约束。
+Requirement 生命周期建议为 Draft、Proposed、Approved/Baseline、Implementing、Superseded、Rejected、Cancelled；验证状态另设 Verified、Partially Verified、Unverified、Disputed。生命周期描述需求管理状态，验证状态必须由 Evidence 支持。
 - 实施进度和验证/验收进度由证据计算或明确标记 Unknown，不直接作为 Agent 可任意写入的百分比字段。
 
 ### 4.3 Backlog Reference、Task 与 Dependency
@@ -390,7 +390,7 @@ AECC 不应把同步缓存包装成源系统的实时事实。每个外部事实
 | B. 工作管理 | Backlog Reference、Task、Task Dependency、Change Proposal、Decision | 能将外部 Backlog 与 AECC 跨 Task 工作建立可追溯关联 |
 | C. 执行与隔离 | Workspace、Workspace Repository、Runtime Node、Environment Profile、ExecutionPlan、Run | 一个 Task 可安全创建隔离工作区并记录一次真实执行 |
 | D. AI Workforce | Role、Bot、Team Template、Team Instance、Worker、Agent Profile、Agent、Session | 按任务组队，保留定义与运行实例边界 |
-| E. 质量与知识 | Artifact、Evidence、Project Document、Knowledge Article、Intervention、Approval | 形成从 Task/Run 到测试、Review、交付证据和知识的闭环 |
+| E. 质量与知识 | Artifact、Evidence、Project Document、Knowledge Article、Intervention、Approval Reference | 形成从 Task/Run 到测试、Review、交付证据和知识的闭环 |
 
 首期建议先完成 A+B 的领域设计与存储验证，再选择一个真实 Task 打通 C；D 复用现有 Codex 能力渐进接入，E 先引用现有 GitHub/MAEF/CI 证据，不另造一套执行系统。
 
