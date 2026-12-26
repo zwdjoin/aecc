@@ -42,6 +42,22 @@ AI 研发不要求一开始就具备完整需求。愿景可以逐步细化为�
 
 ---
 
+## 桌面端优先与多终端策略
+
+AECC 以 **macOS 桌面端作为第一目标产品形态**。现有 React + TypeScript + Vite 前端和 Node.js/Express 服务优先复用；推荐评估 Tauri 2 作为桌面宿主，以 Node sidecar 或受控本地服务承载现有后端。桌面应用负责本机服务生命周期、窗口/菜单、单实例、通知、文件/终端访问和安全 IPC。Tauri 2 是候选路线，需先完成打包、签名/公证、权限、升级、退出回收和崩溃恢复的技术验证。
+
+产品客户端与执行 Runtime 解耦：
+
+- 客户端：macOS 桌面端（第一阶段）、Web、手机端、ChatGPT 桌面端 MCP/App 入口。
+- Runtime：Local Runtime（第一阶段 Mac）和 Remote Runtime（后续 Linux/Cloud）。
+- AECC Core 统一项目、目标、编排、权限、事件和持久化状态；客户端共享 Core API，Runtime 通过 Adapter 接入。
+
+后续扩展顺序：先交付桌面端完整研发工作台和本地执行；再引入远程 Runtime 与 Web 管理；随后提供手机端的通知、状态和审批体验；最后按宿主支持情况提供 ChatGPT 桌面端 MCP/App 集成。多终端不得复制独立状态机。
+
+ChatGPT 集成采用 MCP 适配层。对支持本地 MCP 的宿主评估受控 STDIO；ChatGPT Apps 自定义 MCP 以远程 HTTPS Streamable HTTP 为主，本地 AECC 通过受支持 Secure MCP Tunnel 等安全通道接入，不直接暴露本机服务。MCP 写操作仍受 AECC 授权和确认控制。
+
+---
+
 ## 目标与用户体验
 
 研发负责人在一个统一入口中查看所有项目，进入任何项目的独立工作空间，查看其任务、需求、里程碑、代码、测试、Agent、知识和决策。全局总览展示跨项目风险、依赖与资源，不混淆项目身份。长期目标是受控的跨模型、跨 Agent、跨环境研发协同，而非仅仅一个看板。
