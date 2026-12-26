@@ -68,7 +68,8 @@ Repository 与 Workspace 中的本地检出不是同一对象。一个 Repositor
 |---|---|---|
 | Vision | 用户定义的长期产品方向 | 按版本维护；允许长期保持不完整，不强制拆成完整需求 |
 | Goal | 可逐步细化的预期结果；通过 goal_kind 区分 Strategic、Stage、Capability、Milestone、Operational 等目标类型 | 通过 parent-child 形成目标树；状态、成熟度和实施进度分开表达；Stage 是带阶段验收/进入退出条件的 Goal 类型，不另建重复的 Stage 聚合 |
-| Goal Version | 某个 Goal 在某个版本中的内容、验收定义和基线 | 已被执行计划引用的版本不可原地改写 |\n| GoalTreeRevision | 某个 Project 的目标树结构变更记录 | 记录新增/移动/归档节点、结构版本、原因和影响；普通进度事件不增加结构版本 |
+| Goal Version | 某个 Goal 在某个版本中的内容、验收定义和基线 | 已被执行计划引用的版本不可原地改写 |
+| GoalTreeRevision | 某个 Project 的目标树结构变更记录 | 记录新增/移动/归档节点、结构版本、原因和影响；普通进度事件不增加结构版本 |
 | Requirement Reference / Projection | 外部权威需求的稳定引用与只读版本快照；AECC-owned 模式下才是原生 Requirement Aggregate | 默认保存外部 ID、来源、版本、优先级、验收条件和观察时间；原生正文写入受 Source-of-Truth Policy 控制 |
 | GoalRequirement | Goal 与 Requirement Reference 的关联 | 多对多；一个外部 Requirement 可支持多个 Goal，一个 Goal 可由多个 Requirement 支撑 |
 
