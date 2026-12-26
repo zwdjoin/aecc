@@ -74,7 +74,7 @@
 | CreateTeamTemplate / ReviseTeamTemplate | Bot/Role 组合、Review 和 handoff 契约 | TeamTemplateCreated / TeamTemplateVersionCreated |
 | InstantiateTeam | Template Version、Task、成员快照 | TeamInstanceCreated |
 | AssignWorker | Team Instance、职责、Task | WorkerAssigned |
-| BindWorkerAgent | Worker、Agent、参与角色 | WorkerAgentBound |
+| BindWorkerAgent | Worker、Agent、参与角色 | WorkerAgentBound |\n| LinkSessionToRun | Session、Run、参与角色、时间范围 | SessionRunLinked |
 | ReleaseWorker | Worker、结果/原因 | WorkerReleased |
 
 Team Template/ Bot 的变更不能回写已实例化 Team 的历史快照。
@@ -136,7 +136,7 @@ DispatchRun 的接受与实际开始必须分开记录。Provider 超时但无�
 - Requirement/Task：RequirementObserved、RequirementBaselined、TaskCreated、TaskApproved、TaskStatusChanged、TaskBlocked、TaskCompleted、TaskReopened、TaskDependencyAdded。
 - Organization：BotVersionCreated、TeamTemplateVersionCreated、TeamInstanceCreated、WorkerAssigned、WorkerAgentBound、WorkerReleased。
 - Workspace/Runtime：RuntimeNodeRegistered、RuntimeObservationRecorded、WorkspaceRequested、WorkspaceReady、WorkspaceLeaseAcquired、WorkspaceQuarantined、WorkspaceReleased。
-- Execution：ExecutionPlanCreated、RunCreated、RunPrepared、RunDispatchRequested、RunDispatched、RunStarted、RunAwaitingInput、RunCancelRequested、RunCancelled、RunSucceeded、RunFailed、RunOutcomeUnknown、RunReconciled。
+- Execution：ExecutionPlanCreated、RunCreated、RunPrepared、RunDispatchRequested、RunDispatched、RunStarted、RunAwaitingInput、RunCancelRequested、RunCancelled、RunSucceeded、RunFailed、RunOutcomeUnknown、RunReconciled、SessionRunLinked。
 - Policy/Intervention：ApprovalRequested、GrantIssued、ApprovalDenied、GrantRevoked、InterventionOpened、InterventionResolved。
 - Knowledge/Evidence：ArtifactRegistered、EvidenceCreated、EvidenceVerified、EvidenceRejected、DocumentVersionPublished、KnowledgeArticleCreated。
 
