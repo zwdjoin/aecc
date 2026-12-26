@@ -1,6 +1,6 @@
 # AECC 长期产品规划
 
-> 本文描述产品能力版图和增量演进方向。完整全产品研发阶段与依赖见 [AECC 全产品研发计划](PRODUCT-DEVELOPMENT-PLAN.md)，新桌面端 MVP 的详细范围、任务分解和验收门禁见 [MVP 详细实施计划](MVP-DETAILED-PLAN.md)。本文保留为长期能力版图与历史版本路线说明。产品愿景、总体目标、领域模型和架构边界以 [产品愿景与总体目标](PRODUCT_VISION.md) 为准；本规划不代表尚未实施的能力已经交付或获得实施授权。
+> 本文描述产品能力版图和增量演进方向。冻结基线见 [全产品研发计划](PRODUCT-DEVELOPMENT-PLAN.md)、[MVP 详细计划](MVP-DETAILED-PLAN.md) 和 [产品需求基线](PRODUCT-REQUIREMENTS-BASELINE.md)。完整全产品研发阶段与依赖见 [AECC 全产品研发计划](PRODUCT-DEVELOPMENT-PLAN.md)，新桌面端 MVP 的详细范围、任务分解和验收门禁见 [MVP 详细实施计划](MVP-DETAILED-PLAN.md)。本文保留为长期能力版图与历史版本路线说明。产品愿景、总体目标、领域模型和架构边界以 [产品愿景与总体目标](PRODUCT_VISION.md) 为准；本规划不代表尚未实施的能力已经交付或获得实施授权。
 
 ## 新增总体能力方向：愿景驱动的自主研发平台
 
