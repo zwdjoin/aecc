@@ -57,7 +57,7 @@
 | DefineGoal | 验收意图、边界、假设 | GoalDefined | 最低定义完整度或显式探索授权 |
 | ChangeGoalExecutionStatus | 目标状态、原因 | GoalExecutionStatusChanged | 状态机守卫 |
 | LinkRequirement | Requirement Reference、Goal | GoalRequirementLinked | Source-of-Truth Policy |
-| CreateTask | Goal/Requirement/Backlog refs、DoD | TaskCreated | Task 具备范围和验收标准 |
+| CreateTask | Goal/Requirement/Backlog refs、DoD | TaskCreated | Task 具备范围和验收标准 |\n| LinkTaskEngineeringRecord | AECC Task、MAEF instance、MAEF Task external ID | TaskEngineeringRecordLinked | 只建立引用，不修改 MAEF Task 状态 |
 | ApproveTask | Task Version、批准主体 | TaskApproved | 授权及依赖检查 |
 | ChangeTaskStatus | 新状态、原因 | TaskStatusChanged | 合法状态迁移 |
 | AddTaskDependency | source、target、type | TaskDependencyAdded | 不形成禁止的环 |
@@ -134,7 +134,7 @@ DispatchRun 的接受与实际开始必须分开记录。Provider 超时但无�
 
 - Project：ProjectCreated、RepositoryLinked、SourceOfTruthPolicyChanged。
 - Vision/Goal：VisionCreated、VisionVersionCreated、GoalCreated、GoalRefined、GoalDefined、GoalExecutionStatusChanged、GoalAchieved。
-- Requirement/Task：RequirementObserved、RequirementBaselined、TaskCreated、TaskApproved、TaskStatusChanged、TaskBlocked、TaskCompleted、TaskReopened、TaskDependencyAdded。
+- Requirement/Task：RequirementObserved、RequirementBaselined、TaskCreated、TaskApproved、TaskStatusChanged、TaskBlocked、TaskCompleted、TaskReopened、TaskDependencyAdded、TaskEngineeringRecordLinked。
 - Organization：BotVersionCreated、TeamTemplateVersionCreated、TeamInstanceCreated、WorkerAssigned、WorkerAgentBound、WorkerReleased。
 - Workspace/Runtime：RuntimeNodeRegistered、RuntimeObservationRecorded、WorkspaceRequested、WorkspaceReady、WorkspaceLeaseAcquired、WorkspaceQuarantined、WorkspaceReleased。
 - Execution：ExecutionPlanCreated、RunCreated、RunPrepared、RunDispatchRequested、RunDispatched、RunStarted、RunAwaitingInput、RunCancelRequested、RunCancelled、RunSucceeded、RunFailed、RunOutcomeUnknown、RunReconciled、SessionRunLinked。
