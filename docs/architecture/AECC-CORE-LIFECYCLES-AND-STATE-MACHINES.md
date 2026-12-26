@@ -33,6 +33,8 @@
 
 ## 3. Goal
 
+Goal 的 goal_kind 可为 Strategic、Stage、Capability、Milestone、Operational。Stage 是 Goal 的一种类型，拥有 entry criteria、exit criteria 和阶段验收条件；多个 Stage Goal 可并行推进，阶段顺序由 GoalDependency 表达，不建立独立且重复的 Stage 状态机。
+
 ### 3.1 Maturity
 
 `Unexplored → Exploring → Refining → Defined`
@@ -68,12 +70,12 @@
 
 ### 4.1 Lifecycle
 
-`Draft → Proposed → Approved/Baselined → Implementing → Superseded`
+`Draft → Proposed → Baselined → Implementing → Superseded`
 
 旁路：
 - Draft / Proposed → Rejected 或 Cancelled
-- Approved/Baselined / Implementing → Superseded（必须指向替代版本/需求）
-- Implementing → Approved/Baselined（允许退回规划，但需理由）
+- Baselined / Implementing → Superseded（必须指向替代版本/需求）
+- Implementing → Baselined（允许退回规划，但需理由）
 - 已发布版本不原地覆盖；修订生成新版本。
 
 ### 4.2 Verification Status
