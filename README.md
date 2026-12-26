@@ -2,11 +2,29 @@
 
 AI 协同研发控制中心
 
-## 产品愿景
+## 产品定位
 
-AECC 是面向未来 AI 软件研发的统一管理与控制入口。它让研发负责人集中管理多个独立项目、任务、模型、Agent、开发环境、工程质量、资源消耗和重要决策，并直接查看可运行、可测试、可验收的产品成果。
+**AECC（AI Engineering Control Center）是一个以产品愿景为中心的自主研发控制平台（An Autonomous Platform for Building Products）。** 用户定义方向、提出需求并掌握关键决策；AECC 理解项目、逐步细化目标、组织 AI 研发团队、协调 Codex / Claude 等执行 Provider，在本地或远端 Workspace 中持续完成设计、开发、测试、独立 Review、修复与交付，并把研发过程中的文档、证据和技术经验沉淀为可追溯的项目知识资产。
 
-AECC 不绑定单一模型、Agent 框架或执行平台。长期支持人类开发者与多个 AI 模型、Agent 和研发环境协同工作。
+AECC 不只是项目管理看板、Agent 管理器或多 Agent 终端。它面向真实产品的完整研发生命周期：
+
+**产品愿景 → 目标探索与细化 → 阶段规划 → 需求与架构设计 → Bot Team 协作 → 开发 / 测试 / Review / 修复 → 集成与交付 → 知识沉淀 → 下一轮目标规划。**
+
+AI 研发从不完整的长期愿景开始，需求会随着探索和交付逐步清晰；多个阶段目标可以并行细化和推进，用户也可以随时增加需求。AECC 持续展示目标成熟度、真实进度、依赖、风险、阻塞、交付证据和需要用户介入的事项。每轮研发结束后，系统重新评估项目状态与下一步，而不是依赖用户不断手工拆分任务。
+
+### 核心能力
+
+- **Project Intelligence：** 综合理解产品愿景、目标、需求、架构、研发状态、技术约束和历史知识，支持目标细化、影响分析与下一步规划；它是跨模块认知能力，不是一个替代领域服务的超级 Agent。
+- **目标驱动的持续研发：** 管理 Vision、Goal、Requirement、Stage 和 Task，支持多目标并行、依赖调度、进度证据和动态需求演进。
+- **AI 研发组织：** 通过 Organization、Team、Bot、Role 和 Worker 组织可复用的 AI 工作单元；按任务动态组队，不要求所有 Bot 常驻运行。
+- **多 Provider / 双 Runtime：** 首批目标 Provider 为 Codex 与 Claude Code；支持 Local / Remote Runtime，执行能力通过 Adapter 接入并保留原生差异。
+- **完整工程闭环：** 管理隔离 Workspace / Git Worktree，连接规划、开发、构建、测试、独立 Review、修复、PR、CI、合并和验收。
+- **项目知识资产：** 保存需求、架构、ADR、流程图、实现说明、测试报告、故障分析和验收资料；支持版本、审批、追溯、检索和 AI Context 组装。
+- **分级自主与用户控制：** 低风险工作在授权范围内持续推进；重大需求、架构、权限扩大和不可逆操作交由用户决策或授权。
+
+AECC 负责跨项目 / 跨 Task 的目标管理、编排、Runtime / Workspace 与 Provider 协调及用户决策；MAEF 负责单个 Task 的工程协作规范、进度和恢复证据；Git / GitHub、CI 与项目仓库继续作为代码和权威研发记录来源。AECC 不替代这些系统，也不把 AI 建议或派生索引冒充权威事实。
+
+产品目标、领域模型、架构边界和建设路线见 [产品愿景与总体目标](docs/PRODUCT_VISION.md)、[总体架构设计](docs/architecture/AECC-OVERALL-ARCHITECTURE.md) 和 [总体架构图](docs/architecture/AECC-OVERALL-ARCHITECTURE.mmd)。
 
 ## 核心原则
 

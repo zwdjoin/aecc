@@ -1,0 +1,135 @@
+# AECC Overall Architecture Diagram
+
+> Version: Architecture Draft 1.2  
+> Status: Discussion baseline; not an implementation or acceptance claim.  
+> The canonical explanatory document is [AECC-OVERALL-ARCHITECTURE.md](AECC-OVERALL-ARCHITECTURE.md).
+
+```mermaid
+flowchart TB
+  subgraph CLIENT["客户端层（Client Layer）"]
+    DESKTOP["macOS Desktop"]
+    WEB["Web"]
+    MOBILE["Mobile"]
+    CHATGPT["ChatGPT / MCP"]
+  end
+
+  subgraph APP["应用交互层（Application Layer）"]
+    WORKBENCH["Project Workbench"]
+    GOAL_UI["Vision / Goal Tree / DAG / Timeline"]
+    AGENT_UI["Agent & Session Workbench"]
+    REVIEW_UI["Diff / Review / Delivery"]
+    DECISION_UI["Intervention & Approval Center"]
+  end
+
+  subgraph CORE["AECC Control Plane（统一控制平面）"]
+    API["Core API / Client Gateway"]
+    PROJECT["Project & Repository Management"]
+    GOAL["Goal Intelligence<br/>Vision / Goal / Requirement / Dependency"]
+    PINTEL["Project Intelligence<br/>Cross-domain understanding / Impact / Next-step planning"]
+    ORCH["Project Orchestrator<br/>Planning / DAG / Scheduling / Recovery"]
+    POLICY["Policy & Authorization<br/>Approval / Scope / Audit"]
+    CONTEXT["Context Manager<br/>Context Package / Knowledge Retrieval"]
+    BOT["AI Organization & Bot Teams<br/>Organization / Team / Bot / Role / Worker / Memory"]
+    AGENT["Agent Management<br/>Profile / Agent / Session Registry"]
+    KNOW["Project Knowledge & Documentation Center<br/>Documents / Evidence Links / Knowledge / Retrieval"]
+    PROVIDER["Provider Gateway<br/>Capability Contract / Adapters"]
+    WORKSPACE["Workspace & Environment Manager"]
+    EVIDENCE["Artifact & Evidence Center"]
+    RESOURCE["Resource & Evaluation Manager"]
+    EVENT["Event / Notification / Reconciliation"]
+  end
+
+  subgraph RUNTIME["Runtime Control & Execution Layer"]
+    LOCAL["Local Runtime Node<br/>macOS"]
+    REMOTE["Remote Runtime Node<br/>Linux / Cloud"]
+    CONTAINER["Isolated Container / VM"]
+  end
+
+  subgraph PROVIDERS["Agent Provider Layer"]
+    CODEX["Codex Provider"]
+    CLAUDE["Claude Code Provider"]
+    OTHER["Future Providers"]
+  end
+
+  subgraph WORK["Workspace & Engineering Layer"]
+    WT["Git Worktree / Branch"]
+    ENV["Environment Profile / Toolchain"]
+    TEST["Build / Test / Simulation"]
+    GIT["Git / GitHub / CI"]
+    MAEF["MAEF Task Engineering Contract"]
+  end
+
+  subgraph DATA["Persistence & Platform Foundation"]
+    DB["Transactional State Store"]
+    LOG["Append-only Event / Audit Log"]
+    ART["Artifact / Object Storage"]
+    KINDEX["Knowledge Index / Search Metadata"]
+    SECRET["OS Secret Store / Credential Vault"]
+    OBS["Logs / Metrics / Traces"]
+  end
+
+  DESKTOP --> API
+  WEB --> API
+  MOBILE --> API
+  CHATGPT --> API
+  WORKBENCH --> API
+  GOAL_UI --> API
+  AGENT_UI --> API
+  REVIEW_UI --> API
+  DECISION_UI --> API
+  API --> PROJECT
+  API --> GOAL
+  API --> ORCH
+  API --> POLICY
+  API --> AGENT
+  ORCH --> GOAL
+  ORCH --> PINTEL
+  GOAL --> PINTEL
+  KNOW --> PINTEL
+  PINTEL --> CONTEXT
+  POLICY --> PINTEL
+  ORCH --> POLICY
+  ORCH --> CONTEXT
+  ORCH --> BOT
+  ORCH --> AGENT
+  ORCH --> KNOW
+  BOT --> AGENT
+  KNOW --> CONTEXT
+  ORCH --> WORKSPACE
+  ORCH --> PROVIDER
+  ORCH --> EVIDENCE
+  ORCH --> RESOURCE
+  POLICY --> PROVIDER
+  CONTEXT --> EVIDENCE
+  AGENT --> PROVIDER
+  PROVIDER --> LOCAL
+  PROVIDER --> REMOTE
+  LOCAL --> CODEX
+  LOCAL --> CLAUDE
+  REMOTE --> CODEX
+  REMOTE --> CLAUDE
+  REMOTE --> OTHER
+  LOCAL --> CONTAINER
+  REMOTE --> CONTAINER
+  WORKSPACE --> WT
+  WORKSPACE --> ENV
+  CONTAINER --> WT
+  WT --> TEST
+  WT --> GIT
+  TEST --> EVIDENCE
+  GIT --> EVIDENCE
+  MAEF --> EVIDENCE
+  EVENT --> API
+  PROJECT --> DB
+  GOAL --> DB
+  ORCH --> DB
+  POLICY --> DB
+  AGENT --> DB
+  EVENT --> LOG
+  EVIDENCE --> ART
+  KNOW --> ART
+  KNOW --> KINDEX
+  POLICY --> SECRET
+  RESOURCE --> DB
+  CORE --> OBS
+```
