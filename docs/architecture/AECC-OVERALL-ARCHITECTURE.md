@@ -98,12 +98,13 @@ flowchart TB
     API["Core API / Client Gateway"]
     PROJECT["Project & Repository Management"]
     GOAL["Goal Intelligence<br/>Vision / Goal / Requirement / Dependency"]
+    PINTEL["Project Intelligence<br/>Cross-domain understanding / Impact / Next-step planning"]
     ORCH["Project Orchestrator<br/>Planning / DAG / Scheduling / Recovery"]
     POLICY["Policy & Authorization<br/>Approval / Scope / Audit"]
-    CONTEXT["Context Manager<br/>Context Package / Knowledge References"]
-    BOT["Bot & Team Management<br/>Bot / Role / Team Template / Memory"]
+    CONTEXT["Context Manager<br/>Context Package / Knowledge Retrieval"]
+    BOT["AI Organization & Bot Teams<br/>Organization / Team / Bot / Role / Worker / Memory"]
     AGENT["Agent Management<br/>Profile / Agent / Session Registry"]
-    KNOW["Project Knowledge & Documentation Center<br/>Lifecycle / Version / Relations / Retrieval"]
+    KNOW["Project Knowledge & Documentation Center<br/>Documents / Evidence Links / Knowledge / Retrieval"]
     PROVIDER["Provider Gateway<br/>Capability Contract / Adapters"]
     WORKSPACE["Workspace & Environment Manager"]
     EVIDENCE["Artifact & Evidence Center"]
@@ -149,21 +150,25 @@ flowchart TB
   AGENT_UI --> API
   REVIEW_UI --> API
   DECISION_UI --> API
-
   API --> PROJECT
   API --> GOAL
   API --> ORCH
   API --> POLICY
   API --> AGENT
   ORCH --> GOAL
+  ORCH --> PINTEL
+  GOAL --> PINTEL
+  KNOW --> PINTEL
+  PINTEL --> CONTEXT
+  POLICY --> PINTEL
   ORCH --> POLICY
   ORCH --> CONTEXT
   ORCH --> BOT
   ORCH --> AGENT
   ORCH --> KNOW
-  ORCH --> WORKSPACE
   BOT --> AGENT
   KNOW --> CONTEXT
+  ORCH --> WORKSPACE
   ORCH --> PROVIDER
   ORCH --> EVIDENCE
   ORCH --> RESOURCE
@@ -188,7 +193,6 @@ flowchart TB
   GIT --> EVIDENCE
   MAEF --> EVIDENCE
   EVENT --> API
-
   PROJECT --> DB
   GOAL --> DB
   ORCH --> DB
