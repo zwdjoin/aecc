@@ -1,11 +1,18 @@
 # AECC Core 设计阶段总索引
 
- > 版本：Core Design Package 1.0  
+> 版本：Core Design Package 1.0  
 > 状态：Merged Baseline（PR #16；squash commit `a815bd904464568857cf8646dee57959a2159946`）。运行时、真实 Provider、用户数据和 macOS 打包验证仍属于实施阶段 Gate。  
 > 基线：AECC 产品定位与总体架构 Draft 1.2（已合并 main）。  
 > 目标：在不改动现有产品运行行为的前提下，形成可实施、可验证的 AECC Core 领域与持久化设计。
 
-## 1. 本阶段设计范围
+## 1. 基线索引
+
+- Core 设计包：PR #16，合并提交 `a815bd904464568857cf8646dee57959a2159946`。
+- 全产品研发计划：[`PRODUCT-DEVELOPMENT-PLAN.md`](../PRODUCT-DEVELOPMENT-PLAN.md)，Frozen Baseline 1.0。
+- MVP 实施计划：[`MVP-DETAILED-PLAN.md`](../MVP-DETAILED-PLAN.md)，Frozen Baseline 1.0。
+- 产品需求：[`PRODUCT-REQUIREMENTS-BASELINE.md`](../PRODUCT-REQUIREMENTS-BASELINE.md)，AECC-PRB-1.0。
+
+## 2. 本阶段设计范围
 
 本阶段一次授权、连续推进、分阶段验收，覆盖：
 1. 核心领域对象、关系、权威所有权和迁移边界；
@@ -18,7 +25,7 @@
 
 本阶段不包含产品代码实现、SQLite 实际迁移、桌面 UI 开发、Remote Runtime 部署、Provider 写权限扩大或自动合并授权。
 
-## 2. 设计文档导航
+## 3. 设计文档导航
 
 | 文档 | 解决的问题 | 当前状态 |
 |---|---|---|
@@ -31,7 +38,7 @@
 | [当前实现映射](AECC-CURRENT-IMPLEMENTATION-MAPPING.md) | 现有代码/JSON/Adapter 到目标模型的真实映射 | Draft 0.1（静态源码检查） |
 | [端到端验证方案](AECC-CORE-END-TO-END-VALIDATION.md) | 多目标、动态需求、AI Team、Provider、Runtime、安全、知识、恢复 | Draft 0.1 |
 
-## 3. 核心领域决策
+## 5. 核心领域决策
 
 ### 3.1 目标与进度
 
