@@ -1,6 +1,6 @@
 # AECC 总体架构设计
 
-> 文档版本：Architecture Draft 1.0  
+> 文档版本：Architecture Draft 1.1  
 > 状态：架构讨论基线（待后续专项设计与评审，不代表功能已实现或获得实施授权）  
 > 关联产品愿景：[PRODUCT_VISION.md](../PRODUCT_VISION.md)  
 > 关联现状盘点：[PRODUCT_GAP_ANALYSIS.md](../PRODUCT_GAP_ANALYSIS.md)  
@@ -46,6 +46,8 @@ AECC 是面向 AI 原生软件研发的统一控制与协作平台，管理：
 - 跨 Task 依赖、优先级和项目级调度。
 - Codex、Claude Code 等 Provider、Agent Profile 和 Session。
 - Local/Remote Runtime、Workspace、Git Worktree 和开发环境。
+- 可复用 Bot、Role、Team Template、Agent Profile、Memory 和 Session。
+- 项目知识与文档资产的创建、评审、版本、关联、检索和演进。
 - 权限、用户审批、预算和资源。
 - 测试、Review、修复、PR、CI、合并和验收证据。
 - 跨会话恢复、事件、审计和多端状态同步。
@@ -65,6 +67,9 @@ AECC 是面向 AI 原生软件研发的统一控制与协作平台，管理：
 11. **历史可追溯**：目标、计划、权限和需求变更均版本化，保留来源和决策记录。
 12. **渐进交付**：优先复用 AECC、MAEF、Git、CI 和 Provider 原生能力；先验证单任务闭环，再扩大并发。
 13. **诚实表达不确定性**：未知、部分成功、过期、冲突、未授权和未验证必须显式表达。
+14. **角色与执行解耦**：Bot 是可复用工作单元，Role 定义职责，Team 定义协作组合，Agent/Session/Run 表示具体执行；不得将角色数量等同于 Agent 并发数量。
+15. **知识资产一等公民**：需求、架构、流程图、测试报告、问题分析和验收资料必须可版本化、可追溯、可检索，并保留其事实状态和来源。
+16. **知识与证据分工**：Artifact/Evidence 保存原始产物和验证证据；Knowledge Center 管理其语义、权威性、关系和检索，不复制出竞争性事实来源。
 
 ## 4. 总体结构设计图
 
@@ -94,7 +99,9 @@ flowchart TB
     ORCH["Project Orchestrator<br/>Planning / DAG / Scheduling / Recovery"]
     POLICY["Policy & Authorization<br/>Approval / Scope / Audit"]
     CONTEXT["Context Manager<br/>Context Package / Knowledge References"]
+    BOT["Bot & Team Management<br/>Bot / Role / Team Template / Memory"]
     AGENT["Agent Management<br/>Profile / Agent / Session Registry"]
+    KNOW["Project Knowledge & Documentation Center<br/>Lifecycle / Version / Relations / Retrieval"]
     PROVIDER["Provider Gateway<br/>Capability Contract / Adapters"]
     WORKSPACE["Workspace & Environment Manager"]
     EVIDENCE["Artifact & Evidence Center"]
@@ -126,6 +133,7 @@ flowchart TB
     DB["Transactional State Store"]
     LOG["Append-only Event / Audit Log"]
     ART["Artifact / Object Storage"]
+    KINDEX["Knowledge Index / Search Metadata"]
     SECRET["OS Secret Store / Credential Vault"]
     OBS["Logs / Metrics / Traces"]
   end
@@ -148,8 +156,12 @@ flowchart TB
   ORCH --> GOAL
   ORCH --> POLICY
   ORCH --> CONTEXT
+  ORCH --> BOT
   ORCH --> AGENT
+  ORCH --> KNOW
   ORCH --> WORKSPACE
+  BOT --> AGENT
+  KNOW --> CONTEXT
   ORCH --> PROVIDER
   ORCH --> EVIDENCE
   ORCH --> RESOURCE
@@ -182,6 +194,8 @@ flowchart TB
   AGENT --> DB
   EVENT --> LOG
   EVIDENCE --> ART
+  KNOW --> ART
+  KNOW --> KINDEX
   POLICY --> SECRET
   RESOURCE --> DB
   CORE --> OBS
@@ -194,6 +208,8 @@ flowchart TB
 | Client Layer | 桌面、Web、手机和 ChatGPT 等交互入口 |
 | Application Layer | 项目工作台、目标图、Agent 工作台、Review 和用户介入体验 |
 | Project Intelligence | 项目、愿景、目标、需求、依赖、决策和进度 |
+| Bot & Team Management | 可复用 Bot、Role、Team Template、Bot Memory 和协作策略 |
+| Project Knowledge & Documentation | 研发文档生命周期、知识关系、权威版本、检索和知识演进 |
 | Orchestration Control Plane | 跨 Task 规划、调度、生命周期状态机、质量门禁和恢复 |
 | Policy & Context | 授权、审批、执行上下文和资源边界 |
 | Provider & Agent | Provider Adapter、Agent Profile、Session 和执行事件 |
@@ -204,7 +220,9 @@ flowchart TB
 ### 4.2 关键依赖方向
 
 - 客户端只通过稳定 Core API 或受控本地 IPC 访问 Core。
-- Orchestrator 通过 Policy、Context、Workspace、Provider 和 Runtime 契约执行任务。
+- Orchestrator 通过 Policy、Context、Bot/Team、Workspace、Provider 和 Runtime 契约执行任务。
+- Bot & Team Management 定义可复用的角色化工作单元和团队配置；Agent Management 管理具体执行主体、Profile、Session 和 Run，两者不可混为一谈。
+- Project Knowledge Center 管理项目文档和知识资产的生命周期、关系与检索；Artifact & Evidence Center 保存原始产物及其真实性证据，两者共享存储但职责不同。
 - Provider 不拥有项目目标和跨 Task 状态。
 - Runtime 不决定产品目标是否完成，也不自行扩大授权。
 - MAEF 负责单 Task 工程协作规范、进度和恢复证据；AECC 负责跨 Task 规划和协调。
@@ -230,6 +248,10 @@ flowchart TB
 | Environment Profile | 工具链、依赖、初始化和验证配置 |
 | Runtime Node | 真实执行节点及其能力、健康和身份 |
 | Provider | Codex、Claude Code 等执行平台 |
+| Role | Bot 的职责定义，如 Product Planner、Architect、Developer、Test Engineer、Reviewer |
+| Bot | 可复用的 AI 工作单元身份、长期目的、角色绑定和能力策略 |
+| Team Template | 多个 Bot/Role 的协作组合、交接规则和团队级约束 |
+| Bot Memory | 经筛选、可追溯的长期工作经验；与项目权威知识和 Session Context 分离 |
 | Agent Profile | 角色、能力、工具、Skills、上下文和权限上限 |
 | Agent | 可管理的 Agent 身份 |
 | Session | Provider 原生会话引用 |
@@ -248,6 +270,9 @@ flowchart TB
 - 一个 Workspace 可以在生命周期内关联多个 Session 和 Run。
 - 一个 Runtime Node 可以承载多个 Workspace 和 Agent 进程。
 - 一个 Provider 可有多个版本和能力声明；一次 Run 固定记录实际 Provider 版本/能力快照。
+- 一个 Role 可被多个 Bot 采用；Bot 可绑定一个主要 Role，并按任务组合多个受控能力。
+- Team Template 组合多个 Bot/Role，定义职责、输入输出、交接和协作规则；Orchestrator 可按需实例化团队，不要求团队成员常驻运行。
+- Bot Memory、Project Knowledge 和 Session Context 是三种不同范围的记忆，不得互相替代。
 - 一个 Agent Profile 可被多个 Agent 使用，但执行时绑定不可变 Profile 版本。
 - 一个 Run 必须关联准确的 ExecutionPlan、授权快照、Context Package 摘要和结果证据。
 
@@ -374,6 +399,18 @@ Task Completed、PR Merged、CI Passed、Goal Achieved 和 User Accepted 是不�
 ### 7.3 Agent Profile 版本化
 
 Profile 至少包括角色、任务类型、Provider 偏好、Skills、工具、Context 策略、权限上限、预算和输出契约。每次执行绑定确定版本，修改 Profile 不得静默改变正在运行的 Run。
+
+### 7.4 Bot、Role 与 Team
+
+- **Role** 描述职责和结果责任，不绑定具体 Provider、模型或机器。
+- **Bot** 是长期可复用的工作单元，包含 Identity、Purpose、Role、Skills、Knowledge Access、Provider/Runtime Policy、Permission Ceiling、Budget、Triggers 和 Output Contract。
+- **Team Template** 定义多个 Bot 的职责组合、协作顺序、交接契约、Review 独立性和失败处理。项目可继承模板并受控覆盖。
+- **Worker** 是某次 Task 内创建的短期执行实例，可以由 Bot 配置实例化，也可以直接使用 Agent Profile；Worker 结束后保留执行记录，不要求成为长期 Bot。
+- **Agent** 表示一次可管理的执行主体实例；Session 仍是 Provider 原生会话，Run 是具体执行。
+
+建议内置 Role 模板：Product Planner、Project Orchestrator、Requirement Analyst、Architect、Developer、Test Engineer、Reviewer、Knowledge Manager、Release Manager。它们是可配置模板而非固定常驻 Agent。简单任务可由单个 Bot 完成多个相容步骤；独立 Review、权限边界或质量要求需要时才分配独立 Reviewer/Test Bot。
+
+Bot Memory 只保存经过筛选的长期经验、工作偏好和可复用操作经验；项目需求、架构基线和正式技术结论必须保存在 Project Knowledge 中。Bot Memory 不得覆盖项目权威资料，也不得将未经验证的推测提升为事实。
 
 ## 8. Local / Remote Runtime 与 Workspace
 
@@ -567,7 +604,72 @@ PR 合并、CI 通过和 Task 完成不能代替正式目标验收。真实硬�
 
 统一管理 Token、模型额度、CPU、RAM、磁盘、网络、Workspace 数量、Agent 并发、执行时间和费用。支持预算预留、实际用量对账、预警、暂停和资源回收。未知用量保持未知，不推算成真实数据。
 
-## 13. 客户端与 ChatGPT 集成
+## 13. 项目知识与研发文档中心
+
+### 13.1 定位与职责
+
+Project Knowledge & Documentation Center 是 AECC 的一级领域模块，负责将研发过程中形成的文档和知识组织为长期项目资产。它不是简单的 Markdown 文件列表，也不取代项目 Git 仓库、MAEF、GitHub 或 Artifact/Evidence 存储。
+
+- Artifact & Evidence Center 保存原始文件、日志、测试结果、Diff、Review、CI 和验收证据，并保留来源、时间、提交和内容哈希。
+- Project Knowledge Center 管理文档类型、生命周期、版本、权威性、语义关系、检索索引和知识演进。
+- 项目仓库或项目指定资料源仍是正式需求、架构、ADR、Backlog 和研发文档的权威来源；AECC 通过受控写入或引用管理，不建立相互竞争的事实副本。
+- Context Manager 根据 Task、目标、模块和权限，从 Knowledge Center 与权威来源检索必要资料，形成有限的 Context Package。
+
+### 13.2 按研发阶段沉淀资产
+
+| 阶段 | 典型资产 | 主要确认结果 |
+|---|---|---|
+| 愿景与规划 | 产品愿景、路线图、目标分解、调研报告 | 愿景/目标基线 |
+| 需求分析 | PRD、功能/非功能需求、场景、流程图、验收标准、追踪矩阵 | 需求基线 |
+| 架构设计 | 总体/模块架构、技术选型、接口/数据模型、时序图、状态机、ADR、风险分析 | 设计基线 |
+| 开发实施 | 实施计划、模块说明、代码结构、数据流/控制流图、API 文档、变更记录 | 实现与设计的可追溯关系 |
+| 测试验证 | 测试计划/用例/报告、缺陷分析、性能/资源报告、仿真/硬件证据 | 有真实执行证据的验证结论 |
+| Review 与问题解决 | Review 报告、故障复现、RCA、替代方案、修复对比、经验总结 | 问题状态和解决证据 |
+| 集成与交付 | 集成报告、发布说明、版本记录、验收报告、已知问题 | 交付与验收记录 |
+
+文档模板按任务类型、风险和复杂度选择，不要求每个 Task 机械生成全部文档。流程图、架构图和时序图应保留可编辑源文件（例如 Mermaid、PlantUML 或适用的原生格式），渲染图作为辅助产物。
+
+### 13.3 文档生命周期与版本
+
+文档至少支持 Draft、Reviewing、Approved/Baseline、Superseded、Deprecated、Archived 和 Rejected 状态。每个版本记录作者/生成者、来源、时间、关联目标/需求/Task、评审人、批准记录、内容哈希和替代关系。
+
+- AI 可在授权范围内创建 Draft；正式需求基线、架构基线和重大决策按项目策略确认。
+- 新版本不能覆盖历史版本；需记录变更摘要、原因、影响范围和评审结论。
+- 文档过期或与实现不一致时，标记待核对/过期，不删除历史事实。
+- 文档状态与事实验证状态分离：例如 Approved 不代表其中每项测试结论都真实通过。
+- 项目指定的权威存储位置必须可配置；支持 Git 文档、资料空间和外部文档连接时通过 Adapter 接入。
+
+### 13.4 知识类型与问题解决资产
+
+至少支持 Architecture Knowledge、Engineering Knowledge、Debugging Knowledge、Testing Knowledge、Performance Knowledge 和 Operational Knowledge。
+
+重要疑难问题形成独立 Knowledge Article，记录：问题现象、影响范围、环境/版本、复现步骤、观测证据、假设与排除过程、根因、解决方案、替代方案、修复 Commit、验证结果、未解决风险和适用范围。
+
+验证状态至少区分 Verified、Partially Verified、Unverified、Disputed 和 Superseded。不能把 Agent 推测或模拟测试写成已验证事实。历史问题知识必须关联原始报告、日志、代码提交和测试证据。
+
+### 13.5 知识关系与可追溯性
+
+Knowledge Center 应支持文档/知识与 Project、Goal、Requirement、ADR、Task、Execution、Workspace、Commit、PR、Test Run 和 Release 的关系。用户可从目标追踪到需求、设计、实现、测试、问题解决和验收，也可从某个故障反向找到影响的模块和版本。
+
+文档之间可以有引用、派生、替代、冲突、验证和实现关系。Goal Tree 的层级关系与知识图谱中的多对多关系分开建模。
+
+### 13.6 AI 检索和知识质量
+
+检索采用分层策略：
+
+- **L1 项目基础知识**：项目概览、当前愿景/目标、架构基线、编码规范和关键 ADR。
+- **L2 专业知识**：模块设计、接口、测试方案、相关实现和技术经验。
+- **L3 历史知识**：历史问题、旧方案、原始日志、过期报告和版本演进。
+
+每次检索遵循权限过滤、项目/版本范围、当前权威性和任务相关性；Context Package 记录命中的来源、版本、状态和摘要。不得默认把整个知识库塞入每个 Agent Session。
+
+AI 可以提出知识条目和文档更新，但必须附来源和证据。测试报告需关联真实执行记录；RCA 需标明已验证根因或待验证假设；正式基线需按审批策略确认。发现文档与代码、测试或当前基线不一致时，创建差异/更新提案，不静默覆盖。
+
+### 13.7 知识存储与数据所有权
+
+知识正文优先保存在项目仓库或用户指定的权威资料位置；大体积日志、报告附件和二进制产物存放在 Artifact Store。AECC 数据库保存文档元数据、版本关系、权限、索引状态和外部引用；搜索索引可重建，不作为事实权威。向量检索是可选实现，不应成为系统可用性的前置条件。
+
+## 14. 客户端与 ChatGPT 集成
 
 ### 13.1 客户端路线
 
@@ -621,6 +723,8 @@ packages/
   goal-intelligence/
   orchestration/
   agent-management/
+  bot-team-management/
+  project-knowledge/
   provider-sdk/
   runtime-sdk/
   workspace/
@@ -691,7 +795,9 @@ integrations/
 3. **Runtime / Workspace / Environment**：Runtime Node 协议、Worktree、安全隔离和环境管理。
 4. **Security / Policy / Autonomy**：授权继承、Approval、Sandbox、Secrets 和审计。
 5. **Context / Event / Persistence**：ExecutionPlan、Context Package、事件一致性和恢复。
-6. **Client / Integration / Evaluation**：桌面/Web/手机/MCP、Provider 扩展、MAEF/GitHub 和质量评估。
+6. **Bot / Team / Memory**：Bot 生命周期、Role 模板、Team Template、Worker 实例化、Memory 边界和协作协议。
+7. **Project Knowledge / Documentation**：文档类型与生命周期、版本/审批、知识关系、疑难问题知识卡、检索质量和权威来源。
+8. **Client / Integration / Evaluation**：桌面/Web/手机/MCP、Provider 扩展、MAEF/GitHub 和质量评估。
 
 完成专项设计并进行交叉评审后，再回到现有 AECC 代码确定保留、适配和新增范围。不要提前把所有目标模块转换成大批开发任务。
 
@@ -701,5 +807,6 @@ integrations/
 
 | 版本 | 内容 | 状态 |
 |---|---|---|
-| Architecture Draft 1.0 | 汇总混合式编排、Local/Remote Runtime、分级自主、总体结构图、领域模型、执行闭环、多端和演进建议 | 本轮保存的讨论基线 |
+| Architecture Draft 1.0 | 汇总混合式编排、Local/Remote Runtime、分级自主、总体结构图、领域模型、执行闭环、多端和演进建议 | 历史讨论基线，保留 |
+| Architecture Draft 1.1 | 新增 Bot & Team Management、Role/Worker/Memory 边界，以及 Project Knowledge & Documentation Center、文档生命周期、知识关系和 AI 检索；同步更新总体结构图 | 本轮架构修订基线 |
 
