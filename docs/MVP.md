@@ -1,4 +1,6 @@
-# AECC V0.1 — 最小可用产品
+# AECC V0.1 — 历史 Web 最小可用产品
+
+> 本文件记录已交付的历史 Web V0.1 范围，不代表新的桌面端 MVP。当前桌面优先产品的完整计划见 [MVP-DETAILED-PLAN.md](MVP-DETAILED-PLAN.md)，全产品阶段路线见 [PRODUCT-DEVELOPMENT-PLAN.md](PRODUCT-DEVELOPMENT-PLAN.md)。
 
 状态：V0.1 已在 PR #1 合并并通过限定验收。未覆盖场景见 docs/development/ACCEPTANCE.md。
 
