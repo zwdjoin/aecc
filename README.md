@@ -39,8 +39,9 @@ AECC 负责跨项目 / 跨 Task 的目标管理、编排、Runtime / Workspace �
 
 ## 研发规划
 
-- [全产品研发计划（Draft 1.0）](docs/PRODUCT-DEVELOPMENT-PLAN.md)
-- [桌面端 MVP 详细实施计划（Draft 1.0）](docs/MVP-DETAILED-PLAN.md)
+- [全产品研发计划（Frozen Baseline 1.0）](docs/PRODUCT-DEVELOPMENT-PLAN.md)
+- [桌面端 MVP 详细实施计划（Frozen Baseline 1.0）](docs/MVP-DETAILED-PLAN.md)
+- [产品需求基线（AECC-PRB-1.0）](docs/PRODUCT-REQUIREMENTS-BASELINE.md)
 - [长期产品能力版图](docs/PRODUCT_ROADMAP.md)
 - [历史 Web V0.1 范围与验收记录](docs/MVP.md)
 
