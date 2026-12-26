@@ -1,6 +1,6 @@
 # AECC Core 设计包一致性审查记录
 
- > 版本：Review Record 1.0  
+> 版本：Review Record 1.0  
 > 范围：Domain Model、Lifecycle、Commands/Events、Aggregates/Transactions、SQLite、Current Implementation Mapping、E2E Validation。  
 > 审查方式：基于 GitHub 分支文件的静态交叉核对；不声称由未执行的 Agent/工具完成独立外部评审。  
 > 结论：主要模型边界已统一；少数实现前约束必须通过真实 Provider/Runtime 和实际用户数据验证。
