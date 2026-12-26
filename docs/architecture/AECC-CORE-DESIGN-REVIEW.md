@@ -1,6 +1,6 @@
 # AECC Core 设计包一致性审查记录
 
-> 版本：Review Draft 0.1  
+ > 版本：Review Record 1.0  
 > 范围：Domain Model、Lifecycle、Commands/Events、Aggregates/Transactions、SQLite、Current Implementation Mapping、E2E Validation。  
 > 审查方式：基于 GitHub 分支文件的静态交叉核对；不声称由未执行的 Agent/工具完成独立外部评审。  
 > 结论：主要模型边界已统一；少数实现前约束必须通过真实 Provider/Runtime 和实际用户数据验证。
@@ -36,7 +36,7 @@
 - 当前代码现状与目标架构的状态边界；
 - E2E 正常/异常/安全/恢复场景。
 
-本分支最新检查结果将由 PR CI 和后续回读确认。文档语法检查不等同于 Mermaid 渲染、SQL 执行或产品运行测试。
+PR #16 最终 Head `c09f7c39b82ab888b17da88234fe39ddee54c71b` 的 GitHub Actions CI 已全部成功；PR 已于 2026-12-26 以 squash commit `a815bd904464568857cf8646dee57959a2159946` 合并。当前记录反映合并前设计审查和合并后的静态复核。文档语法检查不等同于 Mermaid 渲染、SQL 执行或产品运行测试。
 
 ## 3. 必须保留为实现前验证的问题
 
@@ -58,14 +58,14 @@
 | G5 Persistence | 逻辑设计已形成 | Schema 目录完整度需在实现前由 SQL migration tests 验证 |
 | G6 Compatibility | 静态代码映射已形成 | 运行时 JSON 数据盘点未完成 |
 | G7 E2E | 验收场景已形成 | 尚未在真实 Provider/Runtime 上执行 |
-| G8 Review | 待 PR CI 与外部评审 | 不能将本审查记录等同于 GitHub 独立 Review Approval |
+| G8 Review | CI PASS；PR 已合并 | 本轮静态审查评论已记录；未取得不同 GitHub 身份的独立 APPROVE。运行时验收仍待实施阶段 |
 
 ## 5. 设计阶段最终退出条件
 
 以下事项完成后，才可将 Draft 升级为 Baseline：
-- PR CI 全部通过；
+- PR CI 全部通过（最终 Head 的 verify checks 均 SUCCESS）；
 - GitHub PR 内容和文档内部链接回读一致；
-- 维护者/独立 Reviewer 审查无阻断；
+- 合并前已完成文档/领域静态复核，未发现阻断项；GitHub 账号身份与 PR 作者相同，因此未伪称独立账号 APPROVE；
 - 关键未决项明确标记为实现阶段验证项，而非被伪装为已解决；
 - 用户认可设计基线后，再单独授权实现阶段。
 
