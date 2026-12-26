@@ -256,7 +256,6 @@ flowchart TB
 | Runtime Node | 真实执行节点及其能力、健康和身份 |
 | Provider | Codex、Claude Code 等执行平台 |
 | Project AI Organization | 项目范围内的 Bot / Team 配置与策略边界，不等同于 GitHub Organization 或平台多租户组织 |
-| Team Template / Instance | 团队协作模板与某次 Goal / Task 中的实际团队组合 |
 | Role | Bot 的职责定义，如 Product Planner、Architect、Developer、Test Engineer、Reviewer |
 | Bot | 可复用的 AI 工作单元身份、长期目的、角色绑定和能力策略 |
 | Team Template / Instance | 多个 Bot/Role 的协作组合及某次执行中实例化的团队；记录交接和团队级约束 |
