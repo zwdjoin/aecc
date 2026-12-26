@@ -57,7 +57,8 @@
 | DefineGoal | 验收意图、边界、假设 | GoalDefined | 最低定义完整度或显式探索授权 |
 | ChangeGoalExecutionStatus | 目标状态、原因 | GoalExecutionStatusChanged | 状态机守卫 |
 | LinkRequirement | Requirement Reference、Goal | GoalRequirementLinked | Source-of-Truth Policy |
-| CreateTask | Goal/Requirement/Backlog refs、DoD | TaskCreated | Task 具备范围和验收标准 |\n| LinkTaskEngineeringRecord | AECC Task、MAEF instance、MAEF Task external ID | TaskEngineeringRecordLinked | 只建立引用，不修改 MAEF Task 状态 |
+| CreateTask | Goal/Requirement/Backlog refs、DoD | TaskCreated | Task 具备范围和验收标准 |
+| LinkTaskEngineeringRecord | AECC Task、MAEF instance、MAEF Task external ID | TaskEngineeringRecordLinked | 只建立引用，不修改 MAEF Task 状态 |
 | ApproveTask | Task Version、批准主体 | TaskApproved | 授权及依赖检查 |
 | ChangeTaskStatus | 新状态、原因 | TaskStatusChanged | 合法状态迁移 |
 | AddTaskDependency | source、target、type | TaskDependencyAdded | 不形成禁止的环 |
