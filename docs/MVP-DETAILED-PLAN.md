@@ -1,6 +1,9 @@
 # AECC Desktop MVP — 详细实施计划
 
-> 版本：MVP Plan Draft 1.0  
+ > 版本：MVP Plan 1.0  
+> 状态：Frozen MVP Baseline  
+> 冻结日期：2026-12-26  
+> 需求追踪：[PRODUCT-REQUIREMENTS-BASELINE.md](PRODUCT-REQUIREMENTS-BASELINE.md)（AECC-PRB-1.0）  
 > 首发形态：macOS Desktop-first  
 > 全产品计划：[PRODUCT-DEVELOPMENT-PLAN.md](PRODUCT-DEVELOPMENT-PLAN.md)  
 > 产品愿景：[PRODUCT_VISION.md](PRODUCT_VISION.md)  
@@ -441,8 +444,8 @@ Grant 需定义 Subject、Action、Resource Scope、Purpose、Validity、Limits�
 
 ## 12. 当前计划状态
 
-- 本文件为 Draft 1.0，供计划评审。
+- 本文件冻结为 MVP Plan 1.0；需求 ID、范围和变更规则以 AECC-PRB-1.0 为准。
 - 首发形态为 macOS Desktop + Local Runtime。
 - Codex 是首个 Provider 最低门槛；Claude 在 MVP-0 并行验证，争取纳入首发。
 - Remote Runtime、Web 多用户、Mobile 和 ChatGPT MCP 不进入 MVP。
-- 尚未拆分 GitHub Issues/MAEF Tasks；计划基线确认后再按依赖生成，避免过早创建大量任务。
+- 尚未拆分 GitHub Issues/MAEF Tasks；下一阶段先执行 MVP-0，依据验证结果再拆分后续任务，避免过早创建大量任务。
