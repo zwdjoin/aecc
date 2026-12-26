@@ -67,14 +67,14 @@ Repository 与 Workspace 中的本地检出不是同一对象。一个 Repositor
 | 对象 | 定义 | 生命周期/约束 |
 |---|---|---|
 | Vision | 用户定义的长期产品方向 | 按版本维护；允许长期保持不完整，不强制拆成完整需求 |
-| Goal | 可逐步细化的预期结果，包含战略、阶段、子目标或能力目标 | 通过 parent-child 形成目标树；状态、成熟度和实施进度分开表达 |
+| Goal | 可逐步细化的预期结果；通过 goal_kind 区分 Strategic、Stage、Capability、Milestone、Operational 等目标类型 | 通过 parent-child 形成目标树；状态、成熟度和实施进度分开表达；Stage 是带阶段验收/进入退出条件的 Goal 类型，不另建重复的 Stage 聚合 |
 | Goal Version | 某个 Goal 在某个版本中的内容、验收定义和基线 | 已被执行计划引用的版本不可原地改写 |
 | Requirement Reference / Projection | 外部权威需求的稳定引用与只读版本快照；AECC-owned 模式下才是原生 Requirement Aggregate | 默认保存外部 ID、来源、版本、优先级、验收条件和观察时间；原生正文写入受 Source-of-Truth Policy 控制 |
 | GoalRequirement | Goal 与 Requirement Reference 的关联 | 多对多；一个外部 Requirement 可支持多个 Goal，一个 Goal 可由多个 Requirement 支撑 |
 
 **关键决定：Goal 不等于 Requirement。** Goal 关注“为什么/要达到什么结果”；Requirement 关注“系统必须满足什么”；两者均不等同于 Task。
 
-Goal 的层级归属与依赖关系分开：
+阶段建模规则：Stage 是 Goal 的一种类型，而不是另一套独立目标系统。一个 Project 可同时推进多个 Stage Goal；阶段顺序/前置条件通过 GoalDependency 表达，不假设所有阶段严格串行。Stage Goal Version 可包含 entry criteria、exit criteria、预期时间窗口和阶段验收标准；日期是计划信息，不是完成证据。
 
 - `parent_goal_id` 表示唯一的直接父目标；根目标没有父节点。
 - GoalDependency 表示前置条件、阻塞、协同或结果依赖，可跨不同父分支。
@@ -443,7 +443,7 @@ Domain Model Draft 0.1 只有满足以下条件才可升级为领域基线：
 
 针对首轮草案的内部一致性检查，补充以下约束，避免后续实现出现重复事实源或对象职责漂移：
 
-1. **权威源按项目、按资料类型配置。** Requirement、Backlog、ADR 等默认由项目仓库/指定工具拥有；AECC 保存外部引用、版本快照和追踪关系。仅当项目明确将 AECC 配置为某类资料的权威源时，AECC 才直接维护其正文。缓存/Projection 不得伪装成权威对象。
+8. **Stage 统一建模为 Goal 类型。** 阶段目标通过 goal_kind=Stage 表达，阶段进入/退出条件、预期窗口和验收标准放在 Goal Version；多个阶段可并行推进，依赖关系单独建模，不建立与 Goal 重复的 Stage Aggregate。\n9. **权威源按项目、按资料类型配置。** Requirement、Backlog、ADR 等默认由项目仓库/指定工具拥有；AECC 保存外部引用、版本快照和追踪关系。仅当项目明确将 AECC 配置为某类资料的权威源时，AECC 才直接维护其正文。缓存/Projection 不得伪装成权威对象。
 2. **Backlog 与 AECC Task 不再默认形成双写。** 项目 Backlog 是外部候选工作来源；AECC Task 是跨 Task 协调和执行管理对象。两者通过稳定外部引用关联。
 3. **Decision、Intervention、Approval 归属唯一。** Decision 属于 Vision & Planning；Intervention 属于 Execution Control；Approval/Grant 属于 Policy & Audit。其他上下文仅保存引用。
 4. **Worker 与 Agent 分离。** Worker 是责任分配/委派实例，不是进程；Agent 是 Provider 执行主体。二者通过 WorkerAgentAssignment 关联，允许等待分配、一个 Worker 调用多个 Agent 或由人工处理。
