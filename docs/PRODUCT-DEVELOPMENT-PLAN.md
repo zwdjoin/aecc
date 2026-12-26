@@ -1,7 +1,9 @@
 # AECC 全产品研发计划（Product Development Plan）
 
-> 版本：Draft 1.0  
-> 状态：规划基线，待 Core 设计包正式评审合并后冻结  
+ > 版本：1.0  
+> 状态：Frozen Product Development Baseline  
+> 冻结日期：2026-12-26  
+> 基线依据：PR #16 squash merge `a815bd904464568857cf8646dee57959a2159946`；需求基线：[PRODUCT-REQUIREMENTS-BASELINE.md](PRODUCT-REQUIREMENTS-BASELINE.md)  
 > 产品愿景：[PRODUCT_VISION.md](PRODUCT_VISION.md)  
 > 总体架构：[AECC-OVERALL-ARCHITECTURE.md](architecture/AECC-OVERALL-ARCHITECTURE.md)  
 > Core 设计：[AECC-CORE-DESIGN-INDEX.md](architecture/AECC-CORE-DESIGN-INDEX.md)  
@@ -61,7 +63,7 @@ Vision → Goal/Stage → Requirement → Plan → Bot Team → Task → Run →
 | 知识资产 | 仓库文档和执行证据 | Artifact/Evidence/Knowledge 关联检索 |
 | Remote/Web/Mobile/MCP | 未形成完整能力 | 后续阶段引入 |
 
-PR #16 Core 设计包仍需正式评审和合并。以合并后的版本作为架构基线；评审修订优先于本计划中的假设。PR/CI 成功不等于产品验收。
+PR #16 Core 设计包已合并至 main（squash commit `a815bd904464568857cf8646dee57959a2159946`），作为本计划的架构基线。需求范围和变更规则以 [AECC-PRB-1.0 产品需求基线](PRODUCT-REQUIREMENTS-BASELINE.md) 为准。CI 通过不等于产品功能验收。
 
 ## 3. 产品分层
 
@@ -308,6 +310,6 @@ PR 应包含目标/需求/Task 关联、变更摘要、测试命令/结果、风
 ## 11. 当前状态
 
 - 全产品研发计划 Draft 1.0。
-- 当前处于 Core 设计评审和 MVP 实施准备阶段。
+- Core 设计包已合并；全产品计划和 MVP 需求已冻结为 1.0 基线，当前待进入 MVP-0。
 - 本计划不授权直接开始产品代码实施。
 - 未来能力均为目标，不代表已经实现。
