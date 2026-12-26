@@ -84,10 +84,12 @@ Goal 的层级归属与依赖关系分开：
 Goal 的成熟度和执行状态是两个维度。Requirement 也必须把业务生命周期与验证状态分开，不能仅用一个 status 同时表达批准、实施和验证：
 
 - 成熟度：Unexplored、Exploring、Refining、Defined。
-- 执行状态：Proposed、Active、Paused、Blocked、Achieved、Cancelled。\n\nRequirement 生命周期建议为 Draft、Proposed、Approved/Baseline、Implementing、Verified、Superseded、Rejected、Cancelled；验证状态另设 Verified、Partially Verified、Unverified、Disputed。状态迁移需受批准策略和证据约束。
+- 执行状态：Proposed、Active、Paused、Blocked、Achieved、Cancelled。
+
+Requirement 生命周期建议为 Draft、Proposed、Approved/Baseline、Implementing、Verified、Superseded、Rejected、Cancelled；验证状态另设 Verified、Partially Verified、Unverified、Disputed。状态迁移需受批准策略和证据约束。
 - 实施进度和验证/验收进度由证据计算或明确标记 Unknown，不直接作为 Agent 可任意写入的百分比字段。
 
-### 4.3 Backlog Item、Task 与 Dependency
+### 4.3 Backlog Reference、Task 与 Dependency
 
 首轮明确区分产品待办和可执行工作：
 
@@ -96,7 +98,7 @@ Goal 的成熟度和执行状态是两个维度。Requirement 也必须把业务
 | Backlog Reference / Projection | 项目仓库或项目工具中 Backlog Item 的外部身份及只读/受控同步视图 | 默认保留项目仓库/项目工具为 Backlog 权威来源；仅在项目明确选择 AECC 为权威源时，才由 AECC 原生管理候选项 |
 | Task | AECC 需要跨 Task 管理、协调或独立验收的工作单元 | 必须具有目标/工作类型、范围、完成定义和验收标准 |
 | Task Dependency | Task 之间的执行依赖 | 记录依赖类型和满足条件；依赖图不得形成无法调度的循环 |
-| Work Assignment | 将 Task 的某部分责任分配给 Worker/Team Instance 的关系 | 分配不代表已经开始执行 |
+| Work Assignment | 将 Task 的某部分责任分配给 Worker/Team Instance 的关系 | 分配不代表已经开始执行 |\n| WorkerAgentAssignment | Worker 与实际 Agent 的关联 | 记录 Agent 分配和释放时间；Worker 可暂时没有 Agent |
 
 Backlog Reference 可以被 AECC 规划流程细化为一个或多个 AECC Task；Task 也可以直接由已批准 Goal/Requirement 创建。默认不复制项目仓库中的 Backlog 正文并形成第二套权威记录。只有项目明确配置 AECC 为 Backlog 权威源时，AECC 才创建和维护原生 Backlog Item。不是每个 Agent 内部步骤都要成为 AECC Task。
 
@@ -113,9 +115,9 @@ Task 的完成、PR 合并、CI 通过、Goal 达成和用户验收必须分别�
 这三个对象不能合并成一个“审批状态”：
 
 - **Change Proposal：** 对 Vision、Goal、Requirement、Task 计划、架构或权限策略的变更提案；记录变更前后差异、原因、影响对象和推荐方案。
-- **Decision：** 对某个问题/提案作出的业务选择；记录决策主体、选择、理由、时间和生效范围。Decision 不自动代表执行权限。
-- **Intervention：** 需要用户关注、决策或授权的待处理事项；包含上下文、证据、受影响对象、紧急度和处理状态。
-- **Approval / Grant：** 对具体操作、资源范围、执行主体、用途和有效期的授权。批准某项方案与授权执行某项操作是两种不同事实。
+- **Decision：** 对某个问题/提案作出的业务选择；归属 Vision & Planning，记录决策主体、选择、理由、时间和生效范围。Decision 不自动代表执行权限。
+- **Intervention：** 需要用户关注、决策或授权的待处理事项；归属 Execution Control，包含上下文、证据、受影响对象、紧急度和处理状态。
+- **Approval / Grant：** 对具体操作、资源范围、执行主体、用途和有效期的授权；归属 Policy & Audit。批准某项方案与授权执行某项操作是两种不同事实。
 
 Decision 可批准、拒绝或要求修改 Change Proposal；Approval 则由 Policy 决定某个具体命令是否可执行。用户完成 Intervention 不意味着相关外部操作已成功。
 
@@ -252,7 +254,9 @@ flowchart TB
 
 ## 6. 聚合边界与一致性
 
-首期建议采用模块化单体。聚合边界用于明确事务和不变量，不等于必须创建独立服务或独立数据库。\n\n**权威源策略：** 每个 Project 对每类可变业务资料（Requirement、Backlog、ADR 等）配置唯一权威来源：Project Repository、指定外部系统或 AECC。AECC 可保存只读 Projection/Cache 和版本快照，但必须标注来源、observed_at、source_version 与 freshness；缓存不得被当作可写权威对象。变更通过权威源 Adapter 提交，并回读确认后更新观察状态。
+首期建议采用模块化单体。聚合边界用于明确事务和不变量，不等于必须创建独立服务或独立数据库。
+
+**权威源策略：** 每个 Project 对每类可变业务资料（Requirement、Backlog、ADR 等）配置唯一权威来源：Project Repository、指定外部系统或 AECC。AECC 可保存只读 Projection/Cache 和版本快照，但必须标注来源、observed_at、source_version 与 freshness；缓存不得被当作可写权威对象。变更通过权威源 Adapter 提交，并回读确认后更新观察状态。
 
 | 聚合根（建议） | 聚合内主要对象 | 核心不变量 |
 |---|---|---|
@@ -295,7 +299,7 @@ stateDiagram-v2
   Refining --> Cancelled
 ```
 
-目标成熟度与执行状态实际应拆成独立维度；上图仅表达典型业务演进，不应直接实现为单一枚举状态机。目标可处于 Defined + Paused 等组合。
+**Goal 成熟度（独立维度）**\n\n```mermaid\nstateDiagram-v2\n  [*] --> Unexplored\n  Unexplored --> Exploring\n  Exploring --> Refining\n  Refining --> Defined\n  Defined --> Refining: 需求重新细化\n```\n\n**Goal 执行状态（独立维度）**\n\n```mermaid\nstateDiagram-v2\n  [*] --> Proposed\n  Proposed --> Active\n  Active --> Paused\n  Paused --> Active\n  Active --> Blocked\n  Blocked --> Active\n  Active --> Achieved\n  Proposed --> Cancelled\n  Active --> Cancelled\n```\n\n两组状态可以组合，例如 Defined + Paused、Exploring + Active；具体组合需由领域规则校验，不得把两个维度压成一个枚举。
 
 ### 7.2 Task 与 Run
 
@@ -353,8 +357,8 @@ AECC 不应把同步缓存包装成源系统的实时事实。每个外部事实
 
 | 切片 | 首批对象 | 可验证结果 |
 |---|---|---|
-| A. 项目与目标基线 | Project、Repository、Vision、Goal、Goal Version、Requirement、GoalRequirement | 能建立项目目标基线并追踪需求关联 |
-| B. 工作管理 | Backlog Item、Task、Task Dependency、Change Proposal、Decision | 能把目标/需求转化为可管理工作并记录变更 |
+| A. 项目与目标基线 | Project、Repository、Vision、Goal、Goal Version、Requirement Reference/Projection、GoalRequirement | 能建立项目目标基线并追踪权威需求关联 |
+| B. 工作管理 | Backlog Reference、Task、Task Dependency、Change Proposal、Decision | 能将外部 Backlog 与 AECC 跨 Task 工作建立可追溯关联 |
 | C. 执行与隔离 | Workspace、Workspace Repository、Runtime Node、Environment Profile、ExecutionPlan、Run | 一个 Task 可安全创建隔离工作区并记录一次真实执行 |
 | D. AI Workforce | Role、Bot、Team Template、Team Instance、Worker、Agent Profile、Agent、Session | 按任务组队，保留定义与运行实例边界 |
 | E. 质量与知识 | Artifact、Evidence、Project Document、Knowledge Article、Intervention、Approval | 形成从 Task/Run 到测试、Review、交付证据和知识的闭环 |
@@ -384,8 +388,8 @@ AECC 不应把同步缓存包装成源系统的实时事实。每个外部事实
 |---|---|---|
 | Project 是否包含多条 Vision | 一个 Project 可有多条历史 Vision，但同一时刻只有一个当前批准的主 Vision；可保留探索性候选 Vision | 需要并行产品线或多个独立愿景时再细化 |
 | Goal 是否允许多父节点 | 层级归属只允许一个父节点；跨目标关系用 Dependency/GoalRelation | 需要真正多重分类视图时再加标签/视图，不改变权威树 |
-| Requirement 与 Goal 的关系 | 多对多，通过 GoalRequirement | 若项目采用外部需求管理，使用 External Reference |
-| Backlog Item 与 Task 是否合并 | 保持分离；候选工作不自动进入执行队列 | 通过实际用户流程验证是否过度拆分 |
+| Requirement 与 Goal 的关系 | 多对多，通过 GoalRequirement/Requirement Reference | 默认引用项目权威需求；AECC-owned 模式才维护本地需求正文 |
+| Backlog 与 Task 是否合并 | 保持分离；外部 Backlog Reference 不自动成为 AECC Task | 通过实际用户流程验证是否过度拆分 |
 | Team Instance 生命周期 | 按 Task/阶段创建，保存成员与配置快照 | 长驻团队需求出现后再扩展 |
 | Agent 与 Worker 的区别 | Worker 是责任分配实例；Agent 是 Provider 侧实际执行主体 | 具体 Adapter 验证后确定关联基数 |
 | Session 与 Run 关系 | Session 是 Provider 原生会话；Run 是 AECC 一次执行尝试；允许多对多关联但每次 Run 必须可追溯 | Codex/Claude 实测后冻结约束 |
