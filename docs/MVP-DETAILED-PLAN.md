@@ -1,6 +1,6 @@
 # AECC Desktop MVP — 详细实施计划
 
- > 版本：MVP Plan 1.0  
+> 版本：MVP Plan 1.0  
 > 状态：Frozen MVP Baseline  
 > 冻结日期：2026-12-26  
 > 需求追踪：[PRODUCT-REQUIREMENTS-BASELINE.md](PRODUCT-REQUIREMENTS-BASELINE.md)（AECC-PRB-1.0）  
