@@ -1,6 +1,6 @@
 # AECC 全产品研发计划（Product Development Plan）
 
- > 版本：1.0  
+> 版本：1.0  
 > 状态：Frozen Product Development Baseline  
 > 冻结日期：2026-12-26  
 > 基线依据：PR #16 squash merge `a815bd904464568857cf8646dee57959a2159946`；需求基线：[PRODUCT-REQUIREMENTS-BASELINE.md](PRODUCT-REQUIREMENTS-BASELINE.md)  
