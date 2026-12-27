@@ -1,0 +1,36 @@
+{
+  "probe": "MVP1-SQLITE-CLOUD-PROBE",
+  "nodeVersion": "v24.22.3",
+  "runtimeApi": "node:sqlite DatabaseSync + backup",
+  "result": "PASS",
+  "results": {
+    "foreignKeys": true,
+    "journalMode": "wal",
+    "uniqueConstraint": true,
+    "foreignKeyConstraint": true,
+    "transactionRollback": true,
+    "optimisticUpdateChanges": 1,
+    "staleVersionUpdateChanges": 0,
+    "backupApi": "PASS",
+    "backupReadback": {
+      "name": "AECC",
+      "status": "done"
+    },
+    "integrityCheck": "ok",
+    "foreignKeyCheckRows": 0
+  },
+  "fixtureMigrationChecksum": "56b119f12f30a962bbdedb2bb7fd68f6fa1f9bd72bceedb173236d92473e712a",
+  "betterSqlite3": {
+    "version": "13.2.0",
+    "declaredNodeEngine": ">=22",
+    "bundledSqliteVersion": "3.54.1"
+  },
+  "packageLockSha256": "e1cc111c8e06d24ccbe282172ce5345411c7002569d18136eac760366d52f9fc",
+  "scope": "temporary Cloud fixture; no user data; no production database or migration was changed",
+  "limitations": [
+    "No process-crash fault injection or concurrent multi-process writer test.",
+    "No production migration runner was implemented by this probe.",
+    "No target macOS runtime/packaging validation.",
+    "The node:sqlite probe verifies runtime capabilities only; production code now uses the separately pinned better-sqlite3 package."
+  ]
+}
