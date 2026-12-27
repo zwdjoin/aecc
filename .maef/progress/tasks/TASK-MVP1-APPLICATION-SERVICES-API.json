@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP1-APPLICATION-SERVICES-API",
+  "revision": 5,
+  "task": {
+    "title": "Implement MVP-1 planning application services and injectable HTTP API",
+    "change_ids": [
+      "CHG-MVP1-APPLICATION-SERVICES-API"
+    ],
+    "dependencies": [],
+    "allowed_paths": [
+      "server/**",
+      "docs/architecture/**",
+      "docs/development/**",
+      ".maef/progress/**"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-mvp1-application-services-api-cloud-2026-12",
+    "stage": "VERIFYING",
+    "implementation_commit": "1b2acc345298da1a6a3c153a203c91024c47569a",
+    "required_tests": [
+      "CHECK-MVP1-APP-SVC-1B2ACC3",
+      "BUILD-MVP1-APP-SVC-1B2ACC3"
+    ],
+    "verification_inputs": [
+      "docs/architecture/AECC-MVP1-APPLICATION-SERVICES-API.md",
+      "server/migrations/0003_planning_application_support.sql",
+      "server/planning-application.ts",
+      "server/planning-application.test.ts",
+      "server/planning-api.ts",
+      "server/planning-api.test.ts",
+      "server/planning-repository.ts",
+      "server/planning-repository.test.ts",
+      "server/core-database.ts",
+      "server/core-database.test.ts",
+      "server/app.ts",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json"
+    ],
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 21,
+        "base_branch": "main"
+      }
+    ],
+    "verification_revision": 2
+  }
+}

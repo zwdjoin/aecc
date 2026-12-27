@@ -117,6 +117,10 @@ export class CoreDatabase {
     return work(this.database);
   }
 
+  readSnapshot<T>(work: (database: Database.Database) => T): T {
+    return this.database.transaction(work).deferred(this.database);
+  }
+
   get appliedMigrations(): ReadonlyArray<{ version: number; name: string; checksum: string }> {
     return this.database.prepare('SELECT version, name, checksum FROM meta_schema_migrations ORDER BY version').all() as Array<{ version: number; name: string; checksum: string }>;
   }

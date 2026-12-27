@@ -84,6 +84,60 @@ test('0001 to 0002 upgrades populated Core data without rewriting it', async () 
   }
 });
 
+test('0002 to 0003 preserves Goal and Requirement data while initializing order and metadata versions', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'aecc-planning-v3-'));
+  const migrationDirectory = join(directory, 'migrations');
+  const installed = join(process.cwd(), 'server', 'migrations');
+  const databasePath = join(directory, 'upgrade.sqlite');
+  try {
+    await mkdir(migrationDirectory);
+    await copyFile(join(installed, '0001_core.sql'), join(migrationDirectory, '0001_core.sql'));
+    const v1 = new CoreDatabase(databasePath, migrationDirectory);
+    const project = new ProjectRepository(v1).create('Migration fixture', 'project-migration');
+    v1.close();
+    await copyFile(join(installed, '0002_goal_requirement_persistence.sql'), join(migrationDirectory, '0002_goal_requirement_persistence.sql'));
+    const v2 = new CoreDatabase(databasePath, migrationDirectory);
+    v2.transaction(db => {
+      const insertGoal = db.prepare(`INSERT INTO planning_goals
+        (id, project_id, parent_goal_id, goal_kind, maturity, execution_status, current_version_id,
+         aggregate_version, created_at, updated_at) VALUES (?, ?, ?, 'stage', 'defined', 'active', ?, 1, ?, ?)`);
+      const insertVersion = db.prepare(`INSERT INTO planning_goal_versions
+        (id, goal_id, version_no, title, description, acceptance_json, assumptions_json, entry_criteria_json,
+         exit_criteria_json, planned_window_json, content_hash, created_at)
+        VALUES (?, ?, 1, ?, 'description', '{"schema_version":1,"criteria":[]}', '{"schema_version":1}',
+          '{"schema_version":1}', '{"schema_version":1}', '{"schema_version":1,"scheduled":false}', ?, ?)`);
+      const hash = 'a'.repeat(64);
+      const rows = [
+        { id: 'root-b', versionId: 'version-root-b', parent: null, title: 'Root B', at: '2026-12-02T00:00:00.000Z' },
+        { id: 'root-a', versionId: 'version-root-a', parent: null, title: 'Root A', at: '2026-12-01T00:00:00.000Z' },
+        { id: 'child-a', versionId: 'version-child-a', parent: 'root-a', title: 'Child A', at: '2026-12-03T00:00:00.000Z' }
+      ];
+      for (const row of rows) {
+        insertGoal.run(row.id, project.id, row.parent, row.versionId, row.at, row.at);
+        insertVersion.run(row.versionId, row.id, row.title, hash, row.at);
+      }
+      db.prepare(`INSERT INTO planning_requirement_references (id, project_id, source_system, external_id, created_at)
+        VALUES ('requirement-a', ?, 'github', 'REQ-1', '2026-12-01T00:00:00.000Z')`).run(project.id);
+    });
+    assert.deepEqual(v2.appliedMigrations.map(item => item.version), [1, 2]);
+    v2.close();
+
+    await copyFile(join(installed, '0003_planning_application_support.sql'), join(migrationDirectory, '0003_planning_application_support.sql'));
+    const v3 = new CoreDatabase(databasePath, migrationDirectory);
+    assert.deepEqual(v3.appliedMigrations.map(item => item.version), [1, 2, 3]);
+    assert.deepEqual(v3.read(db => db.prepare(`SELECT id, sibling_order FROM planning_goals
+      WHERE project_id = ? ORDER BY parent_goal_id, sibling_order, id`).all(project.id)), [
+      { id: 'root-a', sibling_order: 0 }, { id: 'root-b', sibling_order: 1 }, { id: 'child-a', sibling_order: 0 }
+    ]);
+    assert.deepEqual(v3.read(db => db.prepare(`SELECT aggregate_version, metadata_json FROM planning_requirement_references
+      WHERE id = 'requirement-a'`).get()), { aggregate_version: 1, metadata_json: '{"schema_version":1}' });
+    assert.deepEqual(v3.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
+    v3.close();
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test('Vision and Goal versions are created atomically and remain immutable', async () => {
   const f = await fixture();
   try {
