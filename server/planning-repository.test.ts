@@ -130,13 +130,16 @@ test('Goal version hashes match normalized persisted fields and exclude extra in
     const goal = f.planning.createGoal({ projectId: f.project.id, kind: 'stage', version: firstInput });
     let versions = f.planning.listGoalVersions(goal.id);
     assert.equal(versions[0].title, 'Goal title');
-    assert.equal(versions[0].contentHash, goalVersionHash(firstInput));
+    assert.equal(versions[0].contentHash, goalVersionHash(versions[0]), 'hash can be recomputed from persisted history');
+    assert.equal(versions[0].contentHash, goalVersionHash(firstInput), 'unpersisted extra input fields are excluded');
     assert.equal('extraRuntimeField' in versions[0], false);
 
     const revisionInput = { ...goalVersion('  Revised title  ', true), extraRuntimeField: 'also ignored' } as GoalVersionInput & { extraRuntimeField: string };
     assert.equal(f.planning.reviseGoal(goal.id, 1, revisionInput), true);
     versions = f.planning.listGoalVersions(goal.id);
     assert.deepEqual(versions.map(version => version.title), ['Goal title', 'Revised title']);
+    assert.deepEqual(versions.map(version => version.contentHash), versions.map(goalVersionHash),
+      'each historical hash is reproducible from the data actually saved');
     assert.deepEqual(versions.map(version => version.contentHash), [goalVersionHash(firstInput), goalVersionHash(revisionInput)]);
     assert.equal(f.planning.reviseGoal(goal.id, 2, goalVersion('next revision')), true);
     assert.deepEqual(f.planning.listGoalVersions(goal.id).slice(0, 2), versions, 'prior history remains immutable');
