@@ -141,7 +141,7 @@ React UI (src/main.tsx, DelegationCenter, ResourceCenter)
 
 - 用户明确要求 Cloud-first 持续研发；保持 AECC-PRB-1.0、愿景、总体架构和验收标准冻结。Cloud MVP-1 Core/SQLite 基础可在 MVP-G0 保持 OPEN 时作为独立产品基础工作推进；不将其记为 MVP-G0 PASS。
 - 用户明确 macOS/Tauri 延后。以下仍未验证，须后续在 macOS 单独验收：Tauri 构建和打包、Node Sidecar 生命周期、macOS IPC 和权限、Keychain、签名/公证、升级和回滚。
-- 当前 Git 分支 `codex/feature/mvp1-cloud-foundation`，符合 MAEF Agent namespace/type/topic 命名；实现提交 `ecd858521c373c9cda761fa76144d7c38d876fa5` 与续记提交 `de725118daa81217b42d29abf14fdf6bc0dab19b` 已推送。PR #18 open，head 为 `de725118daa81217b42d29abf14fdf6bc0dab19b`；按 MAEF 命名约定关闭了误用未加 namespace 分支的旧 PR #17（未合并）。无用户数据迁移；旧 JSON 未改动。
+- 当前 Git 分支 `codex/feature/mvp1-cloud-foundation`，符合 MAEF Agent namespace/type/topic 命名；实现提交 `ecd858521c373c9cda761fa76144d7c38d876fa5` 与续记提交 `de725118daa81217b42d29abf14fdf6bc0dab19b` 已推送。PR #18 open；按 MAEF 命名约定关闭了误用未加 namespace 分支的旧 PR #17（未合并）。无用户数据迁移；旧 JSON 未改动。
 - 原 MAEF `.maef/progress.json` revision 5、任务/测试记录未修改。`progress recover --remote --summary` 仍报告 `NEEDS_REVALIDATION`；`progress check` 为 `INVALID`，原因是多个历史 task/test commit objects unavailable 且历史 STATUS artifact digest mismatch。原始 ledger/evidence 保留。
 - MAEF `project-record` 尝试增加本轮授权条目时，因上述旧证据问题拒绝写入；未绕过或删除旧记录。此批任务的 MAEF task/test 写入仍被同一全局历史校验阻塞，故下面的本地项目记录保留可恢复事实，但不冒称已进入 MAEF ledger。
 
@@ -154,13 +154,13 @@ React UI (src/main.tsx, DelegationCenter, ResourceCenter)
 ### Cloud Core/SQLite 交付与验证
 
 - 已实现并提交最小 Cloud Core 基础：`better-sqlite3` 13.2.0、不可变校验迁移、Project/Repository/Source-of-Truth Policy 初始 schema、Project/Repository repository、SQLite WAL/FK、事务、乐观版本、在线备份及基本完整性检查。没有旧 JSON importer，也没有对 `.data` 或用户数据执行迁移。
-- 生产适配器测试覆盖：迁移与约束、6 个并发进程首次打开/迁移、事务回滚、迁移 checksum drift 拒绝、备份恢复与完整性、备份文件 0600 权限。
+- 生产适配器测试覆盖：迁移与约束、同步门闩下 6 个子进程真实并发首次打开、v1→v2 顺序升级与已有行保留、事务回滚、迁移 checksum drift 拒绝、备份恢复与完整性、备份文件 0600 权限。评审修复后的全量 `npm run check` 为 69/69 PASS，安全扫描 PASS；`npm run build` PASS。原始输出保存在 `evidence/MVP1-SQLITE-CORE-REVIEW-FIX-CHECK.log`（SHA-256 `281f95ae280961be75d563dff61b6b6c7037046d9c11cd40a7e8758062ba5d68`）及 `evidence/MVP1-SQLITE-CORE-REVIEW-FIX-BUILD.log`（SHA-256 `146a61def1d79e5a0c4fa6a027baada7bf053031d3e7f8118ac927f37dfc3745`）。
 - 临时 Cloud runtime probe `node scripts/mvp1-sqlite-cloud-probe.mjs` PASS；只证明 Node `node:sqlite` 临时夹具能力，不代表生产迁移、安全/崩溃恢复或跨进程生产写压力验收。生产实现另由上述 adapter tests 验证。
 - 最终代码测试 `npm run check`：68 tests PASS，security check PASS。`npm run build` PASS；`git diff --check` PASS。没有重复 Playwright（本轮未改 UI）。
-- 独立 review 指出首次迁移竞争和备份权限问题；已修复并由多进程启动及权限测试复验。尚未验证进程崩溃注入、持续并发写压力和目标 macOS native build。
+- 独立 review 发现迁移应用流程在拿写锁前读取 applied migrations，且此前“并发”测试实际由 `spawnSync` 顺序运行。修复已将迁移读取与应用纳入同一 `BEGIN IMMEDIATE` 事务；6 个子进程经同步门闩同时启动。修复过程首次触发 WAL `SQLITE_BUSY` 和升级测试参数错误，问题均已单独修复；最终 69/69 全量测试及 build 通过。备份目标在开始写入前后均强制 0600。PR CI run 192 是修复前 head 的历史结果，不适用于修复后代码，必须以当前 PR head 的后续 CI 作为最终 CI 证据。尚未验证进程崩溃注入、持续并发写压力和目标 macOS native build。
 
 ### MVP-0 状态与下一步
 
 - MVP-G0 仍为 `OPEN / NOT YET PASSED`。macOS/Tauri 是延期的 Gate 缺项；Codex 当前真实 Provider 闭环及 Worktree 完整安全仍未验证。
-- MVP-1 当前已实现/已测试/已验证范围仅为 Cloud Core/SQLite 基础切片。未合并、未验收；无 PR/CI 状态可报告。
+- MVP-1 当前已实现范围仅为 Cloud Core/SQLite 基础切片；未合并、未验收。PR #18 open。GitHub Actions CI run 192 曾在 head `55e2f63f6387ae9c7ca263fe4ecc774aa4f7d14e` 上 PASS（npm ci、check、Playwright E2E）；其后独立评审发现迁移竞争与伪并发测试问题，旧 run 不作为修复后的最终 CI 证据。此处的本地全量 check/build 日志与修复代码一并保存，PR 的后续 CI 仍须在修复后 head 上通过。
 - 下一项独立工作：按冻结计划实现更完整 Core 领域 schema/事务契约，继续验证 Provider 与 Worktree 可在当前 Cloud 环境安全执行的边界；迁移只做 schema/工具设计与无用户数据临时夹具，未获得独立迁移授权前不触碰用户数据。历史 MAEF ledger 修复需保留原始证据，不能覆盖/猜补缺失 commit。

@@ -4,7 +4,7 @@ import Database from 'better-sqlite3';
 import { chmod, mkdtemp, mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { CoreDatabase, ProjectRepository, RepositoryRepository } from './core-database.js';
 
 async function fixture() {
@@ -51,11 +51,39 @@ test('Core SQLite applies immutable migrations and enforces project/repository r
 test('Core SQLite concurrent first-open serializes schema migration across processes', async () => {
   const f = await fixture();
   try {
-    const probe = `import { CoreDatabase } from './server/core-database.ts';\nconst db = new CoreDatabase(${JSON.stringify(f.path)});\nconsole.log(db.appliedMigrations.length);\ndb.close();`;
-    const children = Array.from({ length: 6 }, () => spawnSync(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', probe], {
-      cwd: process.cwd(), encoding: 'utf8', timeout: 15000
-    }));
-    assert.deepEqual(children.map(child => child.status), [0, 0, 0, 0, 0, 0], children.map(child => child.stderr).join('\n'));
+    const gatePath = join(f.directory, 'release-open-gate');
+    let readyCount = 0;
+    let readyResolve!: () => void;
+    const allReady = new Promise<void>(resolve => { readyResolve = resolve; });
+    const probe = `import { existsSync } from 'node:fs';\nimport { CoreDatabase } from './server/core-database.ts';\nprocess.stdout.write('ready\\n');\nwhile (!existsSync(${JSON.stringify(gatePath)})) await new Promise(resolve => setTimeout(resolve, 2));\nconst db = new CoreDatabase(${JSON.stringify(f.path)});\nconsole.log('opened:' + db.appliedMigrations.length);\ndb.close();`;
+    const children = Array.from({ length: 6 }, () => {
+      const child = spawn(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', probe], { cwd: process.cwd() });
+      let stdout = '';
+      let stderr = '';
+      let readySeen = false;
+      const done = new Promise<{ code: number | null; stdout: string; stderr: string }>((resolve, reject) => {
+        child.once('error', reject);
+        child.once('close', code => resolve({ code, stdout, stderr }));
+      });
+      child.stdout.setEncoding('utf8').on('data', chunk => {
+        stdout += chunk;
+        if (!readySeen && stdout.includes('ready\n')) {
+          readySeen = true;
+          readyCount++;
+          if (readyCount === 6) readyResolve();
+        }
+      });
+      child.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk; });
+      return { child, done };
+    });
+    const startupTimeout = setTimeout(() => readyResolve(), 15000);
+    await allReady;
+    clearTimeout(startupTimeout);
+    assert.equal(readyCount, 6, 'all child processes must reach the synchronized cold-start gate');
+    await writeFile(gatePath, 'release');
+    const results = await Promise.all(children.map(item => item.done));
+    assert.deepEqual(results.map(result => result.code), [0, 0, 0, 0, 0, 0], results.map(result => result.stderr).join('\n'));
+    assert.ok(results.every(result => result.stdout.includes('opened:1')));
     const db = f.open();
     assert.equal(db.appliedMigrations.length, 1);
     assert.deepEqual(db.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
@@ -106,9 +134,34 @@ test('Core SQLite migration checksum drift is rejected without replacing histori
   }
 });
 
+test('Core SQLite upgrades a populated database through an ordered immutable migration', async () => {
+  const f = await fixture();
+  const migrationDirectory = join(f.directory, 'upgrade-migrations');
+  await mkdir(migrationDirectory);
+  const first = join(migrationDirectory, '0001_initial.sql');
+  const second = join(migrationDirectory, '0002_project_description.sql');
+  try {
+    await writeFile(first, 'CREATE TABLE migration_probe(id TEXT PRIMARY KEY, name TEXT NOT NULL);\n');
+    const v1 = new CoreDatabase(f.path, migrationDirectory);
+    v1.read(db => db.prepare('INSERT INTO migration_probe(id, name) VALUES (?, ?)').run('row-1', 'retained'));
+    v1.close();
+
+    await writeFile(second, 'ALTER TABLE migration_probe ADD COLUMN description TEXT;\n');
+    const v2 = new CoreDatabase(f.path, migrationDirectory);
+    assert.deepEqual(v2.appliedMigrations.map(migration => migration.version), [1, 2]);
+    assert.deepEqual(v2.read(db => db.prepare('SELECT id, name, description FROM migration_probe WHERE id = ?').get('row-1')), {
+      id: 'row-1', name: 'retained', description: null
+    });
+    v2.close();
+  } finally {
+    await rm(f.directory, { recursive: true, force: true });
+  }
+});
+
 test('Core SQLite online backup restores committed state and passes integrity checks', async () => {
   const f = await fixture();
   const backupPath = join(f.directory, 'backup.sqlite');
+  const restoredPath = join(f.directory, 'restored.sqlite');
   try {
     const db = f.open();
     const project = new ProjectRepository(db).create('Backup source', 'backup-source');
@@ -125,8 +178,17 @@ test('Core SQLite online backup restores committed state and passes integrity ch
       assert.deepEqual({ ...restored }, { id: project.id, name: 'Backup source', status: 'active', version: 1 });
       assert.equal(backup.pragma('integrity_check', { simple: true }) as string, 'ok');
       assert.equal((backup.pragma('foreign_key_check') as unknown[]).length, 0);
+      await backup.backup(restoredPath);
     } finally {
       backup.close();
+    }
+    const restored = new Database(restoredPath, { readonly: true });
+    try {
+      assert.deepEqual({ ...(restored.prepare('SELECT id, name FROM core_projects WHERE id = ?').get(project.id) as object) },
+        { id: project.id, name: 'Backup source' });
+      assert.equal(restored.pragma('integrity_check', { simple: true }) as string, 'ok');
+    } finally {
+      restored.close();
     }
   } finally {
     await rm(f.directory, { recursive: true, force: true });

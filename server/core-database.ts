@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3';
 import { createHash, randomUUID } from 'node:crypto';
-import { chmodSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { chmodSync, closeSync, constants, fchmodSync, mkdirSync, openSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -36,6 +36,20 @@ function checksum(sql: string): string {
   return createHash('sha256').update(sql).digest('hex');
 }
 
+function enableWal(database: Database.Database): void {
+  const deadline = Date.now() + 5000;
+  while (true) {
+    try {
+      const mode = database.pragma('journal_mode = WAL', { simple: true }) as string;
+      if (mode.toLowerCase() !== 'wal') throw new Error(`SQLite refused WAL mode: ${mode}`);
+      return;
+    } catch (error) {
+      if ((error as { code?: string }).code !== 'SQLITE_BUSY' || Date.now() >= deadline) throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+    }
+  }
+}
+
 export class CoreDatabase {
   private readonly database: Database.Database;
   private readonly migrations: Migration[];
@@ -46,10 +60,10 @@ export class CoreDatabase {
     this.database = new Database(path, { timeout: 5000 });
     try {
       if (path !== ':memory:') chmodSync(path, 0o600);
-      this.database.pragma('foreign_keys = ON');
       this.database.pragma('busy_timeout = 5000');
+      this.database.pragma('foreign_keys = ON');
       this.database.pragma('synchronous = NORMAL');
-      if (path !== ':memory:') this.database.pragma('journal_mode = WAL');
+      if (path !== ':memory:') enableWal(this.database);
       this.applyMigrations();
     } catch (error) {
       this.database.close();
@@ -64,27 +78,30 @@ export class CoreDatabase {
       checksum TEXT NOT NULL CHECK (length(checksum) = 64),
       applied_at TEXT NOT NULL
     )`);
-    const applied = this.database.prepare('SELECT version, name, checksum FROM meta_schema_migrations ORDER BY version').all() as Array<{ version: number; name: string; checksum: string }>;
     const available = new Map(this.migrations.map(migration => [migration.version, migration]));
-    for (const record of applied) {
-      const migration = available.get(record.version);
-      if (!migration) throw new Error(`Applied SQLite migration ${record.version} is missing from this build`);
-      if (record.name !== migration.name || record.checksum !== checksum(migration.sql)) {
-        throw new Error(`Applied SQLite migration ${record.version} checksum mismatch`);
+    const applyPending = this.database.transaction(() => {
+      // Read only after BEGIN IMMEDIATE acquires the write reservation. A
+      // competing process may have completed these migrations while we waited.
+      const applied = this.database.prepare('SELECT version, name, checksum FROM meta_schema_migrations ORDER BY version').all() as Array<{ version: number; name: string; checksum: string }>;
+      for (const record of applied) {
+        const migration = available.get(record.version);
+        if (!migration) throw new Error(`Applied SQLite migration ${record.version} is missing from this build`);
+        if (record.name !== migration.name || record.checksum !== checksum(migration.sql)) {
+          throw new Error(`Applied SQLite migration ${record.version} checksum mismatch`);
+        }
       }
-    }
-    const insert = this.database.prepare('INSERT INTO meta_schema_migrations(version, name, checksum, applied_at) VALUES (?, ?, ?, ?)');
-    for (const migration of this.migrations) {
-      if (applied.some(record => record.version === migration.version)) continue;
-      const expected = applied.length + 1;
-      if (migration.version !== expected) throw new Error(`SQLite migration ${migration.version} cannot follow version ${expected - 1}`);
-      const apply = this.database.transaction(() => {
+      const appliedVersions = new Set(applied.map(record => record.version));
+      const insert = this.database.prepare('INSERT INTO meta_schema_migrations(version, name, checksum, applied_at) VALUES (?, ?, ?, ?)');
+      let expected = applied.length + 1;
+      for (const migration of this.migrations) {
+        if (appliedVersions.has(migration.version)) continue;
+        if (migration.version !== expected) throw new Error(`SQLite migration ${migration.version} cannot follow version ${expected - 1}`);
         this.database.exec(migration.sql);
         insert.run(migration.version, migration.name, checksum(migration.sql), new Date().toISOString());
-      });
-      apply.immediate();
-      applied.push({ version: migration.version, name: migration.name, checksum: checksum(migration.sql) });
-    }
+        expected++;
+      }
+    });
+    applyPending.immediate();
   }
 
   transaction<T>(work: (database: Database.Database) => T): T {
@@ -114,6 +131,13 @@ export class CoreDatabase {
   }
 
   async backup(destination: string): Promise<void> {
+    const flags = constants.O_CREAT | constants.O_WRONLY | (constants.O_NOFOLLOW ?? 0);
+    const descriptor = openSync(destination, flags, 0o600);
+    try {
+      fchmodSync(descriptor, 0o600);
+    } finally {
+      closeSync(descriptor);
+    }
     await this.database.backup(destination);
     chmodSync(destination, 0o600);
   }
