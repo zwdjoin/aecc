@@ -140,7 +140,7 @@ React UI (src/main.tsx, DelegationCenter, ResourceCenter)
 ### 范围与恢复
 
 - 用户明确要求 Cloud-first 持续研发；保持 AECC-PRB-1.0、愿景、总体架构和验收标准冻结。Cloud MVP-1 Core/SQLite 基础可在 MVP-G0 保持 OPEN 时作为独立产品基础工作推进；不将其记为 MVP-G0 PASS。
-- 用户明确 macOS/Tauri 延后。以下仍未验证，须后续在 macOS 单独验收：Tauri 构建和打包、Node Sidecar 生命周期、macOS IPC 和权限、Keychain、签名/公证、升级和回滚。
+- 用户指定 macOS Native SQLite 兼容由 Mac 专项会话负责；本 Cloud 会话不重复运行 macOS 实测。最新 main 的 PR #19 / `2aa1d2ba55f6cdaab60443f12e36409a5be30963` 已提供 Mac 专项报告：macOS 26.6.2 arm64 上 Web/Node 基础和隔离 JSON 重启读回有限 PASS，但 Tauri Desktop 总体验收 BLOCKED。该报告的基线没有 SQLite 实现，故 `better-sqlite3` 13.2.0/native addon 兼容仍未验证。Tauri 构建和打包、Node Sidecar 生命周期、macOS IPC 和权限、Keychain、签名/公证、升级和回滚仍未完成。
 - 当前 Git 分支 `codex/feature/mvp1-cloud-foundation`，符合 MAEF Agent namespace/type/topic 命名；实现提交 `ecd858521c373c9cda761fa76144d7c38d876fa5` 与续记提交 `de725118daa81217b42d29abf14fdf6bc0dab19b` 已推送。PR #18 open；按 MAEF 命名约定关闭了误用未加 namespace 分支的旧 PR #17（未合并）。无用户数据迁移；旧 JSON 未改动。
 - 原 MAEF `.maef/progress.json` revision 5、任务/测试记录未修改。`progress recover --remote --summary` 仍报告 `NEEDS_REVALIDATION`；`progress check` 为 `INVALID`，原因是多个历史 task/test commit objects unavailable 且历史 STATUS artifact digest mismatch。原始 ledger/evidence 保留。
 - MAEF `project-record` 尝试增加本轮授权条目时，因上述旧证据问题拒绝写入；未绕过或删除旧记录。此批任务的 MAEF task/test 写入仍被同一全局历史校验阻塞，故下面的本地项目记录保留可恢复事实，但不冒称已进入 MAEF ledger。
@@ -161,6 +161,6 @@ React UI (src/main.tsx, DelegationCenter, ResourceCenter)
 
 ### MVP-0 状态与下一步
 
-- MVP-G0 仍为 `OPEN / NOT YET PASSED`。macOS/Tauri 是延期的 Gate 缺项；Codex 当前真实 Provider 闭环及 Worktree 完整安全仍未验证。
+- MVP-G0 仍为 `OPEN / NOT YET PASSED`。PR #19 的 macOS Web/Node 有限 PASS 不等于 Desktop/SQLite/Provider Gate；Tauri/Sidecar/IPC/Keychain/安装回滚仍未实现或验证，Codex 当前真实 Provider 闭环及 Worktree 完整安全仍未验证。
 - MVP-1 当前已实现范围仅为 Cloud Core/SQLite 基础切片；未合并、未验收。PR #18 open。GitHub Actions CI run 192 曾在 head `55e2f63f6387ae9c7ca263fe4ecc774aa4f7d14e` 上 PASS（npm ci、check、Playwright E2E）；其后独立评审发现迁移竞争与伪并发测试问题，旧 run 不作为修复后的最终 CI 证据。此处的本地全量 check/build 日志与修复代码一并保存，PR 的后续 CI 仍须在修复后 head 上通过。
 - 下一项独立工作：按冻结计划实现更完整 Core 领域 schema/事务契约，继续验证 Provider 与 Worktree 可在当前 Cloud 环境安全执行的边界；迁移只做 schema/工具设计与无用户数据临时夹具，未获得独立迁移授权前不触碰用户数据。历史 MAEF ledger 修复需保留原始证据，不能覆盖/猜补缺失 commit。
