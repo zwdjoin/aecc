@@ -10,6 +10,7 @@ export type GoalExecutionStatus = 'proposed' | 'active' | 'paused' | 'blocked' |
 export type RequirementLifecycle = 'draft' | 'proposed' | 'baselined' | 'implementing' | 'superseded' | 'rejected' | 'cancelled';
 export type RequirementVerification = 'unverified' | 'partially_verified' | 'verified' | 'disputed' | 'not_applicable';
 export type GoalRequirementRelation = 'supports' | 'constrains' | 'informs';
+export type GoalDependencyType = 'prerequisite' | 'blocking' | 'collaboration' | 'outcome';
 
 export interface VisionRecord {
   id: string;
@@ -80,6 +81,24 @@ export interface GoalRequirementLinkRecord {
   createdAt: string;
 }
 
+export interface GoalDependencyRecord {
+  id: string;
+  projectId: string;
+  predecessorGoalId: string;
+  successorGoalId: string;
+  type: GoalDependencyType;
+  condition: JsonObject;
+  satisfaction: 'unknown';
+  createdAt: string;
+}
+
+export interface GoalDependencyGraph {
+  projectId: string;
+  graphVersion: number;
+  nodes: Array<Pick<GoalRecord, 'id' | 'title' | 'kind' | 'parentGoalId' | 'executionStatus'>>;
+  dependencies: GoalDependencyRecord[];
+}
+
 export interface GoalVersionRecord extends GoalVersionInput {
   id: string;
   goalId: string;
@@ -111,6 +130,7 @@ const executionStatuses = new Set<GoalExecutionStatus>(['proposed', 'active', 'p
 const requirementLifecycles = new Set<RequirementLifecycle>(['draft', 'proposed', 'baselined', 'implementing', 'superseded', 'rejected', 'cancelled']);
 const requirementVerifications = new Set<RequirementVerification>(['unverified', 'partially_verified', 'verified', 'disputed', 'not_applicable']);
 const relations = new Set<GoalRequirementRelation>(['supports', 'constrains', 'informs']);
+const dependencyTypes = new Set<GoalDependencyType>(['prerequisite', 'blocking', 'collaboration', 'outcome']);
 
 function validateJsonObject(value: JsonObject, field: string): void {
   if (!value || typeof value !== 'object' || Array.isArray(value) || value.schema_version !== 1) {
@@ -230,6 +250,97 @@ function goalRow(database: Database.Database, id: string): Record<string, unknow
 
 export class PlanningRepository {
   constructor(private readonly core: CoreDatabase) {}
+
+  getGoalDependencyGraph(projectId: string): GoalDependencyGraph {
+    return this.core.read(db => {
+      const graph = db.prepare('SELECT graph_version FROM planning_goal_dependency_graphs WHERE project_id = ?').get(projectId) as
+        { graph_version: number } | undefined;
+      const rows = db.prepare(`SELECT id, project_id AS projectId, from_goal_id AS predecessorGoalId,
+        to_goal_id AS successorGoalId, relation_type AS type, condition_json AS conditionJson, created_at AS createdAt
+        FROM planning_goal_relations WHERE project_id = ? ORDER BY created_at, id`).all(projectId) as Array<Record<string, unknown>>;
+      const nodes = db.prepare(`SELECT g.id, v.title, g.goal_kind AS kind, g.parent_goal_id AS parentGoalId,
+        g.execution_status AS executionStatus FROM planning_goals g JOIN planning_goal_versions v
+        ON v.id = g.current_version_id WHERE g.project_id = ? AND g.archived_at IS NULL ORDER BY g.sibling_order, g.id`)
+        .all(projectId) as Array<Record<string, unknown>>;
+      return { projectId, graphVersion: graph ? Number(graph.graph_version) : 1,
+        nodes: nodes.map(row => ({ id: String(row.id), title: String(row.title), kind: row.kind as GoalKind,
+          parentGoalId: row.parentGoalId === null ? null : String(row.parentGoalId),
+          executionStatus: row.executionStatus as GoalExecutionStatus })),
+        dependencies: rows.map(row => ({ id: String(row.id), projectId: String(row.projectId),
+          predecessorGoalId: String(row.predecessorGoalId), successorGoalId: String(row.successorGoalId),
+          type: row.type as GoalDependencyType, condition: parseJson(String(row.conditionJson)),
+          satisfaction: 'unknown', createdAt: String(row.createdAt) })) };
+    });
+  }
+
+  addGoalDependency(projectId: string, predecessorGoalId: string, successorGoalId: string,
+    type: GoalDependencyType, condition: JsonObject, expectedGraphVersion: number): GoalDependencyGraph | null {
+    if (!dependencyTypes.has(type)) throw new Error('Invalid Goal dependency type');
+    validateJsonObject(condition, 'Goal dependency condition');
+    if (!Number.isSafeInteger(expectedGraphVersion) || expectedGraphVersion < 1) throw new Error('Invalid expected graph version');
+    if (predecessorGoalId === successorGoalId) throw new Error('A Goal cannot depend on itself');
+    const id = randomUUID();
+    const now = new Date().toISOString();
+    return this.core.transaction(db => {
+      db.prepare(`INSERT OR IGNORE INTO planning_goal_dependency_graphs(project_id, graph_version, updated_at)
+        VALUES (?, 1, ?)`).run(projectId, now);
+      const graph = db.prepare('SELECT graph_version FROM planning_goal_dependency_graphs WHERE project_id = ?').get(projectId) as
+        { graph_version: number };
+      if (Number(graph.graph_version) !== expectedGraphVersion) return null;
+      const goals = db.prepare('SELECT id FROM planning_goals WHERE project_id = ? AND id IN (?, ?)')
+        .all(projectId, predecessorGoalId, successorGoalId) as Array<{ id: string }>;
+      if (goals.length !== 2) throw new Error('Goal endpoints must belong to the same Project');
+      const path = db.prepare(`WITH RECURSIVE reachable(goal_id) AS (
+        SELECT to_goal_id FROM planning_goal_relations WHERE project_id = ? AND from_goal_id = ?
+        UNION
+        SELECT dependency.to_goal_id FROM planning_goal_relations dependency
+          JOIN reachable ON dependency.from_goal_id = reachable.goal_id WHERE dependency.project_id = ?
+      ) SELECT 1 AS found FROM reachable WHERE goal_id = ? LIMIT 1`).get(projectId, successorGoalId, projectId, predecessorGoalId);
+      if (path) throw new Error('Goal dependency cycle detected');
+      db.prepare(`INSERT INTO planning_goal_relations
+        (id, project_id, from_goal_id, to_goal_id, relation_type, condition_json, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)`).run(id, projectId, predecessorGoalId, successorGoalId, type, canonicalJson(condition), now);
+      db.prepare(`UPDATE planning_goal_dependency_graphs SET graph_version = graph_version + 1, updated_at = ?
+        WHERE project_id = ? AND graph_version = ?`).run(now, projectId, expectedGraphVersion);
+      return this.readGoalDependencyGraph(db, projectId);
+    });
+  }
+
+  removeGoalDependency(projectId: string, dependencyId: string, expectedGraphVersion: number): GoalDependencyGraph | null {
+    if (!Number.isSafeInteger(expectedGraphVersion) || expectedGraphVersion < 1) throw new Error('Invalid expected graph version');
+    return this.core.transaction(db => {
+      db.prepare(`INSERT OR IGNORE INTO planning_goal_dependency_graphs(project_id, graph_version, updated_at)
+        VALUES (?, 1, ?)`).run(projectId, new Date().toISOString());
+      const graph = db.prepare('SELECT graph_version FROM planning_goal_dependency_graphs WHERE project_id = ?').get(projectId) as
+        { graph_version: number };
+      if (Number(graph.graph_version) !== expectedGraphVersion) return null;
+      const removed = db.prepare('DELETE FROM planning_goal_relations WHERE project_id = ? AND id = ?').run(projectId, dependencyId);
+      if (removed.changes !== 1) throw new Error('Goal dependency not found');
+      db.prepare(`UPDATE planning_goal_dependency_graphs SET graph_version = graph_version + 1, updated_at = ?
+        WHERE project_id = ? AND graph_version = ?`).run(new Date().toISOString(), projectId, expectedGraphVersion);
+      return this.readGoalDependencyGraph(db, projectId);
+    });
+  }
+
+  private readGoalDependencyGraph(db: Database.Database, projectId: string): GoalDependencyGraph {
+    const graph = db.prepare('SELECT graph_version FROM planning_goal_dependency_graphs WHERE project_id = ?').get(projectId) as
+      { graph_version: number };
+    const rows = db.prepare(`SELECT id, project_id AS projectId, from_goal_id AS predecessorGoalId,
+      to_goal_id AS successorGoalId, relation_type AS type, condition_json AS conditionJson, created_at AS createdAt
+      FROM planning_goal_relations WHERE project_id = ? ORDER BY created_at, id`).all(projectId) as Array<Record<string, unknown>>;
+    const nodes = db.prepare(`SELECT g.id, v.title, g.goal_kind AS kind, g.parent_goal_id AS parentGoalId,
+      g.execution_status AS executionStatus FROM planning_goals g JOIN planning_goal_versions v
+      ON v.id = g.current_version_id WHERE g.project_id = ? AND g.archived_at IS NULL ORDER BY g.sibling_order, g.id`)
+      .all(projectId) as Array<Record<string, unknown>>;
+    return { projectId, graphVersion: Number(graph.graph_version),
+      nodes: nodes.map(row => ({ id: String(row.id), title: String(row.title), kind: row.kind as GoalKind,
+        parentGoalId: row.parentGoalId === null ? null : String(row.parentGoalId),
+        executionStatus: row.executionStatus as GoalExecutionStatus })), dependencies: rows.map(row => ({
+      id: String(row.id), projectId: String(row.projectId), predecessorGoalId: String(row.predecessorGoalId),
+      successorGoalId: String(row.successorGoalId), type: row.type as GoalDependencyType,
+      condition: parseJson(String(row.conditionJson)), satisfaction: 'unknown', createdAt: String(row.createdAt)
+    })) };
+  }
 
   createVision(projectId: string, content: JsonObject, status: VisionStatus = 'candidate', sourceRef: string | null = null): VisionRecord {
     validateJsonObject(content, 'Vision content');

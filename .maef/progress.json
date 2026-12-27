@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 10,
+  "revision": 13,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -32,14 +32,19 @@
       "title": "Add MVP-1 planning application services and injectable HTTP API",
       "source_ref": "User request: AECC MVP-1 — Application Services & API 重建及交付, sections 1-12; confirmed to continue in current Cloud environment",
       "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-GOAL-DEPENDENCY": {
+      "title": "Persist and expose the project-scoped MVP-1 Goal dependency DAG",
+      "source_ref": "User request: AECC MVP-1 multi-stage continuous development, initial GoalDependency slice; AECC-PRB-1.0 remains frozen",
+      "status": "AUTHORIZED"
     }
   },
   "checkpoint": {
     "coordinator": "primary-agent",
-    "run_id": "aecc-mvp1-application-services-api-cloud-2026-12",
-    "head_commit": "f5c4286a04718b348680fef76cd176d7241cc86a",
-    "current_task": "TASK-MVP1-APPLICATION-SERVICES-API",
-    "next_action": "PR #21 remains OPEN and unmerged; final-head CI and independent review passed. Resume with project-level planning for the next authorized MVP-1 task while preserving the no-merge boundary.",
+    "run_id": "aecc-mvp1-goal-dependency-cloud-202612",
+    "head_commit": "e39ef381d03d74d720c771547b0fae43b1731ffd",
+    "current_task": "TASK-MVP1-GOAL-DEPENDENCY",
+    "next_action": "PR #22 is open against main at the MAEF evidence-record head. Wait for current-head CI and review; merge only after all required gates pass.",
     "blockers": []
   },
   "migration_backup_sha256": null,

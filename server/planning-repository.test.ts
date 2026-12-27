@@ -131,8 +131,14 @@ test('0002 to 0003 preserves Goal and Requirement data while initializing order 
     ]);
     assert.deepEqual(v3.read(db => db.prepare(`SELECT aggregate_version, metadata_json FROM planning_requirement_references
       WHERE id = 'requirement-a'`).get()), { aggregate_version: 1, metadata_json: '{"schema_version":1}' });
-    assert.deepEqual(v3.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
     v3.close();
+
+    await copyFile(join(installed, '0004_goal_dependencies.sql'), join(migrationDirectory, '0004_goal_dependencies.sql'));
+    const v4 = new CoreDatabase(databasePath, migrationDirectory);
+    assert.deepEqual(v4.appliedMigrations.map(item => item.version), [1, 2, 3, 4]);
+    assert.equal(v4.read(db => (db.prepare('SELECT count(*) AS count FROM planning_goal_dependency_graphs WHERE project_id = ?').get(project.id) as { count: number }).count), 1);
+    assert.deepEqual(v4.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
+    v4.close();
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
@@ -171,6 +177,121 @@ test('Vision and Goal versions are created atomically and remain immutable', asy
       db.prepare('DELETE FROM planning_vision_versions WHERE id = ?').run(vision.currentVersionId);
     }), /vision versions are immutable/);
     assert.deepEqual(f.db.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
+  } finally {
+    f.db.close();
+    await rm(f.directory, { recursive: true, force: true });
+  }
+});
+
+test('Goal dependency graph enforces project scope, DAG, optimistic versioning, and keeps satisfaction unknown', async () => {
+  const f = await fixture();
+  try {
+    const other = new ProjectRepository(f.db).create('Other project', 'dependency-other');
+    const makeGoal = (projectId: string, title: string) => f.planning.createGoal({ projectId, kind: 'stage', version: goalVersion(title) });
+    const a = makeGoal(f.project.id, 'A');
+    const b = makeGoal(f.project.id, 'B');
+    const c = makeGoal(f.project.id, 'C');
+    const foreign = makeGoal(other.id, 'Foreign');
+    assert.throws(() => f.planning.addGoalDependency(f.project.id, a.id, a.id, 'prerequisite', json(), 1), /self/i);
+    assert.throws(() => f.planning.addGoalDependency(f.project.id, a.id, foreign.id, 'prerequisite', json(), 1), /same Project|constraint/i);
+    const graph1 = f.planning.addGoalDependency(f.project.id, a.id, b.id, 'prerequisite', json({ note: 'release gate' }), 1)!;
+    assert.equal(graph1.graphVersion, 2);
+    assert.equal(graph1.dependencies[0].satisfaction, 'unknown');
+    assert.deepEqual(graph1.dependencies[0].condition, json({ note: 'release gate' }));
+    assert.equal(f.planning.addGoalDependency(f.project.id, b.id, c.id, 'blocking', json(), 2)?.graphVersion, 3);
+    assert.throws(() => f.planning.addGoalDependency(f.project.id, c.id, a.id, 'outcome', json(), 3), /cycle/i);
+    assert.equal(f.planning.addGoalDependency(f.project.id, c.id, a.id, 'outcome', json(), 2), null);
+    const afterRace = f.planning.getGoalDependencyGraph(f.project.id);
+    assert.equal(afterRace.graphVersion, 3);
+    assert.equal(afterRace.dependencies.length, 2);
+    assert.equal(f.planning.getGoalDependencyGraph(other.id).dependencies.length, 0);
+
+    const removed = f.planning.removeGoalDependency(f.project.id, graph1.dependencies[0].id, 3)!;
+    assert.equal(removed.graphVersion, 4);
+    assert.equal(removed.dependencies.length, 1);
+    assert.deepEqual(f.db.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
+  } finally {
+    f.db.close();
+    await rm(f.directory, { recursive: true, force: true });
+  }
+});
+
+test('Goal dependency SQL constraints reject invalid types, malformed condition data, and duplicate typed edges', async () => {
+  const f = await fixture();
+  try {
+    const a = f.planning.createGoal({ projectId: f.project.id, kind: 'stage', version: goalVersion('A') });
+    const b = f.planning.createGoal({ projectId: f.project.id, kind: 'stage', version: goalVersion('B') });
+    f.planning.addGoalDependency(f.project.id, a.id, b.id, 'prerequisite', json(), 1);
+    assert.throws(() => f.db.transaction(db => db.prepare(`INSERT INTO planning_goal_relations
+      (id, project_id, from_goal_id, to_goal_id, relation_type, condition_json, created_at)
+      VALUES ('bad-type', ?, ?, ?, 'unknown', '{"schema_version":1}', '2026-12-01T00:00:00.000Z')`).run(f.project.id, a.id, b.id)), /constraint/i);
+    assert.throws(() => f.db.transaction(db => db.prepare(`INSERT INTO planning_goal_relations
+      (id, project_id, from_goal_id, to_goal_id, relation_type, condition_json, created_at)
+      VALUES ('bad-json', ?, ?, ?, 'blocking', '{', '2026-12-01T00:00:00.000Z')`).run(f.project.id, a.id, b.id)), /constraint/i);
+    assert.throws(() => f.db.transaction(db => db.prepare(`INSERT INTO planning_goal_relations
+      (id, project_id, from_goal_id, to_goal_id, relation_type, condition_json, created_at)
+      VALUES ('duplicate', ?, ?, ?, 'prerequisite', '{"schema_version":1}', '2026-12-01T00:00:00.000Z')`).run(f.project.id, a.id, b.id)), /constraint/i);
+  } finally {
+    f.db.close();
+    await rm(f.directory, { recursive: true, force: true });
+  }
+});
+
+test('separate processes racing to add opposite Goal dependencies preserve the DAG', async () => {
+  const f = await fixture();
+  const gatePath = join(f.directory, 'dependency-race-gate');
+  try {
+    const a = f.planning.createGoal({ projectId: f.project.id, kind: 'stage', version: goalVersion('Race A') });
+    const b = f.planning.createGoal({ projectId: f.project.id, kind: 'stage', version: goalVersion('Race B') });
+    let ready = 0;
+    let resolveReady!: () => void;
+    const allReady = new Promise<void>(resolve => { resolveReady = resolve; });
+    const probe = `import { existsSync } from 'node:fs';
+      import { CoreDatabase } from './server/core-database.ts';
+      import { PlanningRepository } from './server/planning-repository.ts';
+      process.stdout.write('ready\\n');
+      while (!existsSync(${JSON.stringify(gatePath)})) await new Promise(resolve => setTimeout(resolve, 1));
+      const core = new CoreDatabase(${JSON.stringify(f.path)});
+      const result = new PlanningRepository(core).addGoalDependency(${JSON.stringify(f.project.id)},
+        String(process.env.EDGE_FROM), String(process.env.EDGE_TO), 'prerequisite', { schema_version: 1 }, 1);
+      console.log(JSON.stringify({ graphVersion: result?.graphVersion ?? null })); core.close();`;
+    const children = [[a.id, b.id], [b.id, a.id]].map(([from, to]) => {
+      const child = spawn(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', probe], {
+        cwd: process.cwd(), env: { ...process.env, EDGE_FROM: from, EDGE_TO: to }
+      });
+      let stdout = '';
+      let stderr = '';
+      let counted = false;
+      const done = new Promise<{ code: number | null; stdout: string; stderr: string }>((resolve, reject) => {
+        child.once('error', reject);
+        child.once('close', code => resolve({ code, stdout, stderr }));
+      });
+      child.stdout.setEncoding('utf8').on('data', chunk => {
+        stdout += chunk;
+        if (!counted && stdout.includes('ready\n')) { counted = true; if (++ready === 2) resolveReady(); }
+      });
+      child.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk; });
+      return { child, done, output: () => ({ stdout, stderr }) };
+    });
+    let readyTimeout: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([allReady, new Promise<never>((_, reject) => {
+        readyTimeout = setTimeout(() => reject(new Error(
+          `race workers did not become ready: ${JSON.stringify(children.map(child => child.output()))}`)), 15000);
+      })]);
+    } finally { if (readyTimeout) clearTimeout(readyTimeout); }
+    await writeFile(gatePath, 'go');
+    const results = await Promise.all(children.map(child => child.done));
+    assert.deepEqual(results.map(result => result.code), [0, 0], results.map(result => result.stderr).join('\n'));
+    const versions = results.flatMap(result => [...result.stdout.matchAll(/\{"graphVersion":(\d+|null)\}/g)].map(match => match[1]));
+    assert.deepEqual(versions.sort(), ['2', 'null']);
+    const verify = new CoreDatabase(f.path);
+    try {
+      const graph = new PlanningRepository(verify).getGoalDependencyGraph(f.project.id);
+      assert.equal(graph.graphVersion, 2);
+      assert.equal(graph.dependencies.length, 1);
+      assert.notEqual(graph.dependencies[0].predecessorGoalId, graph.dependencies[0].successorGoalId);
+    } finally { verify.close(); }
   } finally {
     f.db.close();
     await rm(f.directory, { recursive: true, force: true });
@@ -444,6 +565,8 @@ test('backup restores Vision, Goal and Requirement history with valid constraint
   try {
     const vision = f.planning.createVision(f.project.id, json({ statement: 'Backed up Vision' }), 'approved_main');
     const goal = f.planning.createGoal({ projectId: f.project.id, visionId: vision.id, kind: 'stage', version: goalVersion('Backed up Stage') });
+    const followup = f.planning.createGoal({ projectId: f.project.id, kind: 'milestone', version: goalVersion('Backed up Followup') });
+    f.planning.addGoalDependency(f.project.id, goal.id, followup.id, 'prerequisite', json(), 1);
     const requirement = f.planning.observeRequirement({ projectId: f.project.id, sourceSystem: 'github', externalId: 'REQ-BACKUP', snapshot: requirementSnapshot('v1', 'Backup acceptance') });
     f.planning.linkGoalRequirement(goal.id, requirement.requirementReferenceId, 'supports');
     await f.db.backup(backupPath);
@@ -464,6 +587,7 @@ test('backup restores Vision, Goal and Requirement history with valid constraint
       const restoredPlanning = new PlanningRepository(restored);
       assert.equal(restoredPlanning.getVision(vision.id)?.content.statement, 'Backed up Vision');
       assert.equal(restoredPlanning.getGoal(goal.id)?.title, 'Backed up Stage');
+      assert.equal(restoredPlanning.getGoalDependencyGraph(f.project.id).dependencies[0].successorGoalId, followup.id);
       assert.equal(Array.isArray(restoredPlanning.listRequirementSnapshots(f.project.id, 'github', 'REQ-BACKUP')[0].acceptance.criteria), true);
       assert.deepEqual(restored.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
     } finally {
