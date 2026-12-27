@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "BUILD-MVP1-GOAL-DEP-AEF4207",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-GOAL-DEPENDENCY"
+    ],
+    "commit": "aef4207c8c1c2e1629c2d807f627db8bb4ef0dfc",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-GOAL-DEPENDENCY-BUILD.log",
+      "sha256": "7b483cc78afcb709af6b7f8757f6246bcefb1e75fad75effca1c31e18cfc1bb0"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "aef4207c8c1c2e1629c2d807f627db8bb4ef0dfc",
+      "tasks": {
+        "TASK-MVP1-GOAL-DEPENDENCY": {
+          "verification_revision": 0,
+          "implementation_commit": "aef4207c8c1c2e1629c2d807f627db8bb4ef0dfc",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "docs/architecture/AECC-MVP1-GOAL-DEPENDENCY-DESIGN.md",
+            "server/migrations/0004_goal_dependencies.sql",
+            "server/planning-repository.ts",
+            "server/planning-repository.test.ts",
+            "server/planning-application.ts",
+            "server/planning-api.ts",
+            "server/planning-api.test.ts",
+            "server/core-database.test.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "a9bb92f9c35c0147eed185a12a41b94c3df344dd8ebfb5d1fe54a05165bc81fb",
+          "verification_basis": {
+            "title": "Implement project-scoped MVP-1 Goal dependency DAG persistence and API",
+            "change_ids": [
+              "CHG-MVP1-GOAL-DEPENDENCY"
+            ],
+            "dependencies": [],
+            "implementation_commit": "aef4207c8c1c2e1629c2d807f627db8bb4ef0dfc",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "docs/architecture/AECC-MVP1-GOAL-DEPENDENCY-DESIGN.md",
+              "server/migrations/0004_goal_dependencies.sql",
+              "server/planning-repository.ts",
+              "server/planning-repository.test.ts",
+              "server/planning-application.ts",
+              "server/planning-api.ts",
+              "server/planning-api.test.ts",
+              "server/core-database.test.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "97fcffc84e90f256cb2111df5274cacdf260f06ae079fbe61f0ce5449b8ae339",
+          "task_revision": {
+            "kind": "task",
+            "revision": 1,
+            "task_sha256": "4cf6b8009a4031103170c4486fa87053cf24c19be84976861edff9d6234fff36"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}
