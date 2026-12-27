@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import Database from 'better-sqlite3';
-import { chmod, mkdtemp, mkdir, rm, stat, writeFile } from 'node:fs/promises';
+import { chmod, lstat, mkdtemp, mkdir, readdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -76,14 +76,24 @@ test('Core SQLite concurrent first-open serializes schema migration across proce
       child.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk; });
       return { child, done };
     });
-    const startupTimeout = setTimeout(() => readyResolve(), 15000);
-    await allReady;
-    clearTimeout(startupTimeout);
-    assert.equal(readyCount, 6, 'all child processes must reach the synchronized cold-start gate');
-    await writeFile(gatePath, 'release');
-    const results = await Promise.all(children.map(item => item.done));
-    assert.deepEqual(results.map(result => result.code), [0, 0, 0, 0, 0, 0], results.map(result => result.stderr).join('\n'));
-    assert.ok(results.every(result => result.stdout.includes('opened:1')));
+    let startupTimeout: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([allReady, new Promise<never>((_, reject) => {
+        startupTimeout = setTimeout(() => reject(new Error('child processes did not reach the synchronized cold-start gate')), 15000);
+      })]);
+      assert.equal(readyCount, 6, 'all child processes must reach the synchronized cold-start gate');
+      await writeFile(gatePath, 'release');
+      const results = await Promise.all(children.map(item => item.done));
+      assert.deepEqual(results.map(result => result.code), [0, 0, 0, 0, 0, 0], results.map(result => result.stderr).join('\n'));
+      assert.ok(results.every(result => result.stdout.includes('opened:1')));
+    } catch (error) {
+      await writeFile(gatePath, 'release').catch(() => undefined);
+      for (const { child } of children) if (child.exitCode === null) child.kill('SIGTERM');
+      await Promise.allSettled(children.map(item => item.done));
+      throw error;
+    } finally {
+      if (startupTimeout) clearTimeout(startupTimeout);
+    }
     const db = f.open();
     assert.equal(db.appliedMigrations.length, 1);
     assert.deepEqual(db.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
@@ -190,6 +200,26 @@ test('Core SQLite online backup restores committed state and passes integrity ch
     } finally {
       restored.close();
     }
+  } finally {
+    await rm(f.directory, { recursive: true, force: true });
+  }
+});
+
+test('Core SQLite backup replaces a symlink destination without modifying its target', async () => {
+  const f = await fixture();
+  const target = join(f.directory, 'outside-canary.txt');
+  const destination = join(f.directory, 'backup-link.sqlite');
+  try {
+    const db = f.open();
+    new ProjectRepository(db).create('Symlink backup source', 'symlink-backup');
+    await writeFile(target, 'keep this target unchanged');
+    await symlink(target, destination);
+    await db.backup(destination);
+    assert.equal(await readFile(target, 'utf8'), 'keep this target unchanged');
+    assert.equal((await lstat(destination)).isSymbolicLink(), false);
+    assert.equal((await stat(destination)).mode & 0o777, 0o600);
+    assert.ok(!(await readdir(f.directory)).some(name => name.startsWith('.aecc-sqlite-backup-')));
+    db.close();
   } finally {
     await rm(f.directory, { recursive: true, force: true });
   }

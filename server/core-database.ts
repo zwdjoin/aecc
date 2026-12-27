@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3';
 import { createHash, randomUUID } from 'node:crypto';
-import { chmodSync, closeSync, constants, fchmodSync, mkdirSync, openSync, readdirSync, readFileSync } from 'node:fs';
+import { chmodSync, closeSync, constants, fchmodSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -131,15 +131,23 @@ export class CoreDatabase {
   }
 
   async backup(destination: string): Promise<void> {
-    const flags = constants.O_CREAT | constants.O_WRONLY | (constants.O_NOFOLLOW ?? 0);
-    const descriptor = openSync(destination, flags, 0o600);
+    const temporaryDirectory = mkdtempSync(join(dirname(destination), '.aecc-sqlite-backup-'));
+    chmodSync(temporaryDirectory, 0o700);
+    const temporaryPath = join(temporaryDirectory, 'backup.sqlite');
     try {
-      fchmodSync(descriptor, 0o600);
+      const flags = constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY | (constants.O_NOFOLLOW ?? 0);
+      const descriptor = openSync(temporaryPath, flags, 0o600);
+      try {
+        fchmodSync(descriptor, 0o600);
+      } finally {
+        closeSync(descriptor);
+      }
+      await this.database.backup(temporaryPath);
+      chmodSync(temporaryPath, 0o600);
+      renameSync(temporaryPath, destination);
     } finally {
-      closeSync(descriptor);
+      rmSync(temporaryDirectory, { recursive: true, force: true });
     }
-    await this.database.backup(destination);
-    chmodSync(destination, 0o600);
   }
 
   close(): void {

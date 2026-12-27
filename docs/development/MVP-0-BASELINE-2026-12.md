@@ -154,10 +154,10 @@ React UI (src/main.tsx, DelegationCenter, ResourceCenter)
 ### Cloud Core/SQLite 交付与验证
 
 - 已实现并提交最小 Cloud Core 基础：`better-sqlite3` 13.2.0、不可变校验迁移、Project/Repository/Source-of-Truth Policy 初始 schema、Project/Repository repository、SQLite WAL/FK、事务、乐观版本、在线备份及基本完整性检查。没有旧 JSON importer，也没有对 `.data` 或用户数据执行迁移。
-- 生产适配器测试覆盖：迁移与约束、同步门闩下 6 个子进程真实并发首次打开、v1→v2 顺序升级与已有行保留、事务回滚、迁移 checksum drift 拒绝、备份恢复与完整性、备份文件 0600 权限。评审修复后的全量 `npm run check` 为 69/69 PASS，安全扫描 PASS；`npm run build` PASS。原始输出保存在 `evidence/MVP1-SQLITE-CORE-REVIEW-FIX-CHECK.log`（SHA-256 `281f95ae280961be75d563dff61b6b6c7037046d9c11cd40a7e8758062ba5d68`）及 `evidence/MVP1-SQLITE-CORE-REVIEW-FIX-BUILD.log`（SHA-256 `146a61def1d79e5a0c4fa6a027baada7bf053031d3e7f8118ac927f37dfc3745`）。
+- 生产适配器测试覆盖：迁移与约束、同步门闩下 6 个子进程真实并发首次打开、v1→v2 顺序升级与已有行保留、事务回滚、迁移 checksum drift 拒绝、备份恢复与完整性、备份 destination symlink 不触碰目标文件、备份文件 0600 权限及超时子进程清理。最终本地 `npm run check` 为 70/70 PASS，安全扫描 PASS；`npm run build` PASS。原始输出保存在 `evidence/MVP1-SQLITE-CORE-REVIEW-FIX3-CHECK.log`（SHA-256 `d4a1f92daf4eb450bde858955318b8ca37cd59e5a24528ef95bd9f0bc6d301a4`）及 `evidence/MVP1-SQLITE-CORE-REVIEW-FIX3-BUILD.log`（SHA-256 `4f92042209873f277abc61e08596d8bd3566abee68098c8831248ae6de192675`）。
 - 临时 Cloud runtime probe `node scripts/mvp1-sqlite-cloud-probe.mjs` PASS；只证明 Node `node:sqlite` 临时夹具能力，不代表生产迁移、安全/崩溃恢复或跨进程生产写压力验收。生产实现另由上述 adapter tests 验证。
-- 最终代码测试 `npm run check`：68 tests PASS，security check PASS。`npm run build` PASS；`git diff --check` PASS。没有重复 Playwright（本轮未改 UI）。
-- 独立 review 发现迁移应用流程在拿写锁前读取 applied migrations，且此前“并发”测试实际由 `spawnSync` 顺序运行。修复已将迁移读取与应用纳入同一 `BEGIN IMMEDIATE` 事务；6 个子进程经同步门闩同时启动。修复过程首次触发 WAL `SQLITE_BUSY` 和升级测试参数错误，问题均已单独修复；最终 69/69 全量测试及 build 通过。备份目标在开始写入前后均强制 0600。PR CI run 192 是修复前 head 的历史结果，不适用于修复后代码，必须以当前 PR head 的后续 CI 作为最终 CI 证据。尚未验证进程崩溃注入、持续并发写压力和目标 macOS native build。
+- 修复后本地代码测试 `npm run check`：70 tests PASS，security check PASS。`npm run build` PASS；`git diff --check` PASS。没有重复 Playwright（本轮未改 UI）；修复后 head 的 CI 需重新执行。
+- 独立 review 发现迁移应用流程在拿写锁前读取 applied migrations，且此前“并发”测试实际由 `spawnSync` 顺序运行。修复已将迁移读取与应用纳入同一 `BEGIN IMMEDIATE` 事务；6 个子进程经同步门闩同时启动。修复过程首次触发 WAL `SQLITE_BUSY` 和升级测试参数错误，问题均已修复。第二轮 review 又发现超时用例清理不充分、测试数摘要过期和 backup destination path replacement 窗口；已增加超时释放/杀进程清理，更新摘要，并在权限为 0700 的随机私有目录中生成 0600 backup 后原子 rename；补 symlink destination 负面测试。最终 70/70 全量测试及 build 通过。PR CI run 192 是修复前 head 的历史结果，不适用于修复后代码，必须以当前 PR head 的后续 CI 作为最终 CI 证据。尚未验证进程崩溃注入、持续并发写压力和目标 macOS native build。
 
 ### MVP-0 状态与下一步
 
