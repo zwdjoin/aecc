@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 6,
+  "revision": 7,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -26,6 +26,11 @@
     "CHG-MVP1-GOAL-REQUIREMENT": {
       "title": "Persist MVP-1 Vision, Goals, Goal Versions, and Requirement References",
       "source_ref": "user request: continue AECC MVP-1 Goal / Requirement Persistence under AECC-PRB-1.0",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-APPLICATION-SERVICES-API": {
+      "title": "Add MVP-1 planning application services and injectable HTTP API",
+      "source_ref": "User request: AECC MVP-1 — Application Services & API 重建及交付, sections 1-12; confirmed to continue in current Cloud environment",
       "status": "AUTHORIZED"
     }
   },

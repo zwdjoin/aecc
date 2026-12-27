@@ -1,0 +1,196 @@
+import { randomUUID } from 'node:crypto';
+import { Router, type Request, type Response, type NextFunction } from 'express';
+import type { ProjectRepository } from './core-database.js';
+import {
+  GoalService, GoalTreeService, PlanningError, RequirementService, VisionService,
+  type PlanningAuthorization, type PlanningPermission, type ProjectContext, type RequirementObservationPolicy, type RequirementObservationProvider
+} from './planning-application.js';
+import { PlanningRepository } from './planning-repository.js';
+
+export interface PlanningApiIdentity {
+  resolvePrincipal(request: Request): Promise<{ id: string } | null> | { id: string } | null;
+  authorize(principalId: string, projectId: string, permission: PlanningPermission): Promise<boolean> | boolean;
+}
+
+export interface PlanningApiDependencies {
+  projects: ProjectRepository;
+  planning: PlanningRepository;
+  identity: PlanningApiIdentity;
+  observationProvider?: RequirementObservationProvider;
+  observationPolicy?: RequirementObservationPolicy;
+}
+
+function bodyObject(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new PlanningError('INVALID_INPUT', 400, 'Request body must be an object');
+  return value as Record<string, unknown>;
+}
+
+function stringField(body: Record<string, unknown>, field: string): string {
+  const value = body[field];
+  if (typeof value !== 'string') throw new PlanningError('INVALID_INPUT', 400, `${field} must be text`);
+  return value;
+}
+
+function nullableStringField(body: Record<string, unknown>, field: string, required = false): string | null {
+  const value = body[field];
+  if (required && value === undefined) throw new PlanningError('INVALID_INPUT', 400, `${field} is required`);
+  if (value === null || value === undefined) return null;
+  if (typeof value !== 'string') throw new PlanningError('INVALID_INPUT', 400, `${field} must be text or null`);
+  return value;
+}
+
+function intField(body: Record<string, unknown>, field: string): number {
+  const value = body[field];
+  if (!Number.isSafeInteger(value) || (value as number) < 1) throw new PlanningError('INVALID_INPUT', 400, `${field} must be a positive integer`);
+  return value as number;
+}
+
+function jsonField(body: Record<string, unknown>, field: string): Record<string, unknown> {
+  const value = body[field];
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new PlanningError('INVALID_INPUT', 400, `${field} must be an object`);
+  return value as Record<string, unknown>;
+}
+
+function param(request: Request, name: string): string {
+  const value = request.params[name];
+  if (typeof value !== 'string' || !value) throw new PlanningError('INVALID_INPUT', 400, `${name} is invalid`);
+  return value;
+}
+
+function failResponse(res: Response, error: unknown): void {
+  const expected = error instanceof PlanningError ? error : new PlanningError('INTERNAL_ERROR', 500, 'Request failed');
+  res.status(expected.status).json({ error: { code: expected.code, message: expected.message, requestId: String(res.locals.requestId ?? '') } });
+}
+
+export function createPlanningApi(dependencies: PlanningApiDependencies): Router {
+  const router = Router();
+  type Services = { visions: VisionService; goals: GoalService; tree: GoalTreeService; requirements: RequirementService };
+
+  router.use((_req, res, next) => {
+    res.locals.requestId = randomUUID();
+    res.setHeader('X-Request-Id', res.locals.requestId);
+    next();
+  });
+
+  async function withContext<T>(req: Request, res: Response, permission: PlanningPermission,
+    work: (context: ProjectContext, services: Services) => Promise<T> | T): Promise<T> {
+    const principal = await dependencies.identity.resolvePrincipal(req);
+    if (!principal || typeof principal.id !== 'string' || !principal.id.trim()) throw new PlanningError('UNAUTHENTICATED', 401, 'Authentication required');
+    const projectId = param(req, 'projectId');
+    const allowed = await dependencies.identity.authorize(principal.id, projectId, permission);
+    if (!allowed) throw new PlanningError('FORBIDDEN', 403, 'Project permission denied');
+    const permissions = new Set<PlanningPermission>();
+    if (await dependencies.identity.authorize(principal.id, projectId, permission)) permissions.add(permission);
+    // Services can verify scoped related resources with their own read permission.
+    for (const other of ['vision:read','vision:write','goal:read','goal:write','requirement:read','requirement:write'] as PlanningPermission[]) {
+      const result = await dependencies.identity.authorize(principal.id, projectId, other);
+      if (result === true) permissions.add(other);
+    }
+    const authorization: PlanningAuthorization = {
+      assertAllowed(_context, requested) {
+        if (!permissions.has(requested)) throw new PlanningError('FORBIDDEN', 403, 'Project permission denied');
+      }
+    };
+    const services: Services = {
+      visions: new VisionService(dependencies.projects, dependencies.planning, authorization),
+      goals: new GoalService(dependencies.projects, dependencies.planning, authorization),
+      tree: new GoalTreeService(dependencies.projects, dependencies.planning, authorization),
+      requirements: new RequirementService(dependencies.projects, dependencies.planning, authorization,
+        dependencies.observationProvider, dependencies.observationPolicy)
+    };
+    return work({ principalId: principal.id, projectId }, services);
+  }
+
+  type RouteContext = ProjectContext & Services;
+  const route = (permission: PlanningPermission, handler: (req: Request, res: Response, context: RouteContext) => Promise<unknown> | unknown) =>
+    (req: Request, res: Response, next: NextFunction) => {
+      void withContext(req, res, permission, (context, services) => handler(req, res, Object.assign(context, services)))
+        .catch(error => failResponse(res, error)).then(() => undefined, next);
+    };
+
+  router.get('/:projectId/visions', route('vision:read', (_req, res, context) => res.json({ visions: context.visions.list(context) })));
+  router.post('/:projectId/visions', route('vision:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    const record = context.visions.create(context, { content: jsonField(body, 'content') as any,
+      status: body.status as 'candidate' | 'approved_main' | undefined, sourceRef: nullableStringField(body, 'sourceRef') });
+    res.status(201).json(record);
+  }));
+  router.get('/:projectId/visions/:visionId', route('vision:read', (req, res, context) => res.json(context.visions.get(context, param(req, 'visionId')))));
+  router.patch('/:projectId/visions/:visionId', route('vision:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    res.json(context.visions.revise(context, param(req, 'visionId'), intField(body, 'expectedVersion'), jsonField(body, 'content') as any,
+      nullableStringField(body, 'sourceRef')));
+  }));
+  router.post('/:projectId/visions/:visionId/approve-main', route('vision:write', (req, res, context) => {
+    res.json(context.visions.approveMain(context, param(req, 'visionId'), intField(bodyObject(req.body), 'expectedVersion')));
+  }));
+  router.post('/:projectId/visions/:visionId/archive', route('vision:write', (req, res, context) => {
+    res.json(context.visions.archive(context, param(req, 'visionId'), intField(bodyObject(req.body), 'expectedVersion')));
+  }));
+  router.get('/:projectId/visions/:visionId/versions', route('vision:read', (req, res, context) => res.json({ versions: context.visions.versions(context, param(req, 'visionId')) })));
+
+  router.get('/:projectId/goals', route('goal:read', (_req, res, context) => res.json({ goals: context.goals.list(context) })));
+  router.post('/:projectId/goals', route('goal:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    const record = context.goals.create(context, { visionId: body.visionId as string | null | undefined,
+      parentGoalId: body.parentGoalId as string | null | undefined, kind: body.kind as any,
+      maturity: body.maturity as any, executionStatus: body.executionStatus as any,
+      version: jsonField(body, 'version') as any });
+    res.status(201).json(record);
+  }));
+  router.get('/:projectId/goals/:goalId', route('goal:read', (req, res, context) => res.json(context.goals.get(context, param(req, 'goalId')))));
+  router.patch('/:projectId/goals/:goalId', route('goal:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    res.json(context.goals.revise(context, param(req, 'goalId'), intField(body, 'expectedVersion'), jsonField(body, 'version') as any));
+  }));
+  router.post('/:projectId/goals/:goalId/archive', route('goal:write', (req, res, context) => {
+    res.json(context.goals.archive(context, param(req, 'goalId'), intField(bodyObject(req.body), 'expectedVersion')));
+  }));
+  router.get('/:projectId/goals/:goalId/versions', route('goal:read', (req, res, context) => res.json({ versions: context.goals.versions(context, param(req, 'goalId')) })));
+  router.get('/:projectId/goals/:goalId/children', route('goal:read', (req, res, context) => res.json({ goals: context.tree.children(context, param(req, 'goalId')) })));
+  router.get('/:projectId/goals/:goalId/ancestors', route('goal:read', (req, res, context) => res.json({ goals: context.tree.ancestors(context, param(req, 'goalId')) })));
+  router.get('/:projectId/goals/:goalId/leaves', route('goal:read', (req, res, context) => res.json({ goals: context.tree.leaves(context, param(req, 'goalId')) })));
+  router.post('/:projectId/goals/:goalId/move', route('goal:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    res.json(context.tree.move(context, param(req, 'goalId'), { expectedVersion: intField(body, 'expectedVersion'),
+      parentGoalId: nullableStringField(body, 'parentGoalId', true),
+      sourceGoalIds: body.sourceGoalIds as string[], sourceExpectedVersions: body.sourceExpectedVersions as Record<string, number>,
+      targetGoalIds: body.targetGoalIds as string[], targetExpectedVersions: body.targetExpectedVersions as Record<string, number> }));
+  }));
+  router.get('/:projectId/goal-tree', route('goal:read', (req, res, context) => {
+    const depth = req.query.depth === undefined ? undefined : Number(req.query.depth);
+    res.json({ tree: context.tree.tree(context, typeof req.query.rootGoalId === 'string' ? req.query.rootGoalId : undefined, depth) });
+  }));
+  router.put('/:projectId/goal-tree/order', route('goal:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    res.json({ goals: context.tree.reorder(context, nullableStringField(body, 'parentGoalId', true),
+      body.orderedGoalIds as string[], body.expectedVersions as Record<string, number>) });
+  }));
+
+  router.get('/:projectId/requirements', route('requirement:read', (_req, res, context) => res.json({ requirements: context.requirements.list(context) })));
+  router.post('/:projectId/requirements', route('requirement:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    res.status(201).json(context.requirements.create(context, { sourceSystem: stringField(body, 'sourceSystem'),
+      externalId: stringField(body, 'externalId'), metadata: jsonField(body, 'metadata') as any }));
+  }));
+  router.get('/:projectId/requirements/:requirementId', route('requirement:read', (req, res, context) => res.json(context.requirements.get(context, param(req, 'requirementId')))));
+  router.patch('/:projectId/requirements/:requirementId', route('requirement:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    res.json(context.requirements.updateMetadata(context, param(req, 'requirementId'), intField(body, 'expectedVersion'), jsonField(body, 'metadata') as any));
+  }));
+  router.get('/:projectId/requirements/:requirementId/snapshots', route('requirement:read', (req, res, context) => res.json({ snapshots: context.requirements.snapshots(context, param(req, 'requirementId')) })));
+  router.get('/:projectId/requirements/:requirementId/acceptance', route('requirement:read', (req, res, context) => res.json({ acceptance: context.requirements.acceptance(context, param(req, 'requirementId')) })));
+  router.post('/:projectId/requirements/:requirementId/observe', route('requirement:write', async (req, res, context) => res.json(await context.requirements.observe(context, param(req, 'requirementId')))));
+  router.get('/:projectId/goals/:goalId/requirements', route('requirement:read', (req, res, context) => res.json({ links: context.requirements.links(context, param(req, 'goalId')) })));
+  router.put('/:projectId/goals/:goalId/requirements/:requirementId', route('requirement:write', (req, res, context) => {
+    const relation = stringField(bodyObject(req.body), 'relation') as any;
+    context.requirements.link(context, param(req, 'goalId'), param(req, 'requirementId'), relation);
+    res.status(201).json({ linked: true });
+  }));
+  router.delete('/:projectId/goals/:goalId/requirements/:requirementId', route('requirement:write', (req, res, context) => {
+    const relation = typeof req.query.relation === 'string' ? req.query.relation as any : 'supports';
+    res.json({ unlinked: context.requirements.unlink(context, param(req, 'goalId'), param(req, 'requirementId'), relation) });
+  }));
+
+  return router;
+}

@@ -1,0 +1,335 @@
+import type { ProjectRepository } from './core-database.js';
+import {
+  PlanningRepository,
+  type GoalKind,
+  type GoalMaturity,
+  type GoalRecord,
+  type GoalRequirementRelation,
+  type GoalVersionInput,
+  type JsonObject,
+  type RequirementLifecycle,
+  type RequirementReferenceRecord,
+  type RequirementSnapshotInput,
+  type RequirementVerification,
+  type VisionRecord
+} from './planning-repository.js';
+
+export type PlanningPermission =
+  | 'vision:read' | 'vision:write' | 'goal:read' | 'goal:write' | 'requirement:read' | 'requirement:write';
+
+export interface ProjectContext {
+  principalId: string;
+  projectId: string;
+}
+
+export interface PlanningAuthorization {
+  assertAllowed(context: ProjectContext, permission: PlanningPermission): void;
+}
+
+export class PlanningError extends Error {
+  constructor(readonly code: string, readonly status: number, message: string) {
+    super(message);
+    this.name = 'PlanningError';
+  }
+}
+
+function fail(code: string, status: number, message: string): never {
+  throw new PlanningError(code, status, message);
+}
+
+function object(value: unknown, field: string): asserts value is Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('INVALID_INPUT', 400, `${field} must be an object`);
+}
+
+function text(value: unknown, field: string, max = 200): asserts value is string {
+  if (typeof value !== 'string' || !value.trim() || value.length > max) fail('INVALID_INPUT', 400, `${field} is invalid`);
+}
+
+function version(value: unknown): asserts value is number {
+  if (!Number.isSafeInteger(value) || (value as number) < 1) fail('INVALID_INPUT', 400, 'expectedVersion must be a positive integer');
+}
+
+function jsonObject(value: unknown, field: string): asserts value is JsonObject {
+  object(value, field);
+  if (value.schema_version !== 1) fail('INVALID_INPUT', 400, `${field}.schema_version must be 1`);
+  let encoded: string;
+  try { encoded = JSON.stringify(value); } catch { fail('INVALID_INPUT', 400, `${field} must be JSON serializable`); }
+  if (encoded.length > 32_000) fail('INVALID_INPUT', 400, `${field} exceeds the size limit`);
+}
+
+function mapRepositoryError(error: unknown): never {
+  const message = error instanceof Error ? error.message : '';
+  const code = (error as { code?: string } | null)?.code ?? '';
+  if (/UNIQUE|constraint/i.test(code) || /already exists|conflicts with an existing/i.test(message)) {
+    fail('CONFLICT', 409, 'The operation conflicts with existing project data');
+  }
+  if (/same Project|same project|belong to the same/i.test(message)) fail('NOT_FOUND', 404, 'Project resource not found');
+  if (/cycle|archived/i.test(message)) fail('CONFLICT', 409, 'The operation conflicts with the current planning state');
+  if (/required|Invalid|must be|expected|non-empty|IDs must/i.test(message)) fail('INVALID_INPUT', 400, 'Planning input is invalid');
+  throw error;
+}
+
+export abstract class PlanningService {
+  constructor(protected readonly projects: ProjectRepository, protected readonly planning: PlanningRepository,
+    protected readonly authorization: PlanningAuthorization) {}
+
+  protected context(context: ProjectContext, permission: PlanningPermission): void {
+    if (!context || typeof context.principalId !== 'string' || !context.principalId.trim() ||
+        typeof context.projectId !== 'string' || !context.projectId.trim()) fail('UNAUTHENTICATED', 401, 'Trusted project context is required');
+    this.authorization.assertAllowed(context, permission);
+    if (!this.projects.get(context.projectId)) fail('NOT_FOUND', 404, 'Project not found');
+  }
+
+  protected vision(context: ProjectContext, id: string, write = false): VisionRecord {
+    this.context(context, write ? 'vision:write' : 'vision:read');
+    text(id, 'visionId', 100);
+    const record = this.planning.getVision(id);
+    if (!record || record.projectId !== context.projectId) fail('NOT_FOUND', 404, 'Vision not found');
+    return record;
+  }
+
+  protected goal(context: ProjectContext, id: string, write = false): GoalRecord {
+    this.context(context, write ? 'goal:write' : 'goal:read');
+    text(id, 'goalId', 100);
+    const record = this.planning.getGoal(id);
+    if (!record || record.projectId !== context.projectId) fail('NOT_FOUND', 404, 'Goal not found');
+    return record;
+  }
+
+  protected requirement(context: ProjectContext, id: string, write = false): RequirementReferenceRecord {
+    this.context(context, write ? 'requirement:write' : 'requirement:read');
+    text(id, 'requirementId', 100);
+    const record = this.planning.getRequirementReference(context.projectId, id);
+    if (!record) fail('NOT_FOUND', 404, 'Requirement Reference not found');
+    return record;
+  }
+}
+
+export class VisionService extends PlanningService {
+  create(context: ProjectContext, input: { content: JsonObject; status?: 'candidate' | 'approved_main'; sourceRef?: string | null }): VisionRecord {
+    this.context(context, 'vision:write');
+    jsonObject(input?.content, 'content');
+    if (input.status !== undefined && !['candidate', 'approved_main'].includes(input.status)) fail('INVALID_INPUT', 400, 'Vision status is invalid');
+    if (input.sourceRef !== undefined && input.sourceRef !== null) text(input.sourceRef, 'sourceRef', 1000);
+    try { return this.planning.createVision(context.projectId, input.content, input.status, input.sourceRef ?? null); }
+    catch (error) { return mapRepositoryError(error); }
+  }
+
+  get(context: ProjectContext, id: string): VisionRecord { return this.vision(context, id); }
+  list(context: ProjectContext): VisionRecord[] { this.context(context, 'vision:read'); return this.planning.listVisions(context.projectId); }
+
+  revise(context: ProjectContext, id: string, expectedVersion: number, content: JsonObject, sourceRef: string | null = null): VisionRecord {
+    const current = this.vision(context, id, true); version(expectedVersion); jsonObject(content, 'content');
+    if (current.status === 'archived') fail('CONFLICT', 409, 'Archived Vision cannot be revised');
+    try {
+      if (!this.planning.reviseVision(id, expectedVersion, content, sourceRef)) fail('CONFLICT', 409, 'Vision version conflict');
+      return this.planning.getVision(id)!;
+    } catch (error) { return mapRepositoryError(error); }
+  }
+
+  archive(context: ProjectContext, id: string, expectedVersion: number): VisionRecord {
+    const current = this.vision(context, id, true); version(expectedVersion);
+    if (current.status === 'archived') return current;
+    if (current.status === 'approved_main') fail('CONFLICT', 409, 'Approve another Vision before archiving the current main Vision');
+    if (!this.planning.setVisionStatus(id, expectedVersion, 'archived')) fail('CONFLICT', 409, 'Vision version conflict');
+    return this.planning.getVision(id)!;
+  }
+
+  approveMain(context: ProjectContext, id: string, expectedVersion: number): VisionRecord {
+    this.vision(context, id, true); version(expectedVersion);
+    if (!this.planning.approveMainVision(id, expectedVersion)) fail('CONFLICT', 409, 'Vision version conflict');
+    return this.planning.getVision(id)!;
+  }
+
+  versions(context: ProjectContext, id: string) { this.vision(context, id); return this.planning.listVisionVersions(id); }
+}
+
+export interface CreateGoalInput {
+  visionId?: string | null;
+  parentGoalId?: string | null;
+  kind: GoalKind;
+  maturity?: GoalMaturity;
+  executionStatus?: GoalRecord['executionStatus'];
+  version: GoalVersionInput;
+}
+
+export class GoalService extends PlanningService {
+  create(context: ProjectContext, input: CreateGoalInput): GoalRecord {
+    this.context(context, 'goal:write');
+    object(input, 'goal'); object(input.version, 'version');
+    if (input.visionId) this.vision(context, input.visionId);
+    if (input.parentGoalId) this.goal(context, input.parentGoalId);
+    try { return this.planning.createGoal({ ...input, projectId: context.projectId }); }
+    catch (error) { return mapRepositoryError(error); }
+  }
+
+  get(context: ProjectContext, id: string): GoalRecord { return this.goal(context, id); }
+  list(context: ProjectContext): GoalRecord[] { this.context(context, 'goal:read'); return this.planning.listGoals(context.projectId); }
+
+  revise(context: ProjectContext, id: string, expectedVersion: number, input: GoalVersionInput): GoalRecord {
+    const current = this.goal(context, id, true); version(expectedVersion); object(input, 'version');
+    if (current.archivedAt !== null) fail('CONFLICT', 409, 'Archived Goal cannot be revised');
+    try {
+      if (!this.planning.reviseGoal(id, expectedVersion, input)) fail('CONFLICT', 409, 'Goal version conflict');
+      return this.planning.getGoal(id)!;
+    } catch (error) { return mapRepositoryError(error); }
+  }
+
+  archive(context: ProjectContext, id: string, expectedVersion: number): GoalRecord {
+    const current = this.goal(context, id, true); version(expectedVersion);
+    if (current.archivedAt !== null) return current;
+    if (!this.planning.archiveGoal(id, expectedVersion)) fail('CONFLICT', 409, 'Goal version conflict');
+    return this.planning.getGoal(id)!;
+  }
+
+  versions(context: ProjectContext, id: string) { this.goal(context, id); return this.planning.listGoalVersions(id); }
+}
+
+export interface GoalTreeNode extends GoalRecord { children: GoalTreeNode[] }
+
+export class GoalTreeService extends PlanningService {
+  tree(context: ProjectContext, rootGoalId?: string, depth?: number): GoalTreeNode[] {
+    this.context(context, 'goal:read');
+    if (depth !== undefined && (!Number.isSafeInteger(depth) || depth < 0 || depth > 100)) fail('INVALID_INPUT', 400, 'depth is invalid');
+    const records = this.planning.listGoals(context.projectId);
+    if (rootGoalId && !records.some(item => item.id === rootGoalId)) fail('NOT_FOUND', 404, 'Goal not found');
+    const byParent = new Map<string | null, GoalRecord[]>();
+    for (const item of records) byParent.set(item.parentGoalId, [...(byParent.get(item.parentGoalId) ?? []), item]);
+    const build = (item: GoalRecord, level: number, path: Set<string>): GoalTreeNode => {
+      if (path.has(item.id)) fail('CONFLICT', 409, 'Stored Goal tree contains a cycle');
+      const next = new Set(path).add(item.id);
+      return { ...item, children: depth !== undefined && level >= depth ? [] :
+        (byParent.get(item.id) ?? []).map(child => build(child, level + 1, next)) };
+    };
+    const roots = rootGoalId ? [records.find(item => item.id === rootGoalId)!] : byParent.get(null) ?? [];
+    return roots.map(item => build(item, 0, new Set()));
+  }
+
+  children(context: ProjectContext, id: string): GoalRecord[] {
+    this.context(context, 'goal:read');
+    const goals = this.planning.listGoals(context.projectId);
+    if (!goals.some(item => item.id === id)) fail('NOT_FOUND', 404, 'Goal not found');
+    return goals.filter(item => item.parentGoalId === id);
+  }
+
+  ancestors(context: ProjectContext, id: string): GoalRecord[] {
+    this.context(context, 'goal:read');
+    const all = this.planning.listGoals(context.projectId);
+    let current = all.find(item => item.id === id);
+    if (!current) fail('NOT_FOUND', 404, 'Goal not found');
+    const byId = new Map(all.map(item => [item.id, item]));
+    const result: GoalRecord[] = [];
+    const seen = new Set([current.id]);
+    while (current.parentGoalId) {
+      const parent = byId.get(current.parentGoalId);
+      if (!parent || seen.has(parent.id)) fail('CONFLICT', 409, 'Stored Goal tree is incomplete or cyclic');
+      result.push(parent); seen.add(parent.id); current = parent;
+    }
+    return result;
+  }
+
+  leaves(context: ProjectContext, rootGoalId?: string): GoalRecord[] {
+    const tree = this.tree(context, rootGoalId);
+    const leaves: GoalRecord[] = [];
+    const visit = (node: GoalTreeNode) => { if (!node.children.length) leaves.push(node); else node.children.forEach(visit); };
+    tree.forEach(visit);
+    return leaves;
+  }
+
+  move(context: ProjectContext, id: string, input: {
+    expectedVersion: number; parentGoalId: string | null; sourceGoalIds: string[];
+    sourceExpectedVersions: Record<string, number>; targetGoalIds: string[]; targetExpectedVersions: Record<string, number>;
+  }): GoalRecord {
+    const current = this.goal(context, id, true); version(input.expectedVersion);
+    if (input.parentGoalId !== null) this.goal(context, input.parentGoalId, true);
+    for (const list of [input.sourceGoalIds, input.targetGoalIds]) {
+      if (!Array.isArray(list) || list.some(value => typeof value !== 'string') || new Set(list).size !== list.length) fail('INVALID_INPUT', 400, 'Sibling Goal list is invalid');
+    }
+    object(input.sourceExpectedVersions, 'sourceExpectedVersions'); object(input.targetExpectedVersions, 'targetExpectedVersions');
+    try {
+      const result = this.planning.moveGoalBetweenSiblings({ id, ...input });
+      if (result === 'not_found') fail('NOT_FOUND', 404, 'Goal or parent Goal not found');
+      if (result === 'conflict') fail('CONFLICT', 409, 'Goal tree version or sibling set conflict');
+      return this.planning.getGoal(current.id)!;
+    } catch (error) { return mapRepositoryError(error); }
+  }
+
+  reorder(context: ProjectContext, parentGoalId: string | null, orderedGoalIds: string[], expectedVersions: Record<string, number>): GoalRecord[] {
+    this.context(context, 'goal:write');
+    if (parentGoalId !== null) this.goal(context, parentGoalId, true);
+    if (!Array.isArray(orderedGoalIds) || orderedGoalIds.some(id => typeof id !== 'string') || new Set(orderedGoalIds).size !== orderedGoalIds.length) {
+      fail('INVALID_INPUT', 400, 'orderedGoalIds is invalid');
+    }
+    object(expectedVersions, 'expectedVersions');
+    const result = this.planning.reorderSiblings({ projectId: context.projectId, parentGoalId, orderedGoalIds, expectedVersions });
+    if (result === 'conflict') fail('CONFLICT', 409, 'Goal tree version or sibling set conflict');
+    return this.planning.listGoals(context.projectId).filter(item => item.parentGoalId === parentGoalId);
+  }
+}
+
+export interface RequirementObservationProvider {
+  observe(context: ProjectContext, reference: RequirementReferenceRecord): Promise<{
+    sourceSystem: string;
+    snapshot: RequirementSnapshotInput;
+  }>;
+}
+
+export interface RequirementObservationPolicy {
+  allows(context: ProjectContext, reference: RequirementReferenceRecord): boolean;
+}
+
+export class RequirementService extends PlanningService {
+  constructor(projects: ProjectRepository, planning: PlanningRepository, authorization: PlanningAuthorization,
+    private readonly observationProvider?: RequirementObservationProvider,
+    private readonly observationPolicy?: RequirementObservationPolicy) { super(projects, planning, authorization); }
+
+  create(context: ProjectContext, input: { sourceSystem: string; externalId: string; metadata: JsonObject }): RequirementReferenceRecord {
+    this.context(context, 'requirement:write');
+    text(input?.sourceSystem, 'sourceSystem', 100); text(input?.externalId, 'externalId', 300); jsonObject(input?.metadata, 'metadata');
+    try { return this.planning.createRequirementReference(context.projectId, input.sourceSystem, input.externalId, input.metadata); }
+    catch (error) { return mapRepositoryError(error); }
+  }
+
+  get(context: ProjectContext, id: string): RequirementReferenceRecord { return this.requirement(context, id); }
+  list(context: ProjectContext): RequirementReferenceRecord[] { this.context(context, 'requirement:read'); return this.planning.listRequirementReferences(context.projectId); }
+
+  updateMetadata(context: ProjectContext, id: string, expectedVersion: number, metadata: JsonObject): RequirementReferenceRecord {
+    this.requirement(context, id, true); version(expectedVersion); jsonObject(metadata, 'metadata');
+    const result = this.planning.updateRequirementMetadata(context.projectId, id, expectedVersion, metadata);
+    if (result.status === 'not_found') fail('NOT_FOUND', 404, 'Requirement Reference not found');
+    if (result.status === 'conflict') fail('CONFLICT', 409, 'Requirement Reference version conflict');
+    return result.reference!;
+  }
+
+  async observe(context: ProjectContext, id: string) {
+    const reference = this.requirement(context, id, true);
+    if (!this.observationPolicy || !this.observationProvider) fail('TRUST_POLICY_REQUIRED', 503, 'Trusted Requirement source policy is not configured');
+    if (!this.observationPolicy.allows(context, reference)) fail('FORBIDDEN', 403, 'Requirement source is not authorized');
+    const observed = await this.observationProvider.observe(context, reference);
+    if (!observed || typeof observed.sourceSystem !== 'string' || !observed.snapshot || typeof observed.snapshot !== 'object') {
+      fail('INTERNAL_ERROR', 502, 'Trusted Requirement provider returned an invalid observation');
+    }
+    if (observed.sourceSystem.trim().toLowerCase() !== reference.sourceSystem) fail('FORBIDDEN', 403, 'Observation source does not match the Requirement authority');
+    try {
+      const snapshot = this.planning.observeRequirement({ projectId: context.projectId, sourceSystem: reference.sourceSystem,
+        externalId: reference.externalId, snapshot: observed.snapshot });
+      return { reference: this.planning.getRequirementReference(context.projectId, id)!, snapshot };
+    } catch (error) { return mapRepositoryError(error); }
+  }
+
+  snapshots(context: ProjectContext, id: string) { this.requirement(context, id); return this.planning.listRequirementSnapshotsForReference(context.projectId, id); }
+  acceptance(context: ProjectContext, id: string) { return this.snapshots(context, id).at(-1)?.acceptance ?? null; }
+
+  link(context: ProjectContext, goalId: string, requirementId: string, relation: GoalRequirementRelation): void {
+    this.context(context, 'requirement:write'); this.goal(context, goalId); this.requirement(context, requirementId, true);
+    try { this.planning.linkGoalRequirement(goalId, requirementId, relation); }
+    catch (error) { mapRepositoryError(error); }
+  }
+
+  unlink(context: ProjectContext, goalId: string, requirementId: string, relation: GoalRequirementRelation): boolean {
+    this.context(context, 'requirement:write'); this.goal(context, goalId); this.requirement(context, requirementId, true);
+    return this.planning.unlinkGoalRequirement(context.projectId, goalId, requirementId, relation);
+  }
+
+  links(context: ProjectContext, goalId: string) { this.goal(context, goalId); this.context(context, 'requirement:read'); return this.planning.listGoalRequirementLinks(context.projectId, goalId); }
+}

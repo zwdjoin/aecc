@@ -54,8 +54,29 @@ export interface GoalRecord extends GoalVersionInput {
   executionStatus: GoalExecutionStatus;
   currentVersionId: string;
   aggregateVersion: number;
+  archivedAt: string | null;
+  siblingOrder: number;
   versionNo: number;
   contentHash: string;
+  createdAt: string;
+}
+
+export interface RequirementReferenceRecord {
+  id: string;
+  projectId: string;
+  sourceSystem: string;
+  externalId: string;
+  metadata: JsonObject;
+  aggregateVersion: number;
+  createdAt: string;
+}
+
+export interface GoalRequirementLinkRecord {
+  id: string;
+  projectId: string;
+  goalId: string;
+  requirementReferenceId: string;
+  relation: GoalRequirementRelation;
   createdAt: string;
 }
 
@@ -170,6 +191,7 @@ function mapGoal(row: Record<string, unknown>): GoalRecord {
     parentGoalId: row.parentGoalId === null ? null : String(row.parentGoalId), kind: row.goalKind as GoalKind,
     maturity: row.maturity as GoalMaturity, executionStatus: row.executionStatus as GoalExecutionStatus,
     currentVersionId: String(row.currentVersionId), aggregateVersion: Number(row.aggregateVersion),
+    archivedAt: row.archivedAt === null ? null : String(row.archivedAt), siblingOrder: Number(row.siblingOrder),
     versionNo: Number(row.versionNo), title: String(row.title), description: String(row.description),
     acceptance: parseJson(String(row.acceptanceJson)), assumptions: parseJson(String(row.assumptionsJson)),
     entryCriteria: parseJson(String(row.entryCriteriaJson)), exitCriteria: parseJson(String(row.exitCriteriaJson)),
@@ -177,10 +199,27 @@ function mapGoal(row: Record<string, unknown>): GoalRecord {
   };
 }
 
+function mapRequirementReference(row: Record<string, unknown>): RequirementReferenceRecord {
+  return {
+    id: String(row.id), projectId: String(row.projectId), sourceSystem: String(row.sourceSystem),
+    externalId: String(row.externalId), metadata: parseJson(String(row.metadataJson)),
+    aggregateVersion: Number(row.aggregateVersion), createdAt: String(row.createdAt)
+  };
+}
+
+function mapGoalRequirement(row: Record<string, unknown>): GoalRequirementLinkRecord {
+  return {
+    id: String(row.id), projectId: String(row.projectId), goalId: String(row.goalId),
+    requirementReferenceId: String(row.requirementReferenceId), relation: row.relationType as GoalRequirementRelation,
+    createdAt: String(row.createdAt)
+  };
+}
+
 function goalRow(database: Database.Database, id: string): Record<string, unknown> | undefined {
   return database.prepare(`SELECT g.id, g.project_id AS projectId, g.vision_id AS visionId,
     g.parent_goal_id AS parentGoalId, g.goal_kind AS goalKind, g.maturity, g.execution_status AS executionStatus,
     g.current_version_id AS currentVersionId, g.aggregate_version AS aggregateVersion,
+    g.archived_at AS archivedAt, g.sibling_order AS siblingOrder,
     v.version_no AS versionNo, v.title, v.description, v.acceptance_json AS acceptanceJson,
     v.assumptions_json AS assumptionsJson, v.entry_criteria_json AS entryCriteriaJson,
     v.exit_criteria_json AS exitCriteriaJson, v.planned_window_json AS plannedWindowJson,
@@ -302,15 +341,18 @@ export class PlanningRepository {
     const contentHash = hash(version);
     this.core.transaction(db => {
       if (input.parentGoalId) {
-        const parent = db.prepare('SELECT project_id FROM planning_goals WHERE id = ?').get(input.parentGoalId) as { project_id: string } | undefined;
+        const parent = db.prepare('SELECT project_id, archived_at FROM planning_goals WHERE id = ?').get(input.parentGoalId) as { project_id: string; archived_at: string | null } | undefined;
         if (!parent || parent.project_id !== input.projectId) throw new Error('Parent Goal must belong to the same Project');
+        if (parent.archived_at !== null) throw new Error('Parent Goal is archived');
       }
+      const nextOrder = Number((db.prepare(`SELECT coalesce(max(sibling_order), -1) + 1 AS next
+        FROM planning_goals WHERE project_id = ? AND parent_goal_id IS ?`).get(input.projectId, input.parentGoalId ?? null) as { next: number }).next);
       db.prepare(`INSERT INTO planning_goals
         (id, project_id, vision_id, parent_goal_id, goal_kind, maturity, execution_status,
-         current_version_id, aggregate_version, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`)
+         current_version_id, aggregate_version, created_at, updated_at, sibling_order)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`)
         .run(id, input.projectId, input.visionId ?? null, input.parentGoalId ?? null, input.kind,
-          input.maturity ?? 'unexplored', input.executionStatus ?? 'proposed', versionId, now, now);
+          input.maturity ?? 'unexplored', input.executionStatus ?? 'proposed', versionId, now, now, nextOrder);
       this.insertGoalVersion(db, id, versionId, 1, version, contentHash, now);
     });
     return this.getGoal(id)!;
@@ -336,8 +378,17 @@ export class PlanningRepository {
   }
 
   listGoals(projectId: string): GoalRecord[] {
-    const ids = this.core.read(db => db.prepare('SELECT id FROM planning_goals WHERE project_id = ? ORDER BY created_at, id').all(projectId)) as Array<{ id: string }>;
-    return ids.map(({ id }) => this.getGoal(id)!).filter(Boolean);
+    return this.core.readSnapshot(db => db.prepare(`SELECT g.id, g.project_id AS projectId, g.vision_id AS visionId,
+      g.parent_goal_id AS parentGoalId, g.goal_kind AS goalKind, g.maturity, g.execution_status AS executionStatus,
+      g.current_version_id AS currentVersionId, g.aggregate_version AS aggregateVersion,
+      g.archived_at AS archivedAt, g.sibling_order AS siblingOrder,
+      v.version_no AS versionNo, v.title, v.description, v.acceptance_json AS acceptanceJson,
+      v.assumptions_json AS assumptionsJson, v.entry_criteria_json AS entryCriteriaJson,
+      v.exit_criteria_json AS exitCriteriaJson, v.planned_window_json AS plannedWindowJson,
+      v.content_hash AS contentHash, v.created_at AS createdAt
+      FROM planning_goals g JOIN planning_goal_versions v ON v.id = g.current_version_id
+      WHERE g.project_id = ? ORDER BY g.parent_goal_id, g.sibling_order, g.created_at, g.id`).all(projectId)
+      .map(row => mapGoal(row as Record<string, unknown>)));
   }
 
   reviseGoal(id: string, expectedVersion: number, version: GoalVersionInput): boolean {
@@ -359,21 +410,102 @@ export class PlanningRepository {
 
   moveGoal(id: string, expectedVersion: number, parentGoalId: string | null): boolean {
     if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) throw new Error('Invalid expected Goal version');
+    const goal = this.getGoal(id);
+    if (!goal || goal.aggregateVersion !== expectedVersion) return false;
+    if (parentGoalId !== null) {
+      const parent = this.getGoal(parentGoalId);
+      if (!parent || parent.projectId !== goal.projectId) throw new Error('Parent Goal must belong to the same Project');
+    }
+    const all = this.listGoals(goal.projectId);
+    const source = all.filter(item => item.parentGoalId === goal.parentGoalId);
+    const target = all.filter(item => item.parentGoalId === parentGoalId);
+    return this.moveGoalBetweenSiblings({
+      id, expectedVersion, parentGoalId,
+      sourceGoalIds: source.map(item => item.id), sourceExpectedVersions: Object.fromEntries(source.map(item => [item.id, item.aggregateVersion])),
+      targetGoalIds: target.map(item => item.id), targetExpectedVersions: Object.fromEntries(target.map(item => [item.id, item.aggregateVersion]))
+    }) === 'moved';
+  }
+
+  archiveGoal(id: string, expectedVersion: number): boolean {
+    if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) throw new Error('Invalid expected Goal version');
     return this.core.transaction(db => {
-      const goal = db.prepare('SELECT project_id, aggregate_version FROM planning_goals WHERE id = ?').get(id) as { project_id: string; aggregate_version: number } | undefined;
-      if (!goal || goal.aggregate_version !== expectedVersion) return false;
-      if (parentGoalId !== null) {
-        const parent = db.prepare('SELECT project_id FROM planning_goals WHERE id = ?').get(parentGoalId) as { project_id: string } | undefined;
-        if (!parent || parent.project_id !== goal.project_id) throw new Error('Parent Goal must belong to the same Project');
+      const current = db.prepare('SELECT aggregate_version, archived_at FROM planning_goals WHERE id = ?').get(id) as
+        { aggregate_version: number; archived_at: string | null } | undefined;
+      if (!current || current.archived_at !== null) return false;
+      if (current.aggregate_version !== expectedVersion) return false;
+      const now = new Date().toISOString();
+      return db.prepare(`UPDATE planning_goals SET archived_at = ?, aggregate_version = aggregate_version + 1,
+        updated_at = ? WHERE id = ? AND aggregate_version = ? AND archived_at IS NULL`)
+        .run(now, now, id, expectedVersion).changes === 1;
+    });
+  }
+
+  moveGoalBetweenSiblings(input: {
+    id: string; expectedVersion: number; parentGoalId: string | null;
+    sourceGoalIds: string[]; sourceExpectedVersions: Record<string, number>;
+    targetGoalIds: string[]; targetExpectedVersions: Record<string, number>;
+  }): 'moved' | 'conflict' | 'not_found' {
+    if (!Number.isSafeInteger(input.expectedVersion) || input.expectedVersion < 1) throw new Error('Invalid expected Goal version');
+    return this.core.transaction(db => {
+      const row = db.prepare(`SELECT project_id, parent_goal_id, aggregate_version, archived_at
+        FROM planning_goals WHERE id = ?`).get(input.id) as
+        { project_id: string; parent_goal_id: string | null; aggregate_version: number; archived_at: string | null } | undefined;
+      if (!row) return 'not_found';
+      if (row.aggregate_version !== input.expectedVersion || row.archived_at !== null) return 'conflict';
+      if (row.parent_goal_id === input.parentGoalId) return 'moved';
+      if (input.parentGoalId !== null) {
+        const parent = db.prepare('SELECT project_id, archived_at FROM planning_goals WHERE id = ?').get(input.parentGoalId) as
+          { project_id: string; archived_at: string | null } | undefined;
+        if (!parent || parent.project_id !== row.project_id) return 'not_found';
+        if (parent.archived_at !== null) throw new Error('Parent Goal is archived');
         const cycle = db.prepare(`WITH RECURSIVE ancestors(id, parent_goal_id) AS (
           SELECT id, parent_goal_id FROM planning_goals WHERE id = ?
-          UNION
-          SELECT p.id, p.parent_goal_id FROM planning_goals p JOIN ancestors a ON a.parent_goal_id = p.id
-        ) SELECT 1 AS cycle FROM ancestors WHERE id = ? LIMIT 1`).get(parentGoalId, id);
+          UNION SELECT p.id, p.parent_goal_id FROM planning_goals p JOIN ancestors a ON a.parent_goal_id = p.id
+        ) SELECT 1 FROM ancestors WHERE id = ? LIMIT 1`).get(input.parentGoalId, input.id);
         if (cycle) throw new Error('Goal parent change would create a cycle');
       }
-      return db.prepare(`UPDATE planning_goals SET parent_goal_id = ?, aggregate_version = aggregate_version + 1,
-        updated_at = ? WHERE id = ? AND aggregate_version = ?`).run(parentGoalId, new Date().toISOString(), id, expectedVersion).changes === 1;
+      const siblings = (parentId: string | null) => db.prepare(`SELECT id, aggregate_version, sibling_order
+        FROM planning_goals WHERE project_id = ? AND parent_goal_id IS ? ORDER BY sibling_order, created_at, id`).all(row.project_id, parentId) as
+        Array<{ id: string; aggregate_version: number; sibling_order: number }>;
+      const source = siblings(row.parent_goal_id);
+      const target = siblings(input.parentGoalId);
+      const sameIds = (actual: string[], supplied: string[]) => actual.length === supplied.length && actual.every((id, index) => id === supplied[index]);
+      if (!sameIds(source.map(item => item.id), input.sourceGoalIds) || !sameIds(target.map(item => item.id), input.targetGoalIds)) return 'conflict';
+      for (const item of [...source, ...target]) {
+        const versions = source.some(sourceItem => sourceItem.id === item.id) ? input.sourceExpectedVersions : input.targetExpectedVersions;
+        if (versions[item.id] !== item.aggregate_version) return 'conflict';
+      }
+      if (input.sourceExpectedVersions[input.id] !== input.expectedVersion) return 'conflict';
+      const now = new Date().toISOString();
+      const update = db.prepare(`UPDATE planning_goals SET parent_goal_id = ?, sibling_order = ?,
+        aggregate_version = aggregate_version + 1, updated_at = ? WHERE id = ? AND aggregate_version = ?`);
+      source.filter(item => item.id !== input.id).forEach((item, index) => update.run(row.parent_goal_id, index, now, item.id, item.aggregate_version));
+      target.forEach((item, index) => update.run(input.parentGoalId, index, now, item.id, item.aggregate_version));
+      update.run(input.parentGoalId, target.length, now, input.id, input.expectedVersion);
+      return 'moved';
+    });
+  }
+
+  reorderSiblings(input: {
+    projectId: string; parentGoalId: string | null; orderedGoalIds: string[]; expectedVersions: Record<string, number>;
+  }): 'updated' | 'unchanged' | 'conflict' {
+    return this.core.transaction(db => {
+      const current = db.prepare(`SELECT id, aggregate_version, sibling_order FROM planning_goals
+        WHERE project_id = ? AND parent_goal_id IS ? ORDER BY sibling_order, created_at, id`).all(input.projectId, input.parentGoalId) as
+        Array<{ id: string; aggregate_version: number; sibling_order: number }>;
+      if (current.length !== input.orderedGoalIds.length || current.some(item => !input.orderedGoalIds.includes(item.id)) ||
+          new Set(input.orderedGoalIds).size !== input.orderedGoalIds.length) return 'conflict';
+      if (current.some(item => input.expectedVersions[item.id] !== item.aggregate_version)) return 'conflict';
+      const changed = input.orderedGoalIds.some((id, index) => current.find(item => item.id === id)?.sibling_order !== index);
+      if (!changed) return 'unchanged';
+      const update = db.prepare(`UPDATE planning_goals SET sibling_order = ?, aggregate_version = aggregate_version + 1,
+        updated_at = ? WHERE id = ? AND aggregate_version = ?`);
+      const now = new Date().toISOString();
+      for (const [index, id] of input.orderedGoalIds.entries()) {
+        const item = current.find(candidate => candidate.id === id)!;
+        if (item.sibling_order !== index && update.run(index, now, id, item.aggregate_version).changes !== 1) return 'conflict';
+      }
+      return 'updated';
     });
   }
 
@@ -421,11 +553,73 @@ export class PlanningRepository {
     });
   }
 
+  createRequirementReference(projectId: string, sourceSystem: string, externalId: string, metadata: JsonObject): RequirementReferenceRecord {
+    validateText(sourceSystem, 'Requirement source system');
+    validateText(externalId, 'Requirement external ID');
+    validateJsonObject(metadata, 'Requirement metadata');
+    const normalizedSystem = sourceSystem.trim().toLowerCase();
+    const normalizedExternalId = externalId.trim();
+    const id = randomUUID();
+    const createdAt = new Date().toISOString();
+    this.core.transaction(db => db.prepare(`INSERT INTO planning_requirement_references
+      (id, project_id, source_system, external_id, metadata_json, aggregate_version, created_at)
+      VALUES (?, ?, ?, ?, ?, 1, ?)`)
+      .run(id, projectId, normalizedSystem, normalizedExternalId, canonicalJson(metadata), createdAt));
+    return this.getRequirementReference(projectId, id)!;
+  }
+
   listRequirementSnapshots(projectId: string, sourceSystem: string, externalId: string): RequirementSnapshotRecord[] {
     const rows = this.core.read(db => db.prepare(`SELECT s.* FROM planning_requirement_snapshots s
       JOIN planning_requirement_references r ON r.id = s.requirement_reference_id
       WHERE r.project_id = ? AND r.source_system = ? AND r.external_id = ? ORDER BY s.observed_at, s.id`)
       .all(projectId, sourceSystem.trim().toLowerCase(), externalId.trim())) as Array<Record<string, unknown>>;
+    return rows.map(row => this.mapRequirementSnapshot(row));
+  }
+
+  getRequirementReference(projectId: string, id: string): RequirementReferenceRecord | null {
+    const row = this.core.read(db => db.prepare(`SELECT id, project_id AS projectId, source_system AS sourceSystem,
+      external_id AS externalId, metadata_json AS metadataJson, aggregate_version AS aggregateVersion,
+      created_at AS createdAt FROM planning_requirement_references WHERE project_id = ? AND id = ?`).get(projectId, id)) as
+      Record<string, unknown> | undefined;
+    return row ? mapRequirementReference(row) : null;
+  }
+
+  listRequirementReferences(projectId: string): RequirementReferenceRecord[] {
+    return this.core.read(db => db.prepare(`SELECT id, project_id AS projectId, source_system AS sourceSystem,
+      external_id AS externalId, metadata_json AS metadataJson, aggregate_version AS aggregateVersion,
+      created_at AS createdAt FROM planning_requirement_references WHERE project_id = ?
+      ORDER BY source_system, external_id, id`).all(projectId).map(row => mapRequirementReference(row as Record<string, unknown>)));
+  }
+
+  updateRequirementMetadata(projectId: string, id: string, expectedVersion: number, metadata: JsonObject):
+    { status: 'not_found' | 'conflict' | 'unchanged' | 'updated'; reference?: RequirementReferenceRecord } {
+    validateJsonObject(metadata, 'Requirement metadata');
+    if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) throw new Error('Invalid expected Requirement version');
+    return this.core.transaction(db => {
+      const current = db.prepare(`SELECT id, project_id AS projectId, source_system AS sourceSystem,
+        external_id AS externalId, metadata_json AS metadataJson, aggregate_version AS aggregateVersion,
+        created_at AS createdAt FROM planning_requirement_references WHERE project_id = ? AND id = ?`)
+        .get(projectId, id) as Record<string, unknown> | undefined;
+      if (!current) return { status: 'not_found' };
+      if (Number(current.aggregateVersion) !== expectedVersion) return { status: 'conflict' };
+      if (canonicalJson(parseJson(String(current.metadataJson))) === canonicalJson(metadata)) {
+        return { status: 'unchanged', reference: mapRequirementReference(current) };
+      }
+      const result = db.prepare(`UPDATE planning_requirement_references SET metadata_json = ?,
+        aggregate_version = aggregate_version + 1 WHERE project_id = ? AND id = ? AND aggregate_version = ?`)
+        .run(canonicalJson(metadata), projectId, id, expectedVersion);
+      if (result.changes !== 1) return { status: 'conflict' };
+      const updated = db.prepare(`SELECT id, project_id AS projectId, source_system AS sourceSystem,
+        external_id AS externalId, metadata_json AS metadataJson, aggregate_version AS aggregateVersion,
+        created_at AS createdAt FROM planning_requirement_references WHERE project_id = ? AND id = ?`).get(projectId, id) as Record<string, unknown>;
+      return { status: 'updated', reference: mapRequirementReference(updated) };
+    });
+  }
+
+  listRequirementSnapshotsForReference(projectId: string, referenceId: string): RequirementSnapshotRecord[] {
+    const rows = this.core.read(db => db.prepare(`SELECT s.* FROM planning_requirement_snapshots s
+      JOIN planning_requirement_references r ON r.id = s.requirement_reference_id
+      WHERE r.project_id = ? AND r.id = ? ORDER BY s.observed_at, s.id`).all(projectId, referenceId)) as Array<Record<string, unknown>>;
     return rows.map(row => this.mapRequirementSnapshot(row));
   }
 
@@ -438,6 +632,21 @@ export class PlanningRepository {
       db.prepare(`INSERT INTO planning_goal_requirements (id, project_id, goal_id, requirement_reference_id, relation_type, created_at)
         VALUES (?, ?, ?, ?, ?, ?)`).run(randomUUID(), goal.project_id, goalId, requirementReferenceId, relation, new Date().toISOString());
     });
+  }
+
+  unlinkGoalRequirement(projectId: string, goalId: string, requirementReferenceId: string, relation: GoalRequirementRelation): boolean {
+    if (!relations.has(relation)) throw new Error('Invalid Goal-Requirement relation type');
+    return this.core.transaction(db => db.prepare(`DELETE FROM planning_goal_requirements
+      WHERE project_id = ? AND goal_id = ? AND requirement_reference_id = ? AND relation_type = ?`)
+      .run(projectId, goalId, requirementReferenceId, relation).changes === 1);
+  }
+
+  listGoalRequirementLinks(projectId: string, goalId: string): GoalRequirementLinkRecord[] {
+    const rows = this.core.read(db => db.prepare(`SELECT id, project_id AS projectId, goal_id AS goalId,
+      requirement_reference_id AS requirementReferenceId, relation_type AS relationType, created_at AS createdAt
+      FROM planning_goal_requirements WHERE project_id = ? AND goal_id = ? ORDER BY created_at, id`).all(projectId, goalId)) as
+      Array<Record<string, unknown>>;
+    return rows.map(mapGoalRequirement);
   }
 
   private validateGoalInput(kind: GoalKind, input: GoalVersionInput): void {
