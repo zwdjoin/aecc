@@ -1,0 +1,5 @@
+
+> aecc@0.1.0 start
+> NODE_ENV=production NODE_USE_ENV_PROXY=1 tsx server/index.ts
+
+AECC listening on 127.0.0.1:38741

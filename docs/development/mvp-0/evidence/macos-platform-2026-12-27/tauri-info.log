@@ -1,0 +1,23 @@
+
+[✘] Environment
+    - OS: Mac OS 26.6.2 arm64 (X64)
+    ✔ Xcode Command Line Tools: installed
+    ✘ Xcode: not installed!
+    ✔ rustc: 1.100.1 (20ddd0171 2026-11-25) (Homebrew)
+    ✔ cargo: 1.100.1 (3acc79c0c 2026-11-05) (Homebrew)
+    ⚠ rustup: not installed!
+      If you have rust installed some other way, we recommend uninstalling it
+      then use rustup instead. Visit https://rustup.rs/
+    ⚠ Rust toolchain: couldn't be detected!
+      Maybe you don't have rustup installed? if so, Visit https://rustup.rs/
+    - node: 26.15.1
+    - npm: 11.21.3
+
+[-] Packages
+    - tauri-cli 🦀: 2.9.5 (outdated, latest: 2.13.1)
+    - @tauri-apps/api  ⱼₛ: not installed!
+    - @tauri-apps/cli  ⱼₛ: 2.9.5
+
+[-] Plugins
+
+[-] App
