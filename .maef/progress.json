@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 13,
+  "revision": 16,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -37,14 +37,19 @@
       "title": "Persist and expose the project-scoped MVP-1 Goal dependency DAG",
       "source_ref": "User request: AECC MVP-1 multi-stage continuous development, initial GoalDependency slice; AECC-PRB-1.0 remains frozen",
       "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-DOMAIN-EVENT-AUDIT": {
+      "title": "Add transactional Domain Event audit and project activity queries",
+      "source_ref": "User request: AECC MVP-1 multi-stage continuous development, stage 2 Domain Event and Event Audit; AECC-PRB-1.0 frozen",
+      "status": "AUTHORIZED"
     }
   },
   "checkpoint": {
     "coordinator": "primary-agent",
-    "run_id": "aecc-mvp1-goal-dependency-cloud-202612",
-    "head_commit": "e39ef381d03d74d720c771547b0fae43b1731ffd",
-    "current_task": "TASK-MVP1-GOAL-DEPENDENCY",
-    "next_action": "PR #22 is open against main at the MAEF evidence-record head. Wait for current-head CI and review; merge only after all required gates pass.",
+    "run_id": "aecc-mvp1-domain-event-audit-cloud-202612",
+    "head_commit": "93d275153deff6b24a20e70f719fc4bea9225c7e",
+    "current_task": "TASK-MVP1-DOMAIN-EVENT-AUDIT",
+    "next_action": "Complete PR #23 final CI and independent review, merge after all required gates pass, verify mainline CI, then plan the next independent MVP-1 phase.",
     "blockers": []
   },
   "migration_backup_sha256": null,

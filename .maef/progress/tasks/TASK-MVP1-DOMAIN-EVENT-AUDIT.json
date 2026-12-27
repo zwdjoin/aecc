@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP1-DOMAIN-EVENT-AUDIT",
+  "revision": 4,
+  "task": {
+    "title": "Add transactional Domain Event audit and project activity queries",
+    "change_ids": [
+      "CHG-MVP1-DOMAIN-EVENT-AUDIT"
+    ],
+    "dependencies": [
+      "TASK-MVP1-GOAL-DEPENDENCY"
+    ],
+    "allowed_paths": [
+      "server/**",
+      "docs/architecture/**",
+      "docs/development/**",
+      ".maef/progress/**"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-mvp1-domain-event-audit-cloud-202612",
+    "stage": "VERIFYING",
+    "implementation_commit": "93d275153deff6b24a20e70f719fc4bea9225c7e",
+    "required_tests": [
+      "CHECK-MVP1-DOMAIN-EVENT-93D2751",
+      "BUILD-MVP1-DOMAIN-EVENT-93D2751"
+    ],
+    "verification_inputs": [
+      "docs/architecture/AECC-MVP1-DOMAIN-EVENT-AUDIT-DESIGN.md",
+      "server/migrations/0005_domain_events.sql",
+      "server/domain-events.ts",
+      "server/domain-events.test.ts",
+      "server/planning-repository.ts",
+      "server/planning-repository.test.ts",
+      "server/planning-application.ts",
+      "server/planning-api.ts",
+      "server/planning-api.test.ts",
+      "server/core-database.test.ts",
+      "docs/development/evidence/MVP1-DOMAIN-EVENT-AUDIT-CHECK.log",
+      "docs/development/evidence/MVP1-DOMAIN-EVENT-AUDIT-BUILD.log",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json"
+    ],
+    "verification_revision": 2
+  }
+}

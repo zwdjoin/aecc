@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto';
 import type { ProjectRepository } from './core-database.js';
+import { DomainEventPersistenceError, type DomainEventContext, type DomainEventPage, type DomainEventQuery } from './domain-events.js';
 import {
   PlanningRepository,
   type GoalKind,
@@ -17,11 +19,13 @@ import {
 } from './planning-repository.js';
 
 export type PlanningPermission =
-  | 'vision:read' | 'vision:write' | 'goal:read' | 'goal:write' | 'requirement:read' | 'requirement:write';
+  | 'vision:read' | 'vision:write' | 'goal:read' | 'goal:write' | 'requirement:read' | 'requirement:write' | 'event:read';
 
 export interface ProjectContext {
   principalId: string;
   projectId: string;
+  correlationId?: string;
+  causationId?: string | null;
 }
 
 export interface PlanningAuthorization {
@@ -60,6 +64,7 @@ function jsonObject(value: unknown, field: string): asserts value is JsonObject 
 }
 
 function mapRepositoryError(error: unknown): never {
+  if (error instanceof DomainEventPersistenceError) fail('INTERNAL_ERROR', 500, 'Business change could not be recorded');
   const message = error instanceof Error ? error.message : '';
   const code = (error as { code?: string } | null)?.code ?? '';
   if (/UNIQUE|constraint/i.test(code) || /already exists|conflicts with an existing/i.test(message)) {
@@ -106,6 +111,36 @@ export abstract class PlanningService {
     if (!record) fail('NOT_FOUND', 404, 'Requirement Reference not found');
     return record;
   }
+
+  protected eventContext(context: ProjectContext): DomainEventContext {
+    return { actor: { type: 'principal', id: context.principalId },
+      correlationId: context.correlationId ?? randomUUID(), causationId: context.causationId ?? null };
+  }
+}
+
+function eventQuery(query: DomainEventQuery): DomainEventQuery {
+  const offset = query.offset ?? 0;
+  const limit = query.limit ?? 50;
+  if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100_000 ||
+      !Number.isSafeInteger(limit) || limit < 1 || limit > 100) fail('INVALID_INPUT', 400, 'Event pagination is invalid');
+  for (const [field, value] of [['eventType', query.eventType], ['aggregateType', query.aggregateType], ['aggregateId', query.aggregateId]] as const) {
+    if (value !== undefined) text(value, field, 160);
+  }
+  return { ...query, offset, limit };
+}
+
+export class DomainEventService extends PlanningService {
+  projectActivity(context: ProjectContext, query: DomainEventQuery = {}): DomainEventPage {
+    this.context(context, 'event:read');
+    return this.planning.listDomainEvents(context.projectId, eventQuery(query));
+  }
+
+  aggregateHistory(context: ProjectContext, aggregateType: string, aggregateId: string,
+    query: DomainEventQuery = {}): DomainEventPage {
+    this.context(context, 'event:read');
+    text(aggregateType, 'aggregateType', 160); text(aggregateId, 'aggregateId', 160);
+    return this.planning.listAggregateEvents(context.projectId, aggregateType, aggregateId, eventQuery(query));
+  }
 }
 
 export class VisionService extends PlanningService {
@@ -114,7 +149,7 @@ export class VisionService extends PlanningService {
     jsonObject(input?.content, 'content');
     if (input.status !== undefined && !['candidate', 'approved_main'].includes(input.status)) fail('INVALID_INPUT', 400, 'Vision status is invalid');
     if (input.sourceRef !== undefined && input.sourceRef !== null) text(input.sourceRef, 'sourceRef', 1000);
-    try { return this.planning.createVision(context.projectId, input.content, input.status, input.sourceRef ?? null); }
+    try { return this.planning.createVision(context.projectId, input.content, input.status, input.sourceRef ?? null, this.eventContext(context)); }
     catch (error) { return mapRepositoryError(error); }
   }
 
@@ -125,7 +160,7 @@ export class VisionService extends PlanningService {
     const current = this.vision(context, id, true); version(expectedVersion); jsonObject(content, 'content');
     if (current.status === 'archived') fail('CONFLICT', 409, 'Archived Vision cannot be revised');
     try {
-      if (!this.planning.reviseVision(id, expectedVersion, content, sourceRef)) fail('CONFLICT', 409, 'Vision version conflict');
+      if (!this.planning.reviseVision(id, expectedVersion, content, sourceRef, this.eventContext(context))) fail('CONFLICT', 409, 'Vision version conflict');
       return this.planning.getVision(id)!;
     } catch (error) { return mapRepositoryError(error); }
   }
@@ -134,13 +169,13 @@ export class VisionService extends PlanningService {
     const current = this.vision(context, id, true); version(expectedVersion);
     if (current.status === 'archived') return current;
     if (current.status === 'approved_main') fail('CONFLICT', 409, 'Approve another Vision before archiving the current main Vision');
-    if (!this.planning.setVisionStatus(id, expectedVersion, 'archived')) fail('CONFLICT', 409, 'Vision version conflict');
+    if (!this.planning.setVisionStatus(id, expectedVersion, 'archived', this.eventContext(context))) fail('CONFLICT', 409, 'Vision version conflict');
     return this.planning.getVision(id)!;
   }
 
   approveMain(context: ProjectContext, id: string, expectedVersion: number): VisionRecord {
     this.vision(context, id, true); version(expectedVersion);
-    if (!this.planning.approveMainVision(id, expectedVersion)) fail('CONFLICT', 409, 'Vision version conflict');
+    if (!this.planning.approveMainVision(id, expectedVersion, this.eventContext(context))) fail('CONFLICT', 409, 'Vision version conflict');
     return this.planning.getVision(id)!;
   }
 
@@ -162,7 +197,7 @@ export class GoalService extends PlanningService {
     object(input, 'goal'); object(input.version, 'version');
     if (input.visionId) this.vision(context, input.visionId);
     if (input.parentGoalId) this.goal(context, input.parentGoalId);
-    try { return this.planning.createGoal({ ...input, projectId: context.projectId }); }
+    try { return this.planning.createGoal({ ...input, projectId: context.projectId, eventContext: this.eventContext(context) }); }
     catch (error) { return mapRepositoryError(error); }
   }
 
@@ -173,7 +208,7 @@ export class GoalService extends PlanningService {
     const current = this.goal(context, id, true); version(expectedVersion); object(input, 'version');
     if (current.archivedAt !== null) fail('CONFLICT', 409, 'Archived Goal cannot be revised');
     try {
-      if (!this.planning.reviseGoal(id, expectedVersion, input)) fail('CONFLICT', 409, 'Goal version conflict');
+      if (!this.planning.reviseGoal(id, expectedVersion, input, this.eventContext(context))) fail('CONFLICT', 409, 'Goal version conflict');
       return this.planning.getGoal(id)!;
     } catch (error) { return mapRepositoryError(error); }
   }
@@ -181,7 +216,7 @@ export class GoalService extends PlanningService {
   archive(context: ProjectContext, id: string, expectedVersion: number): GoalRecord {
     const current = this.goal(context, id, true); version(expectedVersion);
     if (current.archivedAt !== null) return current;
-    if (!this.planning.archiveGoal(id, expectedVersion)) fail('CONFLICT', 409, 'Goal version conflict');
+    if (!this.planning.archiveGoal(id, expectedVersion, this.eventContext(context))) fail('CONFLICT', 409, 'Goal version conflict');
     return this.planning.getGoal(id)!;
   }
 
@@ -205,7 +240,7 @@ export class GoalDependencyService extends PlanningService {
     if (!['prerequisite', 'blocking', 'collaboration', 'outcome'].includes(input.type)) fail('INVALID_INPUT', 400, 'Dependency type is invalid');
     try {
       const graph = this.planning.addGoalDependency(context.projectId, input.predecessorGoalId,
-        input.successorGoalId, input.type, input.condition ?? { schema_version: 1 }, input.expectedGraphVersion);
+        input.successorGoalId, input.type, input.condition ?? { schema_version: 1 }, input.expectedGraphVersion, this.eventContext(context));
       if (!graph) fail('CONFLICT', 409, 'Goal dependency graph version conflict');
       return graph;
     } catch (error) { return mapRepositoryError(error); }
@@ -216,7 +251,7 @@ export class GoalDependencyService extends PlanningService {
     text(dependencyId, 'dependencyId', 100);
     version(expectedGraphVersion);
     try {
-      const graph = this.planning.removeGoalDependency(context.projectId, dependencyId, expectedGraphVersion);
+      const graph = this.planning.removeGoalDependency(context.projectId, dependencyId, expectedGraphVersion, this.eventContext(context));
       if (!graph) fail('CONFLICT', 409, 'Goal dependency graph version conflict');
       return graph;
     } catch (error) { return mapRepositoryError(error); }
@@ -285,7 +320,7 @@ export class GoalTreeService extends PlanningService {
     }
     object(input.sourceExpectedVersions, 'sourceExpectedVersions'); object(input.targetExpectedVersions, 'targetExpectedVersions');
     try {
-      const result = this.planning.moveGoalBetweenSiblings({ id, ...input });
+      const result = this.planning.moveGoalBetweenSiblings({ id, ...input, eventContext: this.eventContext(context) });
       if (result === 'not_found') fail('NOT_FOUND', 404, 'Goal or parent Goal not found');
       if (result === 'conflict') fail('CONFLICT', 409, 'Goal tree version or sibling set conflict');
       return this.planning.getGoal(current.id)!;
@@ -299,7 +334,8 @@ export class GoalTreeService extends PlanningService {
       fail('INVALID_INPUT', 400, 'orderedGoalIds is invalid');
     }
     object(expectedVersions, 'expectedVersions');
-    const result = this.planning.reorderSiblings({ projectId: context.projectId, parentGoalId, orderedGoalIds, expectedVersions });
+    const result = this.planning.reorderSiblings({ projectId: context.projectId, parentGoalId, orderedGoalIds, expectedVersions,
+      eventContext: this.eventContext(context) });
     if (result === 'conflict') fail('CONFLICT', 409, 'Goal tree version or sibling set conflict');
     return this.planning.listGoals(context.projectId).filter(item => item.parentGoalId === parentGoalId);
   }
@@ -324,7 +360,7 @@ export class RequirementService extends PlanningService {
   create(context: ProjectContext, input: { sourceSystem: string; externalId: string; metadata: JsonObject }): RequirementReferenceRecord {
     this.context(context, 'requirement:write');
     text(input?.sourceSystem, 'sourceSystem', 100); text(input?.externalId, 'externalId', 300); jsonObject(input?.metadata, 'metadata');
-    try { return this.planning.createRequirementReference(context.projectId, input.sourceSystem, input.externalId, input.metadata); }
+    try { return this.planning.createRequirementReference(context.projectId, input.sourceSystem, input.externalId, input.metadata, this.eventContext(context)); }
     catch (error) { return mapRepositoryError(error); }
   }
 
@@ -333,7 +369,7 @@ export class RequirementService extends PlanningService {
 
   updateMetadata(context: ProjectContext, id: string, expectedVersion: number, metadata: JsonObject): RequirementReferenceRecord {
     this.requirement(context, id, true); version(expectedVersion); jsonObject(metadata, 'metadata');
-    const result = this.planning.updateRequirementMetadata(context.projectId, id, expectedVersion, metadata);
+    const result = this.planning.updateRequirementMetadata(context.projectId, id, expectedVersion, metadata, this.eventContext(context));
     if (result.status === 'not_found') fail('NOT_FOUND', 404, 'Requirement Reference not found');
     if (result.status === 'conflict') fail('CONFLICT', 409, 'Requirement Reference version conflict');
     return result.reference!;
@@ -350,7 +386,7 @@ export class RequirementService extends PlanningService {
     if (observed.sourceSystem.trim().toLowerCase() !== reference.sourceSystem) fail('FORBIDDEN', 403, 'Observation source does not match the Requirement authority');
     try {
       const snapshot = this.planning.observeRequirement({ projectId: context.projectId, sourceSystem: reference.sourceSystem,
-        externalId: reference.externalId, snapshot: observed.snapshot });
+        externalId: reference.externalId, snapshot: observed.snapshot, eventContext: this.eventContext(context) });
       return { reference: this.planning.getRequirementReference(context.projectId, id)!, snapshot };
     } catch (error) { return mapRepositoryError(error); }
   }
@@ -360,13 +396,13 @@ export class RequirementService extends PlanningService {
 
   link(context: ProjectContext, goalId: string, requirementId: string, relation: GoalRequirementRelation): void {
     this.context(context, 'requirement:write'); this.goal(context, goalId); this.requirement(context, requirementId, true);
-    try { this.planning.linkGoalRequirement(goalId, requirementId, relation); }
+    try { this.planning.linkGoalRequirement(goalId, requirementId, relation, this.eventContext(context)); }
     catch (error) { mapRepositoryError(error); }
   }
 
   unlink(context: ProjectContext, goalId: string, requirementId: string, relation: GoalRequirementRelation): boolean {
     this.context(context, 'requirement:write'); this.goal(context, goalId); this.requirement(context, requirementId, true);
-    return this.planning.unlinkGoalRequirement(context.projectId, goalId, requirementId, relation);
+    return this.planning.unlinkGoalRequirement(context.projectId, goalId, requirementId, relation, this.eventContext(context));
   }
 
   links(context: ProjectContext, goalId: string) { this.goal(context, goalId); this.context(context, 'requirement:read'); return this.planning.listGoalRequirementLinks(context.projectId, goalId); }

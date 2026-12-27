@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import type { ProjectRepository } from './core-database.js';
+import type { DomainEventQuery } from './domain-events.js';
 import {
-  GoalDependencyService, GoalService, GoalTreeService, PlanningError, RequirementService, VisionService,
+  DomainEventService, GoalDependencyService, GoalService, GoalTreeService, PlanningError, RequirementService, VisionService,
   type PlanningAuthorization, type PlanningPermission, type ProjectContext, type RequirementObservationPolicy, type RequirementObservationProvider
 } from './planning-application.js';
 import { PlanningRepository } from './planning-repository.js';
@@ -57,6 +58,23 @@ function param(request: Request, name: string): string {
   return value;
 }
 
+function eventQuery(request: Request): DomainEventQuery {
+  const integer = (name: string): number | undefined => {
+    const value = request.query[name];
+    if (value === undefined) return undefined;
+    if (typeof value !== 'string' || !/^(0|[1-9]\d*)$/.test(value)) throw new PlanningError('INVALID_INPUT', 400, `${name} is invalid`);
+    return Number(value);
+  };
+  const text = (name: string): string | undefined => {
+    const value = request.query[name];
+    if (value === undefined) return undefined;
+    if (typeof value !== 'string') throw new PlanningError('INVALID_INPUT', 400, `${name} is invalid`);
+    return value;
+  };
+  return { offset: integer('offset'), limit: integer('limit'), eventType: text('eventType'),
+    aggregateType: text('aggregateType'), aggregateId: text('aggregateId') };
+}
+
 function failResponse(res: Response, error: unknown): void {
   const expected = error instanceof PlanningError ? error : new PlanningError('INTERNAL_ERROR', 500, 'Request failed');
   res.status(expected.status).json({ error: { code: expected.code, message: expected.message, requestId: String(res.locals.requestId ?? '') } });
@@ -64,7 +82,7 @@ function failResponse(res: Response, error: unknown): void {
 
 export function createPlanningApi(dependencies: PlanningApiDependencies): Router {
   const router = Router();
-  type Services = { visions: VisionService; goals: GoalService; dependencies: GoalDependencyService;
+  type Services = { visions: VisionService; goals: GoalService; dependencies: GoalDependencyService; events: DomainEventService;
     tree: GoalTreeService; requirements: RequirementService };
 
   router.use((_req, res, next) => {
@@ -83,7 +101,7 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
     const permissions = new Set<PlanningPermission>();
     if (await dependencies.identity.authorize(principal.id, projectId, permission)) permissions.add(permission);
     // Services can verify scoped related resources with their own read permission.
-    for (const other of ['vision:read','vision:write','goal:read','goal:write','requirement:read','requirement:write'] as PlanningPermission[]) {
+    for (const other of ['vision:read','vision:write','goal:read','goal:write','requirement:read','requirement:write','event:read'] as PlanningPermission[]) {
       const result = await dependencies.identity.authorize(principal.id, projectId, other);
       if (result === true) permissions.add(other);
     }
@@ -96,11 +114,12 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
       visions: new VisionService(dependencies.projects, dependencies.planning, authorization),
       goals: new GoalService(dependencies.projects, dependencies.planning, authorization),
       dependencies: new GoalDependencyService(dependencies.projects, dependencies.planning, authorization),
+      events: new DomainEventService(dependencies.projects, dependencies.planning, authorization),
       tree: new GoalTreeService(dependencies.projects, dependencies.planning, authorization),
       requirements: new RequirementService(dependencies.projects, dependencies.planning, authorization,
         dependencies.observationProvider, dependencies.observationPolicy)
     };
-    return work({ principalId: principal.id, projectId }, services);
+    return work({ principalId: principal.id, projectId, correlationId: String(res.locals.requestId) }, services);
   }
 
   type RouteContext = ProjectContext & Services;
@@ -150,6 +169,10 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
   }));
   router.get('/:projectId/goals/:goalId/versions', route('goal:read', (req, res, context) => res.json({ versions: context.goals.versions(context, param(req, 'goalId')) })));
   router.get('/:projectId/goal-dependencies', route('goal:read', (_req, res, context) => res.json(context.dependencies.graph(context))));
+  router.get('/:projectId/events', route('event:read', (req, res, context) =>
+    res.json(context.events.projectActivity(context, eventQuery(req)))));
+  router.get('/:projectId/aggregates/:aggregateType/:aggregateId/events', route('event:read', (req, res, context) =>
+    res.json(context.events.aggregateHistory(context, param(req, 'aggregateType'), param(req, 'aggregateId'), eventQuery(req)))));
   router.post('/:projectId/goal-dependencies', route('goal:write', (req, res, context) => {
     const body = bodyObject(req.body);
     const graph = context.dependencies.add(context, { predecessorGoalId: body.predecessorGoalId as string,

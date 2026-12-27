@@ -1,0 +1,132 @@
+
+> aecc@0.1.0 check
+> npm test && npm run security:check
+
+
+> aecc@0.1.0 test
+> tsx --test server/*.test.ts server/maef/*.test.ts
+
+✔ agent registry validates explicit project/task links and preserves unavailable runtime as unknown (13.932933ms)
+✔ concurrent project-scoped saves preserve each other and do not overwrite other task associations (10.451026ms)
+✔ registry persistence, validation, concurrent duplicate isolation (27.88347ms)
+✔ Agent registry exposes honest unavailable telemetry and isolates explicitly bound projects (81.076369ms)
+✔ GitHub paginates, excludes PR issues, uses only GET and isolates repositories (4.895852ms)
+✔ GitHub distinguishes failures, retains cached data explicitly stale (1.265516ms)
+✔ GitHub classifies permission, invalid payload, network, pagination truncation (2.093378ms)
+✔ API isolates unknown ids and rejects cross origin config writes (18.504986ms)
+✔ body consumption timeout and first failed read never claims successful fetch (10.554499ms)
+✔ partial refresh preserves only failed resources and tracks source timestamps (1.45772ms)
+✔ fake authenticated reads redact exact token in successful payloads and never expose upstream failures (1.828657ms)
+✔ config edits cannot reuse or race old repository cache, and concurrent consumers cannot mutate each other (3.119852ms)
+✔ pagination request budget, bounded cache eviction and failure cooldown are explicit (5.951068ms)
+✔ API rejects DNS rebinding Host without Origin and accepts only explicitly configured external host (24.271022ms)
+✔ HTTP snapshots keep fake server credential out of responses for successful reads and permission errors (17.610467ms)
+✔ only explicitly registered and operator-approved project sessions are queried; protocol contains no controls (3.134484ms)
+✔ metadata whitelist excludes preview, body, paths and errors; states retain interrupted semantics and provenance (1.299136ms)
+✔ 0.172.0-alpha.2 gets separate fail-closed compatibility result; no metadata query assumed compatible (0.28511ms)
+✔ unknown states and malformed token values never become success or zero (1.505421ms)
+✔ endpoint configuration forbids nonlocal hosts and credential-bearing URLs (0.339761ms)
+✔ non-status events do not extend state freshness, and reconnect initialization gates old status (0.424496ms)
+✔ stuck connecting socket times out without exposing transport exception text (30.374024ms)
+✔ latest turn metadata uses notLoaded and retains original interrupted result and source timestamp (0.761804ms)
+✔ metadata success cannot hide independent turn metadata failure (0.730538ms)
+✔ CLI whitelist omits bodies; cumulative snapshots are idempotent; optional cache fields remain unknown (2.35217ms)
+✔ registered session file only; explicit scopes, no enumeration, snapshot duration and terminal status are faithful (12.05393ms)
+✔ stream closure never infers completed/interrupted and missing usage stays unknown (0.407732ms)
+✔ invalid event/time combinations and default all-zero usage cannot claim completed real work (3.494695ms)
+✔ collector drops raw item bodies and fails closed on persistence errors (359.63815ms)
+✔ Core SQLite applies immutable migrations and enforces project/repository relations (38.548322ms)
+✔ Core SQLite concurrent first-open serializes schema migration across processes (696.497639ms)
+✔ Core SQLite transaction rolls back all writes after an exception (9.25397ms)
+✔ Core SQLite migration checksum drift is rejected without replacing historical migration state (8.988649ms)
+✔ Core SQLite rolls back a partially executed migration as one unit (19.619981ms)
+✔ Core SQLite upgrades a populated database through an ordered immutable migration (12.692262ms)
+✔ Core SQLite online backup restores committed state and passes integrity checks (16.680541ms)
+✔ Core SQLite backup refuses an existing symlink destination without modifying it (13.168485ms)
+✔ Core SQLite backup rejects source aliases and sidecars, then preserves committed WAL data (15.755376ms)
+✔ Core SQLite backup never overwrites another active database or a valid backup (26.643711ms)
+✔ preview persists digests only, rejects arbitrary execution fields and fails closed without verified containment (50.840164ms)
+✔ fixed adapter is idempotent, streams only safe metadata and distinguishes exit from turn success (140.430105ms)
+✔ repository changes invalidate authorization and restart never relaunches uncertain runs (53.782178ms)
+✔ persisted record field injection is projected away and oversize state fails closed (36.967867ms)
+✔ timeout force-kills an ignoring child and records timeout independently of exit code (2339.65127ms)
+✔ loopback API requires its own preview confirmation and rejects arbitrary execution fields (191.567808ms)
+✔ leader exit after TERM does not cancel owned group cleanup (2296.979352ms)
+✔ record leaf values reject nested body objects (52.92609ms)
+✔ unsupported version, fake MAEF target and workspace escape cannot be confirmed (48.158837ms)
+✔ zero process exit without native completed event is failed (132.792499ms)
+✔ planning commands append versioned Domain Events in their project and aggregate histories (42.684554ms)
+✔ event write failure rolls back the business mutation and stale commands emit no event (14.91013ms)
+✔ Domain Event append log rejects updates and deletes (11.214809ms)
+✔ uses fixed argv and native read-only recover, preserving no-ledger and acceptance-unknown states (13.630665ms)
+✔ passes v1, v2 and v3 recovery payloads through without interpreting their state machines (4.471112ms)
+✔ preserves useful native diagnostic JSON on non-zero exit codes (2.341304ms)
+✔ separates CLI stderr errors, malformed JSON and exit-code mismatch (9.52888ms)
+✔ translates injected runner failures without losing project identity (6.54829ms)
+✔ isolates module lookup from consumer repositories and strips service environment (76.835049ms)
+✔ enforces real child-process timeout and stdout/stderr limits (1706.461952ms)
+✔ rejects unconfigured, untrusted, out-of-root and symlink-escaped workspaces before invoking CLI (2.821523ms)
+✔ rejects unsupported version and mismatched repository identity (4.054869ms)
+✔ structured task query preserves current task fields, evidence and bounded pagination argv (3.089033ms)
+✔ valid task diagnostic JSON with nonzero exit remains diagnostic and retains tasks (2.025561ms)
+✔ task query distinguishes empty, no-ledger, invalid contract, unsupported schema and truncation status (6.469042ms)
+✔ task query rejects out-of-contract bounds without invoking CLI (2.824016ms)
+✔ task query reports missing CLI, unsupported versions, malformed JSON and runner limits (6.413379ms)
+✔ MAEF route uses only the registered project binding and confines it to allowed roots (96.684481ms)
+✔ injectable Planning HTTP API uses server context, scopes resources, and returns request IDs (125.851383ms)
+✔ default production app does not mount an unconfigured planning identity adapter (15.823291ms)
+✔ Vision service scopes projects, preserves versions, and makes archive retries idempotent (33.496006ms)
+✔ Goal services enforce project scope, immutable history, archive retries, and complete sibling CAS (29.463301ms)
+✔ Requirement metadata uses optimistic versions and observations require a trusted source adapter (20.387922ms)
+✔ 0001 to 0002 upgrades populated Core data without rewriting it (31.426204ms)
+✔ 0002 to 0003 preserves Goal and Requirement data while initializing order and metadata versions (25.443507ms)
+✔ Vision and Goal versions are created atomically and remain immutable (19.135371ms)
+✔ Goal dependency graph enforces project scope, DAG, optimistic versioning, and keeps satisfaction unknown (20.267423ms)
+✔ Goal dependency SQL constraints reject invalid types, malformed condition data, and duplicate typed edges (12.010685ms)
+✔ separate processes racing to add opposite Goal dependencies preserve the DAG (150.056366ms)
+✔ Goal version hashes match normalized persisted fields and exclude extra input fields (11.951638ms)
+✔ approved main Vision switches atomically and advances both aggregate versions (16.808347ms)
+✔ planning constraints enforce project ownership, statuses, and deferred current-version pointers (21.773584ms)
+✔ Goal Tree moves reject cycles and preserve structure on failure (14.264376ms)
+✔ Requirement observations preserve versioned acceptance snapshots and reject source-version drift (15.21644ms)
+✔ Requirement observedAt rejects invalid dates and persists canonical UTC ISO timestamps (11.44633ms)
+✔ planning writes roll back incomplete aggregates and stale optimistic updates conflict (15.496604ms)
+✔ separate processes racing on one Goal version allow exactly one writer (162.656036ms)
+✔ backup restores Vision, Goal and Requirement history with valid constraints (21.524216ms)
+✔ resource HTTP integration only reads Codex sources and keeps history readable after collection failure (112.062782ms)
+✔ real engineering-generated counter vectors preserve cumulative identity without refresh sums (61.317262ms)
+✔ coverage vectors distinguish zero, unknown and simulated values (55.681931ms)
+✔ restart, duplicate polls, independent sessions and agent duplication have stable totals (29.446231ms)
+✔ cross-source counts ignored and re-association cannot move historical spend (42.75546ms)
+✔ missing or conflicting data preserve last accepted resource counts and diagnostics (76.845117ms)
+✔ filters are snapshot selection, reject invalid dates; disk projection excludes raw fields (30.779375ms)
+✔ freshness updates without duplicating usage history and terminal changes persist (28.443ms)
+✔ simulated reset and source timestamps never contaminate accepted real evidence (104.720143ms)
+ℹ tests 96
+ℹ suites 0
+ℹ pass 96
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12597.143539
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> aecc@0.1.0 security:check
+> node scripts/security-check.mjs
+
+PASS: generated credential absent from build logs/artifacts/tracked files/history; no recognized GitHub credential patterns in tracked files/history.
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
