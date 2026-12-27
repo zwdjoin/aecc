@@ -55,6 +55,19 @@ test('injectable Planning HTTP API uses server context, scopes resources, and re
     assert.equal(vision.projectId, 'project-api');
     assert.equal(vision.principalId, undefined);
 
+    const activity = await fetch(`${f.base}/api/v1/projects/project-api/events?limit=10`, { headers: { 'x-test-auth': 'ok' } });
+    assert.equal(activity.status, 200);
+    const activityPage = await activity.json() as any;
+    const visionEvent = activityPage.events.find((event: any) => event.eventType === 'VisionCreated' && event.aggregateId === vision.id);
+    assert.ok(visionEvent);
+    assert.equal(visionEvent.actor.id, 'server-test-actor');
+    assert.equal(visionEvent.correlationId, createdVision.headers.get('x-request-id'));
+    assert.equal(visionEvent.projectId, 'project-api');
+    const aggregateEvents = await fetch(`${f.base}/api/v1/projects/project-api/aggregates/Vision/${vision.id}/events`, { headers: { 'x-test-auth': 'ok' } });
+    assert.equal((await aggregateEvents.json() as any).total, 1);
+    const unauthorizedEvents = await fetch(`${f.base}/api/v1/projects/project-api/events`);
+    assert.equal(unauthorizedEvents.status, 401);
+
     const createdGoal = await fetch(`${f.base}/api/v1/projects/project-api/goals`, {
       method: 'POST', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' },
       body: JSON.stringify({ kind: 'capability', version, projectId: 'project-other', principalId: 'forged-user', role: 'admin' })

@@ -139,6 +139,13 @@ test('0002 to 0003 preserves Goal and Requirement data while initializing order 
     assert.equal(v4.read(db => (db.prepare('SELECT count(*) AS count FROM planning_goal_dependency_graphs WHERE project_id = ?').get(project.id) as { count: number }).count), 1);
     assert.deepEqual(v4.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
     v4.close();
+
+    await copyFile(join(installed, '0005_domain_events.sql'), join(migrationDirectory, '0005_domain_events.sql'));
+    const v5 = new CoreDatabase(databasePath, migrationDirectory);
+    assert.deepEqual(v5.appliedMigrations.map(item => item.version), [1, 2, 3, 4, 5]);
+    assert.equal(v5.read(db => (db.prepare('SELECT count(*) AS count FROM integration_domain_events').get() as { count: number }).count), 0);
+    assert.deepEqual(v5.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
+    v5.close();
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
@@ -511,7 +518,7 @@ test('separate processes racing on one Goal version allow exactly one writer', a
   const gatePath = join(f.directory, 'release-writers');
   try {
     const goal = f.planning.createGoal({ projectId: f.project.id, kind: 'capability', version: goalVersion('Race target') });
-    const probe = `import { existsSync } from 'node:fs';\nimport { CoreDatabase } from './server/core-database.ts';\nimport { PlanningRepository } from './server/planning-repository.ts';\nconst db = new CoreDatabase(${JSON.stringify(f.path)});\nconst repo = new PlanningRepository(db);\nprocess.stdout.write('ready\\n');\nwhile (!existsSync(${JSON.stringify(gatePath)})) await new Promise(resolve => setTimeout(resolve, 2));\nconst suffix = process.argv[1];\nconst value = { title: suffix, description: suffix, acceptance: { schema_version: 1, criteria: [{ id: 'A', text: suffix }] }, assumptions: { schema_version: 1 }, entryCriteria: { schema_version: 1 }, exitCriteria: { schema_version: 1 }, plannedWindow: { schema_version: 1, scheduled: false } };\nconsole.log(repo.reviseGoal(${JSON.stringify(goal.id)}, 1, value) ? 'won' : 'stale');\ndb.close();`;
+    const probe = `import { existsSync } from 'node:fs';\nimport { CoreDatabase } from './server/core-database.ts';\nimport { PlanningRepository } from './server/planning-repository.ts';\nconst db = new CoreDatabase(${JSON.stringify(f.path)});\nconst repo = new PlanningRepository(db);\nprocess.stdout.write('ready\\n');\nwhile (!existsSync(${JSON.stringify(gatePath)})) await new Promise(resolve => setTimeout(resolve, 2));\nconst suffix = process.argv[1];\nconst value = { title: suffix, description: suffix, acceptance: { schema_version: 1, criteria: [{ id: 'A', text: suffix }] }, assumptions: { schema_version: 1 }, entryCriteria: { schema_version: 1 }, exitCriteria: { schema_version: 1 }, plannedWindow: { schema_version: 1, scheduled: false } };\nconsole.log(repo.reviseGoal(${JSON.stringify(goal.id)}, 1, value, { actor: { type: 'principal', id: suffix }, correlationId: 'race-' + suffix }) ? 'won' : 'stale');\ndb.close();`;
     let readyCount = 0;
     let readyResolve!: () => void;
     const bothReady = new Promise<void>(resolve => { readyResolve = resolve; });
@@ -547,6 +554,10 @@ test('separate processes racing on one Goal version allow exactly one writer', a
       assert.equal(results.filter(result => result.stdout.trim().endsWith('won')).length, 1);
       assert.equal(results.filter(result => result.stdout.trim().endsWith('stale')).length, 1);
       assert.equal(f.planning.getGoal(goal.id)?.versionNo, 2);
+      const events = f.planning.listAggregateEvents(f.project.id, 'Goal', goal.id).events;
+      assert.equal(events.length, 1);
+      assert.equal(events[0].aggregateVersion, 2);
+      assert.equal(events[0].eventType, 'GoalRefined');
     } catch (error) {
       for (const { child } of children) if (child.exitCode === null) child.kill('SIGTERM');
       await Promise.allSettled(children.map(item => item.done));

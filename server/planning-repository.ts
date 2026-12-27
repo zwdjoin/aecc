@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type Database from 'better-sqlite3';
 import { CoreDatabase } from './core-database.js';
+import { appendDomainEvent, DomainEventRepository, type DomainEventContext, type DomainEventPage, type DomainEventQuery } from './domain-events.js';
 
 export type JsonObject = Record<string, unknown> & { schema_version: 1 };
 export type VisionStatus = 'candidate' | 'approved_main' | 'archived';
@@ -251,6 +252,14 @@ function goalRow(database: Database.Database, id: string): Record<string, unknow
 export class PlanningRepository {
   constructor(private readonly core: CoreDatabase) {}
 
+  listDomainEvents(projectId: string, query: DomainEventQuery = {}): DomainEventPage {
+    return new DomainEventRepository(this.core).listProject(projectId, query);
+  }
+
+  listAggregateEvents(projectId: string, aggregateType: string, aggregateId: string, query: DomainEventQuery = {}): DomainEventPage {
+    return new DomainEventRepository(this.core).listAggregate(projectId, aggregateType, aggregateId, query);
+  }
+
   getGoalDependencyGraph(projectId: string): GoalDependencyGraph {
     return this.core.read(db => {
       const graph = db.prepare('SELECT graph_version FROM planning_goal_dependency_graphs WHERE project_id = ?').get(projectId) as
@@ -274,7 +283,7 @@ export class PlanningRepository {
   }
 
   addGoalDependency(projectId: string, predecessorGoalId: string, successorGoalId: string,
-    type: GoalDependencyType, condition: JsonObject, expectedGraphVersion: number): GoalDependencyGraph | null {
+    type: GoalDependencyType, condition: JsonObject, expectedGraphVersion: number, eventContext?: DomainEventContext): GoalDependencyGraph | null {
     if (!dependencyTypes.has(type)) throw new Error('Invalid Goal dependency type');
     validateJsonObject(condition, 'Goal dependency condition');
     if (!Number.isSafeInteger(expectedGraphVersion) || expectedGraphVersion < 1) throw new Error('Invalid expected graph version');
@@ -302,11 +311,14 @@ export class PlanningRepository {
         VALUES (?, ?, ?, ?, ?, ?, ?)`).run(id, projectId, predecessorGoalId, successorGoalId, type, canonicalJson(condition), now);
       db.prepare(`UPDATE planning_goal_dependency_graphs SET graph_version = graph_version + 1, updated_at = ?
         WHERE project_id = ? AND graph_version = ?`).run(now, projectId, expectedGraphVersion);
+      if (eventContext) appendDomainEvent(db, { ...eventContext, projectId, aggregateType: 'GoalDependencyGraph',
+        aggregateId: projectId, aggregateVersion: expectedGraphVersion + 1, eventType: 'GoalDependencyAdded',
+        payload: { schema_version: 1, predecessorGoalId, successorGoalId, type, condition } });
       return this.readGoalDependencyGraph(db, projectId);
     });
   }
 
-  removeGoalDependency(projectId: string, dependencyId: string, expectedGraphVersion: number): GoalDependencyGraph | null {
+  removeGoalDependency(projectId: string, dependencyId: string, expectedGraphVersion: number, eventContext?: DomainEventContext): GoalDependencyGraph | null {
     if (!Number.isSafeInteger(expectedGraphVersion) || expectedGraphVersion < 1) throw new Error('Invalid expected graph version');
     return this.core.transaction(db => {
       db.prepare(`INSERT OR IGNORE INTO planning_goal_dependency_graphs(project_id, graph_version, updated_at)
@@ -314,10 +326,18 @@ export class PlanningRepository {
       const graph = db.prepare('SELECT graph_version FROM planning_goal_dependency_graphs WHERE project_id = ?').get(projectId) as
         { graph_version: number };
       if (Number(graph.graph_version) !== expectedGraphVersion) return null;
+      const existing = db.prepare(`SELECT from_goal_id AS predecessorGoalId, to_goal_id AS successorGoalId,
+        relation_type AS type FROM planning_goal_relations WHERE project_id = ? AND id = ?`)
+        .get(projectId, dependencyId) as Record<string, unknown> | undefined;
+      if (!existing) throw new Error('Goal dependency not found');
       const removed = db.prepare('DELETE FROM planning_goal_relations WHERE project_id = ? AND id = ?').run(projectId, dependencyId);
       if (removed.changes !== 1) throw new Error('Goal dependency not found');
       db.prepare(`UPDATE planning_goal_dependency_graphs SET graph_version = graph_version + 1, updated_at = ?
         WHERE project_id = ? AND graph_version = ?`).run(new Date().toISOString(), projectId, expectedGraphVersion);
+      if (eventContext) appendDomainEvent(db, { ...eventContext, projectId, aggregateType: 'GoalDependencyGraph',
+        aggregateId: projectId, aggregateVersion: expectedGraphVersion + 1, eventType: 'GoalDependencyRemoved',
+        payload: { schema_version: 1, dependencyId, predecessorGoalId: String(existing.predecessorGoalId),
+          successorGoalId: String(existing.successorGoalId), type: existing.type as GoalDependencyType } });
       return this.readGoalDependencyGraph(db, projectId);
     });
   }
@@ -342,7 +362,8 @@ export class PlanningRepository {
     })) };
   }
 
-  createVision(projectId: string, content: JsonObject, status: VisionStatus = 'candidate', sourceRef: string | null = null): VisionRecord {
+  createVision(projectId: string, content: JsonObject, status: VisionStatus = 'candidate', sourceRef: string | null = null,
+    eventContext?: DomainEventContext): VisionRecord {
     validateJsonObject(content, 'Vision content');
     if (!visionStatuses.has(status)) throw new Error('Invalid Vision status');
     const id = randomUUID();
@@ -357,6 +378,8 @@ export class PlanningRepository {
       db.prepare(`INSERT INTO planning_vision_versions
         (id, vision_id, version_no, content_json, source_ref, content_hash, created_at)
         VALUES (?, ?, 1, ?, ?, ?, ?)`).run(versionId, id, contentJson, sourceRef, contentHash, now);
+      if (eventContext) appendDomainEvent(db, { ...eventContext, projectId, aggregateType: 'Vision', aggregateId: id,
+        aggregateVersion: 1, eventType: 'VisionCreated', payload: { schema_version: 1, status, versionId, contentHash } });
     });
     return this.getVision(id)!;
   }
@@ -392,7 +415,8 @@ export class PlanningRepository {
     return rows.map(mapVision);
   }
 
-  reviseVision(id: string, expectedVersion: number, content: JsonObject, sourceRef: string | null = null): boolean {
+  reviseVision(id: string, expectedVersion: number, content: JsonObject, sourceRef: string | null = null,
+    eventContext?: DomainEventContext): boolean {
     validateJsonObject(content, 'Vision content');
     if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) throw new Error('Invalid expected Vision version');
     const versionId = randomUUID();
@@ -400,31 +424,41 @@ export class PlanningRepository {
     const contentJson = canonicalJson(content);
     const contentHash = hash(content);
     return this.core.transaction(db => {
-      const current = db.prepare('SELECT aggregate_version FROM planning_visions WHERE id = ?').get(id) as { aggregate_version: number } | undefined;
+      const current = db.prepare('SELECT project_id, aggregate_version FROM planning_visions WHERE id = ?').get(id) as
+        { project_id: string; aggregate_version: number } | undefined;
       if (!current || current.aggregate_version !== expectedVersion) return false;
       const versionNo = Number((db.prepare('SELECT coalesce(max(version_no), 0) + 1 AS next FROM planning_vision_versions WHERE vision_id = ?').get(id) as { next: number }).next);
       db.prepare(`INSERT INTO planning_vision_versions (id, vision_id, version_no, content_json, source_ref, content_hash, created_at)
         VALUES (?, ?, ?, ?, ?, ?, ?)`).run(versionId, id, versionNo, contentJson, sourceRef, contentHash, now);
-      return db.prepare(`UPDATE planning_visions SET current_version_id = ?, aggregate_version = aggregate_version + 1,
+      const updated = db.prepare(`UPDATE planning_visions SET current_version_id = ?, aggregate_version = aggregate_version + 1,
         updated_at = ? WHERE id = ? AND aggregate_version = ?`).run(versionId, now, id, expectedVersion).changes === 1;
+      if (updated && eventContext) appendDomainEvent(db, { ...eventContext, projectId: current.project_id,
+        aggregateType: 'Vision', aggregateId: id, aggregateVersion: expectedVersion + 1, eventType: 'VisionVersionCreated',
+        payload: { schema_version: 1, versionId, contentHash } });
+      return updated;
     });
   }
 
-  setVisionStatus(id: string, expectedVersion: number, status: VisionStatus): boolean {
+  setVisionStatus(id: string, expectedVersion: number, status: VisionStatus, eventContext?: DomainEventContext): boolean {
     if (!visionStatuses.has(status)) throw new Error('Invalid Vision status');
     if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) throw new Error('Invalid expected Vision version');
-    if (status === 'approved_main') return this.approveMainVision(id, expectedVersion);
+    if (status === 'approved_main') return this.approveMainVision(id, expectedVersion, eventContext);
     return this.core.transaction(db => {
       const current = db.prepare('SELECT status, aggregate_version FROM planning_visions WHERE id = ?').get(id) as
         { status: VisionStatus; aggregate_version: number } | undefined;
       if (!current || current.aggregate_version !== expectedVersion) return false;
       if (current.status === 'approved_main') throw new Error('Use approveMainVision to replace the current main Vision');
-      return db.prepare(`UPDATE planning_visions SET status = ?, aggregate_version = aggregate_version + 1,
+      const updated = db.prepare(`UPDATE planning_visions SET status = ?, aggregate_version = aggregate_version + 1,
         updated_at = ? WHERE id = ? AND aggregate_version = ?`).run(status, new Date().toISOString(), id, expectedVersion).changes === 1;
+      if (updated && eventContext) appendDomainEvent(db, { ...eventContext,
+        projectId: String((db.prepare('SELECT project_id FROM planning_visions WHERE id = ?').get(id) as { project_id: string }).project_id),
+        aggregateType: 'Vision', aggregateId: id, aggregateVersion: expectedVersion + 1, eventType: 'VisionStatusChanged',
+        payload: { schema_version: 1, previousStatus: current.status, status } });
+      return updated;
     });
   }
 
-  approveMainVision(id: string, expectedVersion: number): boolean {
+  approveMainVision(id: string, expectedVersion: number, eventContext?: DomainEventContext): boolean {
     if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) throw new Error('Invalid expected Vision version');
     return this.core.transaction(db => {
       const target = db.prepare('SELECT project_id, status, aggregate_version FROM planning_visions WHERE id = ?').get(id) as
@@ -432,17 +466,28 @@ export class PlanningRepository {
       if (!target || target.aggregate_version !== expectedVersion || target.status === 'archived') return false;
       if (target.status === 'approved_main') return true;
       const now = new Date().toISOString();
-      db.prepare(`UPDATE planning_visions SET status = 'archived', aggregate_version = aggregate_version + 1,
-        updated_at = ? WHERE project_id = ? AND status = 'approved_main'`).run(now, target.project_id);
-      return db.prepare(`UPDATE planning_visions SET status = 'approved_main', aggregate_version = aggregate_version + 1,
+      const previous = db.prepare('SELECT id, aggregate_version FROM planning_visions WHERE project_id = ? AND status = \'approved_main\'')
+        .get(target.project_id) as { id: string; aggregate_version: number } | undefined;
+      if (previous) {
+        db.prepare(`UPDATE planning_visions SET status = 'archived', aggregate_version = aggregate_version + 1,
+          updated_at = ? WHERE project_id = ? AND status = 'approved_main'`).run(now, target.project_id);
+        if (eventContext) appendDomainEvent(db, { ...eventContext, projectId: String(target.project_id),
+          aggregateType: 'Vision', aggregateId: previous.id, aggregateVersion: Number(previous.aggregate_version) + 1,
+          eventType: 'VisionStatusChanged', payload: { schema_version: 1, previousStatus: 'approved_main', status: 'archived' } });
+      }
+      const updated = db.prepare(`UPDATE planning_visions SET status = 'approved_main', aggregate_version = aggregate_version + 1,
         updated_at = ? WHERE id = ? AND aggregate_version = ? AND status = 'candidate'`)
         .run(now, id, expectedVersion).changes === 1;
+      if (updated && eventContext) appendDomainEvent(db, { ...eventContext, projectId: String(target.project_id),
+        aggregateType: 'Vision', aggregateId: id, aggregateVersion: expectedVersion + 1, eventType: 'VisionStatusChanged',
+        payload: { schema_version: 1, previousStatus: 'candidate', status: 'approved_main' } });
+      return updated;
     });
   }
 
   createGoal(input: {
     projectId: string; visionId?: string | null; parentGoalId?: string | null; kind: GoalKind;
-    maturity?: GoalMaturity; executionStatus?: GoalExecutionStatus; version: GoalVersionInput;
+    maturity?: GoalMaturity; executionStatus?: GoalExecutionStatus; version: GoalVersionInput; eventContext?: DomainEventContext;
   }): GoalRecord {
     const version = normalizeGoalVersionInput(input.version);
     this.validateGoalInput(input.kind, version);
@@ -465,6 +510,10 @@ export class PlanningRepository {
         .run(id, input.projectId, input.visionId ?? null, input.parentGoalId ?? null, input.kind,
           input.maturity ?? 'unexplored', input.executionStatus ?? 'proposed', versionId, now, now, nextOrder);
       this.insertGoalVersion(db, id, versionId, 1, version, contentHash, now);
+      if (input.eventContext) appendDomainEvent(db, { ...input.eventContext, projectId: input.projectId,
+        aggregateType: 'Goal', aggregateId: id, aggregateVersion: 1, eventType: 'GoalCreated',
+        payload: { schema_version: 1, kind: input.kind, visionId: input.visionId ?? null,
+          parentGoalId: input.parentGoalId ?? null, versionId, contentHash } });
     });
     return this.getGoal(id)!;
   }
@@ -502,7 +551,7 @@ export class PlanningRepository {
       .map(row => mapGoal(row as Record<string, unknown>)));
   }
 
-  reviseGoal(id: string, expectedVersion: number, version: GoalVersionInput): boolean {
+  reviseGoal(id: string, expectedVersion: number, version: GoalVersionInput, eventContext?: DomainEventContext): boolean {
     if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) throw new Error('Invalid expected Goal version');
     const normalizedVersion = normalizeGoalVersionInput(version);
     const now = new Date().toISOString();
@@ -514,8 +563,12 @@ export class PlanningRepository {
       this.validateGoalInput(current.goalKind as GoalKind, normalizedVersion);
       const nextVersionNo = Number((db.prepare('SELECT coalesce(max(version_no), 0) + 1 AS next FROM planning_goal_versions WHERE goal_id = ?').get(id) as { next: number }).next);
       this.insertGoalVersion(db, id, nextVersionId, nextVersionNo, normalizedVersion, contentHash, now);
-      return db.prepare(`UPDATE planning_goals SET current_version_id = ?, aggregate_version = aggregate_version + 1,
+      const updated = db.prepare(`UPDATE planning_goals SET current_version_id = ?, aggregate_version = aggregate_version + 1,
         updated_at = ? WHERE id = ? AND aggregate_version = ?`).run(nextVersionId, now, id, expectedVersion).changes === 1;
+      if (updated && eventContext) appendDomainEvent(db, { ...eventContext, projectId: String(current.projectId),
+        aggregateType: 'Goal', aggregateId: id, aggregateVersion: expectedVersion + 1, eventType: 'GoalRefined',
+        payload: { schema_version: 1, versionId: nextVersionId, versionNo: nextVersionNo, contentHash } });
+      return updated;
     });
   }
 
@@ -537,17 +590,21 @@ export class PlanningRepository {
     }) === 'moved';
   }
 
-  archiveGoal(id: string, expectedVersion: number): boolean {
+  archiveGoal(id: string, expectedVersion: number, eventContext?: DomainEventContext): boolean {
     if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) throw new Error('Invalid expected Goal version');
     return this.core.transaction(db => {
-      const current = db.prepare('SELECT aggregate_version, archived_at FROM planning_goals WHERE id = ?').get(id) as
-        { aggregate_version: number; archived_at: string | null } | undefined;
+      const current = db.prepare('SELECT project_id, aggregate_version, archived_at FROM planning_goals WHERE id = ?').get(id) as
+        { project_id: string; aggregate_version: number; archived_at: string | null } | undefined;
       if (!current || current.archived_at !== null) return false;
       if (current.aggregate_version !== expectedVersion) return false;
       const now = new Date().toISOString();
-      return db.prepare(`UPDATE planning_goals SET archived_at = ?, aggregate_version = aggregate_version + 1,
+      const updated = db.prepare(`UPDATE planning_goals SET archived_at = ?, aggregate_version = aggregate_version + 1,
         updated_at = ? WHERE id = ? AND aggregate_version = ? AND archived_at IS NULL`)
         .run(now, now, id, expectedVersion).changes === 1;
+      if (updated && eventContext) appendDomainEvent(db, { ...eventContext, projectId: current.project_id,
+        aggregateType: 'Goal', aggregateId: id, aggregateVersion: expectedVersion + 1, eventType: 'GoalArchived',
+        payload: { schema_version: 1 } });
+      return updated;
     });
   }
 
@@ -555,6 +612,7 @@ export class PlanningRepository {
     id: string; expectedVersion: number; parentGoalId: string | null;
     sourceGoalIds: string[]; sourceExpectedVersions: Record<string, number>;
     targetGoalIds: string[]; targetExpectedVersions: Record<string, number>;
+    eventContext?: DomainEventContext;
   }): 'moved' | 'conflict' | 'not_found' {
     if (!Number.isSafeInteger(input.expectedVersion) || input.expectedVersion < 1) throw new Error('Invalid expected Goal version');
     return this.core.transaction(db => {
@@ -590,15 +648,32 @@ export class PlanningRepository {
       const now = new Date().toISOString();
       const update = db.prepare(`UPDATE planning_goals SET parent_goal_id = ?, sibling_order = ?,
         aggregate_version = aggregate_version + 1, updated_at = ? WHERE id = ? AND aggregate_version = ?`);
-      source.filter(item => item.id !== input.id).forEach((item, index) => update.run(row.parent_goal_id, index, now, item.id, item.aggregate_version));
-      target.forEach((item, index) => update.run(input.parentGoalId, index, now, item.id, item.aggregate_version));
-      update.run(input.parentGoalId, target.length, now, input.id, input.expectedVersion);
+      for (const [index, item] of source.filter(item => item.id !== input.id).entries()) {
+        if (update.run(row.parent_goal_id, index, now, item.id, item.aggregate_version).changes !== 1) return 'conflict';
+        if (input.eventContext) appendDomainEvent(db, { ...input.eventContext, projectId: row.project_id,
+          aggregateType: 'Goal', aggregateId: item.id, aggregateVersion: item.aggregate_version + 1,
+          eventType: 'GoalSiblingOrderChanged', payload: { schema_version: 1, parentGoalId: row.parent_goal_id,
+            previousSiblingOrder: item.sibling_order, siblingOrder: index } });
+      }
+      for (const [index, item] of target.entries()) {
+        if (update.run(input.parentGoalId, index, now, item.id, item.aggregate_version).changes !== 1) return 'conflict';
+        if (input.eventContext) appendDomainEvent(db, { ...input.eventContext, projectId: row.project_id,
+          aggregateType: 'Goal', aggregateId: item.id, aggregateVersion: item.aggregate_version + 1,
+          eventType: 'GoalSiblingOrderChanged', payload: { schema_version: 1, parentGoalId: input.parentGoalId,
+            previousSiblingOrder: item.sibling_order, siblingOrder: index } });
+      }
+      if (update.run(input.parentGoalId, target.length, now, input.id, input.expectedVersion).changes !== 1) return 'conflict';
+      if (input.eventContext) appendDomainEvent(db, { ...input.eventContext, projectId: row.project_id,
+        aggregateType: 'Goal', aggregateId: input.id, aggregateVersion: input.expectedVersion + 1, eventType: 'GoalMoved',
+        payload: { schema_version: 1, previousParentGoalId: row.parent_goal_id,
+          parentGoalId: input.parentGoalId, siblingOrder: target.length } });
       return 'moved';
     });
   }
 
   reorderSiblings(input: {
     projectId: string; parentGoalId: string | null; orderedGoalIds: string[]; expectedVersions: Record<string, number>;
+    eventContext?: DomainEventContext;
   }): 'updated' | 'unchanged' | 'conflict' {
     return this.core.transaction(db => {
       const current = db.prepare(`SELECT id, aggregate_version, sibling_order FROM planning_goals
@@ -614,14 +689,18 @@ export class PlanningRepository {
       const now = new Date().toISOString();
       for (const [index, id] of input.orderedGoalIds.entries()) {
         const item = current.find(candidate => candidate.id === id)!;
-        if (item.sibling_order !== index && update.run(index, now, id, item.aggregate_version).changes !== 1) return 'conflict';
+        if (item.sibling_order === index) continue;
+        if (update.run(index, now, id, item.aggregate_version).changes !== 1) return 'conflict';
+        if (input.eventContext) appendDomainEvent(db, { ...input.eventContext, projectId: input.projectId,
+          aggregateType: 'Goal', aggregateId: id, aggregateVersion: item.aggregate_version + 1,
+          eventType: 'GoalSiblingOrderChanged', payload: { schema_version: 1, parentGoalId: input.parentGoalId, siblingOrder: index } });
       }
       return 'updated';
     });
   }
 
   observeRequirement(input: {
-    projectId: string; sourceSystem: string; externalId: string; snapshot: RequirementSnapshotInput;
+    projectId: string; sourceSystem: string; externalId: string; snapshot: RequirementSnapshotInput; eventContext?: DomainEventContext;
   }): RequirementSnapshotRecord {
     validateText(input.sourceSystem, 'Requirement source system');
     validateText(input.externalId, 'Requirement external ID');
@@ -642,6 +721,9 @@ export class PlanningRepository {
         db.prepare(`INSERT INTO planning_requirement_references (id, project_id, source_system, external_id, created_at)
           VALUES (?, ?, ?, ?, ?)`).run(id, input.projectId, sourceSystem, externalId, new Date().toISOString());
         reference = { id };
+        if (input.eventContext) appendDomainEvent(db, { ...input.eventContext, projectId: input.projectId,
+          aggregateType: 'RequirementReference', aggregateId: id, aggregateVersion: 1,
+          eventType: 'RequirementReferenceCreated', payload: { schema_version: 1, sourceSystem, externalId } });
       }
       const existing = snapshot.sourceVersion === null
         ? db.prepare(`SELECT * FROM planning_requirement_snapshots WHERE requirement_reference_id = ? AND source_version IS NULL AND payload_hash = ? LIMIT 1`)
@@ -660,11 +742,16 @@ export class PlanningRepository {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
         .run(id, reference.id, snapshot.sourceVersion, snapshot.lifecycle, snapshot.verification,
           canonicalJson(snapshot.acceptance), canonicalJson(snapshot.snapshot), payloadHash, observedAt);
+      if (input.eventContext) appendDomainEvent(db, { ...input.eventContext, projectId: input.projectId,
+        aggregateType: 'RequirementSnapshot', aggregateId: id, aggregateVersion: 1,
+        eventType: 'RequirementObserved', occurredAt: observedAt,
+        payload: { schema_version: 1, requirementReferenceId: reference.id, sourceVersion: snapshot.sourceVersion, payloadHash } });
       return { id, requirementReferenceId: reference.id, ...snapshot, payloadHash, observedAt };
     });
   }
 
-  createRequirementReference(projectId: string, sourceSystem: string, externalId: string, metadata: JsonObject): RequirementReferenceRecord {
+  createRequirementReference(projectId: string, sourceSystem: string, externalId: string, metadata: JsonObject,
+    eventContext?: DomainEventContext): RequirementReferenceRecord {
     validateText(sourceSystem, 'Requirement source system');
     validateText(externalId, 'Requirement external ID');
     validateJsonObject(metadata, 'Requirement metadata');
@@ -672,10 +759,15 @@ export class PlanningRepository {
     const normalizedExternalId = externalId.trim();
     const id = randomUUID();
     const createdAt = new Date().toISOString();
-    this.core.transaction(db => db.prepare(`INSERT INTO planning_requirement_references
-      (id, project_id, source_system, external_id, metadata_json, aggregate_version, created_at)
-      VALUES (?, ?, ?, ?, ?, 1, ?)`)
-      .run(id, projectId, normalizedSystem, normalizedExternalId, canonicalJson(metadata), createdAt));
+    this.core.transaction(db => {
+      db.prepare(`INSERT INTO planning_requirement_references
+        (id, project_id, source_system, external_id, metadata_json, aggregate_version, created_at)
+        VALUES (?, ?, ?, ?, ?, 1, ?)`)
+        .run(id, projectId, normalizedSystem, normalizedExternalId, canonicalJson(metadata), createdAt);
+      if (eventContext) appendDomainEvent(db, { ...eventContext, projectId, aggregateType: 'RequirementReference',
+        aggregateId: id, aggregateVersion: 1, eventType: 'RequirementReferenceCreated',
+        payload: { schema_version: 1, sourceSystem: normalizedSystem, externalId: normalizedExternalId } });
+    });
     return this.getRequirementReference(projectId, id)!;
   }
 
@@ -702,7 +794,8 @@ export class PlanningRepository {
       ORDER BY source_system, external_id, id`).all(projectId).map(row => mapRequirementReference(row as Record<string, unknown>)));
   }
 
-  updateRequirementMetadata(projectId: string, id: string, expectedVersion: number, metadata: JsonObject):
+  updateRequirementMetadata(projectId: string, id: string, expectedVersion: number, metadata: JsonObject,
+    eventContext?: DomainEventContext):
     { status: 'not_found' | 'conflict' | 'unchanged' | 'updated'; reference?: RequirementReferenceRecord } {
     validateJsonObject(metadata, 'Requirement metadata');
     if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) throw new Error('Invalid expected Requirement version');
@@ -723,6 +816,9 @@ export class PlanningRepository {
       const updated = db.prepare(`SELECT id, project_id AS projectId, source_system AS sourceSystem,
         external_id AS externalId, metadata_json AS metadataJson, aggregate_version AS aggregateVersion,
         created_at AS createdAt FROM planning_requirement_references WHERE project_id = ? AND id = ?`).get(projectId, id) as Record<string, unknown>;
+      if (eventContext) appendDomainEvent(db, { ...eventContext, projectId, aggregateType: 'RequirementReference',
+        aggregateId: id, aggregateVersion: expectedVersion + 1, eventType: 'RequirementReferenceMetadataUpdated',
+        payload: { schema_version: 1, metadata: parseJson(String(updated.metadataJson)) } });
       return { status: 'updated', reference: mapRequirementReference(updated) };
     });
   }
@@ -734,22 +830,37 @@ export class PlanningRepository {
     return rows.map(row => this.mapRequirementSnapshot(row));
   }
 
-  linkGoalRequirement(goalId: string, requirementReferenceId: string, relation: GoalRequirementRelation): void {
+  linkGoalRequirement(goalId: string, requirementReferenceId: string, relation: GoalRequirementRelation, eventContext?: DomainEventContext): void {
     if (!relations.has(relation)) throw new Error('Invalid Goal-Requirement relation type');
     this.core.transaction(db => {
       const goal = db.prepare('SELECT project_id FROM planning_goals WHERE id = ?').get(goalId) as { project_id: string } | undefined;
       const reference = db.prepare('SELECT project_id FROM planning_requirement_references WHERE id = ?').get(requirementReferenceId) as { project_id: string } | undefined;
       if (!goal || !reference || goal.project_id !== reference.project_id) throw new Error('Goal and Requirement Reference must belong to the same Project');
+      const id = randomUUID();
       db.prepare(`INSERT INTO planning_goal_requirements (id, project_id, goal_id, requirement_reference_id, relation_type, created_at)
-        VALUES (?, ?, ?, ?, ?, ?)`).run(randomUUID(), goal.project_id, goalId, requirementReferenceId, relation, new Date().toISOString());
+        VALUES (?, ?, ?, ?, ?, ?)`).run(id, goal.project_id, goalId, requirementReferenceId, relation, new Date().toISOString());
+      if (eventContext) appendDomainEvent(db, { ...eventContext, projectId: String(goal.project_id),
+        aggregateType: 'GoalRequirementLink', aggregateId: id, aggregateVersion: 1, eventType: 'GoalRequirementLinked',
+        payload: { schema_version: 1, goalId, requirementReferenceId, relation } });
     });
   }
 
-  unlinkGoalRequirement(projectId: string, goalId: string, requirementReferenceId: string, relation: GoalRequirementRelation): boolean {
+  unlinkGoalRequirement(projectId: string, goalId: string, requirementReferenceId: string, relation: GoalRequirementRelation,
+    eventContext?: DomainEventContext): boolean {
     if (!relations.has(relation)) throw new Error('Invalid Goal-Requirement relation type');
-    return this.core.transaction(db => db.prepare(`DELETE FROM planning_goal_requirements
-      WHERE project_id = ? AND goal_id = ? AND requirement_reference_id = ? AND relation_type = ?`)
-      .run(projectId, goalId, requirementReferenceId, relation).changes === 1);
+    return this.core.transaction(db => {
+      const current = db.prepare(`SELECT id FROM planning_goal_requirements
+        WHERE project_id = ? AND goal_id = ? AND requirement_reference_id = ? AND relation_type = ?`)
+        .get(projectId, goalId, requirementReferenceId, relation) as { id: string } | undefined;
+      if (!current) return false;
+      const removed = db.prepare(`DELETE FROM planning_goal_requirements
+        WHERE project_id = ? AND goal_id = ? AND requirement_reference_id = ? AND relation_type = ?`)
+        .run(projectId, goalId, requirementReferenceId, relation).changes === 1;
+      if (removed && eventContext) appendDomainEvent(db, { ...eventContext, projectId, aggregateType: 'GoalRequirementLink',
+        aggregateId: current.id, aggregateVersion: 2, eventType: 'GoalRequirementUnlinked',
+        payload: { schema_version: 1, goalId, requirementReferenceId, relation } });
+      return removed;
+    });
   }
 
   listGoalRequirementLinks(projectId: string, goalId: string): GoalRequirementLinkRecord[] {
