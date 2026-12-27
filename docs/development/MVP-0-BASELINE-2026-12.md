@@ -180,12 +180,13 @@ React UI (src/main.tsx, DelegationCenter, ResourceCenter)
 - 实现 Planning Repository：Vision 与 Goal 当前/历史版本、expected-version 乐观冲突、原子主 Vision 切换、事务内树环检查、Requirement 观察快照幂等/漂移拒绝、跨项目关联防护。暂未实现 AECC-owned Requirement、Goal Dependency、Evidence 驱动 Goal Achieved、事件审计/outbox、API/IPC 或 UI。
 - 独立设计/实现 review 的 P1/P2 已修复；最终只读复核无剩余 P1/P2。新增 migration/repository 测试涵盖 v1→v2 历史数据、约束、延迟 FK、不可变/历史版本、主 Vision 切换、验收快照与唯一性、Goal 环检测、两个进程同步竞争、规划数据备份恢复。
 - 最终本地 Cloud Linux `npm run build` PASS，`npm run check` 79/79 PASS，security check PASS。证据日志：`evidence/MVP1-GOAL-REQUIREMENT-CHECK-BUILD.log` SHA-256 `5906773219dd1ff3d38d115b6dfcc4c1c25a110afea131516175d1eb6e22dafd`；`evidence/MVP1-GOAL-REQUIREMENT-CHECK.log` SHA-256 `9df18dbfb10cbbed8eaf922a64a8a9d0c0a0f979262ab7633e404fca4abb0281`。
-- 该切片已实现/本地测试/独立 review；尚未提交推送、CI、合并或产品验收。MVP-G0 仍 OPEN，不能标记 PASS。
+- 该切片已实现、提交并推送；PR #20 open/unmerged，stacked on PR #18；GitHub CI #203 在 commit `e610ee156f84d34005483bc7de52002e632eb728` 上 PASS（npm ci、check、Playwright E2E）。独立 review 无剩余 P1/P2。未合并/未产品验收，MVP-G0 仍 OPEN。
 
 ### MAEF 历史 NEEDS_REVALIDATION 调查
 
 - `.maef/progress.json` revision 5 及历史 task/test entries 未改写。MAEF check 的 11 个 blocking missing-object 条目来自 3 个实现提交 `a104a7af490082eb9334e9e5845047ef0051ac63`（TASK-MODEL-RESOURCE-CENTER）、`93d235e7c717673632d62fe865e4081182f488e8`（TASK-CONTROLLED-DELEGATION）、`891afb05bd7716b371f0e27bc5417f885f9bc46e`（TASK-AGENT-RUN-MONITORING）及对应测试记录；另 4 个历史 SHAs 缺对象告警：`57a7f5272cce2a36cc87ad7f1554d30780bb26b3`、`ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179`、`d91581e3192fe2ca2c6a2bea6ba175ed91682589`、`0020c0b85dab9a4ef2228bcc866c5f64daf528ba`。
-- 只读 GitHub 检查发现上述对象分别由仍有远端 PR head refs 的已合并 PR #12/#13/#11/#8/#4 保留，理论上可恢复 Git 对象且不改 ledger；本轮未 fetch/恢复。`STATUS.md` 三份历史 artifact 期望 SHA 为 `0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38`，当前 hash 为 `b85681bd84a802fca90e3a52b5996a29007e98306f79cbdeb904cec6f64a4d34`。恢复后需按新证据重验证，不覆盖旧记录。MAEF project-record 仍被全局历史校验阻塞，本批没有伪造 ledger 证据。
+- 已将 PR #12/#13/#11/#8/#4 的远端 head refs fetch 到独立本地 `refs/maef/recovered/pr-*` 命名空间；7 个缺失 commit 均经 `git cat-file -e` 验证可读取，未移动项目分支或改写 ledger。随后 `maef progress check --project /workspace/aecc-goal-requirement` 从 `INVALID` 变为 `VALID_WITH_HISTORICAL_WARNINGS`，仅剩 `STATUS.md` 三条历史 artifact digest mismatch；期望 SHA `0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38`，当前 hash `b85681bd84a802fca90e3a52b5996a29007e98306f79cbdeb904cec6f64a4d34`。`progress recover --remote --summary` 仍为 `NEEDS_REVALIDATION`，显示 checkpoint 缺失、部分任务过期/未完成；不能把记录一致性改进解释为任务验收或 MAEF 恢复完成。未重写旧条目，也未补造 task/test 证据。
+- 在历史告警保留的情况下，MAEF schema-v3 原生 `project-record`、`task-record`、`test-record` 已为本批建立 `CHG-MVP1-GOAL-REQUIREMENT`、`TASK-MVP1-GOAL-REQUIREMENT`（task revision 3，stage VERIFYING）及 CHECK/BUILD/CI 三条 immutable test records（全部 PASS）。Ledger revision 为 6，`progress check` 为 `VALID_WITH_HISTORICAL_WARNINGS`，execution 仍 INCOMPLETE、formal acceptance 为 NOT_ASSESSED。CI run #203 日志摘录位于 `evidence/MVP1-GOAL-REQUIREMENT-CI-203.json`，SHA-256 `b2f90e1cd4ff67f416a5336a4d834942c36f685991afdc9b94940d2217e31275`。
 
 ### 未完成并行验证和后续任务
 

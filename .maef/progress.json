@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 5,
+  "revision": 6,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -21,6 +21,11 @@
     "CHG-CONTROLLED-DELEGATION": {
       "title": "Add trusted local controlled development delegation",
       "source_ref": "User request AECC V0.5 limited acceptance and V0.6 controlled delegation, sections 3-9",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-GOAL-REQUIREMENT": {
+      "title": "Persist MVP-1 Vision, Goals, Goal Versions, and Requirement References",
+      "source_ref": "user request: continue AECC MVP-1 Goal / Requirement Persistence under AECC-PRB-1.0",
       "status": "AUTHORIZED"
     }
   },
