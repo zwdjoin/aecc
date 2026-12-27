@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-GOAL-DEPENDENCY",
-  "revision": 2,
+  "revision": 3,
   "task": {
     "title": "Implement project-scoped MVP-1 Goal dependency DAG persistence and API",
     "change_ids": [
@@ -35,6 +35,13 @@
       "package.json",
       "package-lock.json",
       "tsconfig.json"
+    ],
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 22,
+        "base_branch": "main"
+      }
     ],
     "verification_revision": 0
   }

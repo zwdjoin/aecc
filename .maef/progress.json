@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 12,
+  "revision": 13,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -42,9 +42,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-mvp1-goal-dependency-cloud-202612",
-    "head_commit": "aef4207c8c1c2e1629c2d807f627db8bb4ef0dfc",
+    "head_commit": "e39ef381d03d74d720c771547b0fae43b1731ffd",
     "current_task": "TASK-MVP1-GOAL-DEPENDENCY",
-    "next_action": "Push the GoalDependency branch, create its PR, collect required CI and independent review, then merge only after all gates pass. Blocker propagation, satisfaction evaluation, and production-authenticated UI remain deferred.",
+    "next_action": "PR #22 is open against main at the MAEF evidence-record head. Wait for current-head CI and review; merge only after all required gates pass.",
     "blockers": []
   },
   "migration_backup_sha256": null,
