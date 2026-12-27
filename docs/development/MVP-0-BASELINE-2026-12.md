@@ -141,7 +141,7 @@ React UI (src/main.tsx, DelegationCenter, ResourceCenter)
 
 - 用户明确要求 Cloud-first 持续研发；保持 AECC-PRB-1.0、愿景、总体架构和验收标准冻结。Cloud MVP-1 Core/SQLite 基础可在 MVP-G0 保持 OPEN 时作为独立产品基础工作推进；不将其记为 MVP-G0 PASS。
 - 用户明确 macOS/Tauri 延后。以下仍未验证，须后续在 macOS 单独验收：Tauri 构建和打包、Node Sidecar 生命周期、macOS IPC 和权限、Keychain、签名/公证、升级和回滚。
-- 当前 Git 分支 `feature/mvp1-cloud-foundation`；实现提交 `ecd858521c373c9cda761fa76144d7c38d876fa5`，本地未推送，未创建 PR。无用户数据迁移；旧 JSON 未改动。
+- 当前 Git 分支 `codex/feature/mvp1-cloud-foundation`，符合 MAEF Agent namespace/type/topic 命名；实现提交 `ecd858521c373c9cda761fa76144d7c38d876fa5` 与续记提交 `de725118daa81217b42d29abf14fdf6bc0dab19b` 已推送。PR #18 open，head 为 `de725118daa81217b42d29abf14fdf6bc0dab19b`；按 MAEF 命名约定关闭了误用未加 namespace 分支的旧 PR #17（未合并）。无用户数据迁移；旧 JSON 未改动。
 - 原 MAEF `.maef/progress.json` revision 5、任务/测试记录未修改。`progress recover --remote --summary` 仍报告 `NEEDS_REVALIDATION`；`progress check` 为 `INVALID`，原因是多个历史 task/test commit objects unavailable 且历史 STATUS artifact digest mismatch。原始 ledger/evidence 保留。
 - MAEF `project-record` 尝试增加本轮授权条目时，因上述旧证据问题拒绝写入；未绕过或删除旧记录。此批任务的 MAEF task/test 写入仍被同一全局历史校验阻塞，故下面的本地项目记录保留可恢复事实，但不冒称已进入 MAEF ledger。
 
