@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 8,
+  "revision": 9,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -37,9 +37,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-mvp1-application-services-api-cloud-2026-12",
-    "head_commit": "12bb5b417158b711f30ceba9459c66019d57ee2b",
+    "head_commit": "8d36b141a0bdd4440b1eb753721192985b132c25",
     "current_task": "TASK-MVP1-APPLICATION-SERVICES-API",
-    "next_action": "PR #21 remains OPEN and unmerged. Verify GitHub CI on latest PR head and report status; do not merge or infer formal acceptance.",
+    "next_action": "PR #21 remains OPEN and unmerged. Verify GitHub CI on the final evidence head and report; do not merge or infer formal acceptance.",
     "blockers": []
   },
   "migration_backup_sha256": null,

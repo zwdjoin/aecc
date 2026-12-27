@@ -27,10 +27,10 @@
 ## PR 与独立复评
 
 - PR #21 已创建并推送，base 为 `main`，当前状态 OPEN、未合并。
-- PR Head `12bb5b417158b711f30ceba9459c66019d57ee2b` 的 GitHub Actions `verify` 检查两次均为 success。
-- 独立 Reviewer 对该 Head 完整复评，未发现 P1/P2 阻断项；保留一项非阻断观察，见 [独立复评记录](MVP1-APPLICATION-SERVICES-API-REVIEW-12BB5B4.md)。
-- 当前证据提交仅补充 MAEF/复评记录，可能触发新的 GitHub CI；该新 Head 的状态须以 GitHub 实时检查为准。
+- PR Head `8d36b141a0bdd4440b1eb753721192985b132c25` 的 GitHub Actions `verify` 两次均为 success；前一实现 Head `12bb5b417158b711f30ceba9459c66019d57ee2b` 的两次运行也均为 success。
+- 独立 Reviewer 对实现 Head 完整复评，未发现 P1/P2 阻断项；之后复核了 `8d36b14` 上的审计文档差异，确认服务代码未变且无 P1/P2 问题。保留一项非阻断观察，见 [独立复评记录](MVP1-APPLICATION-SERVICES-API-REVIEW-12BB5B4.md)。
+- 本文档随 checkpoint-only 记录更新；新 Head 的 CI 状态以 GitHub 实时检查为准。
 
 该 PR 尚未合并或正式验收。
 
-MAEF `progress check` 返回 `VALID_WITH_HISTORICAL_WARNINGS`、exit 0、issues 0；保留三条既有 `STATUS.md` 历史摘要不匹配警告。MAEF task revision 5 显式关联 PR #21，仍关联原 CHECK/BUILD test records；项目 checkpoint revision 8 指向继续核验 PR CI。正式验收仍 `NOT_ASSESSED`。
+MAEF `progress check` 返回 `VALID_WITH_HISTORICAL_WARNINGS`、exit 0、issues 0；保留三条既有 `STATUS.md` 历史摘要不匹配警告。MAEF task revision 5 显式关联 PR #21，仍关联原 CHECK/BUILD test records；项目 checkpoint revision 9 指向继续核验最终 Head CI。正式验收仍 `NOT_ASSESSED`。
