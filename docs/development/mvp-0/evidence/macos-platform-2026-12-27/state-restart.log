@@ -1,0 +1,3 @@
+POST /api/projects status=201
+project registry permissions=-rw-------
+restart-persistence=true
