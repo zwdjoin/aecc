@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import Database from 'better-sqlite3';
 import { existsSync } from 'node:fs';
 import { copyFile, mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
@@ -27,6 +28,21 @@ const requirementSnapshot = (sourceVersion: string, text: string): RequirementSn
   snapshot: json({ title: 'Requirement title', source: 'system-of-record' }),
   observedAt: `2026-12-${sourceVersion === 'r1' ? '01' : '02'}T00:00:00.000Z`
 });
+
+function canonical(value: unknown): string {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
+  const object = value as Record<string, unknown>;
+  return `{${Object.keys(object).sort().map(key => `${JSON.stringify(key)}:${canonical(object[key])}`).join(',')}}`;
+}
+
+function goalVersionHash(version: GoalVersionInput): string {
+  return createHash('sha256').update(canonical({
+    title: version.title.trim(), description: version.description, acceptance: version.acceptance,
+    assumptions: version.assumptions, entryCriteria: version.entryCriteria,
+    exitCriteria: version.exitCriteria, plannedWindow: version.plannedWindow
+  })).digest('hex');
+}
 
 async function fixture() {
   const directory = await mkdtemp(join(tmpdir(), 'aecc-planning-'));
@@ -101,6 +117,32 @@ test('Vision and Goal versions are created atomically and remain immutable', asy
       db.prepare('DELETE FROM planning_vision_versions WHERE id = ?').run(vision.currentVersionId);
     }), /vision versions are immutable/);
     assert.deepEqual(f.db.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
+  } finally {
+    f.db.close();
+    await rm(f.directory, { recursive: true, force: true });
+  }
+});
+
+test('Goal version hashes match normalized persisted fields and exclude extra input fields', async () => {
+  const f = await fixture();
+  try {
+    const firstInput = { ...goalVersion('  Goal title  '), extraRuntimeField: 'not persisted' } as GoalVersionInput & { extraRuntimeField: string };
+    const goal = f.planning.createGoal({ projectId: f.project.id, kind: 'stage', version: firstInput });
+    let versions = f.planning.listGoalVersions(goal.id);
+    assert.equal(versions[0].title, 'Goal title');
+    assert.equal(versions[0].contentHash, goalVersionHash(firstInput));
+    assert.equal('extraRuntimeField' in versions[0], false);
+
+    const revisionInput = { ...goalVersion('  Revised title  ', true), extraRuntimeField: 'also ignored' } as GoalVersionInput & { extraRuntimeField: string };
+    assert.equal(f.planning.reviseGoal(goal.id, 1, revisionInput), true);
+    versions = f.planning.listGoalVersions(goal.id);
+    assert.deepEqual(versions.map(version => version.title), ['Goal title', 'Revised title']);
+    assert.deepEqual(versions.map(version => version.contentHash), [goalVersionHash(firstInput), goalVersionHash(revisionInput)]);
+    assert.equal(f.planning.reviseGoal(goal.id, 2, goalVersion('next revision')), true);
+    assert.deepEqual(f.planning.listGoalVersions(goal.id).slice(0, 2), versions, 'prior history remains immutable');
+    assert.throws(() => f.db.transaction(db => {
+      db.prepare(`UPDATE planning_goal_versions SET title = 'mutated' WHERE id = ?`).run(versions[0].id);
+    }), /goal versions are immutable/);
   } finally {
     f.db.close();
     await rm(f.directory, { recursive: true, force: true });
@@ -210,6 +252,38 @@ test('Requirement observations preserve versioned acceptance snapshots and rejec
     const other = new ProjectRepository(f.db).create('Foreign project', 'foreign-project');
     const foreign = f.planning.observeRequirement({ projectId: other.id, sourceSystem: 'github', externalId: 'REQ-12', snapshot: requirementSnapshot('r1', 'Other') });
     assert.throws(() => f.planning.linkGoalRequirement(goal.id, foreign.requirementReferenceId, 'informs'), /same Project/);
+  } finally {
+    f.db.close();
+    await rm(f.directory, { recursive: true, force: true });
+  }
+});
+
+test('Requirement observedAt rejects invalid dates and persists canonical UTC ISO timestamps', async () => {
+  const f = await fixture();
+  try {
+    for (const observedAt of ['not-a-date', '2026-02-30T00:00:00.000Z', '2026-12-01', '2026-12-01T25:00:00Z']) {
+      assert.throws(() => f.planning.observeRequirement({
+        projectId: f.project.id, sourceSystem: 'github', externalId: `invalid-${observedAt}`,
+        snapshot: { ...requirementSnapshot('r1', 'valid payload'), observedAt }
+      }), /observedAt/);
+    }
+    const observed = f.planning.observeRequirement({
+      projectId: f.project.id, sourceSystem: 'github', externalId: 'REQ-TIME',
+      snapshot: { ...requirementSnapshot('r1', 'valid payload'), observedAt: '2026-12-01T03:00:00+03:00' }
+    });
+    assert.equal(observed.observedAt, '2026-12-01T00:00:00.000Z');
+    assert.equal(f.planning.listRequirementSnapshots(f.project.id, 'github', 'REQ-TIME')[0].observedAt, observed.observedAt);
+    const duplicate = f.planning.observeRequirement({
+      projectId: f.project.id, sourceSystem: 'github', externalId: 'REQ-TIME',
+      snapshot: { ...requirementSnapshot('r1', 'valid payload'), observedAt: '2026-12-02T00:00:00Z' }
+    });
+    assert.equal(duplicate.id, observed.id);
+    assert.equal(duplicate.observedAt, observed.observedAt, 'snapshot idempotency retains the original observation time');
+    const defaulted = f.planning.observeRequirement({
+      projectId: f.project.id, sourceSystem: 'github', externalId: 'REQ-TIME-DEFAULT',
+      snapshot: { ...requirementSnapshot('r1', 'default time'), observedAt: undefined }
+    });
+    assert.match(defaulted.observedAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
   } finally {
     f.db.close();
     await rm(f.directory, { recursive: true, force: true });

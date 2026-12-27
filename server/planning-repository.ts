@@ -128,6 +128,29 @@ function hash(value: unknown): string {
   return createHash('sha256').update(canonicalJson(value)).digest('hex');
 }
 
+function normalizeGoalVersionInput(input: GoalVersionInput): GoalVersionInput {
+  return {
+    title: input.title.trim(),
+    description: input.description,
+    acceptance: input.acceptance,
+    assumptions: input.assumptions,
+    entryCriteria: input.entryCriteria,
+    exitCriteria: input.exitCriteria,
+    plannedWindow: input.plannedWindow
+  };
+}
+
+function normalizeObservedAt(value: string | undefined): string {
+  if (value === undefined) return new Date().toISOString();
+  const match = /^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(?:\.\d{1,9})?(Z|[+-](?:0\d|1\d|2[0-3]):[0-5]\d)$/.exec(value);
+  if (!match) throw new Error('Requirement observedAt must be an ISO 8601 timestamp with a timezone');
+  const dateOnly = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))).toISOString().slice(0, 10);
+  if (dateOnly !== `${match[1]}-${match[2]}-${match[3]}`) throw new Error('Requirement observedAt is not a valid date');
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp)) throw new Error('Requirement observedAt is not a valid time');
+  return new Date(timestamp).toISOString();
+}
+
 function parseJson(value: string): JsonObject {
   return JSON.parse(value) as JsonObject;
 }
@@ -271,11 +294,12 @@ export class PlanningRepository {
     projectId: string; visionId?: string | null; parentGoalId?: string | null; kind: GoalKind;
     maturity?: GoalMaturity; executionStatus?: GoalExecutionStatus; version: GoalVersionInput;
   }): GoalRecord {
-    this.validateGoalInput(input.kind, input.version);
+    const version = normalizeGoalVersionInput(input.version);
+    this.validateGoalInput(input.kind, version);
     const id = randomUUID();
     const versionId = randomUUID();
     const now = new Date().toISOString();
-    const contentHash = hash(input.version);
+    const contentHash = hash(version);
     this.core.transaction(db => {
       if (input.parentGoalId) {
         const parent = db.prepare('SELECT project_id FROM planning_goals WHERE id = ?').get(input.parentGoalId) as { project_id: string } | undefined;
@@ -287,7 +311,7 @@ export class PlanningRepository {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`)
         .run(id, input.projectId, input.visionId ?? null, input.parentGoalId ?? null, input.kind,
           input.maturity ?? 'unexplored', input.executionStatus ?? 'proposed', versionId, now, now);
-      this.insertGoalVersion(db, id, versionId, 1, input.version, contentHash, now);
+      this.insertGoalVersion(db, id, versionId, 1, version, contentHash, now);
     });
     return this.getGoal(id)!;
   }
@@ -318,15 +342,16 @@ export class PlanningRepository {
 
   reviseGoal(id: string, expectedVersion: number, version: GoalVersionInput): boolean {
     if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) throw new Error('Invalid expected Goal version');
+    const normalizedVersion = normalizeGoalVersionInput(version);
     const now = new Date().toISOString();
     const nextVersionId = randomUUID();
-    const contentHash = hash(version);
+    const contentHash = hash(normalizedVersion);
     return this.core.transaction(db => {
       const current = goalRow(db, id);
       if (!current || current.aggregateVersion !== expectedVersion) return false;
-      this.validateGoalInput(current.goalKind as GoalKind, version);
+      this.validateGoalInput(current.goalKind as GoalKind, normalizedVersion);
       const nextVersionNo = Number((db.prepare('SELECT coalesce(max(version_no), 0) + 1 AS next FROM planning_goal_versions WHERE goal_id = ?').get(id) as { next: number }).next);
-      this.insertGoalVersion(db, id, nextVersionId, nextVersionNo, version, contentHash, now);
+      this.insertGoalVersion(db, id, nextVersionId, nextVersionNo, normalizedVersion, contentHash, now);
       return db.prepare(`UPDATE planning_goals SET current_version_id = ?, aggregate_version = aggregate_version + 1,
         updated_at = ? WHERE id = ? AND aggregate_version = ?`).run(nextVersionId, now, id, expectedVersion).changes === 1;
     });
@@ -357,10 +382,13 @@ export class PlanningRepository {
   }): RequirementSnapshotRecord {
     validateText(input.sourceSystem, 'Requirement source system');
     validateText(input.externalId, 'Requirement external ID');
-    this.validateRequirementSnapshot(input.snapshot);
+    const snapshot: RequirementSnapshotInput = {
+      ...input.snapshot,
+      observedAt: normalizeObservedAt(input.snapshot.observedAt)
+    };
+    this.validateRequirementSnapshot(snapshot);
     const sourceSystem = input.sourceSystem.trim().toLowerCase();
     const externalId = input.externalId.trim();
-    const snapshot = input.snapshot;
     const payloadHash = hash({ sourceVersion: snapshot.sourceVersion, lifecycle: snapshot.lifecycle,
       verification: snapshot.verification, acceptance: snapshot.acceptance, snapshot: snapshot.snapshot });
     return this.core.transaction(db => {
@@ -382,7 +410,7 @@ export class PlanningRepository {
         return this.mapRequirementSnapshot(existing);
       }
       const id = randomUUID();
-      const observedAt = snapshot.observedAt ?? new Date().toISOString();
+      const observedAt = snapshot.observedAt!;
       db.prepare(`INSERT INTO planning_requirement_snapshots
         (id, requirement_reference_id, source_version, lifecycle_observed, verification_status_observed,
          acceptance_snapshot_json, snapshot_json, payload_hash, observed_at)
@@ -434,6 +462,7 @@ export class PlanningRepository {
     validateJsonObject(snapshot.snapshot, 'Requirement snapshot');
     this.validateAcceptanceCriteria(snapshot.acceptance, 'Requirement acceptance snapshot');
     if (snapshot.sourceVersion !== null) validateText(snapshot.sourceVersion, 'Requirement source version');
+    normalizeObservedAt(snapshot.observedAt);
   }
 
   private validateAcceptanceCriteria(value: JsonObject, field: string): void {
