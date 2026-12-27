@@ -1,7 +1,7 @@
 import Database from 'better-sqlite3';
 import { createHash, randomUUID } from 'node:crypto';
 import { chmodSync, closeSync, constants, fchmodSync, linkSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export interface Migration {
@@ -138,7 +138,7 @@ export class CoreDatabase {
   async backup(destination: string): Promise<void> {
     const absoluteDestination = resolve(destination);
     const realParent = realpathSync(dirname(absoluteDestination));
-    const destinationPath = join(realParent, absoluteDestination.slice(absoluteDestination.lastIndexOf('/') + 1));
+    const destinationPath = join(realParent, basename(absoluteDestination));
     const relatedPaths = [destinationPath, `${destinationPath}-wal`, `${destinationPath}-shm`];
     if (this.sourcePath !== null && relatedPaths.some(path => path === this.sourcePath || path === `${this.sourcePath}-wal` || path === `${this.sourcePath}-shm`)) {
       throw new Error('Backup destination conflicts with the open source database or its SQLite sidecars');
