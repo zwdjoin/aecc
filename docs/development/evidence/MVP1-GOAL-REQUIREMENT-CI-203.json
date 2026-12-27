@@ -1,0 +1,20 @@
+{
+  "repository": "zwdjoin/aecc",
+  "pull_request": 20,
+  "workflow": "CI",
+  "run_number": 203,
+  "run_id": 52076947331,
+  "head_commit": "e610ee156f84d34005483bc7de52002e632eb728",
+  "status": "completed",
+  "conclusion": "success",
+  "job": {
+    "name": "verify",
+    "conclusion": "success",
+    "steps": [
+      "Run npm ci: success",
+      "Run npm run check: success",
+      "Run npx playwright install --with-deps chromium: success",
+      "Run npm run test:e2e: success"
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "BUILD-MVP1-GOAL-REQ-E610EE1",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-GOAL-REQUIREMENT"
+    ],
+    "commit": "e610ee156f84d34005483bc7de52002e632eb728",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-GOAL-REQUIREMENT-CHECK-BUILD.log",
+      "sha256": "5906773219dd1ff3d38d115b6dfcc4c1c25a110afea131516175d1eb6e22dafd"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "e610ee156f84d34005483bc7de52002e632eb728",
+      "tasks": {
+        "TASK-MVP1-GOAL-REQUIREMENT": {
+          "verification_revision": 0,
+          "implementation_commit": "e610ee156f84d34005483bc7de52002e632eb728",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "server/migrations/0002_goal_requirement_persistence.sql",
+            "server/planning-repository.ts",
+            "server/planning-repository.test.ts",
+            "server/core-database.test.ts",
+            "docs/architecture/AECC-MVP1-GOAL-REQUIREMENT-PERSISTENCE-PLAN.md",
+            "docs/development/evidence/MVP1-GOAL-REQUIREMENT-CHECK-BUILD.log",
+            "docs/development/evidence/MVP1-GOAL-REQUIREMENT-CHECK.log",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "0ec60cb482a73d9937b6dee352a196212b6775aa810b433de5cfd5c70f117f63",
+          "verification_basis": {
+            "title": "Persist MVP-1 Vision, Goal Tree, and external Requirement references",
+            "change_ids": [
+              "CHG-MVP1-GOAL-REQUIREMENT"
+            ],
+            "dependencies": [],
+            "implementation_commit": "e610ee156f84d34005483bc7de52002e632eb728",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "server/migrations/0002_goal_requirement_persistence.sql",
+              "server/planning-repository.ts",
+              "server/planning-repository.test.ts",
+              "server/core-database.test.ts",
+              "docs/architecture/AECC-MVP1-GOAL-REQUIREMENT-PERSISTENCE-PLAN.md",
+              "docs/development/evidence/MVP1-GOAL-REQUIREMENT-CHECK-BUILD.log",
+              "docs/development/evidence/MVP1-GOAL-REQUIREMENT-CHECK.log",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "65888336fff1b60a3c6bf6cf7f588c4a2fc45d5aed310c5fa1d29c92eac4c1f0",
+          "task_revision": {
+            "kind": "task",
+            "revision": 1,
+            "task_sha256": "abf4595ea4e0f7ae01bb195402840f6787049904edcbdb82d9b6df91f715a329"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}

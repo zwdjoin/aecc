@@ -1,0 +1,16 @@
+{
+  "purpose": "Read-only verification of historical MAEF artifact digest references",
+  "records": [
+    "E2E-V0-3",
+    "CHECK-V0-3",
+    "BUILD-V0-3"
+  ],
+  "referenced_commit": "0020c0b85dab9a4ef2228bcc866c5f64daf528ba",
+  "artifact_path": "docs/development/STATUS.md",
+  "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
+  "observed_sha256_at_referenced_commit": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
+  "current_file_sha256": "b85681bd84a802fca90e3a52b5996a29007e98306f79cbdeb904cec6f64a4d34",
+  "verification_command": "git show 0020c0b85dab9a4ef2228bcc866c5f64daf528ba:docs/development/STATUS.md | sha256sum",
+  "result": "Historical digest matches the referenced commit. Current-file warning remains expected because STATUS.md has since changed.",
+  "ledger_modified": false
+}

@@ -1,0 +1,18 @@
+
+> aecc@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 1582 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.43 kB │ gzip:  0.33 kB
+dist/assets/index-CZfSOQx5.css   20.16 kB │ gzip:  4.72 kB
+dist/assets/index-BhH3-JaQ.js   296.04 kB │ gzip: 91.17 kB
+✓ built in 1.95s
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
