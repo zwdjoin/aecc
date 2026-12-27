@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-DOMAIN-EVENT-AUDIT",
-  "revision": 2,
+  "revision": 4,
   "task": {
     "title": "Add transactional Domain Event audit and project activity queries",
     "change_ids": [
@@ -19,9 +19,12 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-domain-event-audit-cloud-202612",
-    "stage": "IN_PROGRESS",
-    "implementation_commit": null,
-    "required_tests": [],
+    "stage": "VERIFYING",
+    "implementation_commit": "93d275153deff6b24a20e70f719fc4bea9225c7e",
+    "required_tests": [
+      "CHECK-MVP1-DOMAIN-EVENT-93D2751",
+      "BUILD-MVP1-DOMAIN-EVENT-93D2751"
+    ],
     "verification_inputs": [
       "docs/architecture/AECC-MVP1-DOMAIN-EVENT-AUDIT-DESIGN.md",
       "server/migrations/0005_domain_events.sql",
@@ -39,6 +42,6 @@
       "package-lock.json",
       "tsconfig.json"
     ],
-    "verification_revision": 1
+    "verification_revision": 2
   }
 }

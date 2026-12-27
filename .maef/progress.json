@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 15,
+  "revision": 16,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -47,9 +47,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-mvp1-domain-event-audit-cloud-202612",
-    "head_commit": "20b8534659c446996ffa09fe1242f454f2857967",
+    "head_commit": "93d275153deff6b24a20e70f719fc4bea9225c7e",
     "current_task": "TASK-MVP1-DOMAIN-EVENT-AUDIT",
-    "next_action": "Design the first transactional Domain Event slice, then integrate envelope persistence and audit queries with existing planning commands without changing the frozen baseline.",
+    "next_action": "Complete PR #23 final CI and independent review, merge after all required gates pass, verify mainline CI, then plan the next independent MVP-1 phase.",
     "blockers": []
   },
   "migration_backup_sha256": null,
