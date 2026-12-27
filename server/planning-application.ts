@@ -2,8 +2,10 @@ import type { ProjectRepository } from './core-database.js';
 import {
   PlanningRepository,
   type GoalKind,
+  type GoalDependencyType,
   type GoalMaturity,
   type GoalRecord,
+  type GoalDependencyGraph,
   type GoalRequirementRelation,
   type GoalVersionInput,
   type JsonObject,
@@ -64,6 +66,7 @@ function mapRepositoryError(error: unknown): never {
     fail('CONFLICT', 409, 'The operation conflicts with existing project data');
   }
   if (/same Project|same project|belong to the same/i.test(message)) fail('NOT_FOUND', 404, 'Project resource not found');
+  if (/not found/i.test(message)) fail('NOT_FOUND', 404, 'Planning resource not found');
   if (/cycle|archived/i.test(message)) fail('CONFLICT', 409, 'The operation conflicts with the current planning state');
   if (/required|Invalid|must be|expected|non-empty|IDs must/i.test(message)) fail('INVALID_INPUT', 400, 'Planning input is invalid');
   throw error;
@@ -183,6 +186,41 @@ export class GoalService extends PlanningService {
   }
 
   versions(context: ProjectContext, id: string) { this.goal(context, id); return this.planning.listGoalVersions(id); }
+}
+
+export class GoalDependencyService extends PlanningService {
+  graph(context: ProjectContext): GoalDependencyGraph {
+    this.context(context, 'goal:read');
+    return this.planning.getGoalDependencyGraph(context.projectId);
+  }
+
+  add(context: ProjectContext, input: { predecessorGoalId: string; successorGoalId: string; type: GoalDependencyType;
+    condition?: JsonObject; expectedGraphVersion: number }): GoalDependencyGraph {
+    this.context(context, 'goal:write');
+    text(input?.predecessorGoalId, 'predecessorGoalId', 100);
+    text(input?.successorGoalId, 'successorGoalId', 100);
+    version(input.expectedGraphVersion);
+    jsonObject(input.condition ?? { schema_version: 1 }, 'condition');
+    if (input.predecessorGoalId === input.successorGoalId) fail('INVALID_INPUT', 400, 'A Goal cannot depend on itself');
+    if (!['prerequisite', 'blocking', 'collaboration', 'outcome'].includes(input.type)) fail('INVALID_INPUT', 400, 'Dependency type is invalid');
+    try {
+      const graph = this.planning.addGoalDependency(context.projectId, input.predecessorGoalId,
+        input.successorGoalId, input.type, input.condition ?? { schema_version: 1 }, input.expectedGraphVersion);
+      if (!graph) fail('CONFLICT', 409, 'Goal dependency graph version conflict');
+      return graph;
+    } catch (error) { return mapRepositoryError(error); }
+  }
+
+  remove(context: ProjectContext, dependencyId: string, expectedGraphVersion: number): GoalDependencyGraph {
+    this.context(context, 'goal:write');
+    text(dependencyId, 'dependencyId', 100);
+    version(expectedGraphVersion);
+    try {
+      const graph = this.planning.removeGoalDependency(context.projectId, dependencyId, expectedGraphVersion);
+      if (!graph) fail('CONFLICT', 409, 'Goal dependency graph version conflict');
+      return graph;
+    } catch (error) { return mapRepositoryError(error); }
+  }
 }
 
 export interface GoalTreeNode extends GoalRecord { children: GoalTreeNode[] }

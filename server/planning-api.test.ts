@@ -65,6 +65,35 @@ test('injectable Planning HTTP API uses server context, scopes resources, and re
     assert.equal(goal.principalId, undefined);
     assert.equal(goal.aggregateVersion, 1);
 
+    const secondResponse = await fetch(`${f.base}/api/v1/projects/project-api/goals`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' },
+      body: JSON.stringify({ kind: 'stage', version: { ...version, title: 'Second API Goal' } })
+    });
+    const secondGoal = await secondResponse.json() as any;
+    const dependencyResponse = await fetch(`${f.base}/api/v1/projects/project-api/goal-dependencies`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' },
+      body: JSON.stringify({ predecessorGoalId: goal.id, successorGoalId: secondGoal.id,
+        type: 'prerequisite', expectedGraphVersion: 1 })
+    });
+    assert.equal(dependencyResponse.status, 201);
+    const graph = await dependencyResponse.json() as any;
+    assert.equal(graph.graphVersion, 2);
+    assert.equal(graph.dependencies[0].satisfaction, 'unknown');
+    const readGraph = await fetch(`${f.base}/api/v1/projects/project-api/goal-dependencies`, { headers: { 'x-test-auth': 'ok' } });
+    assert.equal((await readGraph.json() as any).dependencies.length, 1);
+    const staleDependency = await fetch(`${f.base}/api/v1/projects/project-api/goal-dependencies`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' },
+      body: JSON.stringify({ predecessorGoalId: secondGoal.id, successorGoalId: goal.id,
+        type: 'blocking', expectedGraphVersion: 1 })
+    });
+    assert.equal(staleDependency.status, 409);
+    const removedDependency = await fetch(`${f.base}/api/v1/projects/project-api/goal-dependencies/${graph.dependencies[0].id}`, {
+      method: 'DELETE', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' },
+      body: JSON.stringify({ expectedGraphVersion: 2 })
+    });
+    assert.equal(removedDependency.status, 200);
+    assert.equal((await removedDependency.json() as any).graphVersion, 3);
+
     const revised = await fetch(`${f.base}/api/v1/projects/project-api/goals/${goal.id}`, {
       method: 'PATCH', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' },
       body: JSON.stringify({ expectedVersion: 1, version: { ...version, title: 'Revised API Goal' } })

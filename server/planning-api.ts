@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import type { ProjectRepository } from './core-database.js';
 import {
-  GoalService, GoalTreeService, PlanningError, RequirementService, VisionService,
+  GoalDependencyService, GoalService, GoalTreeService, PlanningError, RequirementService, VisionService,
   type PlanningAuthorization, type PlanningPermission, type ProjectContext, type RequirementObservationPolicy, type RequirementObservationProvider
 } from './planning-application.js';
 import { PlanningRepository } from './planning-repository.js';
@@ -64,7 +64,8 @@ function failResponse(res: Response, error: unknown): void {
 
 export function createPlanningApi(dependencies: PlanningApiDependencies): Router {
   const router = Router();
-  type Services = { visions: VisionService; goals: GoalService; tree: GoalTreeService; requirements: RequirementService };
+  type Services = { visions: VisionService; goals: GoalService; dependencies: GoalDependencyService;
+    tree: GoalTreeService; requirements: RequirementService };
 
   router.use((_req, res, next) => {
     res.locals.requestId = randomUUID();
@@ -94,6 +95,7 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
     const services: Services = {
       visions: new VisionService(dependencies.projects, dependencies.planning, authorization),
       goals: new GoalService(dependencies.projects, dependencies.planning, authorization),
+      dependencies: new GoalDependencyService(dependencies.projects, dependencies.planning, authorization),
       tree: new GoalTreeService(dependencies.projects, dependencies.planning, authorization),
       requirements: new RequirementService(dependencies.projects, dependencies.planning, authorization,
         dependencies.observationProvider, dependencies.observationPolicy)
@@ -147,6 +149,19 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
     res.json(context.goals.archive(context, param(req, 'goalId'), intField(bodyObject(req.body), 'expectedVersion')));
   }));
   router.get('/:projectId/goals/:goalId/versions', route('goal:read', (req, res, context) => res.json({ versions: context.goals.versions(context, param(req, 'goalId')) })));
+  router.get('/:projectId/goal-dependencies', route('goal:read', (_req, res, context) => res.json(context.dependencies.graph(context))));
+  router.post('/:projectId/goal-dependencies', route('goal:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    const graph = context.dependencies.add(context, { predecessorGoalId: body.predecessorGoalId as string,
+      successorGoalId: body.successorGoalId as string, type: body.type as any,
+      condition: body.condition === undefined ? undefined : jsonField(body, 'condition') as any,
+      expectedGraphVersion: intField(body, 'expectedGraphVersion') });
+    res.status(201).json(graph);
+  }));
+  router.delete('/:projectId/goal-dependencies/:dependencyId', route('goal:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    res.json(context.dependencies.remove(context, param(req, 'dependencyId'), intField(body, 'expectedGraphVersion')));
+  }));
   router.get('/:projectId/goals/:goalId/children', route('goal:read', (req, res, context) => res.json({ goals: context.tree.children(context, param(req, 'goalId')) })));
   router.get('/:projectId/goals/:goalId/ancestors', route('goal:read', (req, res, context) => res.json({ goals: context.tree.ancestors(context, param(req, 'goalId')) })));
   router.get('/:projectId/goals/:goalId/leaves', route('goal:read', (req, res, context) => res.json({ goals: context.tree.leaves(context, param(req, 'goalId')) })));
