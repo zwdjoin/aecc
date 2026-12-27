@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-APPLICATION-SERVICES-API",
-  "revision": 4,
+  "revision": 5,
   "task": {
     "title": "Implement MVP-1 planning application services and injectable HTTP API",
     "change_ids": [
@@ -39,7 +39,13 @@
       "package-lock.json",
       "tsconfig.json"
     ],
-    "pull_requests": [],
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 21,
+        "base_branch": "main"
+      }
+    ],
     "verification_revision": 2
   }
 }

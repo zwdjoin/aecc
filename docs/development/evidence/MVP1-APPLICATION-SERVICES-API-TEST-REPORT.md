@@ -22,6 +22,15 @@
 
 ## 状态边界
 
-测试使用显式注入的 test identity resolver 与 authorization policy。它证明可注入 adapter 和服务边界，不证明正式生产身份认证已接通。Requirement 外部观察由 server-side provider 和显式 policy 注入；当前默认 app 未配置二者时返回 fail-closed。此实现未通过 PR/CI，也未合并或正式验收。
+测试使用显式注入的 test identity resolver 与 authorization policy。它证明可注入 adapter 和服务边界，不证明正式生产身份认证已接通。Requirement 外部观察由 server-side provider 和显式 policy 注入；当前默认 app 未配置二者时返回 fail-closed。
 
-MAEF `progress check` 返回 `VALID_WITH_HISTORICAL_WARNINGS`、exit 0、issues 0；保留三条既有 `STATUS.md` 历史摘要不匹配警告。MAEF task revision 4 关联了当前 CHECK/BUILD test records。正式验收仍 `NOT_ASSESSED`。
+## PR 与独立复评
+
+- PR #21 已创建并推送，base 为 `main`，当前状态 OPEN、未合并。
+- PR Head `12bb5b417158b711f30ceba9459c66019d57ee2b` 的 GitHub Actions `verify` 检查两次均为 success。
+- 独立 Reviewer 对该 Head 完整复评，未发现 P1/P2 阻断项；保留一项非阻断观察，见 [独立复评记录](MVP1-APPLICATION-SERVICES-API-REVIEW-12BB5B4.md)。
+- 当前证据提交仅补充 MAEF/复评记录，可能触发新的 GitHub CI；该新 Head 的状态须以 GitHub 实时检查为准。
+
+该 PR 尚未合并或正式验收。
+
+MAEF `progress check` 返回 `VALID_WITH_HISTORICAL_WARNINGS`、exit 0、issues 0；保留三条既有 `STATUS.md` 历史摘要不匹配警告。MAEF task revision 5 显式关联 PR #21，仍关联原 CHECK/BUILD test records；项目 checkpoint revision 8 指向继续核验 PR CI。正式验收仍 `NOT_ASSESSED`。
