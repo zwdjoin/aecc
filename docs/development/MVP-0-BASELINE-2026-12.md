@@ -164,3 +164,32 @@ React UI (src/main.tsx, DelegationCenter, ResourceCenter)
 - MVP-G0 仍为 `OPEN / NOT YET PASSED`。PR #19 的 macOS Web/Node 有限 PASS 不等于 Desktop/SQLite/Provider Gate；Tauri/Sidecar/IPC/Keychain/安装回滚仍未实现或验证，Codex 当前真实 Provider 闭环及 Worktree 完整安全仍未验证。
 - MVP-1 当前已实现范围仅为 Cloud Core/SQLite 基础切片；未合并、未验收。PR #18 open。GitHub Actions CI run 192 曾在 head `55e2f63f6387ae9c7ca263fe4ecc774aa4f7d14e` 上 PASS（npm ci、check、Playwright E2E）；其后独立评审发现迁移竞争与伪并发测试问题，旧 run 不作为修复后的最终 CI 证据。此处的本地全量 check/build 日志与修复代码一并保存，PR 的后续 CI 仍须在修复后 head 上通过。
 - 下一项独立工作：按冻结计划实现更完整 Core 领域 schema/事务契约，继续验证 Provider 与 Worktree 可在当前 Cloud 环境安全执行的边界；迁移只做 schema/工具设计与无用户数据临时夹具，未获得独立迁移授权前不触碰用户数据。历史 MAEF ledger 修复需保留原始证据，不能覆盖/猜补缺失 commit。
+
+## 2026-12-27 Goal / Requirement Persistence 持续研发续记
+
+### PR18 当前证据
+
+- PR #18 仍 open/unmerged，head `b61539777cc011aa6bf9f8c99646c6ce2cdb14db`，base `2aa1d2ba55f6cdaab60443f12e36409a5be30963`。GitHub Actions run #201 在该 head 上 `npm ci`、`npm run check`、Playwright install 和 E2E 全部 PASS；无自动合并。MAEF 分支规则要求 `codex/feature/<topic>`，PR18 当前符合该规范。
+- PR18 独立 review 已修复 migration initialization race、真实多子进程并发验证、backup destination symlink 窗口和证据摘要；另有只读 review 确认 PR19 macOS 有限证据已正确并入且不宣称 MVP-G0 PASS。
+
+### MVP-1 Goal / Requirement 切片
+
+- 从 PR18 head 在独立 worktree `/workspace/aecc-goal-requirement` 创建分支 `codex/feature/mvp1-goal-requirement-persistence`。工作仍依赖 PR18，未改写/合并其分支。
+- 设计文档为 `docs/architecture/AECC-MVP1-GOAL-REQUIREMENT-PERSISTENCE-PLAN.md`。冻结需求只读引用 AECC-PRB-1.0；默认外部权威 Requirement 不复制正文，保留 source namespace、source version、观察时间及验收快照。
+- 实现 migration 0002：Vision/Goal 及不可变版本、当前版本 deferred composite FK、Vision 单一 approved-main 部分唯一索引、Goal 同项目父节点/vision 外键、Requirement reference/snapshot 及 source-version 唯一索引、Goal-Requirement 复合项目归属、CHECK 和不可变触发器。
+- 实现 Planning Repository：Vision 与 Goal 当前/历史版本、expected-version 乐观冲突、原子主 Vision 切换、事务内树环检查、Requirement 观察快照幂等/漂移拒绝、跨项目关联防护。暂未实现 AECC-owned Requirement、Goal Dependency、Evidence 驱动 Goal Achieved、事件审计/outbox、API/IPC 或 UI。
+- 独立设计/实现 review 的 P1/P2 已修复；最终只读复核无剩余 P1/P2。新增 migration/repository 测试涵盖 v1→v2 历史数据、约束、延迟 FK、不可变/历史版本、主 Vision 切换、验收快照与唯一性、Goal 环检测、两个进程同步竞争、规划数据备份恢复。
+- 最终本地 Cloud Linux `npm run build` PASS，`npm run check` 79/79 PASS，security check PASS。证据日志：`evidence/MVP1-GOAL-REQUIREMENT-CHECK-BUILD.log` SHA-256 `5906773219dd1ff3d38d115b6dfcc4c1c25a110afea131516175d1eb6e22dafd`；`evidence/MVP1-GOAL-REQUIREMENT-CHECK.log` SHA-256 `9df18dbfb10cbbed8eaf922a64a8a9d0c0a0f979262ab7633e404fca4abb0281`。
+- 该切片已实现/本地测试/独立 review；尚未提交推送、CI、合并或产品验收。MVP-G0 仍 OPEN，不能标记 PASS。
+
+### MAEF 历史 NEEDS_REVALIDATION 调查
+
+- `.maef/progress.json` revision 5 及历史 task/test entries 未改写。MAEF check 的 11 个 blocking missing-object 条目来自 3 个实现提交 `a104a7af490082eb9334e9e5845047ef0051ac63`（TASK-MODEL-RESOURCE-CENTER）、`93d235e7c717673632d62fe865e4081182f488e8`（TASK-CONTROLLED-DELEGATION）、`891afb05bd7716b371f0e27bc5417f885f9bc46e`（TASK-AGENT-RUN-MONITORING）及对应测试记录；另 4 个历史 SHAs 缺对象告警：`57a7f5272cce2a36cc87ad7f1554d30780bb26b3`、`ae1c8ddd5d5a6cdfd2c7e1223da5c933ac6fe179`、`d91581e3192fe2ca2c6a2bea6ba175ed91682589`、`0020c0b85dab9a4ef2228bcc866c5f64daf528ba`。
+- 只读 GitHub 检查发现上述对象分别由仍有远端 PR head refs 的已合并 PR #12/#13/#11/#8/#4 保留，理论上可恢复 Git 对象且不改 ledger；本轮未 fetch/恢复。`STATUS.md` 三份历史 artifact 期望 SHA 为 `0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38`，当前 hash 为 `b85681bd84a802fca90e3a52b5996a29007e98306f79cbdeb904cec6f64a4d34`。恢复后需按新证据重验证，不覆盖旧记录。MAEF project-record 仍被全局历史校验阻塞，本批没有伪造 ledger 证据。
+
+### 未完成并行验证和后续任务
+
+- Codex 0.172.0-alpha.2 真实 Provider 兼容性、启动/事件/失败/取消/断线恢复未验证；现有 0.166.0 门禁和 Mock 测试不能代替真实 Provider 证据。
+- Worktree containment/lifecycle/fencing 仍未完整验证；已有路径绑定与临时 Git Worktree 观察不构成完整安全验收。
+- Tauri 打包、Node Sidecar、macOS IPC/权限、Keychain、签名/公证/升级/回滚、macOS Native SQLite 兼容性仍交由后续 macOS 专项验证。
+- 下一步：提交并推送 Goal/Requirement 分支，创建以 PR18 分支为 base 的 stacked PR；等待 CI，修复其发现的问题并再次独立 review。并行推进 Provider、Worktree、MAEF 对象只读可恢复性的后续任务。不得自动合并 PR 或宣布 MVP-G0 PASS。
