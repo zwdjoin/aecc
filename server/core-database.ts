@@ -1,7 +1,7 @@
 import Database from 'better-sqlite3';
 import { createHash, randomUUID } from 'node:crypto';
-import { chmodSync, closeSync, constants, fchmodSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { chmodSync, closeSync, constants, fchmodSync, linkSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export interface Migration {
@@ -53,6 +53,8 @@ function enableWal(database: Database.Database): void {
 export class CoreDatabase {
   private readonly database: Database.Database;
   private readonly migrations: Migration[];
+  private readonly sourcePath: string | null;
+  private readonly sourceIdentity: { dev: number; ino: number } | null;
 
   constructor(path: string, migrationDirectory = fileURLToPath(new URL('./migrations/', import.meta.url))) {
     this.migrations = readMigrations(migrationDirectory);
@@ -60,6 +62,9 @@ export class CoreDatabase {
     this.database = new Database(path, { timeout: 5000 });
     try {
       if (path !== ':memory:') chmodSync(path, 0o600);
+      this.sourcePath = path === ':memory:' ? null : realpathSync(path);
+      const sourceStat = this.sourcePath === null ? null : statSync(this.sourcePath);
+      this.sourceIdentity = sourceStat === null ? null : { dev: sourceStat.dev, ino: sourceStat.ino };
       this.database.pragma('busy_timeout = 5000');
       this.database.pragma('foreign_keys = ON');
       this.database.pragma('synchronous = NORMAL');
@@ -131,7 +136,28 @@ export class CoreDatabase {
   }
 
   async backup(destination: string): Promise<void> {
-    const temporaryDirectory = mkdtempSync(join(dirname(destination), '.aecc-sqlite-backup-'));
+    const absoluteDestination = resolve(destination);
+    const realParent = realpathSync(dirname(absoluteDestination));
+    const destinationPath = join(realParent, absoluteDestination.slice(absoluteDestination.lastIndexOf('/') + 1));
+    const relatedPaths = [destinationPath, `${destinationPath}-wal`, `${destinationPath}-shm`];
+    if (this.sourcePath !== null && relatedPaths.some(path => path === this.sourcePath || path === `${this.sourcePath}-wal` || path === `${this.sourcePath}-shm`)) {
+      throw new Error('Backup destination conflicts with the open source database or its SQLite sidecars');
+    }
+    for (const path of relatedPaths) {
+      try {
+        const existing = lstatSync(path);
+        if (path === destinationPath && this.sourceIdentity !== null && existing.isFile()) {
+          const identity = statSync(path);
+          if (identity.dev === this.sourceIdentity.dev && identity.ino === this.sourceIdentity.ino) {
+            throw new Error('Backup destination identifies the open source database');
+          }
+        }
+        throw new Error(`Backup destination already exists: ${path}`);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      }
+    }
+    const temporaryDirectory = mkdtempSync(join(realParent, '.aecc-sqlite-backup-'));
     chmodSync(temporaryDirectory, 0o700);
     const temporaryPath = join(temporaryDirectory, 'backup.sqlite');
     try {
@@ -144,7 +170,9 @@ export class CoreDatabase {
       }
       await this.database.backup(temporaryPath);
       chmodSync(temporaryPath, 0o600);
-      renameSync(temporaryPath, destination);
+      // linkSync is an atomic no-clobber publish: an existing target created
+      // after the checks above cannot be overwritten by a racing writer.
+      linkSync(temporaryPath, destinationPath);
     } finally {
       rmSync(temporaryDirectory, { recursive: true, force: true });
     }

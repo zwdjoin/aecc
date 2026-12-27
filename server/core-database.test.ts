@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import Database from 'better-sqlite3';
-import { chmod, lstat, mkdtemp, mkdir, readdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { chmod, link, lstat, mkdtemp, mkdir, readdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -175,11 +175,9 @@ test('Core SQLite online backup restores committed state and passes integrity ch
   try {
     const db = f.open();
     const project = new ProjectRepository(db).create('Backup source', 'backup-source');
-    const existingBackup = new Database(backupPath);
-    existingBackup.close();
-    await chmod(backupPath, 0o644);
     await db.backup(backupPath);
     assert.equal((await stat(backupPath)).mode & 0o777, 0o600);
+    await assert.rejects(db.backup(backupPath), /already exists/);
     db.close();
 
     const backup = new Database(backupPath, { readonly: true });
@@ -205,7 +203,7 @@ test('Core SQLite online backup restores committed state and passes integrity ch
   }
 });
 
-test('Core SQLite backup replaces a symlink destination without modifying its target', async () => {
+test('Core SQLite backup refuses an existing symlink destination without modifying it', async () => {
   const f = await fixture();
   const target = join(f.directory, 'outside-canary.txt');
   const destination = join(f.directory, 'backup-link.sqlite');
@@ -214,12 +212,72 @@ test('Core SQLite backup replaces a symlink destination without modifying its ta
     new ProjectRepository(db).create('Symlink backup source', 'symlink-backup');
     await writeFile(target, 'keep this target unchanged');
     await symlink(target, destination);
-    await db.backup(destination);
+    await assert.rejects(db.backup(destination), /already exists/);
     assert.equal(await readFile(target, 'utf8'), 'keep this target unchanged');
-    assert.equal((await lstat(destination)).isSymbolicLink(), false);
-    assert.equal((await stat(destination)).mode & 0o777, 0o600);
+    assert.equal((await lstat(destination)).isSymbolicLink(), true);
     assert.ok(!(await readdir(f.directory)).some(name => name.startsWith('.aecc-sqlite-backup-')));
     db.close();
+  } finally {
+    await rm(f.directory, { recursive: true, force: true });
+  }
+});
+
+test('Core SQLite backup rejects source aliases and sidecars, then preserves committed WAL data', async () => {
+  const f = await fixture();
+  const aliasDirectory = join(f.directory, 'alias');
+  const hardlinkPath = join(f.directory, 'hardlink.sqlite');
+  try {
+    await mkdir(aliasDirectory);
+    await symlink(f.directory, join(f.directory, 'directory-link'));
+    const db = f.open();
+    const projects = new ProjectRepository(db);
+    projects.create('before rejected backup', 'backup-before');
+    await link(f.path, hardlinkPath);
+    await assert.rejects(db.backup(f.path), /conflicts/);
+    await assert.rejects(db.backup(join(f.directory, '.', 'aecc.sqlite')), /conflicts/);
+    await assert.rejects(db.backup(join(f.directory, 'directory-link', 'aecc.sqlite')), /conflicts/);
+    await assert.rejects(db.backup(hardlinkPath), /identifies the open source/);
+    await assert.rejects(db.backup(`${f.path}-wal`), /conflicts/);
+    await assert.rejects(db.backup(`${f.path}-shm`), /conflicts/);
+    projects.create('after rejected backup', 'backup-after');
+    db.read(database => database.pragma('wal_checkpoint(TRUNCATE)'));
+    db.close();
+    const reopened = f.open();
+    assert.deepEqual(reopened.read(database => database.prepare('SELECT id FROM core_projects WHERE id LIKE \'backup-%\' ORDER BY id').all()),
+      [{ id: 'backup-after' }, { id: 'backup-before' }]);
+    reopened.close();
+  } finally {
+    await rm(f.directory, { recursive: true, force: true });
+  }
+});
+
+test('Core SQLite backup never overwrites another active database or a valid backup', async () => {
+  const f = await fixture();
+  const targetPath = join(f.directory, 'active-target.sqlite');
+  const safeBackupPath = join(f.directory, 'valid-backup.sqlite');
+  try {
+    const source = f.open();
+    const sourceProjects = new ProjectRepository(source);
+    sourceProjects.create('source row', 'source-row');
+    const target = new CoreDatabase(targetPath);
+    new ProjectRepository(target).create('target row', 'target-row');
+    await assert.rejects(source.backup(targetPath), /already exists/);
+    sourceProjects.create('source remains writable', 'source-after-reject');
+    assert.equal(new ProjectRepository(target).get('target-row')?.name, 'target row');
+    await source.backup(safeBackupPath);
+    const before = await readFile(safeBackupPath);
+    await assert.rejects(source.backup(safeBackupPath), /already exists/);
+    assert.deepEqual(await readFile(safeBackupPath), before);
+    source.read(database => database.pragma('wal_checkpoint(TRUNCATE)'));
+    source.close();
+    target.close();
+    const reopened = f.open();
+    assert.equal(new ProjectRepository(reopened).get('source-after-reject')?.name, 'source remains writable');
+    assert.equal(new ProjectRepository(reopened).get('source-row')?.name, 'source row');
+    reopened.close();
+    const restored = new CoreDatabase(safeBackupPath);
+    assert.equal(new ProjectRepository(restored).get('source-row')?.name, 'source row');
+    restored.close();
   } finally {
     await rm(f.directory, { recursive: true, force: true });
   }
