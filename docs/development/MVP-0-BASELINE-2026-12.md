@@ -194,3 +194,31 @@ React UI (src/main.tsx, DelegationCenter, ResourceCenter)
 - Worktree 只读复核确认已验证的仅是允许根路径与 symlink escape 拒绝；现有 delegation 使用独占 Agent 锁，但不是 Workspace lease/fencing。当前没有 `git worktree add/remove` lifecycle、`.git` 文件/common-dir 识别、generation fencing、dirty/untracked/unpushed 成果保护或异常恢复安全测试。MVP-G3 仍不得通过。
 - Tauri 打包、Node Sidecar、macOS IPC/权限、Keychain、签名/公证/升级/回滚、macOS Native SQLite 兼容性仍交由后续 macOS 专项验证。
 - 下一步：等待 PR #18 / #20 review 与合并门禁，修复后继续回归；不得自动合并。MVP-1 后续不依赖 PR 合并的工作可独立规划。Provider 需在明确授权、受支持的 0.166.0 环境跑真实生命周期；Worktree 需先设计隔离临时仓库测试并补完整 fencing/lifecycle 实现；MAEF 需按新证据修复/重验证历史 checkpoint 与未完成 Task，但保留旧条目。macOS Native/Tauri 事项由专项会话负责，MVP-G0 保持 OPEN。
+
+## 2026-12-27 PR #18 / #20 整改与集成续记
+
+本节为后续实际结果，替代上方当时的 open/stacked 状态快照；前述历史记录保留原样。
+
+### PR #18 — Core / SQLite 备份安全
+
+- 修复提交 `f169b883bea9e52ec539bebbe0669667bd7dc592` 与可移植路径叶名修正 `79340dc952e05705a26935ec0810ef60f1f83e34` 均在 PR #18 分支；最终 Head `79340dc952e05705a26935ec0810ef60f1f83e34`，Base `2aa1d2ba55f6cdaab60443f12e36409a5be30963`。
+- `CoreDatabase.backup()` 规范化目标父目录并拒绝源数据库路径、WAL/SHM、源文件硬链接、任何已存在目标/符号链接及已存在 sidecar。目标使用同目录私有临时文件完成 SQLite 在线备份后以原子 `linkSync` 发布，避免覆盖现存或竞态创建的有效文件；保留 0700 临时目录、0600 备份文件与失败清理。
+- 使用生产 `CoreDatabase` + `better-sqlite3` 验证源路径/规范化路径/目录 symlink/硬链接/sidecar 拒绝、活跃目标库保护、已有备份不被覆盖、恢复、危险操作拒绝后继续写入及 WAL checkpoint/关闭/重开数据完整。最终本地 `npm run check` 72/72 PASS（security check PASS），`npm run build` PASS。
+- 独立 reviewer execution `/root/review_pr18_final` 对准确 Head `79340dc...` 复评 PASS，无 P1/P2。GitHub CI #211（Head 79340dc）及 main push CI #212（merge 后 main）均成功；verify job 包含 `npm run check` 和 Playwright E2E。
+- PR #18 使用 Merge Commit 成功合并；主线 merge commit `343c617788fb542ba1cacbcc2a0372b5df75c8b0`。GitHub review 记录技术复评为 COMMENTED；这不是另一 GitHub 账户的正式审批。PR #18 已合并并已回读关闭/merged 状态。
+
+### PR #20 — Goal 哈希与 Requirement observedAt
+
+- PR #20 现以 `main` 为 base，base SHA `343c617788fb542ba1cacbcc2a0372b5df75c8b0`。在原 Goal 持久化分支先合并 PR #18 主线 Merge Commit，保留原实现提交 `e610ee156f84d34005483bc7de52002e632eb728` 的可达祖先关系。
+- `createGoal()` / `reviseGoal()` 现在显式投影七个 GoalVersionInput 字段；标题 trim 后的同一规范化数据用于校验、SHA-256 和持久化。额外运行时字段不参与哈希。测试从读回的每条不可变历史版本内容重算哈希，并验证首尾空格、额外字段忽略、历史不变及乐观并发。
+- `observedAt` 要求带时区的有效 ISO 8601 时间，拒绝非法日期/时间和无时区日期；合法偏移时间规范化为 UTC 毫秒 ISO 字符串。验证 snapshot 幂等保持原始观察时间及默认 UTC 时间。
+- 修复最终代码 Head `606f3003c1f2285cd5d48d6ab09fb1b0c51f8d2a`；本地 `npm run check` 83/83 PASS（security check PASS），`npm run build` PASS。GitHub CI #216 在准确 Head 606f300 上成功，包含 npm ci、check 和 Playwright E2E。
+- 独立 reviewer execution `/root/review_pr20_final` 针对 Base `343c617...` / Head `606f300...` 最终复评 PASS，无 P1/P2；早先发现的“需从已保存历史重算哈希”测试缺口已补齐并复评。
+- MAEF `TASK-MVP1-GOAL-REQUIREMENT` revision 7 指向实现 commit 606f300，verification inputs 为当前迁移/领域代码/测试/计划和构建配置，并关联新一组不可变 CHECK/BUILD/CI PASS 记录：`CHECK-MVP1-GOAL-REQ-606F300-R2`、`BUILD-MVP1-GOAL-REQ-606F300-R2`、`CI-MVP1-GOAL-REQ-606F300-R2`。第一组 task-record/test-record 保留原记录；发现输出日志不应作为实现输入后，以新 revision/R2 测试记录替代，不改写旧证据。原 e610ee1 测试记录也未覆盖或改写。
+- 本轮 MAEF `progress check` 为 `VALID_WITH_HISTORICAL_WARNINGS`，仍保留三条旧 `STATUS.md` digest mismatch。`progress recover --remote --pr 20 --summary` 总体为 `NEEDS_REVALIDATION`，原因包含缺失旧 checkpoint 和其他未完成 Task；Goal Task 自身 verification `CURRENT`、required tests 均 `REQUIRED_CURRENT`、local evidence `LOCAL_EVIDENCE_CLEAR`。正式验收仍为 `UNKNOWN_NOT_INFERRED`。最终恢复原件保存于 `evidence/MVP1-GOAL-REQUIREMENT-PROGRESS-RECOVER-FINAL-20261227.json`。
+
+### 当前门禁与下一步
+
+- 截至本次记录，PR #20 Head `606f300...` 已实现、已测试、独立复评通过且 CI 成功；待主 Agent 回读最新 PR/CI 后按明确授权合并，并验证主线 merge commit 与 CI。实际合并状态以 GitHub PR #20 及最终主线 CI 为准。
+- PR 合并不等于正式产品验收。AECC-PRB-1.0 未修改；MVP-G0 继续 `OPEN / NOT YET PASSED`。macOS/Tauri/Sidecar/IPC/Keychain/签名公证/升级回滚、Native SQLite 仍延期；真实 Codex Provider 生命周期和 Worktree containment/fencing 仍是未完成事项。
+- PR #18 的具体 adapter/CI 证据在 GitHub PR #18 及其 CI；本分支 MAEF 只新增 PR #20 Goal Task 的新测试记录，没有把 PR #18 Core 测试错挂到 Goal Task。MAEF 历史账本与旧记录未覆盖、删除或改写。

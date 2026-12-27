@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "repository": "zwdjoin/aecc",
+  "pull_request": 20,
+  "base_branch": "main",
+  "base_sha": "343c617788fb542ba1cacbcc2a0372b5df75c8b0",
+  "head_sha": "606f3003c1f2285cd5d48d6ab09fb1b0c51f8d2a",
+  "workflow": "CI",
+  "run_number": 216,
+  "run_id": 52080823700,
+  "job": "verify",
+  "job_id": 161036885569,
+  "conclusion": "success",
+  "steps": [
+    "npm ci: success",
+    "npm run check: success",
+    "npm run test:e2e: success"
+  ],
+  "review": {
+    "reviewer_execution": "/root/review_pr20_final",
+    "technical_result": "PASS",
+    "findings_p1": 0,
+    "findings_p2": 0
+  },
+  "formal_acceptance": "not inferred",
+  "mvp_g0": "OPEN / NOT YET PASSED"
+}
