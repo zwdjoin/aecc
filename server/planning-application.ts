@@ -17,9 +17,20 @@ import {
   type RequirementVerification,
   type VisionRecord
 } from './planning-repository.js';
+import {
+  EvidenceRegistryRepository,
+  type ArtifactObservationInput,
+  type ArtifactReferenceInput,
+  type EvidencePage,
+  type EvidenceQuery,
+  type EvidenceRecord,
+  type EvidenceVersionPage,
+  type EvidenceVersionInput
+} from './evidence-registry.js';
 
 export type PlanningPermission =
-  | 'vision:read' | 'vision:write' | 'goal:read' | 'goal:write' | 'requirement:read' | 'requirement:write' | 'event:read';
+  | 'vision:read' | 'vision:write' | 'goal:read' | 'goal:write' | 'requirement:read' | 'requirement:write' | 'event:read'
+  | 'evidence:read' | 'evidence:write' | 'evidence:verify';
 
 export interface ProjectContext {
   principalId: string;
@@ -72,8 +83,8 @@ function mapRepositoryError(error: unknown): never {
   }
   if (/same Project|same project|belong to the same/i.test(message)) fail('NOT_FOUND', 404, 'Project resource not found');
   if (/not found/i.test(message)) fail('NOT_FOUND', 404, 'Planning resource not found');
-  if (/cycle|archived/i.test(message)) fail('CONFLICT', 409, 'The operation conflicts with the current planning state');
-  if (/required|Invalid|must be|expected|non-empty|IDs must/i.test(message)) fail('INVALID_INPUT', 400, 'Planning input is invalid');
+  if (/cycle|archived|transition|stale/i.test(message)) fail('CONFLICT', 409, 'The operation conflicts with the current planning state');
+  if (/required|invalid|must be|expected|non-empty|IDs must/i.test(message)) fail('INVALID_INPUT', 400, 'Planning input is invalid');
   throw error;
 }
 
@@ -140,6 +151,78 @@ export class DomainEventService extends PlanningService {
     this.context(context, 'event:read');
     text(aggregateType, 'aggregateType', 160); text(aggregateId, 'aggregateId', 160);
     return this.planning.listAggregateEvents(context.projectId, aggregateType, aggregateId, eventQuery(query));
+  }
+}
+
+export class EvidenceRegistryService extends PlanningService {
+  constructor(projects: ProjectRepository, planning: PlanningRepository, authorization: PlanningAuthorization,
+    private readonly evidence: EvidenceRegistryRepository) {
+    super(projects, planning, authorization);
+  }
+
+  registerArtifact(context: ProjectContext, input: ArtifactReferenceInput) {
+    this.context(context, 'evidence:write');
+    try { return this.evidence.registerArtifact(context.projectId, input, this.eventContext(context)); }
+    catch (error) { return mapRepositoryError(error); }
+  }
+
+  observeArtifact(context: ProjectContext, id: string, input: ArtifactObservationInput) {
+    this.context(context, 'evidence:verify'); text(id, 'artifactId', 100);
+    try {
+      const result = this.evidence.recordArtifactObservation(context.projectId, id, context.principalId, input, this.eventContext(context));
+      if (!result) fail('NOT_FOUND', 404, 'Artifact Reference not found');
+      return result;
+    } catch (error) { return mapRepositoryError(error); }
+  }
+
+  artifact(context: ProjectContext, id: string, offset = 0, limit = 20) {
+    this.context(context, 'evidence:read'); text(id, 'artifactId', 100);
+    const result = this.evidence.getArtifact(context.projectId, id, offset, limit);
+    if (!result) fail('NOT_FOUND', 404, 'Artifact Reference not found');
+    return result;
+  }
+
+  artifacts(context: ProjectContext, offset = 0, limit = 50) {
+    this.context(context, 'evidence:read');
+    try { return this.evidence.listArtifacts(context.projectId, offset, limit); }
+    catch (error) { return mapRepositoryError(error); }
+  }
+
+  create(context: ProjectContext, input: EvidenceVersionInput): EvidenceRecord {
+    this.context(context, 'evidence:write');
+    try { return this.evidence.createEvidence(context.projectId, input, this.eventContext(context)); }
+    catch (error) { return mapRepositoryError(error); }
+  }
+
+  verify(context: ProjectContext, id: string, expectedVersion: number,
+    status: 'verified' | 'rejected' | 'disputed' | 'expired', method: string, result: string, observedAt: string): EvidenceRecord {
+    this.context(context, 'evidence:verify'); text(id, 'evidenceId', 100); version(expectedVersion);
+    try {
+      const record = this.evidence.verifyEvidence(context.projectId, id, expectedVersion, status,
+        context.principalId, method, result, observedAt, this.eventContext(context));
+      if (!record) fail('CONFLICT', 409, 'Evidence version is stale or unavailable');
+      return record;
+    } catch (error) { return mapRepositoryError(error); }
+  }
+
+  get(context: ProjectContext, id: string): EvidenceRecord {
+    this.context(context, 'evidence:read'); text(id, 'evidenceId', 100);
+    const record = this.evidence.getEvidence(context.projectId, id);
+    if (!record) fail('NOT_FOUND', 404, 'Evidence not found');
+    return record;
+  }
+
+  versions(context: ProjectContext, id: string, offset = 0, limit = 50): EvidenceVersionPage {
+    this.context(context, 'evidence:read'); text(id, 'evidenceId', 100);
+    if (!this.evidence.getEvidence(context.projectId, id)) fail('NOT_FOUND', 404, 'Evidence not found');
+    try { return this.evidence.evidenceVersions(context.projectId, id, offset, limit); }
+    catch (error) { return mapRepositoryError(error); }
+  }
+
+  list(context: ProjectContext, query: EvidenceQuery = {}): EvidencePage {
+    this.context(context, 'evidence:read');
+    try { return this.evidence.listEvidence(context.projectId, query); }
+    catch (error) { return mapRepositoryError(error); }
   }
 }
 

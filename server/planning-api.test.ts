@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { once } from 'node:events';
 import { createApp } from './app.js';
 import { CoreDatabase, ProjectRepository } from './core-database.js';
+import { EvidenceRegistryRepository } from './evidence-registry.js';
 import { PlanningRepository } from './planning-repository.js';
 
 const version = { title: 'API Goal', description: 'API description',
@@ -23,6 +24,7 @@ async function start(withPlanning = true) {
   const app = createApp(withPlanning ? { planningApi: {
     projects,
     planning,
+    evidence: new EvidenceRegistryRepository(db),
     identity: {
       resolvePrincipal: request => request.get('x-test-auth') === 'ok' ? { id: 'server-test-actor' } : null,
       authorize: (_principal, projectId) => projectId === 'project-api'
@@ -149,5 +151,59 @@ test('default production app does not mount an unconfigured planning identity ad
     const response = await fetch(`${f.base}/api/v1/projects/project-api/visions`, { headers: { 'x-test-auth': 'ok' } });
     assert.equal(response.status, 404);
     assert.equal((await response.json() as any).error.code, 'NOT_FOUND');
+  } finally { await new Promise<void>(resolve => f.server.close(() => resolve())); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('Evidence Registry API records trusted verification and preserves separate registered, read and verified states', async () => {
+  const f = await start();
+  const headers = { 'content-type': 'application/json', 'x-test-auth': 'ok' };
+  try {
+    const denied = await fetch(`${f.base}/api/v1/projects/project-api/artifacts`);
+    assert.equal(denied.status, 401);
+
+    const artifactResponse = await fetch(`${f.base}/api/v1/projects/project-api/artifacts`, { method: 'POST', headers,
+      body: JSON.stringify({ sourceKind: 'test_report', locatorKind: 'url', locator: 'https://ci.example/run/42',
+        claimedSha256: 'b'.repeat(64), principalId: 'forged' }) });
+    assert.equal(artifactResponse.status, 201);
+    const artifact = await artifactResponse.json() as any;
+    assert.equal(artifact.everRead, false);
+    assert.equal(artifact.latestObservation, null);
+
+    const observationResponse = await fetch(`${f.base}/api/v1/projects/project-api/artifacts/${artifact.id}/observations`, {
+      method: 'POST', headers, body: JSON.stringify({ outcome: 'read', method: 'reviewed CI artifact', observerId: 'forged' })
+    });
+    assert.equal(observationResponse.status, 201);
+    const observedArtifact = await observationResponse.json() as any;
+    assert.equal(observedArtifact.everRead, true);
+    assert.equal(observedArtifact.latestObservation.observerId, 'server-test-actor');
+
+    const evidenceResponse = await fetch(`${f.base}/api/v1/projects/project-api/evidence`, { method: 'POST', headers,
+      body: JSON.stringify({ claim: 'The CI report covers the acceptance check',
+        sources: [{ sourceKind: 'ci', sourceRef: 'run-42', sourceVersion: 'commit-abc' }],
+        subjects: [{ subjectType: 'ci_run', subjectId: '42', relation: 'documents' }],
+        artifacts: [{ artifactId: artifact.id, relation: 'output' }], verifierId: 'forged-verifier' }) });
+    assert.equal(evidenceResponse.status, 201);
+    const evidence = await evidenceResponse.json() as any;
+    assert.equal(evidence.current.verificationStatus, 'unverified');
+    assert.equal(evidence.current.verifierId, null);
+    assert.equal(evidence.current.sources[0].sourceRef, 'run-42');
+
+    const verifiedResponse = await fetch(`${f.base}/api/v1/projects/project-api/evidence/${evidence.id}/verification`, {
+      method: 'POST', headers, body: JSON.stringify({ expectedVersion: 1, status: 'verified', method: 'reviewed CI run',
+        result: 'Claim matches the report', observedAt: '2026-12-27T13:00:00Z', verifierId: 'forged-verifier' }) });
+    assert.equal(verifiedResponse.status, 200);
+    const verified = await verifiedResponse.json() as any;
+    assert.equal(verified.current.verificationStatus, 'verified');
+    assert.equal(verified.current.verifierId, 'server-test-actor');
+    assert.equal(verified.aggregateVersion, 2);
+    const history = await fetch(`${f.base}/api/v1/projects/project-api/evidence/${evidence.id}/versions?limit=1`, { headers });
+    const historyPage = await history.json() as any;
+    assert.deepEqual(historyPage.versions.map((item: any) => item.verificationStatus), ['unverified']);
+    assert.equal(historyPage.total, 2);
+    assert.equal(historyPage.nextOffset, 1);
+    const filtered = await fetch(`${f.base}/api/v1/projects/project-api/evidence?verificationStatus=verified&subjectType=ci_run&subjectId=42`, { headers });
+    assert.equal((await filtered.json() as any).total, 1);
+    const outside = await fetch(`${f.base}/api/v1/projects/project-other/evidence`, { headers });
+    assert.equal(outside.status, 403);
   } finally { await new Promise<void>(resolve => f.server.close(() => resolve())); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
 });
