@@ -1,0 +1,4 @@
+Command: PLAYWRIGHT_BROWSERS_PATH=<TEMP>/playwright-browsers npx playwright install chromium
+Requested artifact: Chrome for Testing 160.0.8195.19, mac-arm64, 192.4 MiB
+Observed: download request to storage.googleapis.com timed out after 30000 ms at approximately 50%; installer began another attempt.
+Action: interrupted the retry with SIGINT (exit 130). No project source or global browser cache was changed.

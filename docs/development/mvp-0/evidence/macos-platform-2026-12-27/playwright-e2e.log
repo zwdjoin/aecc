@@ -1,0 +1,356 @@
+
+> aecc@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node:61138) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:61170) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 19 tests using 5 workers
+
+(node:61178) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61177) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61174) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61175) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   1 tests/isolation.spec.ts:46:1 › filters, board, empty state and milestone filtering (3ms)
+  ✘   2 tests/isolation.spec.ts:12:1 › four independent project routes isolate delayed responses, filters and details (2ms)
+  ✘   3 tests/isolation.spec.ts:37:1 › failed project data is unknown in overview and excluded from known counts (2ms)
+  ✘   4 tests/isolation.spec.ts:82:1 › repository edit accepts new identity and clears old data, details and filters (1ms)
+  ✘   5 tests/isolation.spec.ts:63:1 › milestone, PR and CI resources display actual fixture states and source links (1ms)
+(node:61182) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61180) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61181) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61183) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   6 tests/isolation.spec.ts:105:1 › mismatched snapshot identity is rejected rather than displayed (1ms)
+  ✘   7 tests/isolation.spec.ts:125:1 › repository edits invalidate old asynchronous MAEF recovery responses (2ms)
+  ✘   9 tests/isolation.spec.ts:136:1 › MAEF task workspace uses structured task records, preserves diagnostics and keeps task recovery separate (1ms)
+  ✘   8 tests/isolation.spec.ts:111:1 › MAEF recovery panel preserves native task evidence, staleness and unknown acceptance per project (1ms)
+  ✘  10 tests/isolation.spec.ts:162:1 › MAEF task view paginates and performs native exact task ID lookup (1ms)
+(node:61186) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61187) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61185) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61188) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  11 tests/isolation.spec.ts:211:1 › MAEF task query loading and data stay isolated while switching projects (1ms)
+(node:61189) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  13 tests/isolation.spec.ts:170:1 › editing repository clears MAEF selection, query, badge cache and GitHub errors (3ms)
+  ✘  12 tests/isolation.spec.ts:219:1 › empty and unavailable structured task queries preserve native status and diagnostics (1ms)
+  ✘  14 tests/isolation.spec.ts:226:1 › global MAEF overview aggregates only native task summaries and preserves unknown projects (1ms)
+  ✘  15 tests/isolation.spec.ts:250:1 › Agent registry links projects and MAEF tasks explicitly while showing live telemetry unavailable (0ms)
+(node:61192) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61191) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61190) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  16 tests/isolation.spec.ts:270:1 › CLI resource snapshots are visibly distinct from native App Server state and show actual components (2ms)
+(node:61193) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  17 tests/isolation.spec.ts:275:1 › resource center isolates global and project views, renders native fields and filters history (2ms)
+  ✘  18 tests/isolation.spec.ts:260:1 › simulated Codex events preserve active, interrupted, unknown tokens and stale connection labels (1ms)
+  ✘  19 tests/isolation.spec.ts:283:1 › delegation preview requires explicit single confirmation and edits invalidate approval (0ms)
+
+
+  1) tests/isolation.spec.ts:12:1 › four independent project routes isolate delayed responses, filters and details
+
+    Error: browserType.launch: Executable doesn't exist at $HOME/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/isolation-four-independent-81880-sponses-filters-and-details/error-context.md
+
+  2) tests/isolation.spec.ts:37:1 › failed project data is unknown in overview and excluded from known counts
+
+    Error: browserType.launch: Executable doesn't exist at $HOME/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/isolation-failed-project-d-d6967--excluded-from-known-counts/error-context.md
+
+  3) tests/isolation.spec.ts:46:1 › filters, board, empty state and milestone filtering ────────────
+
+    Error: browserType.launch: Executable doesn't exist at $HOME/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/isolation-filters-board-empty-state-and-milestone-filtering/error-context.md
+
+  4) tests/isolation.spec.ts:63:1 › milestone, PR and CI resources display actual fixture states and source links
+
+    Error: browserType.launch: Executable doesn't exist at $HOME/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/isolation-milestone-PR-and-61da5-ure-states-and-source-links/error-context.md
+
+  5) tests/isolation.spec.ts:82:1 › repository edit accepts new identity and clears old data, details and filters
+
+    Error: browserType.launch: Executable doesn't exist at $HOME/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/isolation-repository-edit--e568c-ld-data-details-and-filters/error-context.md
+
+  6) tests/isolation.spec.ts:105:1 › mismatched snapshot identity is rejected rather than displayed
+
+    Error: browserType.launch: Executable doesn't exist at $HOME/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/isolation-mismatched-snaps-285d2-ected-rather-than-displayed/error-context.md
+
+  7) tests/isolation.spec.ts:111:1 › MAEF recovery panel preserves native task evidence, staleness and unknown acceptance per project
+
+    Error: browserType.launch: Executable doesn't exist at $HOME/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/isolation-MAEF-recovery-pa-699bd-nown-acceptance-per-project/error-context.md
+
+  8) tests/isolation.spec.ts:125:1 › repository edits invalidate old asynchronous MAEF recovery responses
+
+    Error: browserType.launch: Executable doesn't exist at $HOME/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/isolation-repository-edits-d99da-ous-MAEF-recovery-responses/error-context.md
+
+  9) tests/isolation.spec.ts:136:1 › MAEF task workspace uses structured task records, preserves diagnostics and keeps task recovery separate
+
+    Error: browserType.launch: Executable doesn't exist at $HOME/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/isolation-MAEF-task-worksp-f70fd-eeps-task-recovery-separate/error-context.md
+
+  10) tests/isolation.spec.ts:162:1 › MAEF task view paginates and performs native exact task ID lookup
+
+    Error: browserType.launch: Executable doesn't exist at $HOME/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/isolation-MAEF-task-view-p-6ca3e-native-exact-task-ID-lookup/error-context.md
+
+  11) tests/isolation.spec.ts:170:1 › editing repository clears MAEF selection, query, badge cache and GitHub errors
+
+    Error: browserType.launch: Executable doesn't exist at $HOME/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/isolation-editing-reposito-c500a-dge-cache-and-GitHub-errors/error-context.md
+
+  12) tests/isolation.spec.ts:211:1 › MAEF task query loading and data stay isolated while switching projects
+
+    Error: browserType.launch: Executable doesn't exist at $HOME/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/isolation-MAEF-task-query--1cca5-ed-while-switching-projects/error-context.md
+
+  13) tests/isolation.spec.ts:219:1 › empty and unavailable structured task queries preserve native status and diagnostics
+
+    Error: browserType.launch: Executable doesn't exist at $HOME/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/isolation-empty-and-unavai-f3ac2-tive-status-and-diagnostics/error-context.md
+
+  14) tests/isolation.spec.ts:226:1 › global MAEF overview aggregates only native task summaries and preserves unknown projects
+
+    Error: browserType.launch: Executable doesn't exist at $HOME/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/isolation-global-MAEF-over-a84de--preserves-unknown-projects/error-context.md
+
+  15) tests/isolation.spec.ts:250:1 › Agent registry links projects and MAEF tasks explicitly while showing live telemetry unavailable
+
+    Error: browserType.launch: Executable doesn't exist at $HOME/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/isolation-Agent-registry-l-1e1a9--live-telemetry-unavailable/error-context.md
+
+  16) tests/isolation.spec.ts:260:1 › simulated Codex events preserve active, interrupted, unknown tokens and stale connection labels
+
+    Error: browserType.launch: Executable doesn't exist at $HOME/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/isolation-simulated-Codex--cc9b4-and-stale-connection-labels/error-context.md
+
+  17) tests/isolation.spec.ts:270:1 › CLI resource snapshots are visibly distinct from native App Server state and show actual components
+
+    Error: browserType.launch: Executable doesn't exist at $HOME/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/isolation-CLI-resource-sna-e1bcc--and-show-actual-components/error-context.md
+
+  18) tests/isolation.spec.ts:275:1 › resource center isolates global and project views, renders native fields and filters history
+
+    Error: browserType.launch: Executable doesn't exist at $HOME/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/isolation-resource-center--6dcad--fields-and-filters-history/error-context.md
+
+  19) tests/isolation.spec.ts:283:1 › delegation preview requires explicit single confirmation and edits invalidate approval
+
+    Error: browserType.launch: Executable doesn't exist at $HOME/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/isolation-delegation-previ-dec01-d-edits-invalidate-approval/error-context.md
+
+  19 failed
+    tests/isolation.spec.ts:12:1 › four independent project routes isolate delayed responses, filters and details
+    tests/isolation.spec.ts:37:1 › failed project data is unknown in overview and excluded from known counts
+    tests/isolation.spec.ts:46:1 › filters, board, empty state and milestone filtering ─────────────
+    tests/isolation.spec.ts:63:1 › milestone, PR and CI resources display actual fixture states and source links
+    tests/isolation.spec.ts:82:1 › repository edit accepts new identity and clears old data, details and filters
+    tests/isolation.spec.ts:105:1 › mismatched snapshot identity is rejected rather than displayed ─
+    tests/isolation.spec.ts:111:1 › MAEF recovery panel preserves native task evidence, staleness and unknown acceptance per project
+    tests/isolation.spec.ts:125:1 › repository edits invalidate old asynchronous MAEF recovery responses
+    tests/isolation.spec.ts:136:1 › MAEF task workspace uses structured task records, preserves diagnostics and keeps task recovery separate
+    tests/isolation.spec.ts:162:1 › MAEF task view paginates and performs native exact task ID lookup
+    tests/isolation.spec.ts:170:1 › editing repository clears MAEF selection, query, badge cache and GitHub errors
+    tests/isolation.spec.ts:211:1 › MAEF task query loading and data stay isolated while switching projects
+    tests/isolation.spec.ts:219:1 › empty and unavailable structured task queries preserve native status and diagnostics
+    tests/isolation.spec.ts:226:1 › global MAEF overview aggregates only native task summaries and preserves unknown projects
+    tests/isolation.spec.ts:250:1 › Agent registry links projects and MAEF tasks explicitly while showing live telemetry unavailable
+    tests/isolation.spec.ts:260:1 › simulated Codex events preserve active, interrupted, unknown tokens and stale connection labels
+    tests/isolation.spec.ts:270:1 › CLI resource snapshots are visibly distinct from native App Server state and show actual components
+    tests/isolation.spec.ts:275:1 › resource center isolates global and project views, renders native fields and filters history
+    tests/isolation.spec.ts:283:1 › delegation preview requires explicit single confirmation and edits invalidate approval

@@ -1,0 +1,144 @@
+{
+  "status": "INVALID",
+  "exit_code": 1,
+  "schema_version": 3,
+  "revision": 5,
+  "issues": [
+    "TASK-CONTROLLED-DELEGATION: commit object unavailable",
+    "TASK-AGENT-RUN-MONITORING: commit object unavailable",
+    "TASK-MODEL-RESOURCE-CENTER: commit object unavailable",
+    "E2E-CLI-891AFB0: commit object unavailable",
+    "E2E-DELEGATION-93D235E: commit object unavailable",
+    "E2E-RESOURCES-A104A7A: commit object unavailable",
+    "REAL-RESOURCES-A104A7A: commit object unavailable",
+    "CHECK-RESOURCES-A104A7A: commit object unavailable",
+    "REAL-AUDIT-DELEGATION-93D235E: commit object unavailable",
+    "CHECK-CLI-891AFB0: commit object unavailable",
+    "CHECK-DELEGATION-93D235E: commit object unavailable"
+  ],
+  "historical_evidence_warnings": [
+    {
+      "record": "CHECK-DELEGATION-D91581E",
+      "kind": "COMMIT_OBJECT_UNAVAILABLE",
+      "message": "CHECK-DELEGATION-D91581E: commit object unavailable"
+    },
+    {
+      "record": "E2E-V0-3",
+      "kind": "COMMIT_OBJECT_UNAVAILABLE",
+      "message": "E2E-V0-3: commit object unavailable"
+    },
+    {
+      "record": "E2E-V0-3",
+      "kind": "ARTIFACT_DIGEST_MISMATCH",
+      "path": "docs/development/STATUS.md",
+      "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
+      "actual_sha256": "b85681bd84a802fca90e3a52b5996a29007e98306f79cbdeb904cec6f64a4d34",
+      "message": "E2E-V0-3: artifact digest mismatch"
+    },
+    {
+      "record": "REAL-WORKSPACE-AE1C8DD",
+      "kind": "COMMIT_OBJECT_UNAVAILABLE",
+      "message": "REAL-WORKSPACE-AE1C8DD: commit object unavailable"
+    },
+    {
+      "record": "BUILD-AE1C8DD",
+      "kind": "COMMIT_OBJECT_UNAVAILABLE",
+      "message": "BUILD-AE1C8DD: commit object unavailable"
+    },
+    {
+      "record": "CHECK-AE1C8DD",
+      "kind": "COMMIT_OBJECT_UNAVAILABLE",
+      "message": "CHECK-AE1C8DD: commit object unavailable"
+    },
+    {
+      "record": "CHECK-V0-3",
+      "kind": "COMMIT_OBJECT_UNAVAILABLE",
+      "message": "CHECK-V0-3: commit object unavailable"
+    },
+    {
+      "record": "CHECK-V0-3",
+      "kind": "ARTIFACT_DIGEST_MISMATCH",
+      "path": "docs/development/STATUS.md",
+      "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
+      "actual_sha256": "b85681bd84a802fca90e3a52b5996a29007e98306f79cbdeb904cec6f64a4d34",
+      "message": "CHECK-V0-3: artifact digest mismatch"
+    },
+    {
+      "record": "BUILD-V0-3",
+      "kind": "COMMIT_OBJECT_UNAVAILABLE",
+      "message": "BUILD-V0-3: commit object unavailable"
+    },
+    {
+      "record": "BUILD-V0-3",
+      "kind": "ARTIFACT_DIGEST_MISMATCH",
+      "path": "docs/development/STATUS.md",
+      "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
+      "actual_sha256": "b85681bd84a802fca90e3a52b5996a29007e98306f79cbdeb904cec6f64a4d34",
+      "message": "BUILD-V0-3: artifact digest mismatch"
+    },
+    {
+      "record": "REAL-AUDIT-DELEGATION-D91581E",
+      "kind": "COMMIT_OBJECT_UNAVAILABLE",
+      "message": "REAL-AUDIT-DELEGATION-D91581E: commit object unavailable"
+    },
+    {
+      "record": "REAL-RESOURCES-57A7F52",
+      "kind": "COMMIT_OBJECT_UNAVAILABLE",
+      "message": "REAL-RESOURCES-57A7F52: commit object unavailable"
+    },
+    {
+      "record": "E2E-RESOURCES-57A7F52",
+      "kind": "COMMIT_OBJECT_UNAVAILABLE",
+      "message": "E2E-RESOURCES-57A7F52: commit object unavailable"
+    },
+    {
+      "record": "REAL-AECC-POST-CYCLE-AE1C8DD",
+      "kind": "COMMIT_OBJECT_UNAVAILABLE",
+      "message": "REAL-AECC-POST-CYCLE-AE1C8DD: commit object unavailable"
+    },
+    {
+      "record": "CHECK-RESOURCES-57A7F52",
+      "kind": "COMMIT_OBJECT_UNAVAILABLE",
+      "message": "CHECK-RESOURCES-57A7F52: commit object unavailable"
+    },
+    {
+      "record": "REAL-RESOURCES-R2-57A7F52",
+      "kind": "COMMIT_OBJECT_UNAVAILABLE",
+      "message": "REAL-RESOURCES-R2-57A7F52: commit object unavailable"
+    },
+    {
+      "record": "E2E-DELEGATION-D91581E",
+      "kind": "COMMIT_OBJECT_UNAVAILABLE",
+      "message": "E2E-DELEGATION-D91581E: commit object unavailable"
+    },
+    {
+      "record": "E2E-AE1C8DD",
+      "kind": "COMMIT_OBJECT_UNAVAILABLE",
+      "message": "E2E-AE1C8DD: commit object unavailable"
+    }
+  ],
+  "counts": {
+    "changes": 4,
+    "tasks": 4,
+    "tests": 27
+  },
+  "task_revisions": {
+    "TASK-CONTROLLED-DELEGATION": 6,
+    "TASK-AGENT-RUN-MONITORING": 9,
+    "TASK-MODEL-RESOURCE-CENTER": 7,
+    "TASK-PROJECT-TASK-VIEW": 13
+  },
+  "execution": {
+    "status": "INCOMPLETE",
+    "incomplete_tasks": [
+      "TASK-CONTROLLED-DELEGATION",
+      "TASK-AGENT-RUN-MONITORING",
+      "TASK-PROJECT-TASK-VIEW"
+    ]
+  },
+  "acceptance": {
+    "status": "NOT_ASSESSED",
+    "reason": "进度检查只验证记录一致性，不代表产品验收"
+  },
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+}
