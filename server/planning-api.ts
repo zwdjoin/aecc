@@ -3,9 +3,10 @@ import { Router, type Request, type Response, type NextFunction } from 'express'
 import type { ProjectRepository } from './core-database.js';
 import type { DomainEventQuery } from './domain-events.js';
 import {
-  DomainEventService, GoalDependencyService, GoalService, GoalTreeService, PlanningError, RequirementService, VisionService,
+  DomainEventService, EvidenceRegistryService, GoalDependencyService, GoalService, GoalTreeService, PlanningError, RequirementService, VisionService,
   type PlanningAuthorization, type PlanningPermission, type ProjectContext, type RequirementObservationPolicy, type RequirementObservationProvider
 } from './planning-application.js';
+import { EvidenceRegistryRepository, type EvidenceQuery } from './evidence-registry.js';
 import { PlanningRepository } from './planning-repository.js';
 
 export interface PlanningApiIdentity {
@@ -16,6 +17,7 @@ export interface PlanningApiIdentity {
 export interface PlanningApiDependencies {
   projects: ProjectRepository;
   planning: PlanningRepository;
+  evidence: EvidenceRegistryRepository;
   identity: PlanningApiIdentity;
   observationProvider?: RequirementObservationProvider;
   observationPolicy?: RequirementObservationPolicy;
@@ -75,6 +77,29 @@ function eventQuery(request: Request): DomainEventQuery {
     aggregateType: text('aggregateType'), aggregateId: text('aggregateId') };
 }
 
+function evidenceQuery(request: Request): EvidenceQuery {
+  const integer = (name: string): number | undefined => {
+    const value = request.query[name];
+    if (value === undefined) return undefined;
+    if (typeof value !== 'string' || !/^(0|[1-9]\d*)$/.test(value)) throw new PlanningError('INVALID_INPUT', 400, `${name} is invalid`);
+    return Number(value);
+  };
+  const text = (name: string): string | undefined => {
+    const value = request.query[name];
+    if (value === undefined) return undefined;
+    if (typeof value !== 'string') throw new PlanningError('INVALID_INPUT', 400, `${name} is invalid`);
+    return value;
+  };
+  return { offset: integer('offset'), limit: integer('limit'), verificationStatus: text('verificationStatus') as EvidenceQuery['verificationStatus'],
+    subjectType: text('subjectType') as EvidenceQuery['subjectType'], subjectId: text('subjectId'), sourceKind: text('sourceKind') as EvidenceQuery['sourceKind'] };
+}
+
+function objectArray(body: Record<string, unknown>, field: string): Array<Record<string, unknown>> {
+  const value = body[field];
+  if (!Array.isArray(value)) throw new PlanningError('INVALID_INPUT', 400, `${field} must be an array`);
+  return value.map(item => bodyObject(item));
+}
+
 function failResponse(res: Response, error: unknown): void {
   const expected = error instanceof PlanningError ? error : new PlanningError('INTERNAL_ERROR', 500, 'Request failed');
   res.status(expected.status).json({ error: { code: expected.code, message: expected.message, requestId: String(res.locals.requestId ?? '') } });
@@ -83,6 +108,7 @@ function failResponse(res: Response, error: unknown): void {
 export function createPlanningApi(dependencies: PlanningApiDependencies): Router {
   const router = Router();
   type Services = { visions: VisionService; goals: GoalService; dependencies: GoalDependencyService; events: DomainEventService;
+    evidence: EvidenceRegistryService;
     tree: GoalTreeService; requirements: RequirementService };
 
   router.use((_req, res, next) => {
@@ -101,7 +127,8 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
     const permissions = new Set<PlanningPermission>();
     if (await dependencies.identity.authorize(principal.id, projectId, permission)) permissions.add(permission);
     // Services can verify scoped related resources with their own read permission.
-    for (const other of ['vision:read','vision:write','goal:read','goal:write','requirement:read','requirement:write','event:read'] as PlanningPermission[]) {
+    for (const other of ['vision:read','vision:write','goal:read','goal:write','requirement:read','requirement:write','event:read',
+      'evidence:read','evidence:write','evidence:verify'] as PlanningPermission[]) {
       const result = await dependencies.identity.authorize(principal.id, projectId, other);
       if (result === true) permissions.add(other);
     }
@@ -115,6 +142,7 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
       goals: new GoalService(dependencies.projects, dependencies.planning, authorization),
       dependencies: new GoalDependencyService(dependencies.projects, dependencies.planning, authorization),
       events: new DomainEventService(dependencies.projects, dependencies.planning, authorization),
+      evidence: new EvidenceRegistryService(dependencies.projects, dependencies.planning, authorization, dependencies.evidence),
       tree: new GoalTreeService(dependencies.projects, dependencies.planning, authorization),
       requirements: new RequirementService(dependencies.projects, dependencies.planning, authorization,
         dependencies.observationProvider, dependencies.observationPolicy)
@@ -173,6 +201,45 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
     res.json(context.events.projectActivity(context, eventQuery(req)))));
   router.get('/:projectId/aggregates/:aggregateType/:aggregateId/events', route('event:read', (req, res, context) =>
     res.json(context.events.aggregateHistory(context, param(req, 'aggregateType'), param(req, 'aggregateId'), eventQuery(req)))));
+
+  router.get('/:projectId/artifacts', route('evidence:read', (req, res, context) =>
+    res.json(context.evidence.artifacts(context, Number(req.query.offset ?? 0), Number(req.query.limit ?? 50)))));
+  router.post('/:projectId/artifacts', route('evidence:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    const artifact = context.evidence.registerArtifact(context, { sourceKind: stringField(body, 'sourceKind') as any,
+      locatorKind: stringField(body, 'locatorKind') as any, locator: stringField(body, 'locator'),
+      sourceVersion: nullableStringField(body, 'sourceVersion'), mediaType: nullableStringField(body, 'mediaType'),
+      contentSummary: nullableStringField(body, 'contentSummary'), claimedSha256: nullableStringField(body, 'claimedSha256'),
+      producedAt: nullableStringField(body, 'producedAt'), observedAt: nullableStringField(body, 'observedAt') ?? undefined });
+    res.status(201).json(artifact);
+  }));
+  router.get('/:projectId/artifacts/:artifactId', route('evidence:read', (req, res, context) =>
+    res.json(context.evidence.artifact(context, param(req, 'artifactId'), Number(req.query.offset ?? 0), Number(req.query.limit ?? 20)))));
+  router.post('/:projectId/artifacts/:artifactId/observations', route('evidence:verify', (req, res, context) => {
+    const body = bodyObject(req.body);
+    res.status(201).json(context.evidence.observeArtifact(context, param(req, 'artifactId'), {
+      outcome: stringField(body, 'outcome') as any, method: stringField(body, 'method'),
+      observedSha256: nullableStringField(body, 'observedSha256'), detail: body.detail === undefined ? undefined : jsonField(body, 'detail') as any,
+      observedAt: nullableStringField(body, 'observedAt') ?? undefined }));
+  }));
+  router.get('/:projectId/evidence', route('evidence:read', (req, res, context) => res.json(context.evidence.list(context, evidenceQuery(req)))));
+  router.post('/:projectId/evidence', route('evidence:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    const record = context.evidence.create(context, { claim: stringField(body, 'claim'),
+      sources: objectArray(body, 'sources') as any, subjects: body.subjects === undefined ? [] : objectArray(body, 'subjects') as any,
+      artifacts: body.artifacts === undefined ? [] : objectArray(body, 'artifacts') as any,
+      producedAt: nullableStringField(body, 'producedAt'), observedAt: nullableStringField(body, 'observedAt') ?? undefined });
+    res.status(201).json(record);
+  }));
+  router.get('/:projectId/evidence/:evidenceId', route('evidence:read', (req, res, context) =>
+    res.json(context.evidence.get(context, param(req, 'evidenceId')))));
+  router.get('/:projectId/evidence/:evidenceId/versions', route('evidence:read', (req, res, context) =>
+    res.json(context.evidence.versions(context, param(req, 'evidenceId'), Number(req.query.offset ?? 0), Number(req.query.limit ?? 50)))));
+  router.post('/:projectId/evidence/:evidenceId/verification', route('evidence:verify', (req, res, context) => {
+    const body = bodyObject(req.body);
+    res.json(context.evidence.verify(context, param(req, 'evidenceId'), intField(body, 'expectedVersion'),
+      stringField(body, 'status') as any, stringField(body, 'method'), stringField(body, 'result'), stringField(body, 'observedAt')));
+  }));
   router.post('/:projectId/goal-dependencies', route('goal:write', (req, res, context) => {
     const body = bodyObject(req.body);
     const graph = context.dependencies.add(context, { predecessorGoalId: body.predecessorGoalId as string,

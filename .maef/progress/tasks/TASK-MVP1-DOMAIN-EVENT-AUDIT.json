@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-DOMAIN-EVENT-AUDIT",
-  "revision": 4,
+  "revision": 5,
   "task": {
     "title": "Add transactional Domain Event audit and project activity queries",
     "change_ids": [
@@ -19,7 +19,7 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-domain-event-audit-cloud-202612",
-    "stage": "VERIFYING",
+    "stage": "DONE",
     "implementation_commit": "93d275153deff6b24a20e70f719fc4bea9225c7e",
     "required_tests": [
       "CHECK-MVP1-DOMAIN-EVENT-93D2751",
