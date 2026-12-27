@@ -78,7 +78,9 @@ test('planning commands append versioned Domain Events in their project and aggr
     assert.ok(all.every(event => event.actor.id === f.context.principalId));
     assert.ok(all.every(event => event.correlationId === f.context.correlationId));
     assert.ok(all.every(event => event.source === 'aecc' && event.schemaVersion === 1));
-    assert.equal(events.listAggregate(f.project.id, 'Vision', vision.id, { limit: 10 }).total, 2);
+    const visionHistory = events.listAggregate(f.project.id, 'Vision', vision.id, { limit: 10 });
+    assert.equal(visionHistory.total, 2);
+    assert.deepEqual(visionHistory.events.map(event => event.aggregateVersion), [2, 1]);
     assert.equal(events.listProject(f.other.id).total, 0);
   } finally {
     f.db.close();

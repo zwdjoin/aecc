@@ -134,10 +134,10 @@ export class DomainEventRepository {
   }
 
   listAggregate(projectId: string, aggregateType: string, aggregateId: string, query: DomainEventQuery = {}): DomainEventPage {
-    return this.list('project_id = ? AND aggregate_type = ? AND aggregate_id = ?', [projectId, aggregateType, aggregateId], query);
+    return this.list('project_id = ? AND aggregate_type = ? AND aggregate_id = ?', [projectId, aggregateType, aggregateId], query, true);
   }
 
-  private list(baseWhere: string, baseParams: unknown[], query: DomainEventQuery): DomainEventPage {
+  private list(baseWhere: string, baseParams: unknown[], query: DomainEventQuery, aggregateHistory = false): DomainEventPage {
     const offset = query.offset ?? 0;
     const limit = query.limit ?? 50;
     const clauses = [baseWhere];
@@ -146,10 +146,13 @@ export class DomainEventRepository {
       if (value !== undefined) { clauses.push(`${field} = ?`); params.push(value); }
     }
     const where = clauses.join(' AND ');
+    const orderBy = aggregateHistory
+      ? 'aggregate_version DESC, event_id DESC'
+      : 'recorded_at DESC, event_id DESC';
     return this.core.read(db => {
       const total = Number((db.prepare(`SELECT count(*) AS count FROM integration_domain_events WHERE ${where}`).get(...params) as { count: number }).count);
       const rows = db.prepare(`SELECT ${selection} FROM integration_domain_events WHERE ${where}
-        ORDER BY recorded_at DESC, event_id DESC LIMIT ? OFFSET ?`).all(...params, limit, offset) as Array<Record<string, unknown>>;
+        ORDER BY ${orderBy} LIMIT ? OFFSET ?`).all(...params, limit, offset) as Array<Record<string, unknown>>;
       return { events: rows.map(map), offset, limit, total, nextOffset: offset + rows.length < total ? offset + rows.length : null };
     });
   }
