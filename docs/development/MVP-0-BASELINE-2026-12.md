@@ -134,3 +134,33 @@ React UI (src/main.tsx, DelegationCenter, ResourceCenter)
 ## 11. 授权/边界记录
 
 用户在本会话确认：“全部批准”，对应此前列明的 MVP-0 Cloud 基线盘点与验证计划。当前允许只读盘点、MVP-0 必要验证和本报告记录；未包含 PR 合并、发布、数据迁移、真实私人凭据/session 使用或冻结需求/架构变更。任何未观测主机状态继续标 UNKNOWN。
+
+## 12. 2026-12-27 Cloud-first 持续研发续记
+
+### 范围与恢复
+
+- 用户明确要求 Cloud-first 持续研发；保持 AECC-PRB-1.0、愿景、总体架构和验收标准冻结。Cloud MVP-1 Core/SQLite 基础可在 MVP-G0 保持 OPEN 时作为独立产品基础工作推进；不将其记为 MVP-G0 PASS。
+- 用户明确 macOS/Tauri 延后。以下仍未验证，须后续在 macOS 单独验收：Tauri 构建和打包、Node Sidecar 生命周期、macOS IPC 和权限、Keychain、签名/公证、升级和回滚。
+- 当前 Git 分支 `feature/mvp1-cloud-foundation`；实现提交 `ecd858521c373c9cda761fa76144d7c38d876fa5`，本地未推送，未创建 PR。无用户数据迁移；旧 JSON 未改动。
+- 原 MAEF `.maef/progress.json` revision 5、任务/测试记录未修改。`progress recover --remote --summary` 仍报告 `NEEDS_REVALIDATION`；`progress check` 为 `INVALID`，原因是多个历史 task/test commit objects unavailable 且历史 STATUS artifact digest mismatch。原始 ledger/evidence 保留。
+- MAEF `project-record` 尝试增加本轮授权条目时，因上述旧证据问题拒绝写入；未绕过或删除旧记录。此批任务的 MAEF task/test 写入仍被同一全局历史校验阻塞，故下面的本地项目记录保留可恢复事实，但不冒称已进入 MAEF ledger。
+
+### Provider 与 Workspace 复核
+
+- Cloud CLI 观察版本为 `codex-cli 0.172.0-alpha.2`。现有 Codex CLI/App Server 适配器按 `0.166.0` 精确版本门禁；既有 `codex-cli.test.ts` 覆盖 0.172 alpha 的 fail-closed 结果。没有真实运行 0.172 Provider 工作，也没有将模拟事件当真实验证。0.166 历史成功与只读事件证据只适用于其记载环境/版本。
+- 启动、事件、失败、取消、断线和恢复的当前 Provider 真实闭环仍未完成；尤其没有 0.172 alpha 的真实 Provider E2E。
+- Worktree containment/lifecycle/fencing 的现有局部证据边界不变；本轮未对用户仓库做临时 Worktree 写实验，完整 `.git` 文件/common-dir、路径逃逸、未提交保护、锁/fencing、异常恢复仍未验证。
+
+### Cloud Core/SQLite 交付与验证
+
+- 已实现并提交最小 Cloud Core 基础：`better-sqlite3` 13.2.0、不可变校验迁移、Project/Repository/Source-of-Truth Policy 初始 schema、Project/Repository repository、SQLite WAL/FK、事务、乐观版本、在线备份及基本完整性检查。没有旧 JSON importer，也没有对 `.data` 或用户数据执行迁移。
+- 生产适配器测试覆盖：迁移与约束、6 个并发进程首次打开/迁移、事务回滚、迁移 checksum drift 拒绝、备份恢复与完整性、备份文件 0600 权限。
+- 临时 Cloud runtime probe `node scripts/mvp1-sqlite-cloud-probe.mjs` PASS；只证明 Node `node:sqlite` 临时夹具能力，不代表生产迁移、安全/崩溃恢复或跨进程生产写压力验收。生产实现另由上述 adapter tests 验证。
+- 最终代码测试 `npm run check`：68 tests PASS，security check PASS。`npm run build` PASS；`git diff --check` PASS。没有重复 Playwright（本轮未改 UI）。
+- 独立 review 指出首次迁移竞争和备份权限问题；已修复并由多进程启动及权限测试复验。尚未验证进程崩溃注入、持续并发写压力和目标 macOS native build。
+
+### MVP-0 状态与下一步
+
+- MVP-G0 仍为 `OPEN / NOT YET PASSED`。macOS/Tauri 是延期的 Gate 缺项；Codex 当前真实 Provider 闭环及 Worktree 完整安全仍未验证。
+- MVP-1 当前已实现/已测试/已验证范围仅为 Cloud Core/SQLite 基础切片。未合并、未验收；无 PR/CI 状态可报告。
+- 下一项独立工作：按冻结计划实现更完整 Core 领域 schema/事务契约，继续验证 Provider 与 Worktree 可在当前 Cloud 环境安全执行的边界；迁移只做 schema/工具设计与无用户数据临时夹具，未获得独立迁移授权前不触碰用户数据。历史 MAEF ledger 修复需保留原始证据，不能覆盖/猜补缺失 commit。
