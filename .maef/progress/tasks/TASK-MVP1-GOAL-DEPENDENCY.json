@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-GOAL-DEPENDENCY",
-  "revision": 3,
+  "revision": 4,
   "task": {
     "title": "Implement project-scoped MVP-1 Goal dependency DAG persistence and API",
     "change_ids": [
@@ -17,7 +17,7 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-goal-dependency-cloud-202612",
-    "stage": "VERIFYING",
+    "stage": "DONE",
     "implementation_commit": "aef4207c8c1c2e1629c2d807f627db8bb4ef0dfc",
     "required_tests": [
       "CHECK-MVP1-GOAL-DEP-AEF4207",
