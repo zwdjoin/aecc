@@ -291,3 +291,48 @@ test('not_applicable Acceptance Evaluation requires separate decision permission
     assert.equal(response.status, 403);
   } finally { await new Promise<void>(resolve => f.server.close(() => resolve())); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
 });
+
+test('Task HTTP API persists versioned project-scoped work and enforces distinct permissions', async () => {
+  const deniedWrite = await start(true, ['task:write']);
+  try {
+    const denied = await fetch(`${deniedWrite.base}/api/v1/projects/project-api/tasks`, { method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' }, body: JSON.stringify({}) });
+    assert.equal(denied.status, 403);
+  } finally { deniedWrite.server.close(); deniedWrite.db.close(); await rm(deniedWrite.directory, { recursive: true, force: true }); }
+  const f = await start();
+  const definition = { title: 'Build Task API', description: 'Create one task', workType: 'engineering', priority: 'high',
+    scope: { schema_version: 1, includes: ['API'] }, definitionOfDone: { schema_version: 1, items: ['tests pass'] },
+    acceptanceCriteria: { schema_version: 1, criteria: [{ id: 'AC-1', text: 'Task can be read back' }] } };
+  try {
+    const createdResponse = await fetch(`${f.base}/api/v1/projects/project-api/tasks`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' }, body: JSON.stringify(definition)
+    });
+    assert.equal(createdResponse.status, 201);
+    const task = await createdResponse.json() as any;
+    assert.equal(task.projectId, 'project-api'); assert.equal(task.status, 'proposed'); assert.equal(task.versionNo, 1);
+    const revised = await fetch(`${f.base}/api/v1/projects/project-api/tasks/${task.id}`, {
+      method: 'PATCH', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' },
+      body: JSON.stringify({ ...definition, title: 'Revised Task API', expectedVersion: 1 })
+    });
+    assert.equal(revised.status, 200); assert.equal((await revised.json() as any).versionNo, 2);
+    const stale = await fetch(`${f.base}/api/v1/projects/project-api/tasks/${task.id}/status`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' },
+      body: JSON.stringify({ expectedVersion: 1, status: 'approved', reason: 'reviewed' })
+    });
+    assert.equal(stale.status, 409);
+    const changed = await fetch(`${f.base}/api/v1/projects/project-api/tasks/${task.id}/status`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' },
+      body: JSON.stringify({ expectedVersion: 2, status: 'approved', reason: 'reviewed' })
+    });
+    assert.equal(changed.status, 200); assert.equal((await changed.json() as any).status, 'approved');
+    const versions = await fetch(`${f.base}/api/v1/projects/project-api/tasks/${task.id}/versions`, { headers: { 'x-test-auth': 'ok' } });
+    assert.equal((await versions.json() as any).versions.length, 2);
+    const isolated = await fetch(`${f.base}/api/v1/projects/project-other/tasks/${task.id}`, { headers: { 'x-test-auth': 'ok' } });
+    assert.equal(isolated.status, 403);
+    const readDenied = await start(true, ['task:read']);
+    try {
+      const hidden = await fetch(`${readDenied.base}/api/v1/projects/project-api/tasks/${task.id}`, { headers: { 'x-test-auth': 'ok' } });
+      assert.equal(hidden.status, 403);
+    } finally { readDenied.server.close(); readDenied.db.close(); await rm(readDenied.directory, { recursive: true, force: true }); }
+  } finally { f.server.close(); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
+});

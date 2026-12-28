@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-ACCEPTANCE-ENGINE",
-  "revision": 3,
+  "revision": 5,
   "task": {
     "title": "Evaluate Goal Version Acceptance Criteria using versioned Evidence and record explicit decisions",
     "change_ids": [
@@ -19,9 +19,13 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-acceptance-engine-cloud-202612",
-    "stage": "IN_PROGRESS",
-    "implementation_commit": null,
-    "required_tests": [],
+    "stage": "DONE",
+    "implementation_commit": "9e0fbf75d90d0650b0892620c90fdd726d5c5374",
+    "required_tests": [
+      "CHECK-MVP1-ACCEPTANCE-9E0FBF7",
+      "BUILD-MVP1-ACCEPTANCE-9E0FBF7",
+      "CI-MVP1-ACCEPTANCE-PR25-9E0FBF7"
+    ],
     "verification_inputs": [
       "docs/architecture/AECC-MVP1-ACCEPTANCE-ENGINE-DESIGN.md",
       "docs/architecture/AECC-MVP1-GOAL-REQUIREMENT-PERSISTENCE-PLAN.md",
@@ -47,6 +51,13 @@
       "server/acceptance-engine.test.ts",
       "server/planning-api.test.ts"
     ],
-    "verification_revision": 2
+    "verification_revision": 3,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 25,
+        "base_branch": "main"
+      }
+    ]
   }
 }

@@ -15,6 +15,9 @@ import {
   type RequirementReferenceRecord,
   type RequirementSnapshotInput,
   type RequirementVerification,
+  type TaskRecord,
+  type TaskStatus,
+  type TaskVersionInput,
   type VisionRecord
 } from './planning-repository.js';
 import {
@@ -35,6 +38,7 @@ import {
 
 export type PlanningPermission =
   | 'vision:read' | 'vision:write' | 'goal:read' | 'goal:write' | 'requirement:read' | 'requirement:write' | 'event:read'
+  | 'task:read' | 'task:write'
   | 'evidence:read' | 'evidence:write' | 'evidence:verify'
   | 'acceptance:read' | 'acceptance:evaluate' | 'acceptance:decide';
 
@@ -379,6 +383,60 @@ export class GoalService extends PlanningService {
   }
 
   versions(context: ProjectContext, id: string) { this.goal(context, id); return this.planning.listGoalVersions(id); }
+}
+
+export class TaskService extends PlanningService {
+  private task(context: ProjectContext, id: string, write = false): TaskRecord {
+    this.context(context, write ? 'task:write' : 'task:read'); text(id, 'taskId', 100);
+    const record = this.planning.getTask(context.projectId, id);
+    if (!record) fail('NOT_FOUND', 404, 'Task not found');
+    return record;
+  }
+
+  private validateVersion(context: ProjectContext, input: TaskVersionInput): void {
+    object(input, 'task version'); text(input.title, 'task title');
+    if (typeof input.description !== 'string' || input.description.length > 20_000) fail('INVALID_INPUT', 400, 'task description is invalid');
+    jsonObject(input.scope, 'scope'); jsonObject(input.definitionOfDone, 'definitionOfDone'); jsonObject(input.acceptanceCriteria, 'acceptanceCriteria');
+    if (input.goalLinks !== undefined) {
+      if (!Array.isArray(input.goalLinks) || input.goalLinks.length > 100) fail('INVALID_INPUT', 400, 'goalLinks is invalid');
+      for (const link of input.goalLinks) { object(link, 'goal link'); this.goal(context, link.goalId); }
+    }
+    if (input.requirementLinks !== undefined) {
+      if (!Array.isArray(input.requirementLinks) || input.requirementLinks.length > 100) fail('INVALID_INPUT', 400, 'requirementLinks is invalid');
+      for (const link of input.requirementLinks) { object(link, 'requirement link'); this.requirement(context, link.requirementReferenceId); }
+    }
+  }
+
+  create(context: ProjectContext, input: TaskVersionInput): TaskRecord {
+    this.context(context, 'task:write'); this.validateVersion(context, input);
+    try { return this.planning.createTask(context.projectId, input, this.eventContext(context)); }
+    catch (error) { return mapRepositoryError(error); }
+  }
+
+  get(context: ProjectContext, id: string): TaskRecord { return this.task(context, id); }
+  list(context: ProjectContext, offset = 0, limit = 50) {
+    this.context(context, 'task:read');
+    try { return this.planning.listTasks(context.projectId, offset, limit); }
+    catch (error) { return mapRepositoryError(error); }
+  }
+
+  revise(context: ProjectContext, id: string, expectedVersion: number, input: TaskVersionInput): TaskRecord {
+    this.task(context, id, true); version(expectedVersion); this.validateVersion(context, input);
+    try {
+      if (!this.planning.reviseTask(context.projectId, id, expectedVersion, input, this.eventContext(context))) fail('CONFLICT', 409, 'Task version conflict');
+      return this.planning.getTask(context.projectId, id)!;
+    } catch (error) { return mapRepositoryError(error); }
+  }
+
+  changeStatus(context: ProjectContext, id: string, expectedVersion: number, status: TaskStatus, reason: string): TaskRecord {
+    this.task(context, id, true); version(expectedVersion);
+    try {
+      if (!this.planning.changeTaskStatus(context.projectId, id, expectedVersion, status, reason, this.eventContext(context))) fail('CONFLICT', 409, 'Task version conflict');
+      return this.planning.getTask(context.projectId, id)!;
+    } catch (error) { return mapRepositoryError(error); }
+  }
+
+  versions(context: ProjectContext, id: string) { this.task(context, id); return this.planning.listTaskVersions(context.projectId, id); }
 }
 
 export class GoalDependencyService extends PlanningService {

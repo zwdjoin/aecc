@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 21,
+  "revision": 25,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -52,14 +52,19 @@
       "title": "Evaluate Goal acceptance criteria against versioned Evidence and record explicit decisions",
       "source_ref": "User authorization: AECC MVP-1 multi-stage continuous development, Stage 4 Acceptance Engine; AECC-PRB-1.0 remains frozen",
       "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-TASK-MANAGEMENT": {
+      "title": "Persist project-scoped AECC Tasks with versioned definitions and guarded lifecycle transitions",
+      "source_ref": "User authorization: AECC MVP-1 continuing Cloud-first development; prioritize Task management after Acceptance Engine; AECC-PRB-1.0 remains frozen",
+      "status": "AUTHORIZED"
     }
   },
   "checkpoint": {
     "coordinator": "primary-agent",
-    "run_id": "aecc-mvp1-acceptance-engine-cloud-202612",
-    "head_commit": "30b1f52e35ee343d2da7a9bd6856fe96e2eea5d6",
-    "current_task": "TASK-MVP1-ACCEPTANCE-ENGINE",
-    "next_action": "Acceptance Engine design review passed; implement migration 0007 and the persistence/API layer with evidence-pinned evaluations, explicit idempotent decisions, rollback/concurrency tests, then review, PR, CI and merge.",
+    "run_id": "aecc-mvp1-task-management-cloud-202612",
+    "head_commit": "a0de6df9ee1267711985af985547d2e0c93fbb9b",
+    "current_task": "TASK-MVP1-TASK-MANAGEMENT",
+    "next_action": "Task implementation c1424b7 is committed on codex/feature/mvp1-task-management; push and open its PR, then bind final-head CI and review before completion.",
     "blockers": []
   },
   "migration_backup_sha256": null,

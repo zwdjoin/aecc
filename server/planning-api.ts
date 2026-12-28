@@ -3,7 +3,7 @@ import { Router, type Request, type Response, type NextFunction } from 'express'
 import type { ProjectRepository } from './core-database.js';
 import type { DomainEventQuery } from './domain-events.js';
 import {
-  AcceptanceEngineService, DomainEventService, EvidenceRegistryService, GoalDependencyService, GoalService, GoalTreeService, PlanningError, RequirementService, VisionService,
+  AcceptanceEngineService, DomainEventService, EvidenceRegistryService, GoalDependencyService, GoalService, GoalTreeService, PlanningError, RequirementService, TaskService, VisionService,
   type PlanningAuthorization, type PlanningPermission, type ProjectContext, type RequirementObservationPolicy, type RequirementObservationProvider
 } from './planning-application.js';
 import { EvidenceRegistryRepository, type EvidenceQuery } from './evidence-registry.js';
@@ -128,7 +128,7 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
   type Services = { visions: VisionService; goals: GoalService; dependencies: GoalDependencyService; events: DomainEventService;
     evidence: EvidenceRegistryService;
     acceptance: AcceptanceEngineService;
-    tree: GoalTreeService; requirements: RequirementService };
+    tree: GoalTreeService; requirements: RequirementService; tasks: TaskService };
 
   router.use((_req, res, next) => {
     res.locals.requestId = randomUUID();
@@ -146,7 +146,7 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
     const permissions = new Set<PlanningPermission>();
     if (await dependencies.identity.authorize(principal.id, projectId, permission)) permissions.add(permission);
     // Services can verify scoped related resources with their own read permission.
-    for (const other of ['vision:read','vision:write','goal:read','goal:write','requirement:read','requirement:write','event:read',
+    for (const other of ['vision:read','vision:write','goal:read','goal:write','requirement:read','requirement:write','event:read','task:read','task:write',
       'evidence:read','evidence:write','evidence:verify'] as PlanningPermission[]) {
       const result = await dependencies.identity.authorize(principal.id, projectId, other);
       if (result === true) permissions.add(other);
@@ -169,7 +169,8 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
       acceptance: new AcceptanceEngineService(dependencies.projects, dependencies.planning, authorization, dependencies.acceptance),
       tree: new GoalTreeService(dependencies.projects, dependencies.planning, authorization),
       requirements: new RequirementService(dependencies.projects, dependencies.planning, authorization,
-        dependencies.observationProvider, dependencies.observationPolicy)
+        dependencies.observationProvider, dependencies.observationPolicy),
+      tasks: new TaskService(dependencies.projects, dependencies.planning, authorization)
     };
     return work({ principalId: principal.id, projectId, correlationId: String(res.locals.requestId) }, services);
   }
@@ -220,6 +221,37 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
     res.json(context.goals.archive(context, param(req, 'goalId'), intField(bodyObject(req.body), 'expectedVersion')));
   }));
   router.get('/:projectId/goals/:goalId/versions', route('goal:read', (req, res, context) => res.json({ versions: context.goals.versions(context, param(req, 'goalId')) })));
+  router.get('/:projectId/tasks', route('task:read', (req, res, context) => {
+    const page = pageQuery(req); res.json(context.tasks.list(context, page.offset, page.limit));
+  }));
+  router.post('/:projectId/tasks', route('task:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    const record = context.tasks.create(context, { title: stringField(body, 'title'), description: stringField(body, 'description'),
+      workType: stringField(body, 'workType') as any, priority: stringField(body, 'priority') as any,
+      scope: jsonField(body, 'scope') as any, definitionOfDone: jsonField(body, 'definitionOfDone') as any,
+      acceptanceCriteria: jsonField(body, 'acceptanceCriteria') as any,
+      goalLinks: body.goalLinks as any, requirementLinks: body.requirementLinks as any });
+    res.status(201).json(record);
+  }));
+  router.get('/:projectId/tasks/:taskId', route('task:read', (req, res, context) =>
+    res.json(context.tasks.get(context, param(req, 'taskId')))));
+  router.patch('/:projectId/tasks/:taskId', route('task:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    res.json(context.tasks.revise(context, param(req, 'taskId'), intField(body, 'expectedVersion'), {
+      title: stringField(body, 'title'), description: stringField(body, 'description'),
+      workType: stringField(body, 'workType') as any, priority: stringField(body, 'priority') as any,
+      scope: jsonField(body, 'scope') as any, definitionOfDone: jsonField(body, 'definitionOfDone') as any,
+      acceptanceCriteria: jsonField(body, 'acceptanceCriteria') as any,
+      goalLinks: body.goalLinks as any, requirementLinks: body.requirementLinks as any
+    }));
+  }));
+  router.post('/:projectId/tasks/:taskId/status', route('task:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    res.json(context.tasks.changeStatus(context, param(req, 'taskId'), intField(body, 'expectedVersion'),
+      stringField(body, 'status') as any, stringField(body, 'reason')));
+  }));
+  router.get('/:projectId/tasks/:taskId/versions', route('task:read', (req, res, context) =>
+    res.json({ versions: context.tasks.versions(context, param(req, 'taskId')) })));
   router.get('/:projectId/goal-dependencies', route('goal:read', (_req, res, context) => res.json(context.dependencies.graph(context))));
   router.get('/:projectId/events', route('event:read', (req, res, context) =>
     res.json(context.events.projectActivity(context, eventQuery(req)))));

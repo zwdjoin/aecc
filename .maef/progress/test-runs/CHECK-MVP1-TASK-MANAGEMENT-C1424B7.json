@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "CHECK-MVP1-TASK-MANAGEMENT-C1424B7",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-TASK-MANAGEMENT"
+    ],
+    "commit": "c1424b719ce87586b0f7ae3b1ed1c2bb48065309",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-TASK-MANAGEMENT-CHECK.log",
+      "sha256": "7776b9a95f36d5cda505362c5789a4760e3480e6adba75241b4f6377c31f2a3b"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "c1424b719ce87586b0f7ae3b1ed1c2bb48065309",
+      "tasks": {
+        "TASK-MVP1-TASK-MANAGEMENT": {
+          "verification_revision": 2,
+          "implementation_commit": "c1424b719ce87586b0f7ae3b1ed1c2bb48065309",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "docs/architecture/AECC-CORE-DOMAIN-MODEL.md",
+            "docs/architecture/AECC-CORE-LIFECYCLES-AND-STATE-MACHINES.md",
+            "docs/architecture/AECC-CORE-COMMANDS-AND-EVENTS.md",
+            "docs/architecture/AECC-MVP1-TASK-PERSISTENCE-DESIGN.md",
+            "server/migrations/0008_task_management.sql",
+            "server/planning-repository.ts",
+            "server/planning-application.ts",
+            "server/planning-api.ts",
+            "server/tasks.test.ts",
+            "server/planning-api.test.ts",
+            "server/core-database.test.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "5cc8409e34bb562545c2490263dfb7d14a8e691f2d3661af378c7e0af8ce7281",
+          "verification_basis": {
+            "title": "Persist project-scoped AECC Tasks with versioned definitions and guarded lifecycle transitions",
+            "change_ids": [
+              "CHG-MVP1-TASK-MANAGEMENT"
+            ],
+            "dependencies": [
+              "TASK-MVP1-DOMAIN-EVENT-AUDIT",
+              "TASK-MVP1-ACCEPTANCE-ENGINE"
+            ],
+            "implementation_commit": "c1424b719ce87586b0f7ae3b1ed1c2bb48065309",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "docs/architecture/AECC-CORE-DOMAIN-MODEL.md",
+              "docs/architecture/AECC-CORE-LIFECYCLES-AND-STATE-MACHINES.md",
+              "docs/architecture/AECC-CORE-COMMANDS-AND-EVENTS.md",
+              "docs/architecture/AECC-MVP1-TASK-PERSISTENCE-DESIGN.md",
+              "server/migrations/0008_task_management.sql",
+              "server/planning-repository.ts",
+              "server/planning-application.ts",
+              "server/planning-api.ts",
+              "server/tasks.test.ts",
+              "server/planning-api.test.ts",
+              "server/core-database.test.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "90bc6ad936f328b60d836c33c30d7af3c5292ac4a1d1c4072323ba248d6146fb",
+          "task_revision": {
+            "kind": "task",
+            "revision": 3,
+            "task_sha256": "58178511a9d2db6f7b2e672b604d8056d91519db657bfec9a0d92ef98d94459b"
+          },
+          "dependencies": {
+            "TASK-MVP1-ACCEPTANCE-ENGINE": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 5,
+                "task_sha256": "9bd2c0a3ccabca0f0f37e4489829d5875293bfebfa1b831861681318bcf93db1"
+              },
+              "verification_revision": 3,
+              "implementation_commit": "9e0fbf75d90d0650b0892620c90fdd726d5c5374",
+              "task_sha256": "9bd2c0a3ccabca0f0f37e4489829d5875293bfebfa1b831861681318bcf93db1",
+              "verification_basis_sha256": "c78d19f7560b323ee29af94be4755efb8d3310047f83b4cd94afc76678f3458f",
+              "dependencies": [
+                "TASK-MVP1-EVIDENCE-REGISTRY"
+              ]
+            },
+            "TASK-MVP1-EVIDENCE-REGISTRY": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 5,
+                "task_sha256": "b4667e13998c3b336b840e07c14171035734350fe737859800268a0ee25680a5"
+              },
+              "verification_revision": 1,
+              "implementation_commit": "96b2f30ea66ca7c4125287aa58520ae51a732e3e",
+              "task_sha256": "b4667e13998c3b336b840e07c14171035734350fe737859800268a0ee25680a5",
+              "verification_basis_sha256": "ed0514325283bbdf1a9d214af321031d1b43fc043d0d30ac56a516b03fc890ec",
+              "dependencies": [
+                "TASK-MVP1-DOMAIN-EVENT-AUDIT"
+              ]
+            },
+            "TASK-MVP1-DOMAIN-EVENT-AUDIT": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 5,
+                "task_sha256": "296fa864a23a75b6ae482407a117329eed253d85aa4432fd1121d4c5f63213ee"
+              },
+              "verification_revision": 2,
+              "implementation_commit": "93d275153deff6b24a20e70f719fc4bea9225c7e",
+              "task_sha256": "296fa864a23a75b6ae482407a117329eed253d85aa4432fd1121d4c5f63213ee",
+              "verification_basis_sha256": "8be385cca4ec60c59eb3a275adf696a8a54e6286b1f5940bc9ff742b3706cf18",
+              "dependencies": [
+                "TASK-MVP1-GOAL-DEPENDENCY"
+              ]
+            },
+            "TASK-MVP1-GOAL-DEPENDENCY": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 4,
+                "task_sha256": "a4f65436888c967467a674b4efb5e3929a896b39df028bda74e88cb378e16dd2"
+              },
+              "verification_revision": 0,
+              "implementation_commit": "aef4207c8c1c2e1629c2d807f627db8bb4ef0dfc",
+              "task_sha256": "a4f65436888c967467a674b4efb5e3929a896b39df028bda74e88cb378e16dd2",
+              "verification_basis_sha256": "97fcffc84e90f256cb2111df5274cacdf260f06ae079fbe61f0ce5449b8ae339",
+              "dependencies": []
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -12,6 +12,28 @@ export type RequirementLifecycle = 'draft' | 'proposed' | 'baselined' | 'impleme
 export type RequirementVerification = 'unverified' | 'partially_verified' | 'verified' | 'disputed' | 'not_applicable';
 export type GoalRequirementRelation = 'supports' | 'constrains' | 'informs';
 export type GoalDependencyType = 'prerequisite' | 'blocking' | 'collaboration' | 'outcome';
+export type TaskStatus = 'proposed' | 'approved' | 'ready' | 'queued' | 'in_progress' | 'awaiting_decision' | 'blocked' | 'reviewing' | 'completed' | 'failed' | 'cancelled' | 'reconciliation_required';
+export type TaskWorkType = 'product' | 'engineering' | 'research' | 'review' | 'operations';
+export type TaskPriority = 'low' | 'normal' | 'high' | 'urgent';
+
+export interface TaskGoalLink { goalId: string; relation: 'supports' | 'constrains' | 'informs' }
+export interface TaskRequirementLink { requirementReferenceId: string; relation: 'implements' | 'constrains' | 'informs' }
+export interface TaskVersionInput {
+  title: string; description: string; workType: TaskWorkType; priority: TaskPriority;
+  scope: JsonObject; definitionOfDone: JsonObject; acceptanceCriteria: JsonObject;
+  goalLinks?: TaskGoalLink[]; requirementLinks?: TaskRequirementLink[];
+}
+export interface TaskVersionRecord extends TaskVersionInput {
+  id: string; taskId: string; versionNo: number; contentHash: string; createdAt: string;
+  goalLinks: TaskGoalLink[]; requirementLinks: TaskRequirementLink[];
+}
+export interface TaskRecord {
+  id: string; projectId: string; status: TaskStatus; currentVersionId: string; aggregateVersion: number;
+  versionNo: number; title: string; description: string; workType: TaskWorkType; priority: TaskPriority;
+  scope: JsonObject; definitionOfDone: JsonObject; acceptanceCriteria: JsonObject;
+  goalLinks: TaskGoalLink[]; requirementLinks: TaskRequirementLink[]; contentHash: string;
+  createdAt: string; updatedAt: string;
+}
 
 export interface VisionRecord {
   id: string;
@@ -132,6 +154,17 @@ const requirementLifecycles = new Set<RequirementLifecycle>(['draft', 'proposed'
 const requirementVerifications = new Set<RequirementVerification>(['unverified', 'partially_verified', 'verified', 'disputed', 'not_applicable']);
 const relations = new Set<GoalRequirementRelation>(['supports', 'constrains', 'informs']);
 const dependencyTypes = new Set<GoalDependencyType>(['prerequisite', 'blocking', 'collaboration', 'outcome']);
+const taskStatuses = new Set<TaskStatus>(['proposed','approved','ready','queued','in_progress','awaiting_decision','blocked','reviewing','completed','failed','cancelled','reconciliation_required']);
+const taskWorkTypes = new Set<TaskWorkType>(['product','engineering','research','review','operations']);
+const taskPriorities = new Set<TaskPriority>(['low','normal','high','urgent']);
+const taskTransitions: Record<TaskStatus, ReadonlySet<TaskStatus>> = {
+  proposed: new Set(['approved','cancelled']), approved: new Set(['ready','awaiting_decision','cancelled']),
+  ready: new Set(['queued','blocked','cancelled']), queued: new Set(['in_progress','blocked','cancelled']),
+  in_progress: new Set(['awaiting_decision','blocked','reviewing','failed','reconciliation_required','cancelled']),
+  awaiting_decision: new Set(['in_progress','blocked','cancelled']), blocked: new Set(['ready','in_progress','cancelled']),
+  reviewing: new Set(['in_progress','blocked']), completed: new Set(), failed: new Set(['ready','cancelled']),
+  cancelled: new Set(), reconciliation_required: new Set(['in_progress','reviewing','failed','cancelled'])
+};
 
 function validateJsonObject(value: JsonObject, field: string): void {
   if (!value || typeof value !== 'object' || Array.isArray(value) || value.schema_version !== 1) {
@@ -180,6 +213,34 @@ function normalizeGoalVersionInput(input: GoalVersionInput): GoalVersionInput {
     exitCriteria: input.exitCriteria,
     plannedWindow: input.plannedWindow
   };
+}
+
+function normalizeTaskVersionInput(input: TaskVersionInput): TaskVersionInput {
+  if (!input || typeof input !== 'object') throw new Error('Task Version input is required');
+  const title = typeof input.title === 'string' ? input.title.trim() : '';
+  if (!title || title.length > 200) throw new Error('Task title is required and must be at most 200 characters');
+  if (typeof input.description !== 'string' || input.description.trim().length > 20_000) throw new Error('Task description is invalid');
+  if (!taskWorkTypes.has(input.workType)) throw new Error('Invalid Task work type');
+  if (!taskPriorities.has(input.priority)) throw new Error('Invalid Task priority');
+  validateJsonObject(input.scope, 'Task scope');
+  validateJsonObject(input.definitionOfDone, 'Task Definition of Done');
+  validateJsonObject(input.acceptanceCriteria, 'Task acceptance criteria');
+  const goalLinks = (input.goalLinks ?? []).map(link => {
+    if (!link || typeof link.goalId !== 'string' || !link.goalId.trim() || !['supports','constrains','informs'].includes(link.relation)) throw new Error('Invalid Task Goal link');
+    return { goalId: link.goalId.trim(), relation: link.relation };
+  }).sort((a, b) => a.goalId.localeCompare(b.goalId) || a.relation.localeCompare(b.relation));
+  const requirementLinks = (input.requirementLinks ?? []).map(link => {
+    if (!link || typeof link.requirementReferenceId !== 'string' || !link.requirementReferenceId.trim() || !['implements','constrains','informs'].includes(link.relation)) throw new Error('Invalid Task Requirement link');
+    return { requirementReferenceId: link.requirementReferenceId.trim(), relation: link.relation };
+  }).sort((a, b) => a.requirementReferenceId.localeCompare(b.requirementReferenceId) || a.relation.localeCompare(b.relation));
+  const unique = <T>(items: T[], key: (item: T) => string, label: string) => {
+    if (new Set(items.map(key)).size !== items.length) throw new Error(`${label} must be unique`);
+  };
+  unique(goalLinks, link => `${link.goalId}\0${link.relation}`, 'Task Goal links');
+  unique(requirementLinks, link => `${link.requirementReferenceId}\0${link.relation}`, 'Task Requirement links');
+  return { title, description: input.description.trim(), workType: input.workType, priority: input.priority,
+    scope: input.scope, definitionOfDone: input.definitionOfDone, acceptanceCriteria: input.acceptanceCriteria,
+    goalLinks, requirementLinks };
 }
 
 function normalizeObservedAt(value: string | undefined): string {
@@ -549,6 +610,150 @@ export class PlanningRepository {
       FROM planning_goals g JOIN planning_goal_versions v ON v.id = g.current_version_id
       WHERE g.project_id = ? ORDER BY g.parent_goal_id, g.sibling_order, g.created_at, g.id`).all(projectId)
       .map(row => mapGoal(row as Record<string, unknown>)));
+  }
+
+  createTask(projectId: string, versionInput: TaskVersionInput, eventContext?: DomainEventContext): TaskRecord {
+    const version = normalizeTaskVersionInput(versionInput);
+    const taskId = randomUUID(); const versionId = randomUUID(); const now = new Date().toISOString();
+    const contentHash = hash(version);
+    this.core.transaction(db => {
+      db.prepare(`INSERT INTO execution_tasks (id, project_id, work_status, current_version_id, aggregate_version, created_at, updated_at)
+        VALUES (?, ?, 'proposed', ?, 1, ?, ?)`).run(taskId, projectId, versionId, now, now);
+      this.insertTaskVersion(db, projectId, taskId, versionId, 1, version, contentHash, now);
+      if (eventContext) appendDomainEvent(db, { ...eventContext, projectId, aggregateType: 'Task', aggregateId: taskId,
+        aggregateVersion: 1, eventType: 'TaskCreated', payload: { schema_version: 1, versionId, contentHash, status: 'proposed' } });
+    });
+    return this.getTask(projectId, taskId)!;
+  }
+
+  getTask(projectId: string, taskId: string): TaskRecord | null {
+    return this.core.read(db => {
+      const row = db.prepare(`SELECT t.id, t.project_id AS projectId, t.work_status AS status,
+        t.current_version_id AS currentVersionId, t.aggregate_version AS aggregateVersion,
+        t.created_at AS taskCreatedAt, t.updated_at AS updatedAt, v.version_no AS versionNo,
+        v.title, v.description, v.work_type AS workType, v.priority,
+        v.scope_json AS scopeJson, v.definition_of_done_json AS definitionOfDoneJson,
+        v.acceptance_criteria_json AS acceptanceCriteriaJson, v.content_hash AS contentHash,
+        v.created_at AS versionCreatedAt
+        FROM execution_tasks t JOIN execution_task_versions v
+        ON v.project_id = t.project_id AND v.task_id = t.id AND v.id = t.current_version_id
+        WHERE t.project_id = ? AND t.id = ?`).get(projectId, taskId) as Record<string, unknown> | undefined;
+      return row ? this.mapTask(db, row) : null;
+    });
+  }
+
+  listTasks(projectId: string, offset = 0, limit = 50): { tasks: TaskRecord[]; total: number; nextOffset: number | null } {
+    if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100_000 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new Error('Invalid Task pagination');
+    return this.core.readSnapshot(db => {
+      const total = Number((db.prepare('SELECT count(*) AS count FROM execution_tasks WHERE project_id = ?').get(projectId) as { count: number }).count);
+      const ids = db.prepare(`SELECT id FROM execution_tasks WHERE project_id = ?
+        ORDER BY updated_at DESC, id LIMIT ? OFFSET ?`).all(projectId, limit, offset) as Array<{ id: string }>;
+      const tasks = ids.map(({ id }) => {
+        const row = db.prepare(`SELECT t.id, t.project_id AS projectId, t.work_status AS status,
+          t.current_version_id AS currentVersionId, t.aggregate_version AS aggregateVersion,
+          t.created_at AS taskCreatedAt, t.updated_at AS updatedAt, v.version_no AS versionNo,
+          v.title, v.description, v.work_type AS workType, v.priority,
+          v.scope_json AS scopeJson, v.definition_of_done_json AS definitionOfDoneJson,
+          v.acceptance_criteria_json AS acceptanceCriteriaJson, v.content_hash AS contentHash,
+          v.created_at AS versionCreatedAt
+          FROM execution_tasks t JOIN execution_task_versions v ON v.project_id=t.project_id AND v.task_id=t.id AND v.id=t.current_version_id
+          WHERE t.project_id=? AND t.id=?`).get(projectId, id) as Record<string, unknown>;
+        return this.mapTask(db, row);
+      });
+      return { tasks, total, nextOffset: offset + tasks.length < total ? offset + tasks.length : null };
+    });
+  }
+
+  listTaskVersions(projectId: string, taskId: string): TaskVersionRecord[] {
+    return this.core.readSnapshot(db => {
+      const rows = db.prepare(`SELECT id, task_id AS taskId, version_no AS versionNo, title, description,
+        work_type AS workType, priority, scope_json AS scopeJson, definition_of_done_json AS definitionOfDoneJson,
+        acceptance_criteria_json AS acceptanceCriteriaJson, content_hash AS contentHash, created_at AS versionCreatedAt
+        FROM execution_task_versions WHERE project_id=? AND task_id=? ORDER BY version_no`).all(projectId, taskId) as Array<Record<string, unknown>>;
+      return rows.map(row => this.mapTaskVersion(db, row));
+    });
+  }
+
+  reviseTask(projectId: string, taskId: string, expectedVersion: number, versionInput: TaskVersionInput,
+    eventContext?: DomainEventContext): boolean {
+    if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) throw new Error('Invalid expected Task version');
+    const version = normalizeTaskVersionInput(versionInput); const nextVersionId = randomUUID(); const now = new Date().toISOString();
+    const contentHash = hash(version);
+    return this.core.transaction(db => {
+      const current = db.prepare(`SELECT aggregate_version AS aggregateVersion, work_status AS status,
+        current_version_id AS currentVersionId FROM execution_tasks WHERE project_id=? AND id=?`).get(projectId, taskId) as
+        { aggregateVersion: number; status: TaskStatus; currentVersionId: string } | undefined;
+      if (!current || Number(current.aggregateVersion) !== expectedVersion) return false;
+      if (current.status === 'cancelled' || current.status === 'completed') throw new Error('Terminal Task cannot be revised');
+      const versionNo = Number((db.prepare('SELECT max(version_no) AS versionNo FROM execution_task_versions WHERE project_id=? AND task_id=?').get(projectId, taskId) as { versionNo: number }).versionNo) + 1;
+      this.insertTaskVersion(db, projectId, taskId, nextVersionId, versionNo, version, contentHash, now);
+      const updated = db.prepare(`UPDATE execution_tasks SET current_version_id=?, aggregate_version=aggregate_version+1, updated_at=?
+        WHERE project_id=? AND id=? AND aggregate_version=?`).run(nextVersionId, now, projectId, taskId, expectedVersion).changes === 1;
+      if (!updated) return false;
+      if (eventContext) appendDomainEvent(db, { ...eventContext, projectId, aggregateType: 'Task', aggregateId: taskId,
+        aggregateVersion: expectedVersion + 1, eventType: 'TaskVersionCreated', payload: { schema_version: 1,
+          previousVersionId: current.currentVersionId, versionId: nextVersionId, versionNo, contentHash } });
+      return true;
+    });
+  }
+
+  changeTaskStatus(projectId: string, taskId: string, expectedVersion: number, status: TaskStatus,
+    reason: string, eventContext?: DomainEventContext): boolean {
+    if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) throw new Error('Invalid expected Task version');
+    if (!taskStatuses.has(status)) throw new Error('Invalid Task status');
+    if (typeof reason !== 'string' || !reason.trim() || reason.length > 2000) throw new Error('Task status reason is required');
+    if (status === 'completed') throw new Error('Task completion evidence contract is not available');
+    return this.core.transaction(db => {
+      const current = db.prepare(`SELECT work_status AS status FROM execution_tasks WHERE project_id=? AND id=? AND aggregate_version=?`)
+        .get(projectId, taskId, expectedVersion) as { status: TaskStatus } | undefined;
+      if (!current) return false;
+      if (!taskTransitions[current.status].has(status)) throw new Error('Invalid Task status transition');
+      const updated = db.prepare(`UPDATE execution_tasks SET work_status=?, aggregate_version=aggregate_version+1, updated_at=?
+        WHERE project_id=? AND id=? AND aggregate_version=? AND work_status=?`)
+        .run(status, new Date().toISOString(), projectId, taskId, expectedVersion, current.status).changes === 1;
+      if (updated && eventContext) appendDomainEvent(db, { ...eventContext, projectId, aggregateType: 'Task', aggregateId: taskId,
+        aggregateVersion: expectedVersion + 1, eventType: 'TaskStatusChanged', payload: { schema_version: 1,
+          previousStatus: current.status, status, reason: reason.trim() } });
+      return updated;
+    });
+  }
+
+  private insertTaskVersion(db: Database.Database, projectId: string, taskId: string, versionId: string, versionNo: number,
+    version: TaskVersionInput, contentHash: string, createdAt: string): void {
+    db.prepare(`INSERT INTO execution_task_versions
+      (id, project_id, task_id, version_no, title, description, work_type, priority, scope_json,
+       definition_of_done_json, acceptance_criteria_json, content_hash, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(versionId, projectId, taskId, versionNo, version.title, version.description, version.workType, version.priority,
+        canonicalJson(version.scope), canonicalJson(version.definitionOfDone), canonicalJson(version.acceptanceCriteria), contentHash, createdAt);
+    const goal = db.prepare(`INSERT INTO execution_task_version_goals(project_id, task_id, task_version_id, goal_id, relation_type)
+      VALUES (?, ?, ?, ?, ?)`);
+    for (const link of version.goalLinks ?? []) goal.run(projectId, taskId, versionId, link.goalId, link.relation);
+    const requirement = db.prepare(`INSERT INTO execution_task_version_requirements(project_id, task_id, task_version_id, requirement_reference_id, relation_type)
+      VALUES (?, ?, ?, ?, ?)`);
+    for (const link of version.requirementLinks ?? []) requirement.run(projectId, taskId, versionId, link.requirementReferenceId, link.relation);
+  }
+
+  private mapTask(db: Database.Database, row: Record<string, unknown>): TaskRecord {
+    const version = this.mapTaskVersion(db, { ...row, id: row.currentVersionId, taskId: row.id });
+    return { ...version, id: String(row.id), projectId: String(row.projectId), status: row.status as TaskStatus,
+      currentVersionId: String(row.currentVersionId), aggregateVersion: Number(row.aggregateVersion),
+      createdAt: String(row.taskCreatedAt), updatedAt: String(row.updatedAt) };
+  }
+
+  private mapTaskVersion(db: Database.Database, row: Record<string, unknown>): TaskVersionRecord {
+    const taskId = String(row.taskId); const versionId = String(row.id);
+    const goalLinks = db.prepare(`SELECT goal_id AS goalId, relation_type AS relation FROM execution_task_version_goals
+      WHERE task_id=? AND task_version_id=? ORDER BY goal_id, relation_type`).all(taskId, versionId) as Array<Record<string, unknown>>;
+    const requirementLinks = db.prepare(`SELECT requirement_reference_id AS requirementReferenceId, relation_type AS relation
+      FROM execution_task_version_requirements WHERE task_id=? AND task_version_id=? ORDER BY requirement_reference_id, relation_type`).all(taskId, versionId) as Array<Record<string, unknown>>;
+    const version = { id: versionId, taskId, versionNo: Number(row.versionNo), title: String(row.title),
+      description: String(row.description), workType: row.workType as TaskWorkType, priority: row.priority as TaskPriority,
+      scope: parseJson(String(row.scopeJson)), definitionOfDone: parseJson(String(row.definitionOfDoneJson)),
+      acceptanceCriteria: parseJson(String(row.acceptanceCriteriaJson)), goalLinks: goalLinks.map(link => ({ goalId: String(link.goalId), relation: link.relation as TaskGoalLink['relation'] })),
+      requirementLinks: requirementLinks.map(link => ({ requirementReferenceId: String(link.requirementReferenceId), relation: link.relation as TaskRequirementLink['relation'] })),
+      contentHash: String(row.contentHash), createdAt: String(row.versionCreatedAt) };
+    return version;
   }
 
   reviseGoal(id: string, expectedVersion: number, version: GoalVersionInput, eventContext?: DomainEventContext): boolean {
