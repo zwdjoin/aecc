@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-TASK-BLOCKER-SUMMARY",
-  "revision": 3,
+  "revision": 4,
   "task": {
     "title": "Show Task blockers from unsatisfied dependencies and recorded events",
     "change_ids": [
@@ -37,6 +37,13 @@
       "tsconfig.json",
       "playwright.config.ts"
     ],
-    "verification_revision": 1
+    "verification_revision": 1,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 59,
+        "base_branch": "main"
+      }
+    ]
   }
 }
