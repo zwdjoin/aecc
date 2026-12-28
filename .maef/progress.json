@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 30,
+  "revision": 35,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -62,16 +62,23 @@
       "title": "Record project-scoped human interventions and explicit decisions with lifecycle fencing",
       "source_ref": "User request: AECC continuous MVP-1 development, explicit priority Human Intervention; AECC-PRB-1.0 remains frozen",
       "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-RUN-MANAGEMENT": {
+      "title": "Persist immutable project-scoped ExecutionPlans and version-fenced Run lifecycle records",
+      "source_ref": "User request: continue AECC MVP-1 product development; next planned capability Run execution management; AECC-PRB-1.0 remains frozen",
+      "status": "AUTHORIZED"
     }
   },
   "checkpoint": {
     "coordinator": "primary-agent",
-    "run_id": "aecc-mvp1-human-intervention-cloud-202612",
-    "head_commit": "0a9288c0e858ae0abc03b335350a866e40fd86d9",
-    "current_task": "TASK-MVP1-HUMAN-INTERVENTION",
-    "next_action": "Review PR #27 exact head and wait for required CI; fix any findings, then merge only after all gates pass and update MAEF with merge/mainline evidence.",
+    "run_id": "aecc-mvp1-run-management-cloud-202612",
+    "head_commit": "d33c77e90379575c383f03c398b16bdd63a2b283",
+    "current_task": "TASK-MVP1-RUN-MANAGEMENT",
+    "next_action": "Review PR #28 final head and wait for all required checks; merge only after the review and CI gates pass.",
     "blockers": [
-      "Global MAEF recovery remains NEEDS_REVALIDATION for unresolved historical dependency evidence and live remote PR state; this is tracked separately from the new authorized task."
+      "PR #28 is open; CI is pending.",
+      "Historical dependency evidence remains NEEDS_REVALIDATION and is preserved.",
+      "Ordinary createApp runtime does not mount optional planning API; production assembly remains follow-on work."
     ]
   },
   "migration_backup_sha256": null,
