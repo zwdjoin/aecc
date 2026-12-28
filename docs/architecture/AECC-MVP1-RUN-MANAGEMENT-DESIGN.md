@@ -54,3 +54,7 @@ Migration `0010_run_management.sql` adds immutable `execution_plans`, project-sc
 Tests cover clean migration, populated v9 upgrade, migration failure rollback, same-project TaskVersion constraints, normalized plan hashes, plan immutability, idempotent Run creation, CAS prepare/cancel races, event failure rollback, history integrity, backup/restore, and API authorization. Existing Task, Intervention, Evidence, Acceptance, Domain Event, SQLite, and security suites remain in regression scope. No test in this slice claims a real Provider ran.
 
 Migration `0013` is an upgrade-only schema contract: the older application version does not have a downgrade migration and rejects a database with an unknown applied migration. Rolling back the application binary therefore requires restoring a pre-upgrade database backup; it must not open or rewrite the upgraded database.
+
+## Run Attempt read-only UI
+
+The Task / Run detail view reads the Run transition page and the first bounded Attempt page from the project API. It displays each Attempt's status, immutable terminal result/failure, and resource usage. Attempt event history loads only when requested and uses the API's bounded pages. Further Run transitions, Attempts, and Attempt events load incrementally in the API's stable ascending order; stale asynchronous responses are discarded when the user closes a detail or opens another Run. The UI performs no Run/Attempt writes and does not imply that test fixtures or stored observations represent a real Provider execution.
