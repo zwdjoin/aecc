@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP3-WORKSPACE-STATUS-ASYNC-RACE",
-  "revision": 5,
+  "revision": 6,
   "task": {
     "title": "Prove Workspace Status UI ignores out-of-order and obsolete asynchronous responses",
     "change_ids": [
@@ -34,6 +34,12 @@
       "tsconfig.json"
     ],
     "verification_revision": 2,
-    "pull_requests": []
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 37,
+        "base_branch": "main"
+      }
+    ]
   }
 }
