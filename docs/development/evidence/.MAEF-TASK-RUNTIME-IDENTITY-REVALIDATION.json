@@ -1,0 +1,28 @@
+{
+  "title": "Define provider-neutral Runtime Principal and Authorization Context without selecting a production authentication provider",
+  "change_ids": ["CHG-MVP1-RUNTIME-IDENTITY-DESIGN"],
+  "dependencies": [],
+  "allowed_paths": ["docs/architecture/**", ".maef/progress/**"],
+  "owner": "primary-agent",
+  "run_id": "aecc-mvp1-runtime-identity-design-cloud-20261228",
+  "stage": "DONE",
+  "implementation_commit": "d91112897a1b3a165e2c8186da0e7cac7b45cf04",
+  "required_tests": ["TEST-MVP1-RUNTIME-IDENTITY-DEFAULT-WIRING-D911128"],
+  "pull_requests": [
+    {"repository": "zwdjoin/aecc", "number": 34, "base_branch": "main"}
+  ],
+  "verification_inputs": [
+    "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
+    "docs/MVP-DETAILED-PLAN.md",
+    "docs/architecture/AECC-CORE-DOMAIN-MODEL.md",
+    "docs/architecture/AECC-CORE-COMMANDS-AND-EVENTS.md",
+    "docs/architecture/AECC-MVP1-APPLICATION-SERVICES-API.md",
+    "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+    "docs/architecture/ADR-0001-runtime-principal-and-authorization-context.md",
+    "docs/development/evidence/MVP1-RUNTIME-IDENTITY-ARCHITECTURE-REVIEW.md",
+    "server/app.ts",
+    "server/index.ts",
+    "server/planning-api.ts",
+    "server/planning-api.test.ts"
+  ]
+}

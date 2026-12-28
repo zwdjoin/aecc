@@ -1,0 +1,8 @@
+{
+  "task_ids": ["TASK-PROJECT-TASK-VIEW"],
+  "commit": "d91112897a1b3a165e2c8186da0e7cac7b45cf04",
+  "command": ["AECC_LIVE_BASE_URL=http://127.0.0.1:3214", "AECC_LIVE_WORKSPACE_CONFIG=/tmp/aecc-v05-real-workspaces/workspaces.json", "node", "docs/development/evidence/verify-maef-0514-real-workspaces.mjs"],
+  "result": "PASS",
+  "exit_code": 0,
+  "artifact": {"path": "docs/development/evidence/MAEF-0514-REAL-WORKSPACES-R7-D911128.json", "sha256": "10780dd6de42f7460e58c686ad175eb05992aa1f5a7ad99de27be71a69314689"}
+}

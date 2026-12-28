@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-TASK-VIEW-REAL-WORKSPACES-R7-D911128",
+  "test": {
+    "task_ids": [
+      "TASK-PROJECT-TASK-VIEW"
+    ],
+    "commit": "d91112897a1b3a165e2c8186da0e7cac7b45cf04",
+    "command": [
+      "AECC_LIVE_BASE_URL=http://127.0.0.1:3214",
+      "AECC_LIVE_WORKSPACE_CONFIG=/tmp/aecc-v05-real-workspaces/workspaces.json",
+      "node",
+      "docs/development/evidence/verify-maef-0514-real-workspaces.mjs"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MAEF-0514-REAL-WORKSPACES-R7-D911128.json",
+      "sha256": "10780dd6de42f7460e58c686ad175eb05992aa1f5a7ad99de27be71a69314689"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "d91112897a1b3a165e2c8186da0e7cac7b45cf04",
+      "tasks": {
+        "TASK-PROJECT-TASK-VIEW": {
+          "verification_revision": 5,
+          "implementation_commit": "d91112897a1b3a165e2c8186da0e7cac7b45cf04",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "src/main.tsx",
+            "src/style.css",
+            "server/**",
+            "tests/**",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "vite.config.ts",
+            "playwright.config.ts",
+            "deploy/ubuntu/**"
+          ],
+          "verification_inputs_sha256": "97c7f31c3b658c204b018509f68a56bbf0e0b8884357e8bcbd537bbec8138fa0",
+          "verification_basis": {
+            "title": "Add independent project MAEF task workspace",
+            "change_ids": [
+              "CHG-TASK-VIEW"
+            ],
+            "dependencies": [],
+            "implementation_commit": "d91112897a1b3a165e2c8186da0e7cac7b45cf04",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "src/main.tsx",
+              "src/style.css",
+              "server/**",
+              "tests/**",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "vite.config.ts",
+              "playwright.config.ts",
+              "deploy/ubuntu/**"
+            ]
+          },
+          "verification_basis_sha256": "f0a7ec9196dec89e97de39b55ecbfefe09085e6e9ee002662c74103b1dfe21d7",
+          "task_revision": {
+            "kind": "task",
+            "revision": 14,
+            "task_sha256": "fde9428161b14bd4d29b9b4d876fa2385277bd630cdf8ba213ed474308eab87b"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}
