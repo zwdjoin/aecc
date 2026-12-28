@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 68,
+  "revision": 73,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -107,9 +107,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-mvp1-evidence-center-ui-cloud-20261228",
-    "head_commit": "e2f24e61084fda28d3cbc2c62db4889e34ad574d",
+    "head_commit": "980a1ad89bfa26e57cb82da66f02964a38d71355",
     "current_task": "TASK-MVP1-EVIDENCE-CENTER-UI-20261228",
-    "next_action": "Revalidate the existing TaskDependency task against current main (its prior evidence is stale), then continue the next independent MVP-1 product slice; keep MVP-G0 open and macOS/Tauri deferred.",
+    "next_action": "Investigate the remaining real-workspaces Task View test and Controlled Delegation revalidation, then continue the next independent MVP-1 product slice. Runtime Identity design remains VERIFYING without an appropriate test record; keep provider/account decisions open.",
     "blockers": [
       "Legacy STATUS.md digest warnings remain historical and unchanged.",
       "Production identity provider and account model remain undecided; production writes must fail closed.",

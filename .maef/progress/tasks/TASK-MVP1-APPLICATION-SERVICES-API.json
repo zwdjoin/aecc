@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-APPLICATION-SERVICES-API",
-  "revision": 5,
+  "revision": 8,
   "task": {
     "title": "Implement MVP-1 planning application services and injectable HTTP API",
     "change_ids": [
@@ -17,11 +17,11 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-application-services-api-cloud-2026-12",
-    "stage": "VERIFYING",
-    "implementation_commit": "1b2acc345298da1a6a3c153a203c91024c47569a",
+    "stage": "DONE",
+    "implementation_commit": "980a1ad89bfa26e57cb82da66f02964a38d71355",
     "required_tests": [
-      "CHECK-MVP1-APP-SVC-1B2ACC3",
-      "BUILD-MVP1-APP-SVC-1B2ACC3"
+      "TEST-MVP1-APP-SVC-CHECK-980A1AD",
+      "TEST-MVP1-APP-SVC-BUILD-980A1AD"
     ],
     "verification_inputs": [
       "docs/architecture/AECC-MVP1-APPLICATION-SERVICES-API.md",
@@ -46,6 +46,6 @@
         "base_branch": "main"
       }
     ],
-    "verification_revision": 2
+    "verification_revision": 3
   }
 }
