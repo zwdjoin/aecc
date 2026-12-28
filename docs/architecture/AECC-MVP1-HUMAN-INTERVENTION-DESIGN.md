@@ -29,4 +29,4 @@ Tests will cover migration and rollback, constraints and foreign keys, same-proj
 
 ## Open implementation details
 
-Use existing project identity and trusted principal contracts. Keep event payloads schema-versioned and free of secrets. Keep UI work out of this slice until a production identity adapter and product surface are available; the injectable API is the first complete, testable boundary.
+Use existing project identity and trusted principal contracts. Keep event payloads schema-versioned and free of secrets. At the time this backend slice was designed, UI work was deferred until a production identity adapter and product surface were available; the injectable API was the first complete, testable boundary. The later read-only UI slice in `AECC-MVP1-HUMAN-INTERVENTION-UI.md` uses only the existing server-authorized read API. Create, resolve, dismiss, and grant actions remain deferred until a trusted production identity adapter is available.

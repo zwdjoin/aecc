@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-HUMAN-INTERVENTION-UI-CHECK-F929649",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-HUMAN-INTERVENTION-UI-20261228"
+    ],
+    "commit": "f9296496c488e45a304582ec20a19a8733ec47b1",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-HUMAN-INTERVENTION-UI-CHECK-20261228.log",
+      "sha256": "ac8937a21900884944a58165a554645620ee23f172aace0f1794fdaf7017d897"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "f9296496c488e45a304582ec20a19a8733ec47b1",
+      "tasks": {
+        "TASK-MVP1-HUMAN-INTERVENTION-UI-20261228": {
+          "verification_revision": 2,
+          "implementation_commit": "f9296496c488e45a304582ec20a19a8733ec47b1",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "src/main.tsx",
+            "src/HumanInterventionCenter.tsx",
+            "src/human-intervention.css",
+            "tests/isolation.spec.ts",
+            "server/planning-api.ts",
+            "server/human-interventions.ts",
+            "docs/architecture/AECC-MVP1-HUMAN-INTERVENTION-DESIGN.md",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "playwright.config.ts",
+            "docs/architecture/AECC-MVP1-HUMAN-INTERVENTION-DESIGN.md"
+          ],
+          "verification_inputs_sha256": "3dc92349a3f53b212751091caa4e00920927245f73f115f7bb6caa2fcb3403b6",
+          "verification_basis": {
+            "title": "Add project-scoped Human Intervention Center UI",
+            "change_ids": [
+              "CHG-MVP1-HUMAN-INTERVENTION"
+            ],
+            "dependencies": [],
+            "implementation_commit": "f9296496c488e45a304582ec20a19a8733ec47b1",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "src/main.tsx",
+              "src/HumanInterventionCenter.tsx",
+              "src/human-intervention.css",
+              "tests/isolation.spec.ts",
+              "server/planning-api.ts",
+              "server/human-interventions.ts",
+              "docs/architecture/AECC-MVP1-HUMAN-INTERVENTION-DESIGN.md",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "playwright.config.ts",
+              "docs/architecture/AECC-MVP1-HUMAN-INTERVENTION-DESIGN.md"
+            ]
+          },
+          "verification_basis_sha256": "eb28ba9af1b2060db3d1f5bec0c56da74ba37d0f1153849a662b3f5c6053b34c",
+          "task_revision": {
+            "kind": "task",
+            "revision": 4,
+            "task_sha256": "146dd0bb5bc2c5482a426cdef3ca5f1395508d3699fb45f659061f862d53064f"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}

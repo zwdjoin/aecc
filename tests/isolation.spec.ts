@@ -359,3 +359,34 @@ test('Goal tree rejects a response that contains a different project scope',asyn
  await page.goto('/projects/beta');await page.getByRole('button',{name:/Task \/ Run/}).click();
  await expect(page.getByRole('alert')).toContainText('Core 响应项目身份不匹配');
 });
+
+test('Human Intervention Center shows project queue, fixed Evidence and decision history without write actions',async({page})=>{
+ const record={id:'intervention-1',projectId:'beta',taskId:'task-1',status:'open',aggregateVersion:3,currentVersionId:'version-3',versionNo:2,category:'authorization',priority:'urgent',title:'等待授权确认',description:'需要负责人确认授权范围。',requestedDecision:'是否批准本次受限执行？',evidence:[{evidenceId:'evidence-7',versionNo:4,relation:'supports'}],contentHash:'fixture',createdAt:'2026-12-28T00:00:00Z',updatedAt:'2026-12-28T01:00:00Z',decisions:[{aggregateVersion:2,outcome:'dismissed',rationale:'需补充证据',actorId:'principal-1',decidedAt:'2026-12-28T00:30:00Z'}]};
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/interventions**',route=>route.fulfill({json:{interventions:[record],total:1,nextOffset:null}}));
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Human Intervention/}).click();
+ await expect(page.getByRole('heading',{name:'介入队列'})).toBeVisible();await expect(page.getByText('待处理',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:/等待授权确认/}).click();const detail=page.getByRole('dialog',{name:'介入请求详情'});
+ await expect(detail).toContainText('是否批准本次受限执行？');await expect(detail).toContainText('evidence-7 · v4');await expect(detail).toContainText('需补充证据');
+ await expect(detail.getByRole('button',{name:/解决|忽略|批准/})).toHaveCount(0);
+});
+
+test('Human Intervention Center distinguishes failed reads from confirmed empty data',async({page})=>{
+ let calls=0;
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/interventions**',route=>{calls++;return calls===1?route.fulfill({status:403,json:{error:{message:'Project permission denied'}}}):route.fulfill({json:{interventions:[],total:0,nextOffset:null}})});
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Human Intervention/}).click();
+ await expect(page.getByRole('alert')).toContainText('Project permission denied');
+ await page.getByRole('button',{name:'刷新',exact:true}).click();await expect(page.getByText('此项目没有已记录的介入请求。',{exact:true})).toBeVisible();
+});
+
+test('Human Intervention Center ignores stale refresh results and rejects cross-project records',async({page})=>{
+ let calls=0,releaseOld:(()=>void)|undefined,oldCompleted=false;
+ const row=(id:string,title:string,projectId='beta')=>({id,projectId,taskId:null,status:'open',aggregateVersion:1,currentVersionId:`version-${id}`,versionNo:1,category:'decision',priority:'normal',title,description:'fixture',requestedDecision:'请处理',evidence:[],contentHash:'fixture',createdAt:'2026-12-28T00:00:00Z',updatedAt:'2026-12-28T00:00:00Z',decisions:[]});
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/interventions**',async route=>{calls++;const requestNo=calls;if(requestNo===1)await new Promise<void>(resolve=>{releaseOld=resolve});const item=requestNo===1?row('stale','过期记录'):row('current','当前记录');await route.fulfill({json:{interventions:[item],total:1,nextOffset:null}});if(requestNo===1)oldCompleted=true});
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Human Intervention/}).click();await expect(page.getByText('正在读取 Human Intervention…')).toBeVisible();
+ await page.getByRole('button',{name:'刷新',exact:true}).click();await expect(page.getByText('当前记录',{exact:true})).toBeVisible();releaseOld?.();await expect.poll(()=>oldCompleted).toBe(true);await expect(page.getByText('过期记录',{exact:true})).toHaveCount(0);
+ await page.route('**/api/v1/projects/beta/interventions**',route=>route.fulfill({json:{interventions:[row('wrong','其他项目记录','alpha')],total:1,nextOffset:null}}));
+ await page.getByRole('button',{name:'刷新',exact:true}).click();await expect(page.getByRole('alert')).toContainText('Core 响应项目身份不匹配');
+});

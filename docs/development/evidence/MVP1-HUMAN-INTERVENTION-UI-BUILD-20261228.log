@@ -1,0 +1,13 @@
+
+> aecc@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 1587 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.43 kB │ gzip:  0.33 kB
+dist/assets/index-BRZ0r-mP.css   22.75 kB │ gzip:  5.27 kB
+dist/assets/index-DgEcfQTx.js   312.97 kB │ gzip: 95.52 kB
+✓ built in 3.43s
