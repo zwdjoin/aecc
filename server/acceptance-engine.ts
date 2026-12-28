@@ -130,10 +130,23 @@ function positiveInteger(value: unknown, name: string): asserts value is number 
 }
 
 function normalizedTime(value: unknown, name: string): string {
-  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?(?:Z|[+-]\d\d:\d\d)$/.test(value)) {
+  const match = typeof value === 'string'
+    ? /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)(?:\.\d{1,9})?(Z|[+-](\d\d):(\d\d))$/.exec(value)
+    : null;
+  if (!match) {
     throw new Error(`${name} is invalid`);
   }
-  const date = new Date(value);
+  const year = Number(match[1]); const month = Number(match[2]); const day = Number(match[3]);
+  const hour = Number(match[4]); const minute = Number(match[5]); const second = Number(match[6]);
+  const offsetHour = match[8] === undefined ? 0 : Number(match[8]);
+  const offsetMinute = match[9] === undefined ? 0 : Number(match[9]);
+  const calendar = new Date(0);
+  calendar.setUTCFullYear(year, month - 1, day);
+  if (calendar.getUTCFullYear() !== year || calendar.getUTCMonth() !== month - 1 || calendar.getUTCDate() !== day ||
+      hour > 23 || minute > 59 || second > 59 || offsetHour > 23 || offsetMinute > 59) {
+    throw new Error(`${name} is invalid`);
+  }
+  const date = new Date(value as string);
   if (!Number.isFinite(date.getTime())) throw new Error(`${name} is invalid`);
   return date.toISOString();
 }

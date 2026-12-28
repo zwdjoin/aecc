@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-ACCEPTANCE-ENGINE",
-  "revision": 2,
+  "revision": 3,
   "task": {
     "title": "Evaluate Goal Version Acceptance Criteria using versioned Evidence and record explicit decisions",
     "change_ids": [
@@ -41,8 +41,12 @@
       "docs/architecture/AECC-CORE-DOMAIN-MODEL.md",
       "docs/architecture/AECC-CORE-LIFECYCLES-AND-STATE-MACHINES.md",
       "docs/architecture/AECC-CORE-COMMANDS-AND-EVENTS.md",
-      "docs/development/evidence/MVP1-ACCEPTANCE-ENGINE-DESIGN-REVIEW.md"
+      "docs/development/evidence/MVP1-ACCEPTANCE-ENGINE-DESIGN-REVIEW.md",
+      "server/migrations/0007_acceptance_engine.sql",
+      "server/acceptance-engine.ts",
+      "server/acceptance-engine.test.ts",
+      "server/planning-api.test.ts"
     ],
-    "verification_revision": 1
+    "verification_revision": 2
   }
 }

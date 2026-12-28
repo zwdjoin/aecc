@@ -7,6 +7,7 @@ import { once } from 'node:events';
 import { createApp } from './app.js';
 import { CoreDatabase, ProjectRepository } from './core-database.js';
 import { EvidenceRegistryRepository } from './evidence-registry.js';
+import { AcceptanceEngineRepository } from './acceptance-engine.js';
 import { PlanningRepository } from './planning-repository.js';
 
 const version = { title: 'API Goal', description: 'API description',
@@ -14,7 +15,7 @@ const version = { title: 'API Goal', description: 'API description',
   assumptions: { schema_version: 1 }, entryCriteria: { schema_version: 1 },
   exitCriteria: { schema_version: 1 }, plannedWindow: { schema_version: 1, scheduled: false } };
 
-async function start(withPlanning = true) {
+async function start(withPlanning = true, deniedPermissions: string[] = []) {
   const directory = await mkdtemp(join(tmpdir(), 'aecc-planning-api-'));
   const db = new CoreDatabase(join(directory, 'api.sqlite'));
   const projects = new ProjectRepository(db);
@@ -25,9 +26,10 @@ async function start(withPlanning = true) {
     projects,
     planning,
     evidence: new EvidenceRegistryRepository(db),
+    acceptance: new AcceptanceEngineRepository(db),
     identity: {
       resolvePrincipal: request => request.get('x-test-auth') === 'ok' ? { id: 'server-test-actor' } : null,
-      authorize: (_principal, projectId) => projectId === 'project-api'
+      authorize: (_principal, projectId, permission) => projectId === 'project-api' && !deniedPermissions.includes(permission)
     }
   } } : {});
   const server = app.listen(0, '127.0.0.1');
@@ -205,5 +207,87 @@ test('Evidence Registry API records trusted verification and preserves separate 
     assert.equal((await filtered.json() as any).total, 1);
     const outside = await fetch(`${f.base}/api/v1/projects/project-other/evidence`, { headers });
     assert.equal(outside.status, 403);
+  } finally { await new Promise<void>(resolve => f.server.close(() => resolve())); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('Acceptance API pins verified Evidence versions, is idempotent, and keeps formal decision separate from Goal status', async () => {
+  const f = await start();
+  const headers = { 'content-type': 'application/json', 'x-test-auth': 'ok' };
+  try {
+    const unauthenticated = await fetch(`${f.base}/api/v1/projects/project-api/goals/g/versions/1/acceptance`);
+    assert.equal(unauthenticated.status, 401);
+    const goalResponse = await fetch(`${f.base}/api/v1/projects/project-api/goals`, { method: 'POST', headers,
+      body: JSON.stringify({ kind: 'capability', version }) });
+    const goal = await goalResponse.json() as any;
+    const base = `${f.base}/api/v1/projects/project-api/goals/${goal.id}/versions/1/acceptance`;
+    const snapshotResponse = await fetch(`${base}/snapshot`, { method: 'POST', headers });
+    assert.equal(snapshotResponse.status, 201);
+    const snapshot = await snapshotResponse.json() as any;
+    assert.equal(snapshot.goalId, goal.id);
+    assert.equal(snapshot.goalVersionNo, 1);
+    assert.equal(snapshot.criteria[0].id, 'AC-1');
+
+    const evidenceResponse = await fetch(`${f.base}/api/v1/projects/project-api/evidence`, { method: 'POST', headers,
+      body: JSON.stringify({ claim: 'The service returned the required result',
+        sources: [{ sourceKind: 'test_report', sourceRef: 'acceptance-check-1' }],
+        subjects: [{ subjectType: 'goal_version', subjectId: goal.id, subjectVersion: '1', relation: 'supports' }] }) });
+    const evidence = await evidenceResponse.json() as any;
+    const verifiedResponse = await fetch(`${f.base}/api/v1/projects/project-api/evidence/${evidence.id}/verification`, { method: 'POST', headers,
+      body: JSON.stringify({ expectedVersion: 1, status: 'verified', method: 'independent review',
+        result: 'Observed output matches the claim', observedAt: '2026-12-28T00:00:00Z' }) });
+    assert.equal(verifiedResponse.status, 200);
+    const verified = await verifiedResponse.json() as any;
+
+    const evaluationInput = { criteriaSnapshotId: snapshot.id, idempotencyKey: 'eval-request-1', method: 'manual review',
+      summary: 'Evidence supports the only criterion', evaluatedAt: '2026-12-28T00:01:00Z',
+      results: [{ criterionId: 'AC-1', outcome: 'satisfied', rationale: 'The exact Evidence Version supports the result',
+        evidence: [{ evidenceId: evidence.id, versionNo: verified.current.versionNo }] }] };
+    const evaluationResponse = await fetch(`${base}/evaluations`, { method: 'POST', headers, body: JSON.stringify(evaluationInput) });
+    assert.equal(evaluationResponse.status, 201);
+    const evaluation = await evaluationResponse.json() as any;
+    assert.equal(evaluation.outcome, 'satisfied');
+    const retriedEvaluation = await fetch(`${base}/evaluations`, { method: 'POST', headers, body: JSON.stringify(evaluationInput) });
+    const evaluationAgain = await retriedEvaluation.json() as any;
+    assert.equal(evaluationAgain.id, evaluation.id);
+    assert.equal(evaluationAgain.commandId, evaluation.commandId);
+    const reusedKey = await fetch(`${base}/evaluations`, { method: 'POST', headers,
+      body: JSON.stringify({ ...evaluationInput, summary: 'Different request with same key' }) });
+    assert.equal(reusedKey.status, 409);
+    const evaluationHistory = await fetch(`${base}/evaluations?limit=10`, { headers });
+    assert.equal((await evaluationHistory.json() as any).total, 1);
+
+    const decisionInput = { evaluationId: evaluation.id, idempotencyKey: 'decision-request-1', expectedDecisionVersion: 0,
+      outcome: 'accepted', reason: 'Authorized review accepts the Goal Version', decidedAt: '2026-12-28T00:02:00Z' };
+    const decisionResponse = await fetch(`${base}/records`, { method: 'POST', headers, body: JSON.stringify(decisionInput) });
+    assert.equal(decisionResponse.status, 201);
+    const decision = await decisionResponse.json() as any;
+    assert.equal(decision.outcome, 'accepted');
+    const retriedDecision = await fetch(`${base}/records`, { method: 'POST', headers, body: JSON.stringify(decisionInput) });
+    assert.equal((await retriedDecision.json() as any).id, decision.id);
+    const staleDecision = await fetch(`${base}/records`, { method: 'POST', headers,
+      body: JSON.stringify({ ...decisionInput, idempotencyKey: 'decision-request-2' }) });
+    assert.equal(staleDecision.status, 409);
+    const current = await fetch(base, { headers });
+    assert.equal((await current.json() as any).current.id, decision.id);
+    const afterDecision = await fetch(`${f.base}/api/v1/projects/project-api/goals/${goal.id}`, { headers });
+    assert.equal((await afterDecision.json() as any).executionStatus, 'proposed');
+  } finally { await new Promise<void>(resolve => f.server.close(() => resolve())); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('not_applicable Acceptance Evaluation requires separate decision permission', async () => {
+  const f = await start(true, ['acceptance:decide']);
+  const headers = { 'content-type': 'application/json', 'x-test-auth': 'ok' };
+  try {
+    const goalResponse = await fetch(`${f.base}/api/v1/projects/project-api/goals`, { method: 'POST', headers,
+      body: JSON.stringify({ kind: 'capability', version }) });
+    const goal = await goalResponse.json() as any;
+    const base = `${f.base}/api/v1/projects/project-api/goals/${goal.id}/versions/1/acceptance`;
+    const snapshotResponse = await fetch(`${base}/snapshot`, { method: 'POST', headers });
+    const snapshot = await snapshotResponse.json() as any;
+    const response = await fetch(`${base}/evaluations`, { method: 'POST', headers, body: JSON.stringify({
+      criteriaSnapshotId: snapshot.id, idempotencyKey: 'not-applicable-eval', method: 'review', summary: 'Not applicable',
+      evaluatedAt: '2026-12-28T00:10:00Z', results: [{ criterionId: 'AC-1', outcome: 'not_applicable',
+        rationale: 'Explicit approved exception', evidence: [] }] }) });
+    assert.equal(response.status, 403);
   } finally { await new Promise<void>(resolve => f.server.close(() => resolve())); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
 });

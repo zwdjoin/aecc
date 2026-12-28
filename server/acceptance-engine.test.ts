@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { CoreDatabase, ProjectRepository } from './core-database.js';
@@ -37,6 +38,8 @@ test('Acceptance snapshots, evaluations and decisions are immutable, idempotent 
       method: 'automated and independent review', summary: 'Both criteria met', evaluatedAt: '2026-12-01T00:02:00Z',
       results: [{ criterionId: 'AC-1', outcome: 'satisfied' as const, rationale: 'Verified', evidence: [{ evidenceId: f.evidence.id, versionNo: 2 }] },
         { criterionId: 'AC-2', outcome: 'not_applicable' as const, rationale: 'Approved as outside this Goal Version scope', evidence: [] }] };
+    assert.throws(() => f.acceptance.createEvaluation(f.project.id, { ...input,
+      evaluatedAt: '2026-02-30T00:02:00Z', idempotencyKey: 'invalid-date' }, context), /Evaluation time is invalid/);
     const evaluation = f.acceptance.createEvaluation(f.project.id, input, context);
     assert.equal(evaluation.outcome, 'satisfied');
     assert.equal(evaluation.results[1]?.notApplicableApprovedById, context.actor.id);
@@ -46,6 +49,8 @@ test('Acceptance snapshots, evaluations and decisions are immutable, idempotent 
 
     const decisionInput = { goalId: f.goal.id, goalVersionNo: 1, evaluationId: evaluation.id, idempotencyKey: 'decision-1',
       expectedDecisionVersion: 0, outcome: 'accepted' as const, reason: 'Acceptance criteria satisfied', decidedAt: '2026-12-01T00:03:00Z' };
+    assert.throws(() => f.acceptance.createAcceptanceDecision(f.project.id,
+      { ...decisionInput, decidedAt: '2026-02-30T00:03:00Z', idempotencyKey: 'invalid-decision-date' }, context), /Decision time is invalid/);
     const decision = f.acceptance.createAcceptanceDecision(f.project.id, decisionInput, context)!;
     assert.equal(decision.decisionVersion, 1);
     assert.equal(f.acceptance.createAcceptanceDecision(f.project.id, decisionInput, context)?.id, decision.id);
@@ -59,6 +64,63 @@ test('Acceptance snapshots, evaluations and decisions are immutable, idempotent 
     assert.throws(() => f.acceptance.createEvaluation(f.project.id, secondInput, context), /Domain Event append failed/);
     assert.equal(f.acceptance.listEvaluations(f.project.id, f.goal.id, 1).total, 1);
     assert.deepEqual(f.db.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
+  } finally { f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('separate processes racing to create an Acceptance Decision allow exactly one CAS winner', async () => {
+  const f = await fixture();
+  const gatePath = join(f.directory, 'release-acceptance-deciders');
+  try {
+    const snapshot = f.acceptance.ensureCriteriaSnapshot(f.project.id, f.goal.id, 1, context);
+    const evaluation = f.acceptance.createEvaluation(f.project.id, { goalId: f.goal.id, goalVersionNo: 1,
+      criteriaSnapshotId: snapshot.id, idempotencyKey: 'cas-evaluation', method: 'review', summary: 'All criteria exempted',
+      evaluatedAt: '2026-12-01T00:02:00Z', results: ['AC-1', 'AC-2'].map(criterionId => ({
+        criterionId, outcome: 'not_applicable' as const, rationale: 'Approved scope exception', evidence: [] })) }, context);
+    const probe = `import { existsSync } from 'node:fs';
+import { CoreDatabase } from './server/core-database.ts';
+import { AcceptanceEngineRepository } from './server/acceptance-engine.ts';
+process.stdout.write('ready\\n');
+while (!existsSync(${JSON.stringify(gatePath)})) await new Promise(resolve => setTimeout(resolve, 2));
+const db = new CoreDatabase(${JSON.stringify(join(f.directory, 'acceptance.sqlite'))});
+const repo = new AcceptanceEngineRepository(db);
+const outcome = process.argv[1];
+const record = repo.createAcceptanceDecision(${JSON.stringify(f.project.id)}, {
+  goalId: ${JSON.stringify(f.goal.id)}, goalVersionNo: 1, evaluationId: ${JSON.stringify(evaluation.id)},
+  idempotencyKey: 'decision-' + outcome, expectedDecisionVersion: 0, outcome,
+  reason: 'Concurrent explicit decision', decidedAt: '2026-12-01T00:03:00Z'
+}, { actor: { type: 'principal', id: outcome }, correlationId: 'race-' + outcome });
+console.log(record ? 'won' : 'stale'); db.close();`;
+    let readyCount = 0;
+    let readyResolve!: () => void;
+    const bothReady = new Promise<void>(resolve => { readyResolve = resolve; });
+    const children = ['accepted', 'rejected'].map(outcome => {
+      const child = spawn(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', probe, outcome], { cwd: process.cwd() });
+      let stdout = ''; let stderr = ''; let readySeen = false;
+      child.stdout.setEncoding('utf8').on('data', chunk => {
+        stdout += chunk;
+        if (!readySeen && stdout.includes('ready\n')) { readySeen = true; if (++readyCount === 2) readyResolve(); }
+      });
+      child.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk; });
+      const done = new Promise<{ code: number | null; stdout: string; stderr: string }>((resolve, reject) => {
+        child.once('error', reject); child.once('close', code => resolve({ code, stdout, stderr }));
+      });
+      return { child, done };
+    });
+    try {
+      let startupTimeout: ReturnType<typeof setTimeout> | undefined;
+      await Promise.race([bothReady, new Promise<never>((_, reject) => {
+        startupTimeout = setTimeout(() => reject(new Error('deciders did not reach the synchronized gate')), 15_000);
+      })]);
+      if (startupTimeout) clearTimeout(startupTimeout);
+      await writeFile(gatePath, 'release');
+      const results = await Promise.all(children.map(item => item.done));
+      assert.deepEqual(results.map(result => result.code), [0, 0], results.map(result => result.stderr).join('\\n'));
+      assert.equal(results.filter(result => result.stdout.trim().endsWith('won')).length, 1);
+      assert.equal(results.filter(result => result.stdout.trim().endsWith('stale')).length, 1);
+      assert.equal(f.acceptance.listAcceptanceDecisions(f.project.id, f.goal.id, 1).total, 1);
+      assert.equal(f.acceptance.getCurrentAcceptanceDecision(f.project.id, f.goal.id, 1)?.aggregateVersion, 1);
+      assert.equal(f.planning.listDomainEvents(f.project.id, { aggregateType: 'AcceptanceDecision', limit: 10 }).total, 1);
+    } finally { for (const item of children) if (item.child.exitCode === null) item.child.kill('SIGKILL'); }
   } finally { f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
 });
 
