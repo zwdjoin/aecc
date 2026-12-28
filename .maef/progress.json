@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 51,
+  "revision": 53,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -96,16 +96,16 @@
   },
   "checkpoint": {
     "coordinator": "primary-agent",
-    "run_id": "aecc-mvp3-workspace-status-closeout-cloud-202612",
-    "head_commit": "ea18a8222588b2038769be13808fe81ca1984190",
-    "current_task": null,
-    "next_action": "Review current MVP-1 backlog and start the next unblocked product slice; first resolve MAEF dependency revalidation without rewriting history, and assess production planning identity integration as a security-bound design item.",
+    "run_id": "aecc-mvp1-runtime-identity-design-cloud-20261228",
+    "head_commit": "6ade65b8aab52c9472df01aa7906f6dad3e14235",
+    "current_task": "TASK-MVP1-RUNTIME-IDENTITY-DESIGN",
+    "next_action": "Finish identity architecture review; keep production API/UI identity integration fail-closed until product decisions and a trusted resolver are approved; continue independent MVP-1 slices.",
     "blockers": [
-      "MAEF recover remains NEEDS_REVALIDATION because TASK-MVP3-WORKTREE-IDENTITY verification inputs changed in PR #32; its original required test evidence is preserved as stale.",
-      "MAEF CLI is installed in this current workspace but new Cloud Task PATH activation is not persistent or verified.",
+      "Production account model and Local Desktop IPC credential mechanism remain undecided; no production PrincipalResolver is configured.",
+      "Cloud new-Task MAEF PATH activation and Doctor validation remain unverified; only the current Task user-level PATH was checked.",
+      "Original TASK-MVP3-WORKTREE-IDENTITY REQUIRED tests remain stale under the original implementation commit; latest-main regression is recorded in a separate revalidation Task.",
       "MVP-G0 remains OPEN / NOT YET PASSED; macOS/Tauri validation remains deferred.",
-      "MVP-3 full Worktree lifecycle, race-resistant fencing, and formal MVP-G3 acceptance remain incomplete.",
-      "Historical v0.3 digest warnings remain preserved."
+      "Three historical V0.3 evidence digest warnings remain preserved."
     ]
   },
   "migration_backup_sha256": null,
