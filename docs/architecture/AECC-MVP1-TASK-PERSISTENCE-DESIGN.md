@@ -21,7 +21,7 @@ The repository writes Task state, immutable version/link rows, and the matching 
 ## Commands and API
 
 - `POST /api/v1/projects/:projectId/tasks` creates a proposed Task and `TaskCreated` event.
-- `GET /api/v1/projects/:projectId/tasks` and `GET .../tasks/:taskId` return only the caller's authorized project data.
+- `GET /api/v1/projects/:projectId/tasks` and `GET .../tasks/:taskId` return only the caller's authorized project data. The list accepts an optional `status` from the Task lifecycle enum; filtering is applied before bounded `offset`/`limit` pagination, and `total`/`nextOffset` describe the filtered result. An unknown or repeated `status` query is rejected as invalid input.
 - `PATCH .../tasks/:taskId` creates a new immutable Task Version with expected-version fencing and a `TaskVersionCreated` event.
 - `POST .../tasks/:taskId/status` applies one legal transition with expected-version fencing and records `TaskStatusChanged`.
 - `GET .../tasks/:taskId/versions` returns immutable version history.

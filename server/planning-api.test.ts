@@ -177,6 +177,50 @@ test('Goal progress API requires Task read permission as well as Goal tree acces
   } finally { await new Promise<void>(resolve => f.server.close(() => resolve())); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
 });
 
+test('Task list filters by project-scoped status before pagination and validates the query', async () => {
+  const f = await start();
+  const headers = { 'content-type': 'application/json', 'x-test-auth': 'ok' };
+  const createTask = async (title: string) => {
+    const response = await fetch(`${f.base}/api/v1/projects/project-api/tasks`, { method: 'POST', headers,
+      body: JSON.stringify({ title, description: 'Task for status filter', workType: 'engineering', priority: 'normal',
+        scope: { schema_version: 1 }, definitionOfDone: { schema_version: 1 }, acceptanceCriteria: { schema_version: 1 } }) });
+    assert.equal(response.status, 201);
+    return response.json() as Promise<{ id: string; aggregateVersion: number; status: string }>;
+  };
+  try {
+    await createTask('First proposed');
+    const approved = await createTask('Approved task');
+    await createTask('Second proposed');
+    const transition = await fetch(`${f.base}/api/v1/projects/project-api/tasks/${approved.id}/status`, { method: 'POST', headers,
+      body: JSON.stringify({ expectedVersion: approved.aggregateVersion, status: 'approved', reason: 'Ready for planning' }) });
+    assert.equal(transition.status, 200);
+
+    const firstPage = await fetch(`${f.base}/api/v1/projects/project-api/tasks?status=proposed&limit=1`, { headers });
+    assert.equal(firstPage.status, 200);
+    const page = await firstPage.json() as any;
+    assert.equal(page.total, 2);
+    assert.equal(page.tasks.length, 1);
+    assert.equal(page.tasks[0].status, 'proposed');
+    assert.equal(page.nextOffset, 1);
+    const secondPage = await fetch(`${f.base}/api/v1/projects/project-api/tasks?status=proposed&limit=1&offset=1`, { headers });
+    const next = await secondPage.json() as any;
+    assert.equal(next.total, 2);
+    assert.equal(next.tasks.length, 1);
+    assert.equal(next.tasks[0].status, 'proposed');
+    assert.equal(next.nextOffset, null);
+
+    const approvedPage = await fetch(`${f.base}/api/v1/projects/project-api/tasks?status=approved`, { headers });
+    const approvedResult = await approvedPage.json() as any;
+    assert.equal(approvedResult.total, 1);
+    assert.equal(approvedResult.tasks[0].id, approved.id);
+    const all = await fetch(`${f.base}/api/v1/projects/project-api/tasks`, { headers });
+    assert.equal((await all.json() as any).total, 3);
+    assert.equal((await fetch(`${f.base}/api/v1/projects/project-api/tasks?status=unknown`, { headers })).status, 400);
+    assert.equal((await fetch(`${f.base}/api/v1/projects/project-api/tasks?status=ready&status=blocked`, { headers })).status, 400);
+    assert.equal((await fetch(`${f.base}/api/v1/projects/project-api/tasks?status=proposed`)).status, 401);
+  } finally { await new Promise<void>(resolve => f.server.close(() => resolve())); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
+});
+
 test('Evidence Registry API records trusted verification and preserves separate registered, read and verified states', async () => {
   const f = await start();
   const headers = { 'content-type': 'application/json', 'x-test-auth': 'ok' };

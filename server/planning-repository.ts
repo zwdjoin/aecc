@@ -173,6 +173,9 @@ const requirementVerifications = new Set<RequirementVerification>(['unverified',
 const relations = new Set<GoalRequirementRelation>(['supports', 'constrains', 'informs']);
 const dependencyTypes = new Set<GoalDependencyType>(['prerequisite', 'blocking', 'collaboration', 'outcome']);
 const taskStatuses = new Set<TaskStatus>(['proposed','approved','ready','queued','in_progress','awaiting_decision','blocked','reviewing','completed','failed','cancelled','reconciliation_required']);
+export function isTaskStatus(value: unknown): value is TaskStatus {
+  return typeof value === 'string' && taskStatuses.has(value as TaskStatus);
+}
 const taskWorkTypes = new Set<TaskWorkType>(['product','engineering','research','review','operations']);
 const taskPriorities = new Set<TaskPriority>(['low','normal','high','urgent']);
 const taskTransitions: Record<TaskStatus, ReadonlySet<TaskStatus>> = {
@@ -797,12 +800,14 @@ export class PlanningRepository {
     });
   }
 
-  listTasks(projectId: string, offset = 0, limit = 50): { tasks: TaskRecord[]; total: number; nextOffset: number | null } {
+  listTasks(projectId: string, offset = 0, limit = 50, status?: TaskStatus): { tasks: TaskRecord[]; total: number; nextOffset: number | null } {
     if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100_000 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new Error('Invalid Task pagination');
+    if (status !== undefined && !taskStatuses.has(status)) throw new Error('Invalid Task status filter');
     return this.core.readSnapshot(db => {
-      const total = Number((db.prepare('SELECT count(*) AS count FROM execution_tasks WHERE project_id = ?').get(projectId) as { count: number }).count);
-      const ids = db.prepare(`SELECT id FROM execution_tasks WHERE project_id = ?
-        ORDER BY updated_at DESC, id LIMIT ? OFFSET ?`).all(projectId, limit, offset) as Array<{ id: string }>;
+      const total = Number((db.prepare(`SELECT count(*) AS count FROM execution_tasks
+        WHERE project_id = ? AND (? IS NULL OR work_status = ?)`).get(projectId, status ?? null, status ?? null) as { count: number }).count);
+      const ids = db.prepare(`SELECT id FROM execution_tasks WHERE project_id = ? AND (? IS NULL OR work_status = ?)
+        ORDER BY updated_at DESC, id LIMIT ? OFFSET ?`).all(projectId, status ?? null, status ?? null, limit, offset) as Array<{ id: string }>;
       const tasks = ids.map(({ id }) => {
         const row = db.prepare(`SELECT t.id, t.project_id AS projectId, t.work_status AS status,
           t.current_version_id AS currentVersionId, t.aggregate_version AS aggregateVersion,

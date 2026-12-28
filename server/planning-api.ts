@@ -70,6 +70,13 @@ function pageQuery(request: Request): { offset?: number; limit?: number } {
   return { offset: integer('offset'), limit: integer('limit') };
 }
 
+function taskStatusQuery(request: Request): string | undefined {
+  const value = request.query.status;
+  if (value === undefined) return undefined;
+  if (typeof value !== 'string') throw new PlanningError('INVALID_INPUT', 400, 'status is invalid');
+  return value;
+}
+
 function jsonField(body: Record<string, unknown>, field: string): Record<string, unknown> {
   const value = body[field];
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new PlanningError('INVALID_INPUT', 400, `${field} must be an object`);
@@ -252,7 +259,7 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
   }));
   router.get('/:projectId/goals/:goalId/versions', route('goal:read', (req, res, context) => res.json({ versions: context.goals.versions(context, param(req, 'goalId')) })));
   router.get('/:projectId/tasks', route('task:read', (req, res, context) => {
-    const page = pageQuery(req); res.json(context.tasks.list(context, page.offset, page.limit));
+    const page = pageQuery(req); res.json(context.tasks.list(context, page.offset, page.limit, taskStatusQuery(req)));
   }));
   router.post('/:projectId/tasks', route('task:write', (req, res, context) => {
     const body = bodyObject(req.body);

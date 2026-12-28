@@ -349,6 +349,27 @@ test('Task / Run board loads additional project-scoped pages until Core reports 
  await expect(page.getByText('Run run-2',{exact:false})).toBeVisible();await expect(page.getByRole('button',{name:'加载更多 Run'})).toHaveCount(0);
 });
 
+test('Task status filter applies to project Task pages and Goal tree items while preserving aggregate progress',async({page})=>{
+ const progress={totalTasks:3,completedTasks:1,activeTasks:1,blockedTasks:1,failedTasks:0,reconciliationRequiredTasks:0,cancelledTasks:0,proposedTasks:0,blockingTaskIds:['task-blocked']};
+ const goal={id:'goal-filter',projectId:'beta',parentGoalId:null,title:'Filter Goal',kind:'Stage',executionStatus:'in_progress',maturity:'developing',aggregateVersion:1,siblingOrder:0,children:[],progress:{direct:progress,subtree:progress}};
+ const tasks=[
+  {id:'task-ready',projectId:'beta',status:'ready',aggregateVersion:1,versionNo:1,title:'Ready Task',description:'fixture',priority:'normal',scope:{},definitionOfDone:{},acceptanceCriteria:{},goalLinks:[{goalId:'goal-filter',relation:'supports'}],requirementLinks:[],contentHash:'ready',updatedAt:'2026-12-28T00:00:00Z'},
+  {id:'task-blocked',projectId:'beta',status:'blocked',aggregateVersion:2,versionNo:1,title:'Blocked Task',description:'fixture',priority:'high',scope:{},definitionOfDone:{},acceptanceCriteria:{},goalLinks:[{goalId:'goal-filter',relation:'supports'}],requirementLinks:[],contentHash:'blocked',updatedAt:'2026-12-28T00:00:01Z'},
+  {id:'task-done',projectId:'beta',status:'completed',aggregateVersion:3,versionNo:1,title:'Completed Task',description:'fixture',priority:'normal',scope:{},definitionOfDone:{},acceptanceCriteria:{},goalLinks:[],requirementLinks:[],contentHash:'done',updatedAt:'2026-12-28T00:00:02Z'}
+ ];
+ const requestedStatuses:string[]=[];
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/goal-tree/progress',route=>route.fulfill({json:{tree:[goal]}}));
+ await page.route('**/api/v1/projects/beta/tasks*',route=>{const url=new URL(route.request().url());const status=url.searchParams.get('status')||'';requestedStatuses.push(status);const filtered=status?tasks.filter(task=>task.status===status):tasks;return route.fulfill({json:{tasks:filtered,total:filtered.length,nextOffset:null}})});
+ await page.route('**/api/v1/projects/beta/runs*',route=>route.fulfill({json:{runs:[],total:0,nextOffset:null}}));
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Task \/ Run/}).click();
+ await expect(page.getByText('Ready Task',{exact:true})).toBeVisible();await expect(page.getByText('Blocked Task',{exact:true})).toBeVisible();
+ await page.getByLabel('Task 状态筛选').selectOption('blocked');
+ await expect(page.getByText('Blocked Task',{exact:true})).toBeVisible();await expect(page.getByText('Ready Task',{exact:true})).toHaveCount(0);await expect(page.getByText('Completed Task',{exact:true})).toHaveCount(0);
+ await expect(page.getByText(/Task 1 \/ 1 项/)).toBeVisible();await expect(page.getByText(/本级 Task 1\/3 完成 · 子树 1\/3/)).toBeVisible();
+ expect(requestedStatuses).toContain('blocked');await expect(page.getByText('状态筛选只影响 Task 条目；Goal 进度仍按全部关联 Task 统计。',{exact:true})).toBeVisible();
+});
+
 test('Run details show the project-scoped immutable ExecutionPlan snapshot',async({page})=>{
  const run={id:'run-plan-1',projectId:'beta',taskId:'task-plan-1',planId:'plan-1',status:'prepared',aggregateVersion:2,createdAt:'2026-12-28T00:00:00Z',updatedAt:'2026-12-28T00:00:01Z',transitions:[{aggregateVersion:2,fromStatus:'created',toStatus:'prepared',actorId:'principal-1',payload:{schema_version:1,baseSha:'b'.repeat(40)},createdAt:'2026-12-28T00:00:01Z'}]};
  const plan={id:'plan-1',projectId:'beta',taskId:'task-plan-1',taskVersionId:'task-version-7',taskVersionNo:7,taskVersionHash:'a'.repeat(64),snapshot:{schema_version:1,task:{acceptanceCriteria:{schema_version:1,criteria:['review'] }},source:{baseSha:'c'.repeat(40)},execution:{providerRef:'provider-codex',profileRef:'profile-review',runtimeRef:'runtime-local',workspaceRef:'workspace-task-1',providerCapability:'unknown'},permissions:{schema_version:1,scopes:['read-repo']},budget:{schema_version:1,limits:{tokens:1000}},context:{schema_version:1,refs:['evidence-1']}},contentHash:'d'.repeat(64),createdAt:'2026-12-28T00:00:00Z'};

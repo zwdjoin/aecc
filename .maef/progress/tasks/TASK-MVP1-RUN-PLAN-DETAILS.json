@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-RUN-PLAN-DETAILS",
-  "revision": 11,
+  "revision": 12,
   "task": {
     "title": "Show the immutable ExecutionPlan snapshot in each project Run detail",
     "change_ids": [
@@ -17,7 +17,7 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-run-plan-details-20261228",
-    "stage": "VERIFYING",
+    "stage": "DONE",
     "implementation_commit": "edab025c86f3d1bb4e6c188064574681cdab243e",
     "required_tests": [
       "TEST-MVP1-RUN-PLAN-DETAILS-CHECK-EDAB025",

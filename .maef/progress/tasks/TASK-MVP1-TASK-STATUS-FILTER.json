@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP1-TASK-STATUS-FILTER",
+  "revision": 2,
+  "task": {
+    "title": "Filter project Tasks by lifecycle status in the Goal / Task view",
+    "change_ids": [
+      "CHG-MVP1-TASK-MANAGEMENT"
+    ],
+    "dependencies": [],
+    "allowed_paths": [
+      "server/planning-repository.ts",
+      "server/planning-application.ts",
+      "server/planning-api.ts",
+      "server/planning-api.test.ts",
+      "src/TaskRunBoard.tsx",
+      "tests/isolation.spec.ts",
+      "docs/architecture/AECC-MVP1-TASK-PERSISTENCE-DESIGN.md",
+      "docs/development/evidence/**",
+      ".maef/progress/**"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-task-status-filter-20261228",
+    "stage": "IN_PROGRESS",
+    "implementation_commit": null,
+    "required_tests": [],
+    "verification_inputs": [
+      "server/planning-repository.ts",
+      "server/planning-application.ts",
+      "server/planning-api.ts",
+      "server/planning-api.test.ts",
+      "src/TaskRunBoard.tsx",
+      "tests/isolation.spec.ts",
+      "docs/architecture/AECC-MVP1-TASK-PERSISTENCE-DESIGN.md",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json",
+      "playwright.config.ts"
+    ],
+    "verification_revision": 1
+  }
+}
