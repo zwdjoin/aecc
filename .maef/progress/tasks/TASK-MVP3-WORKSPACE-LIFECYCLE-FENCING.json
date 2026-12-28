@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP3-WORKSPACE-LIFECYCLE-FENCING",
-  "revision": 4,
+  "revision": 6,
   "task": {
     "title": "Persist project-scoped Workspace lifecycle, Task/Run associations, and generation-fenced leases",
     "change_ids": [
@@ -17,7 +17,7 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp3-workspace-lifecycle-fencing-cloud-20261228",
-    "stage": "IN_PROGRESS",
+    "stage": "DONE",
     "implementation_commit": "a20e807a57f2635ac798230c816196165c991174",
     "required_tests": [
       "TEST-MVP3-WORKSPACE-CHECK-20261228",
@@ -44,6 +44,12 @@
       "tsconfig.json"
     ],
     "verification_revision": 2,
-    "pull_requests": []
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 35,
+        "base_branch": "main"
+      }
+    ]
   }
 }
