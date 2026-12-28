@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 27,
+  "revision": 29,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -67,9 +67,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-mvp1-human-intervention-cloud-202612",
-    "head_commit": "d7730216d5de855e169c5ee1485dde8d20a43133",
+    "head_commit": "8064a86462c6625d485e830740b4e4b8d569d769",
     "current_task": "TASK-MVP1-HUMAN-INTERVENTION",
-    "next_action": "Complete migration, repository, API and regression tests; record exact implementation/test SHAs; independent review and PR/CI/merge follow-on.",
+    "next_action": "Push this branch and open the authorized Human Intervention PR; review the exact final PR head, bind CI, merge if all gates pass, then refresh the mainline checkpoint.",
     "blockers": [
       "Global MAEF recovery remains NEEDS_REVALIDATION for unresolved historical dependency evidence and live remote PR state; this is tracked separately from the new authorized task."
     ]
