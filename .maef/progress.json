@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 23,
+  "revision": 24,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -62,9 +62,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-mvp1-task-management-cloud-202612",
-    "head_commit": "a0de6df9ee1267711985af985547d2e0c93fbb9b",
+    "head_commit": "c1424b719ce87586b0f7ae3b1ed1c2bb48065309",
     "current_task": "TASK-MVP1-TASK-MANAGEMENT",
-    "next_action": "Complete domain and migration design for Task identity, immutable version snapshots, lifecycle guards, project scoping, Domain Event transactionality, and API/test boundaries; then implement incrementally.",
+    "next_action": "Push the Task persistence branch, open PR, wait for required CI, independently review the final PR head, then record CI and merge only after all quality gates pass.",
     "blockers": []
   },
   "migration_backup_sha256": null,
