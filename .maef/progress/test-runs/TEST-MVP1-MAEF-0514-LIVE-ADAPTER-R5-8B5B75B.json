@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-MAEF-0514-LIVE-ADAPTER-R5-8B5B75B",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-MAEF-0514-COMPAT-20261228"
+    ],
+    "commit": "8b5b75b57b8dae8e1c59a36e8f7b58123c9c398c",
+    "command": [
+      "npx",
+      "tsx",
+      "docs/development/evidence/verify-maef-0514-live-adapter.ts"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MAEF-0514-REAL-ADAPTER-R5-PARSER-FIX.log",
+      "sha256": "f7fc82433e51fb9f4f7fa8dd08bd6041189f1fa05ac310f0152fcad08f3c2460"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "8b5b75b57b8dae8e1c59a36e8f7b58123c9c398c",
+      "tasks": {
+        "TASK-MVP1-MAEF-0514-COMPAT-20261228": {
+          "verification_revision": 4,
+          "implementation_commit": "8b5b75b57b8dae8e1c59a36e8f7b58123c9c398c",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "server/maef/adapter.ts",
+            "server/maef/adapter.test.ts",
+            "server/maef/app.ts",
+            "server/maef/app.test.ts",
+            "docs/architecture/AECC-MAEF-CLI-INTEGRATION.md",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "docs/development/evidence/verify-maef-0514-real-workspaces.mjs",
+            "docs/development/evidence/verify-maef-0514-live-adapter.ts"
+          ],
+          "verification_inputs_sha256": "a890047308330d986225e5cb0def6fff494e9ba11d89d749dd9c11462bd59f98",
+          "verification_basis": {
+            "title": "Verify and support MAEF 0.5.14 read-only Task and Recovery adapter",
+            "change_ids": [
+              "CHG-MVP1-MAEF-0514-ADAPTER"
+            ],
+            "dependencies": [],
+            "implementation_commit": "8b5b75b57b8dae8e1c59a36e8f7b58123c9c398c",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "server/maef/adapter.ts",
+              "server/maef/adapter.test.ts",
+              "server/maef/app.ts",
+              "server/maef/app.test.ts",
+              "docs/architecture/AECC-MAEF-CLI-INTEGRATION.md",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "docs/development/evidence/verify-maef-0514-real-workspaces.mjs",
+              "docs/development/evidence/verify-maef-0514-live-adapter.ts"
+            ]
+          },
+          "verification_basis_sha256": "d5c7230fd4b0033d881d52eea355155ee02265c86bfbc33388b96e994bf5d1d3",
+          "task_revision": {
+            "kind": "task",
+            "revision": 5,
+            "task_sha256": "dcdcca0a43127da59b97e916fee1a8a17909a8a2a783e82e45d45a496b19fa28"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}

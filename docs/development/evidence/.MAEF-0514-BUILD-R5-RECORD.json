@@ -1,0 +1,11 @@
+{
+  "task_ids": ["TASK-MVP1-MAEF-0514-COMPAT-20261228"],
+  "commit": "8b5b75b57b8dae8e1c59a36e8f7b58123c9c398c",
+  "command": ["npm", "run", "build"],
+  "result": "PASS",
+  "exit_code": 0,
+  "artifact": {
+    "path": "docs/development/evidence/MAEF-0514-BUILD-R5-PARSER-FIX.log",
+    "sha256": "dbc865cf13b23ce1e9f5f1687e7f251901ac1d51862105757edc5055f8a317dc"
+  }
+}
