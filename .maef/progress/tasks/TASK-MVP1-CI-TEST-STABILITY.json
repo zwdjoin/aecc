@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-CI-TEST-STABILITY",
-  "revision": 7,
+  "revision": 9,
   "task": {
     "title": "Make delegation stream test cleanup await persisted terminal state",
     "change_ids": [
@@ -29,7 +29,7 @@
       "package-lock.json",
       "tsconfig.json"
     ],
-    "verification_revision": 3,
+    "verification_revision": 5,
     "pull_requests": [
       {
         "repository": "zwdjoin/aecc",

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-HUMAN-INTERVENTION",
-  "revision": 8,
+  "revision": 10,
   "task": {
     "title": "Persist project-scoped human interventions and explicit decisions with lifecycle fencing",
     "change_ids": [
@@ -48,7 +48,7 @@
       "tsconfig.json",
       "server/core-database.test.ts"
     ],
-    "verification_revision": 3,
+    "verification_revision": 5,
     "pull_requests": [
       {
         "repository": "zwdjoin/aecc",

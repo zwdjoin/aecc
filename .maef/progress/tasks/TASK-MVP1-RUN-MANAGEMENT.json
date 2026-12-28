@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-RUN-MANAGEMENT",
-  "revision": 9,
+  "revision": 11,
   "task": {
     "title": "Persist immutable project-scoped ExecutionPlans and version-fenced pre-dispatch Run lifecycle records",
     "change_ids": [
@@ -43,9 +43,10 @@
       "package.json",
       "package-lock.json",
       "tsconfig.json",
-      "server/core-database.test.ts"
+      "server/core-database.test.ts",
+      "server/migrations/0011_task_dependencies.sql"
     ],
-    "verification_revision": 3,
+    "verification_revision": 5,
     "pull_requests": [
       {
         "repository": "zwdjoin/aecc",
