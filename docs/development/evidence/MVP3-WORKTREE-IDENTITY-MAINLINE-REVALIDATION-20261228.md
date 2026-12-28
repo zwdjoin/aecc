@@ -21,6 +21,6 @@ The first check attempt in this clean Worktree exited 127 because dependencies w
 
 ## Environment and acceptance status
 
-MAEF 0.5.14 was already installed at `/workspace/.venvs/maef-0.5.14/bin/maef`; the current Cloud user's `~/.local/bin/maef` now links to that installation and was verified from a new shell. The Cloud platform's new-Task initialization/Doctor path is not exposed by the available environment controls, so cross-Task persistence remains unverified.
+MAEF 0.5.14 was already installed at `/workspace/.venvs/maef-0.5.14/bin/maef`; the current Cloud user's `~/.local/bin/maef` now links to that installation and was verified from a new shell. `maef doctor --project .` reports runtime CLI `AVAILABLE` at 0.5.14. Its output is preserved in `MAEF-CLOUD-DOCTOR-CURRENT-TASK-20261228.json`; it also reports no project framework lock, unknown host-plugin compatibility, and explicitly does not validate a CLI runner. The Cloud platform's new-Task initialization/Doctor path is not exposed by the available environment controls, so cross-Task persistence remains unverified.
 
 Global MAEF progress check is `VALID_WITH_HISTORICAL_WARNINGS`, with no current schema issues and the three preserved V0.3 digest warnings. `MVP-G0` remains `OPEN / NOT YET PASSED`; macOS/Tauri validation remains deferred.
