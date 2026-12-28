@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-TASK-STATUS-FILTER",
-  "revision": 4,
+  "revision": 5,
   "task": {
     "title": "Filter project Tasks by lifecycle status in the Goal / Task view",
     "change_ids": [
@@ -42,6 +42,13 @@
       "tsconfig.json",
       "playwright.config.ts"
     ],
-    "verification_revision": 2
+    "verification_revision": 2,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 56,
+        "base_branch": "main"
+      }
+    ]
   }
 }
