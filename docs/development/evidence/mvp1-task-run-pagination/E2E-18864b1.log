@@ -1,0 +1,15 @@
+[WebServer] (node:281080) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:281093) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:281111) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/isolation.spec.ts:289:1 › Task / Run board shows project-scoped Core data and ignores stale refresh completion (2.4s)
+  ✓  2 tests/isolation.spec.ts:324:1 › Task / Run board distinguishes Core read failure from a confirmed empty result (1.1s)
+  ✓  3 tests/isolation.spec.ts:336:1 › Task / Run board loads additional project-scoped pages until Core reports no next offset (1.3s)
+  ✓  4 tests/isolation.spec.ts:351:1 › Task / Run refresh discards a pending load-more page from the previous generation (971ms)
+
+  4 passed (9.4s)
