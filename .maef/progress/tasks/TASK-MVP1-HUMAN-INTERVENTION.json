@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP1-HUMAN-INTERVENTION",
+  "revision": 2,
+  "task": {
+    "title": "Persist project-scoped human interventions and explicit decisions with lifecycle fencing",
+    "change_ids": [
+      "CHG-MVP1-HUMAN-INTERVENTION"
+    ],
+    "dependencies": [
+      "TASK-MVP1-TASK-MANAGEMENT",
+      "TASK-MVP1-EVIDENCE-REGISTRY",
+      "TASK-MVP1-DOMAIN-EVENT-AUDIT"
+    ],
+    "allowed_paths": [
+      "server/**",
+      "docs/architecture/**",
+      "docs/development/evidence/**",
+      ".maef/progress/**"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-mvp1-human-intervention-cloud-202612",
+    "stage": "IN_PROGRESS",
+    "implementation_commit": null,
+    "required_tests": [],
+    "verification_inputs": [
+      "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
+      "docs/architecture/AECC-CORE-DOMAIN-MODEL.md",
+      "docs/architecture/AECC-CORE-LIFECYCLES-AND-STATE-MACHINES.md",
+      "docs/architecture/AECC-CORE-COMMANDS-AND-EVENTS.md",
+      "docs/architecture/AECC-MVP1-HUMAN-INTERVENTION-DESIGN.md",
+      "server/migrations/0008_task_management.sql",
+      "server/migrations/0006_evidence_registry.sql",
+      "server/migrations/0005_domain_events.sql",
+      "server/planning-repository.ts",
+      "server/planning-application.ts",
+      "server/planning-api.ts",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json",
+      "server/migrations/0009_human_interventions.sql",
+      "server/human-interventions.ts",
+      "server/human-interventions.test.ts",
+      "server/planning-api.test.ts",
+      "server/core-database.test.ts"
+    ],
+    "verification_revision": 1
+  }
+}

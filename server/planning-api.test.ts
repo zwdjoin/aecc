@@ -9,6 +9,7 @@ import { CoreDatabase, ProjectRepository } from './core-database.js';
 import { EvidenceRegistryRepository } from './evidence-registry.js';
 import { AcceptanceEngineRepository } from './acceptance-engine.js';
 import { PlanningRepository } from './planning-repository.js';
+import { HumanInterventionRepository } from './human-interventions.js';
 
 const version = { title: 'API Goal', description: 'API description',
   acceptance: { schema_version: 1, criteria: [{ id: 'AC-1', text: 'A result exists' }] },
@@ -27,6 +28,7 @@ async function start(withPlanning = true, deniedPermissions: string[] = []) {
     planning,
     evidence: new EvidenceRegistryRepository(db),
     acceptance: new AcceptanceEngineRepository(db),
+    interventions: new HumanInterventionRepository(db),
     identity: {
       resolvePrincipal: request => request.get('x-test-auth') === 'ok' ? { id: 'server-test-actor' } : null,
       authorize: (_principal, projectId, permission) => projectId === 'project-api' && !deniedPermissions.includes(permission)
@@ -334,5 +336,43 @@ test('Task HTTP API persists versioned project-scoped work and enforces distinct
       const hidden = await fetch(`${readDenied.base}/api/v1/projects/project-api/tasks/${task.id}`, { headers: { 'x-test-auth': 'ok' } });
       assert.equal(hidden.status, 403);
     } finally { readDenied.server.close(); readDenied.db.close(); await rm(readDenied.directory, { recursive: true, force: true }); }
+  } finally { f.server.close(); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('Human Intervention API uses separate project permissions and idempotent explicit decisions', async () => {
+  const f = await start();
+  try {
+    const body = { category: 'authorization', priority: 'urgent', title: 'Human approval required',
+      description: 'The system must wait for an explicit user decision.', requestedDecision: 'Approve the proposed scoped action.',
+      idempotencyKey: 'api-open-1' };
+    const createdResponse = await fetch(`${f.base}/api/v1/projects/project-api/interventions`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' }, body: JSON.stringify(body)
+    });
+    assert.equal(createdResponse.status, 201);
+    const intervention = await createdResponse.json() as any;
+    assert.equal(intervention.status, 'open'); assert.equal(intervention.aggregateVersion, 1);
+    const listed = await fetch(`${f.base}/api/v1/projects/project-api/interventions`, { headers: { 'x-test-auth': 'ok' } });
+    assert.equal((await listed.json() as any).total, 1);
+    const decision = { status: 'resolved', rationale: 'The user supplied the requested decision.', idempotencyKey: 'api-resolve-1', expectedVersion: 1 };
+    const resolved = await fetch(`${f.base}/api/v1/projects/project-api/interventions/${intervention.id}/decision`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' }, body: JSON.stringify(decision)
+    });
+    assert.equal(resolved.status, 200); assert.equal((await resolved.json() as any).status, 'resolved');
+    const replay = await fetch(`${f.base}/api/v1/projects/project-api/interventions/${intervention.id}/decision`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' }, body: JSON.stringify(decision)
+    });
+    assert.equal(replay.status, 200); assert.equal((await replay.json() as any).aggregateVersion, 2);
+    const readDenied = await start(true, ['intervention:read']);
+    try {
+      const denied = await fetch(`${readDenied.base}/api/v1/projects/project-api/interventions`, { headers: { 'x-test-auth': 'ok' } });
+      assert.equal(denied.status, 403);
+    } finally { readDenied.server.close(); readDenied.db.close(); await rm(readDenied.directory, { recursive: true, force: true }); }
+    const writeDenied = await start(true, ['intervention:write']);
+    try {
+      const denied = await fetch(`${writeDenied.base}/api/v1/projects/project-api/interventions`, {
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' }, body: JSON.stringify(body)
+      });
+      assert.equal(denied.status, 403);
+    } finally { writeDenied.server.close(); writeDenied.db.close(); await rm(writeDenied.directory, { recursive: true, force: true }); }
   } finally { f.server.close(); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
 });

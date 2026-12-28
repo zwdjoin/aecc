@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-TASK-MANAGEMENT",
-  "revision": 4,
+  "revision": 5,
   "task": {
     "title": "Persist project-scoped AECC Tasks with versioned definitions and guarded lifecycle transitions",
     "change_ids": [
@@ -20,7 +20,7 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-task-management-cloud-202612",
-    "stage": "VERIFYING",
+    "stage": "DONE",
     "implementation_commit": "c1424b719ce87586b0f7ae3b1ed1c2bb48065309",
     "required_tests": [
       "CHECK-MVP1-TASK-MANAGEMENT-C1424B7",
@@ -42,6 +42,13 @@
       "package-lock.json",
       "tsconfig.json"
     ],
-    "verification_revision": 2
+    "verification_revision": 2,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 26,
+        "base_branch": "main"
+      }
+    ]
   }
 }

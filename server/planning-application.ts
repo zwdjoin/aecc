@@ -39,6 +39,7 @@ import {
 export type PlanningPermission =
   | 'vision:read' | 'vision:write' | 'goal:read' | 'goal:write' | 'requirement:read' | 'requirement:write' | 'event:read'
   | 'task:read' | 'task:write'
+  | 'intervention:read' | 'intervention:write'
   | 'evidence:read' | 'evidence:write' | 'evidence:verify'
   | 'acceptance:read' | 'acceptance:evaluate' | 'acceptance:decide';
 
