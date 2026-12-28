@@ -20,7 +20,7 @@ test('Core SQLite applies immutable migrations and enforces project/repository r
     assert.equal(db.journalMode, 'wal');
     assert.equal(db.foreignKeysEnabled, true);
     assert.equal((await stat(f.path)).mode & 0o777, 0o600);
-    assert.deepEqual(db.appliedMigrations.map(migration => [migration.version, migration.name]), [[1, '0001_core.sql'], [2, '0002_goal_requirement_persistence.sql'], [3, '0003_planning_application_support.sql'], [4, '0004_goal_dependencies.sql'], [5, '0005_domain_events.sql'], [6, '0006_evidence_registry.sql'], [7, '0007_acceptance_engine.sql']]);
+    assert.deepEqual(db.appliedMigrations.map(migration => [migration.version, migration.name]), [[1, '0001_core.sql'], [2, '0002_goal_requirement_persistence.sql'], [3, '0003_planning_application_support.sql'], [4, '0004_goal_dependencies.sql'], [5, '0005_domain_events.sql'], [6, '0006_evidence_registry.sql'], [7, '0007_acceptance_engine.sql'], [8, '0008_task_management.sql']]);
     const projects = new ProjectRepository(db);
     const repositories = new RepositoryRepository(db);
     const project = projects.create('  AECC  ', 'project-aecc');
@@ -40,7 +40,7 @@ test('Core SQLite applies immutable migrations and enforces project/repository r
     db.close();
 
     const reopened = f.open();
-    assert.equal(reopened.appliedMigrations.length, 7);
+    assert.equal(reopened.appliedMigrations.length, 8);
     assert.equal(new ProjectRepository(reopened).get(project.id)?.name, 'AECC Cloud');
     reopened.close();
   } finally {
@@ -85,7 +85,7 @@ test('Core SQLite concurrent first-open serializes schema migration across proce
       await writeFile(gatePath, 'release');
       const results = await Promise.all(children.map(item => item.done));
       assert.deepEqual(results.map(result => result.code), [0, 0, 0, 0, 0, 0], results.map(result => result.stderr).join('\n'));
-      assert.ok(results.every(result => result.stdout.includes('opened:7')));
+      assert.ok(results.every(result => result.stdout.includes('opened:8')));
     } catch (error) {
       await writeFile(gatePath, 'release').catch(() => undefined);
       for (const { child } of children) if (child.exitCode === null) child.kill('SIGTERM');
@@ -95,7 +95,7 @@ test('Core SQLite concurrent first-open serializes schema migration across proce
       if (startupTimeout) clearTimeout(startupTimeout);
     }
     const db = f.open();
-    assert.equal(db.appliedMigrations.length, 7);
+    assert.equal(db.appliedMigrations.length, 8);
     assert.deepEqual(db.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
     db.close();
   } finally {
@@ -182,18 +182,19 @@ test('Core SQLite rolls back a partially executed migration as one unit', async 
   const installed = join(process.cwd(), 'server', 'migrations');
   try {
     await mkdir(migrationDirectory);
-    for (const name of ['0001_core.sql', '0002_goal_requirement_persistence.sql', '0003_planning_application_support.sql']) {
+    for (const name of ['0001_core.sql', '0002_goal_requirement_persistence.sql', '0003_planning_application_support.sql',
+      '0004_goal_dependencies.sql', '0005_domain_events.sql', '0006_evidence_registry.sql', '0007_acceptance_engine.sql']) {
       await copyFile(join(installed, name), join(migrationDirectory, name));
     }
-    const v3 = new CoreDatabase(f.path, migrationDirectory);
-    v3.close();
-    await writeFile(join(migrationDirectory, '0004_goal_dependencies.sql'),
-      "CREATE TABLE migration_partial_probe (id TEXT PRIMARY KEY);\nTHIS IS NOT VALID SQL;\n");
+    const v7 = new CoreDatabase(f.path, migrationDirectory);
+    v7.close();
+    const taskMigration = await readFile(join(installed, '0008_task_management.sql'), 'utf8');
+    await writeFile(join(migrationDirectory, '0008_task_management.sql'), `${taskMigration}\nTHIS IS NOT VALID SQL;\n`);
     assert.throws(() => new CoreDatabase(f.path, migrationDirectory), /syntax|near/i);
     const raw = new Database(f.path);
     try {
-      assert.equal((raw.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name = 'migration_partial_probe'").get() as { n: number }).n, 0);
-      assert.equal((raw.prepare('SELECT max(version) AS version FROM meta_schema_migrations').get() as { version: number }).version, 3);
+      assert.equal((raw.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name = 'execution_tasks'").get() as { n: number }).n, 0);
+      assert.equal((raw.prepare('SELECT max(version) AS version FROM meta_schema_migrations').get() as { version: number }).version, 7);
     } finally { raw.close(); }
   } finally {
     await rm(f.directory, { recursive: true, force: true });

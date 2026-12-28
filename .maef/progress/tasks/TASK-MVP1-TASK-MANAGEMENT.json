@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP1-TASK-MANAGEMENT",
+  "revision": 2,
+  "task": {
+    "title": "Persist project-scoped AECC Tasks with versioned definitions and guarded lifecycle transitions",
+    "change_ids": [
+      "CHG-MVP1-TASK-MANAGEMENT"
+    ],
+    "dependencies": [
+      "TASK-MVP1-DOMAIN-EVENT-AUDIT",
+      "TASK-MVP1-ACCEPTANCE-ENGINE"
+    ],
+    "allowed_paths": [
+      "server/**",
+      "docs/architecture/**",
+      "docs/development/evidence/**",
+      ".maef/progress/**"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-mvp1-task-management-cloud-202612",
+    "stage": "IN_PROGRESS",
+    "implementation_commit": null,
+    "required_tests": [],
+    "verification_inputs": [
+      "docs/architecture/AECC-CORE-DOMAIN-MODEL.md",
+      "docs/architecture/AECC-CORE-LIFECYCLES-AND-STATE-MACHINES.md",
+      "docs/architecture/AECC-CORE-COMMANDS-AND-EVENTS.md",
+      "docs/architecture/AECC-MVP1-TASK-PERSISTENCE-DESIGN.md",
+      "server/migrations/0008_task_management.sql",
+      "server/planning-repository.ts",
+      "server/planning-application.ts",
+      "server/planning-api.ts",
+      "server/tasks.test.ts",
+      "server/planning-api.test.ts",
+      "server/core-database.test.ts",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json"
+    ],
+    "verification_revision": 1
+  }
+}
