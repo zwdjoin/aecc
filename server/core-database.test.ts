@@ -20,7 +20,7 @@ test('Core SQLite applies immutable migrations and enforces project/repository r
     assert.equal(db.journalMode, 'wal');
     assert.equal(db.foreignKeysEnabled, true);
     assert.equal((await stat(f.path)).mode & 0o777, 0o600);
-    assert.deepEqual(db.appliedMigrations.map(migration => [migration.version, migration.name]), [[1, '0001_core.sql'], [2, '0002_goal_requirement_persistence.sql'], [3, '0003_planning_application_support.sql'], [4, '0004_goal_dependencies.sql'], [5, '0005_domain_events.sql'], [6, '0006_evidence_registry.sql'], [7, '0007_acceptance_engine.sql'], [8, '0008_task_management.sql']]);
+    assert.deepEqual(db.appliedMigrations.map(migration => [migration.version, migration.name]), [[1, '0001_core.sql'], [2, '0002_goal_requirement_persistence.sql'], [3, '0003_planning_application_support.sql'], [4, '0004_goal_dependencies.sql'], [5, '0005_domain_events.sql'], [6, '0006_evidence_registry.sql'], [7, '0007_acceptance_engine.sql'], [8, '0008_task_management.sql'], [9, '0009_human_interventions.sql']]);
     const projects = new ProjectRepository(db);
     const repositories = new RepositoryRepository(db);
     const project = projects.create('  AECC  ', 'project-aecc');
@@ -40,7 +40,7 @@ test('Core SQLite applies immutable migrations and enforces project/repository r
     db.close();
 
     const reopened = f.open();
-    assert.equal(reopened.appliedMigrations.length, 8);
+    assert.equal(reopened.appliedMigrations.length, 9);
     assert.equal(new ProjectRepository(reopened).get(project.id)?.name, 'AECC Cloud');
     reopened.close();
   } finally {
@@ -85,7 +85,7 @@ test('Core SQLite concurrent first-open serializes schema migration across proce
       await writeFile(gatePath, 'release');
       const results = await Promise.all(children.map(item => item.done));
       assert.deepEqual(results.map(result => result.code), [0, 0, 0, 0, 0, 0], results.map(result => result.stderr).join('\n'));
-      assert.ok(results.every(result => result.stdout.includes('opened:8')));
+      assert.ok(results.every(result => result.stdout.includes('opened:9')));
     } catch (error) {
       await writeFile(gatePath, 'release').catch(() => undefined);
       for (const { child } of children) if (child.exitCode === null) child.kill('SIGTERM');
@@ -95,7 +95,7 @@ test('Core SQLite concurrent first-open serializes schema migration across proce
       if (startupTimeout) clearTimeout(startupTimeout);
     }
     const db = f.open();
-    assert.equal(db.appliedMigrations.length, 8);
+    assert.equal(db.appliedMigrations.length, 9);
     assert.deepEqual(db.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
     db.close();
   } finally {
@@ -130,6 +130,46 @@ test('Acceptance migration upgrades populated Core v6 data without rewriting exi
       assert.equal(new ProjectRepository(upgraded).get(project.id)?.name, 'Existing v5 project');
       assert.equal(upgraded.read(db => (db.prepare('SELECT count(*) AS count FROM integration_domain_events WHERE event_id = ?').get('existing-event') as { count: number }).count), 1);
       assert.equal(upgraded.appliedMigrations.at(-1)?.name, '0007_acceptance_engine.sql');
+      assert.deepEqual(upgraded.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
+    } finally { upgraded.close(); }
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('Human Intervention migration upgrades populated v8 data and rolls back atomically on invalid SQL', async () => {
+  const f = await fixture();
+  const migrationDirectory = join(f.directory, 'v8-upgrade-migrations');
+  const installed = join(process.cwd(), 'server', 'migrations');
+  try {
+    await mkdir(migrationDirectory);
+    for (const name of ['0001_core.sql', '0002_goal_requirement_persistence.sql', '0003_planning_application_support.sql',
+      '0004_goal_dependencies.sql', '0005_domain_events.sql', '0006_evidence_registry.sql', '0007_acceptance_engine.sql',
+      '0008_task_management.sql']) await copyFile(join(installed, name), join(migrationDirectory, name));
+    const v8 = new CoreDatabase(f.path, migrationDirectory);
+    const project = new ProjectRepository(v8).create('Existing v8 project', 'v8-intervention-upgrade');
+    v8.transaction(db => {
+      db.prepare(`INSERT INTO execution_task_versions
+        (id, project_id, task_id, version_no, title, description, work_type, priority, scope_json,
+         definition_of_done_json, acceptance_criteria_json, content_hash, created_at)
+        VALUES ('version-1', ?, 'task-1', 1, 'Existing task', '', 'engineering', 'normal',
+         '{"schema_version":1}', '{"schema_version":1}', '{"schema_version":1}', ?, '2026-12-28T10:00:00.000Z')`).run(project.id, '0'.repeat(64));
+      db.prepare(`INSERT INTO execution_tasks
+        (id, project_id, work_status, current_version_id, aggregate_version, created_at, updated_at)
+        VALUES ('task-1', ?, 'proposed', 'version-1', 1, '2026-12-28T10:00:00.000Z', '2026-12-28T10:00:00.000Z')`).run(project.id);
+    });
+    v8.close();
+    const migration = await readFile(join(installed, '0009_human_interventions.sql'), 'utf8');
+    await writeFile(join(migrationDirectory, '0009_human_interventions.sql'), `${migration}\nTHIS IS NOT VALID SQL;\n`);
+    assert.throws(() => new CoreDatabase(f.path, migrationDirectory), /syntax|near/i);
+    const raw = new Database(f.path);
+    try {
+      assert.equal((raw.prepare("SELECT count(*) AS count FROM sqlite_master WHERE type='table' AND name='human_interventions'").get() as { count: number }).count, 0);
+      assert.equal((raw.prepare('SELECT max(version) AS version FROM meta_schema_migrations').get() as { version: number }).version, 8);
+    } finally { raw.close(); }
+    await writeFile(join(migrationDirectory, '0009_human_interventions.sql'), migration);
+    const upgraded = new CoreDatabase(f.path, migrationDirectory);
+    try {
+      assert.equal(upgraded.appliedMigrations.at(-1)?.name, '0009_human_interventions.sql');
+      assert.equal(upgraded.read(db => (db.prepare('SELECT title FROM execution_task_versions WHERE id=\'version-1\'').get() as { title: string }).title), 'Existing task');
       assert.deepEqual(upgraded.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
     } finally { upgraded.close(); }
   } finally { await rm(f.directory, { recursive: true, force: true }); }

@@ -9,6 +9,7 @@ import {
 import { EvidenceRegistryRepository, type EvidenceQuery } from './evidence-registry.js';
 import { AcceptanceEngineRepository, type AcceptanceDecisionInput, type AcceptanceEvaluationInput } from './acceptance-engine.js';
 import { PlanningRepository } from './planning-repository.js';
+import { HumanInterventionRepository } from './human-interventions.js';
 
 export interface PlanningApiIdentity {
   resolvePrincipal(request: Request): Promise<{ id: string } | null> | { id: string } | null;
@@ -20,6 +21,7 @@ export interface PlanningApiDependencies {
   planning: PlanningRepository;
   evidence: EvidenceRegistryRepository;
   acceptance: AcceptanceEngineRepository;
+  interventions: HumanInterventionRepository;
   identity: PlanningApiIdentity;
   observationProvider?: RequirementObservationProvider;
   observationPolicy?: RequirementObservationPolicy;
@@ -123,12 +125,24 @@ function failResponse(res: Response, error: unknown): void {
   res.status(expected.status).json({ error: { code: expected.code, message: expected.message, requestId: String(res.locals.requestId ?? '') } });
 }
 
+function interventionApiError(error: unknown): PlanningError {
+  if (error instanceof PlanningError) return error;
+  const message = error instanceof Error ? error.message : '';
+  const code = (error as { code?: string } | null)?.code ?? '';
+  if (/not found/i.test(message) || code.includes('FOREIGNKEY')) return new PlanningError('NOT_FOUND', 404, 'Project resource not found');
+  if (/stale|terminal|idempotency|conflicts|already decided/i.test(message) || code.includes('CONSTRAINT_UNIQUE')) {
+    return new PlanningError('CONFLICT', 409, 'Intervention conflicts with current state');
+  }
+  if (/invalid|required|must be|duplicate|is invalid/i.test(message)) return new PlanningError('INVALID_INPUT', 400, 'Intervention input is invalid');
+  return new PlanningError('INTERNAL_ERROR', 500, 'Intervention could not be recorded');
+}
+
 export function createPlanningApi(dependencies: PlanningApiDependencies): Router {
   const router = Router();
   type Services = { visions: VisionService; goals: GoalService; dependencies: GoalDependencyService; events: DomainEventService;
     evidence: EvidenceRegistryService;
     acceptance: AcceptanceEngineService;
-    tree: GoalTreeService; requirements: RequirementService; tasks: TaskService };
+    tree: GoalTreeService; requirements: RequirementService; tasks: TaskService; interventions: HumanInterventionRepository };
 
   router.use((_req, res, next) => {
     res.locals.requestId = randomUUID();
@@ -147,7 +161,7 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
     if (await dependencies.identity.authorize(principal.id, projectId, permission)) permissions.add(permission);
     // Services can verify scoped related resources with their own read permission.
     for (const other of ['vision:read','vision:write','goal:read','goal:write','requirement:read','requirement:write','event:read','task:read','task:write',
-      'evidence:read','evidence:write','evidence:verify'] as PlanningPermission[]) {
+      'evidence:read','evidence:write','evidence:verify','intervention:read','intervention:write'] as PlanningPermission[]) {
       const result = await dependencies.identity.authorize(principal.id, projectId, other);
       if (result === true) permissions.add(other);
     }
@@ -170,7 +184,8 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
       tree: new GoalTreeService(dependencies.projects, dependencies.planning, authorization),
       requirements: new RequirementService(dependencies.projects, dependencies.planning, authorization,
         dependencies.observationProvider, dependencies.observationPolicy),
-      tasks: new TaskService(dependencies.projects, dependencies.planning, authorization)
+      tasks: new TaskService(dependencies.projects, dependencies.planning, authorization),
+      interventions: dependencies.interventions
     };
     return work({ principalId: principal.id, projectId, correlationId: String(res.locals.requestId) }, services);
   }
@@ -252,6 +267,39 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
   }));
   router.get('/:projectId/tasks/:taskId/versions', route('task:read', (req, res, context) =>
     res.json({ versions: context.tasks.versions(context, param(req, 'taskId')) })));
+  router.get('/:projectId/interventions', route('intervention:read', (req, res, context) => {
+    const page = pageQuery(req);
+    res.json(context.interventions.list(context.projectId, page.offset, page.limit));
+  }));
+  router.post('/:projectId/interventions', route('intervention:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    try {
+      const record = context.interventions.create(context.projectId, {
+        taskId: nullableStringField(body, 'taskId'), category: stringField(body, 'category') as any,
+        priority: stringField(body, 'priority') as any, title: stringField(body, 'title'),
+        description: stringField(body, 'description'), requestedDecision: stringField(body, 'requestedDecision'),
+        evidence: body.evidence as any, idempotencyKey: stringField(body, 'idempotencyKey')
+      }, { actor: { type: 'principal', id: context.principalId }, correlationId: context.correlationId ?? randomUUID(),
+        causationId: context.causationId ?? null });
+      res.status(201).json(record);
+    } catch (error) { throw interventionApiError(error); }
+  }));
+  router.get('/:projectId/interventions/:interventionId', route('intervention:read', (req, res, context) => {
+    const record = context.interventions.get(context.projectId, param(req, 'interventionId'));
+    if (!record) throw new PlanningError('NOT_FOUND', 404, 'Intervention not found');
+    res.json(record);
+  }));
+  router.post('/:projectId/interventions/:interventionId/decision', route('intervention:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    try {
+      const record = context.interventions.decide(context.projectId, param(req, 'interventionId'), {
+        status: stringField(body, 'status') as any, rationale: stringField(body, 'rationale'),
+        idempotencyKey: stringField(body, 'idempotencyKey'), expectedVersion: intField(body, 'expectedVersion')
+      }, context.principalId, { actor: { type: 'principal', id: context.principalId },
+        correlationId: context.correlationId ?? randomUUID(), causationId: context.causationId ?? null });
+      res.json(record);
+    } catch (error) { throw interventionApiError(error); }
+  }));
   router.get('/:projectId/goal-dependencies', route('goal:read', (_req, res, context) => res.json(context.dependencies.graph(context))));
   router.get('/:projectId/events', route('event:read', (req, res, context) =>
     res.json(context.events.projectActivity(context, eventQuery(req)))));
