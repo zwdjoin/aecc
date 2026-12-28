@@ -300,6 +300,7 @@ test('Task / Run board shows project-scoped Core data and ignores stale refresh 
  await page.route('**/api/v1/projects/beta/execution-plans/plan-2',route=>route.fulfill({json:{id:'plan-2',projectId:'beta',taskId:'task-2',taskVersionId:'task-version-1',taskVersionNo:1,taskVersionHash:'abc',snapshot:{task:{acceptanceCriteria:{schema_version:1}},source:{baseSha:null},execution:{providerRef:null,profileRef:null,runtimeRef:null,workspaceRef:null,providerCapability:'unknown'},permissions:{schema_version:1},budget:{schema_version:1},context:{schema_version:1}},contentHash:'plan-hash',createdAt:'2026-12-28T00:00:00Z'}}));
  await page.route('**/api/v1/projects/beta/tasks/task-2',route=>route.fulfill({json:{id:'task-2',projectId:'beta',status:'in_progress',currentVersionId:'task-version-2',aggregateVersion:2,versionNo:2,title:'current task',description:'Task description',priority:'normal',scope:{area:'UI'},definitionOfDone:{items:['board shown']},acceptanceCriteria:{criteria:['read only']},goalLinks:[],requirementLinks:[],contentHash:'abc',updatedAt:'2026-12-28T00:00:00Z'}}));
  await page.route('**/api/v1/projects/beta/tasks/task-2/versions',route=>route.fulfill({json:{versions:[{id:'task-version-1',taskId:'task-2',versionNo:1,title:'Initial task title',description:'Initial description',workType:'engineering',priority:'normal',scope:{schema_version:1,area:'Core'},definitionOfDone:{schema_version:1,items:['initial']},acceptanceCriteria:{schema_version:1,criteria:['initial review']},goalLinks:[],requirementLinks:[],contentHash:'initial-hash',createdAt:'2026-12-27T00:00:00Z'},{id:'task-version-2',taskId:'task-2',versionNo:2,title:'current task',description:'Task description',workType:'engineering',priority:'high',scope:{schema_version:1,area:'UI'},definitionOfDone:{schema_version:1,items:['board shown']},acceptanceCriteria:{schema_version:1,criteria:['read only']},goalLinks:[],requirementLinks:[],contentHash:'abc',createdAt:'2026-12-28T00:00:00Z'}]}}));
+ await page.route('**/api/v1/projects/beta/aggregates/Task/task-2/events*',route=>route.fulfill({json:{events:[{eventId:'task-event-2',projectId:'beta',aggregateType:'Task',aggregateId:'task-2',aggregateVersion:2,eventType:'TaskStatusChanged',actor:{type:'principal',id:'principal-1'},occurredAt:'2026-12-28T00:00:01.000Z',payload:{schema_version:1,from:'ready',to:'in_progress'}},{eventId:'task-event-1',projectId:'beta',aggregateType:'Task',aggregateId:'task-2',aggregateVersion:1,eventType:'TaskCreated',actor:{type:'principal',id:'principal-1'},occurredAt:'2026-12-28T00:00:00.000Z',payload:{schema_version:1}}],total:2,nextOffset:null}}));
  await page.route('**/api/v1/projects/beta/tasks/task-2/dependencies',route=>route.fulfill({json:{taskVersion:2,dependencies:[{id:'edge-1',projectId:'beta',prerequisiteTaskId:'task-prereq',condition:'ready',prerequisiteStatus:'approved',satisfied:true,createdAt:'2026-12-28T00:00:00Z'}]}}));
  await page.goto('/projects/beta');
  await page.getByRole('button',{name:/Task \/ Run/}).click();
@@ -317,6 +318,8 @@ test('Task / Run board shows project-scoped Core data and ignores stale refresh 
  await expect(page.getByRole('dialog',{name:'Task 详情'})).toBeVisible();
  await expect(page.getByText('Task description',{exact:true})).toHaveCount(2);
  await expect(page.getByText(/版本 2 · 当前版本 · current task/)).toBeVisible();await expect(page.getByText(/版本 1 · Initial task title/)).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Task 活动历史'})).toBeVisible();await expect(page.getByText('TaskStatusChanged · v2',{exact:true})).toBeVisible();await expect(page.getByText('TaskCreated · v1',{exact:true})).toBeVisible();
+ await expect(page.getByTestId('task-activity-list').locator('article').nth(0)).toContainText('TaskStatusChanged · v2');await expect(page.getByTestId('task-activity-list').locator('article').nth(1)).toContainText('TaskCreated · v1');
  await expect(page.getByText('ready · approved · 已满足',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'关闭'}).click();
  await page.getByRole('button',{name:/running · Run run-current/}).click();
@@ -344,8 +347,23 @@ test('Task detail rejects definition versions belonging to another Task',async({
  await page.route('**/api/v1/projects/beta/tasks/task-history',route=>route.fulfill({json:{id:'task-history',projectId:'beta',status:'ready',currentVersionId:'version-current',aggregateVersion:1,versionNo:1,title:'Task history scope',description:'fixture',priority:'normal',scope:{},definitionOfDone:{},acceptanceCriteria:{},goalLinks:[],requirementLinks:[],contentHash:'current',updatedAt:'2026-12-28T00:00:00Z'}}));
  await page.route('**/api/v1/projects/beta/tasks/task-history/dependencies',route=>route.fulfill({json:{taskVersion:1,dependencies:[]}}));
  await page.route('**/api/v1/projects/beta/tasks/task-history/versions',route=>route.fulfill({json:{versions:[{id:'wrong-version',taskId:'other-task',versionNo:1,title:'Wrong task',description:'fixture',workType:'engineering',priority:'normal',scope:{},definitionOfDone:{},acceptanceCriteria:{},goalLinks:[],requirementLinks:[],contentHash:'wrong',createdAt:'2026-12-28T00:00:00Z'}]}}));
+ await page.route('**/api/v1/projects/beta/aggregates/Task/task-history/events*',route=>route.fulfill({json:{events:[],total:0,nextOffset:null}}));
  await page.goto('/projects/beta');await page.getByRole('button',{name:/Task \/ Run/}).click();await page.getByRole('button',{name:/task-history/}).click();
- await expect(page.getByRole('alert')).toContainText('Task 详情项目、依赖或版本历史范围不匹配');
+ await expect(page.getByRole('alert')).toContainText('Task 详情项目、依赖、版本或活动历史范围不匹配');
+});
+
+test('Task detail rejects activity events outside its project and aggregate identity',async({page})=>{
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/goal-tree/progress',route=>route.fulfill({json:{tree:[]}}));
+ const task={id:'task-events',projectId:'beta',status:'ready',currentVersionId:'version-events',aggregateVersion:1,versionNo:1,title:'Task event scope',description:'fixture',priority:'normal',scope:{},definitionOfDone:{},acceptanceCriteria:{},goalLinks:[],requirementLinks:[],contentHash:'current',updatedAt:'2026-12-28T00:00:00Z'};
+ await page.route('**/api/v1/projects/beta/tasks*',route=>route.fulfill({json:{tasks:[task],total:1,nextOffset:null}}));
+ await page.route('**/api/v1/projects/beta/runs*',route=>route.fulfill({json:{runs:[],total:0,nextOffset:null}}));
+ await page.route('**/api/v1/projects/beta/tasks/task-events',route=>route.fulfill({json:task}));
+ await page.route('**/api/v1/projects/beta/tasks/task-events/dependencies',route=>route.fulfill({json:{taskVersion:1,dependencies:[]}}));
+ await page.route('**/api/v1/projects/beta/tasks/task-events/versions',route=>route.fulfill({json:{versions:[{id:'version-events',taskId:'task-events',versionNo:1,title:'Task event scope',description:'fixture',workType:'engineering',priority:'normal',scope:{},definitionOfDone:{},acceptanceCriteria:{},goalLinks:[],requirementLinks:[],contentHash:'current',createdAt:'2026-12-28T00:00:00Z'}]}}));
+ await page.route('**/api/v1/projects/beta/aggregates/Task/task-events/events*',route=>route.fulfill({json:{events:[{eventId:'wrong-event',projectId:'beta',aggregateType:'Task',aggregateId:'other-task',aggregateVersion:1,eventType:'TaskCreated',actor:{type:'principal',id:'principal-1'},occurredAt:'2026-12-28T00:00:00Z',payload:{schema_version:1}}],total:1,nextOffset:null}}));
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Task \/ Run/}).click();await page.getByRole('button',{name:/task-events/}).click();
+ await expect(page.getByRole('alert')).toContainText('Task 详情项目、依赖、版本或活动历史范围不匹配');
 });
 
 test('Task / Run board loads additional project-scoped pages until Core reports no next offset',async({page})=>{

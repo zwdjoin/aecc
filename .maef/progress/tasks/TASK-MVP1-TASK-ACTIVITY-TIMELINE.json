@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP1-TASK-ACTIVITY-TIMELINE",
+  "revision": 4,
+  "task": {
+    "title": "Show project-scoped Task lifecycle event history in Task details",
+    "change_ids": [
+      "CHG-MVP1-TASK-MANAGEMENT",
+      "CHG-MVP1-DOMAIN-EVENT-AUDIT"
+    ],
+    "dependencies": [],
+    "allowed_paths": [
+      "src/TaskRunBoard.tsx",
+      "tests/isolation.spec.ts",
+      "docs/architecture/AECC-MVP1-GOAL-TASK-TREE-UI.md",
+      "docs/development/evidence/**",
+      "quality/tests/management/**",
+      ".maef/progress/**"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-task-activity-timeline-20261228",
+    "stage": "VERIFYING",
+    "implementation_commit": "fe371203681da07d30f4a17502235232f927fa8c",
+    "required_tests": [
+      "TEST-MVP1-TASK-ACTIVITY-TIMELINE-CHECK-FE37120",
+      "TEST-MVP1-TASK-ACTIVITY-TIMELINE-BUILD-FE37120",
+      "TEST-MVP1-TASK-ACTIVITY-TIMELINE-E2E-FE37120"
+    ],
+    "verification_inputs": [
+      "src/TaskRunBoard.tsx",
+      "tests/isolation.spec.ts",
+      "docs/architecture/AECC-MVP1-GOAL-TASK-TREE-UI.md",
+      "server/domain-events.ts",
+      "server/planning-api.ts",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json",
+      "playwright.config.ts"
+    ],
+    "verification_revision": 1,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 58,
+        "base_branch": "main"
+      }
+    ]
+  }
+}

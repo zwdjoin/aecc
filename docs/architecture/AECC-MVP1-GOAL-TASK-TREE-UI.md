@@ -24,6 +24,8 @@ The view shows loading, API error, and confirmed-empty states. A failed request 
 
 Task detail reads the existing project-scoped `GET /api/v1/projects/:projectId/tasks/:taskId/versions` endpoint under `task:read`. It displays immutable definition snapshots in version order with their creation time, content hash, scope, Definition of Done, acceptance criteria, and Goal / Requirement links. The current version is identified by the Task's current-version reference. This history describes definition revisions only; it is not a Task status transition or full activity timeline.
 
+Task detail also reads the existing `GET /api/v1/projects/:projectId/aggregates/Task/:taskId/events` endpoint under `event:read`. The activity timeline shows recorded Task lifecycle and dependency events, actor, aggregate version, occurrence time, and event payload. It validates the selected Project and Task aggregate identity and discards stale responses. It is distinct from immutable definition snapshots and does not imply Goal acceptance or provider execution.
+
 ## Verification plan
 
-Exercise nested Goal rendering, Goal-linked and unlinked Tasks, API failure versus empty results, project-scope rejection, stale refresh handling, and immutable Task definition versions. Run the repository check, build, and Playwright E2E suite. This UI slice does not claim production identity integration or formal MVP acceptance.
+Exercise nested Goal rendering, Goal-linked and unlinked Tasks, API failure versus empty results, project-scope rejection, stale refresh handling, immutable Task definition versions, and Task activity-event scope validation. Run the repository check, build, and Playwright E2E suite. This UI slice does not claim production identity integration or formal MVP acceptance.

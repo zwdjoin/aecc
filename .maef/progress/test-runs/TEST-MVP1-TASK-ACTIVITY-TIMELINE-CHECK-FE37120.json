@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-TASK-ACTIVITY-TIMELINE-CHECK-FE37120",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-TASK-ACTIVITY-TIMELINE"
+    ],
+    "commit": "fe371203681da07d30f4a17502235232f927fa8c",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-TASK-ACTIVITY-TIMELINE-CHECK.log",
+      "sha256": "4429db31eadda98caeebb2d1fc37127851b15d29783ba1da6393b0e92ce606ed"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "fe371203681da07d30f4a17502235232f927fa8c",
+      "tasks": {
+        "TASK-MVP1-TASK-ACTIVITY-TIMELINE": {
+          "verification_revision": 1,
+          "implementation_commit": "fe371203681da07d30f4a17502235232f927fa8c",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "src/TaskRunBoard.tsx",
+            "tests/isolation.spec.ts",
+            "docs/architecture/AECC-MVP1-GOAL-TASK-TREE-UI.md",
+            "server/domain-events.ts",
+            "server/planning-api.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "playwright.config.ts"
+          ],
+          "verification_inputs_sha256": "088002a71e429522a3bfb4ef2b1908daf5ebcc3d2af19d5c70350984050df975",
+          "verification_basis": {
+            "title": "Show project-scoped Task lifecycle event history in Task details",
+            "change_ids": [
+              "CHG-MVP1-TASK-MANAGEMENT",
+              "CHG-MVP1-DOMAIN-EVENT-AUDIT"
+            ],
+            "dependencies": [],
+            "implementation_commit": "fe371203681da07d30f4a17502235232f927fa8c",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "src/TaskRunBoard.tsx",
+              "tests/isolation.spec.ts",
+              "docs/architecture/AECC-MVP1-GOAL-TASK-TREE-UI.md",
+              "server/domain-events.ts",
+              "server/planning-api.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "playwright.config.ts"
+            ]
+          },
+          "verification_basis_sha256": "265265bed2b70568fe5ef9b191f776cd3bceea23cb85352d5fb5ad63af2e29a5",
+          "task_revision": {
+            "kind": "task",
+            "revision": 2,
+            "task_sha256": "3794d15ea6c7a7e2f4488ab4a90d457b16d7529db7b1057185501f226433052a"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}
