@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-GOAL-PROGRESS-SUMMARY",
-  "revision": 7,
+  "revision": 8,
   "task": {
     "title": "Aggregate persisted Task and Goal subtree progress for project planning views",
     "change_ids": [
@@ -28,6 +28,11 @@
       {
         "repository": "zwdjoin/aecc",
         "number": 53,
+        "base_branch": "main"
+      },
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 54,
         "base_branch": "main"
       }
     ],

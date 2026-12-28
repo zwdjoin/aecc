@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-TASK-RUN-PAGINATION",
-  "revision": 3,
+  "revision": 4,
   "task": {
     "title": "Load additional project Tasks and Runs from Core pagination",
     "change_ids": [
@@ -20,6 +20,13 @@
     "run_id": "aecc-task-run-pagination-20261228",
     "stage": "VERIFYING",
     "implementation_commit": "18864b10fef0ddbe850d8306a4174c35fa1dec00",
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 54,
+        "base_branch": "main"
+      }
+    ],
     "required_tests": [
       "TEST-MVP1-TASK-RUN-PAGINATION-BUILD-18864B1",
       "TEST-MVP1-TASK-RUN-PAGINATION-E2E-18864B1"
