@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP1-ACCEPTANCE-ENGINE",
+  "revision": 2,
+  "task": {
+    "title": "Evaluate Goal Version Acceptance Criteria using versioned Evidence and record explicit decisions",
+    "change_ids": [
+      "CHG-MVP1-ACCEPTANCE-ENGINE"
+    ],
+    "dependencies": [
+      "TASK-MVP1-EVIDENCE-REGISTRY"
+    ],
+    "allowed_paths": [
+      "server/**",
+      "docs/architecture/**",
+      "docs/development/**",
+      ".maef/progress/**"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-mvp1-acceptance-engine-cloud-202612",
+    "stage": "IN_PROGRESS",
+    "implementation_commit": null,
+    "required_tests": [],
+    "verification_inputs": [
+      "docs/architecture/AECC-MVP1-ACCEPTANCE-ENGINE-DESIGN.md",
+      "docs/architecture/AECC-MVP1-GOAL-REQUIREMENT-PERSISTENCE-PLAN.md",
+      "docs/architecture/AECC-MVP1-EVIDENCE-REGISTRY-DESIGN.md",
+      "server/migrations/0002_goal_requirement_persistence.sql",
+      "server/migrations/0006_evidence_registry.sql",
+      "server/planning-repository.ts",
+      "server/evidence-registry.ts",
+      "server/domain-events.ts",
+      "server/planning-application.ts",
+      "server/planning-api.ts",
+      "server/core-database.test.ts",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json",
+      "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
+      "docs/architecture/AECC-CORE-DOMAIN-MODEL.md",
+      "docs/architecture/AECC-CORE-LIFECYCLES-AND-STATE-MACHINES.md",
+      "docs/architecture/AECC-CORE-COMMANDS-AND-EVENTS.md",
+      "docs/development/evidence/MVP1-ACCEPTANCE-ENGINE-DESIGN-REVIEW.md"
+    ],
+    "verification_revision": 1
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 18,
+  "revision": 20,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -47,14 +47,19 @@
       "title": "Register and trace project research evidence references",
       "source_ref": "User request: AECC MVP-1 multi-stage continuous development, stage 3 Evidence Registry; AECC-PRB-1.0 frozen",
       "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-ACCEPTANCE-ENGINE": {
+      "title": "Evaluate Goal acceptance criteria against versioned Evidence and record explicit decisions",
+      "source_ref": "User authorization: AECC MVP-1 multi-stage continuous development, Stage 4 Acceptance Engine; AECC-PRB-1.0 remains frozen",
+      "status": "AUTHORIZED"
     }
   },
   "checkpoint": {
     "coordinator": "primary-agent",
-    "run_id": "aecc-mvp1-evidence-registry-cloud-202612",
-    "head_commit": "a6c12695c994ad25bacdfad941be2b9e82754614",
-    "current_task": "TASK-MVP1-EVIDENCE-REGISTRY",
-    "next_action": "Complete Evidence Registry design review, implement migration/repository/service/API, verify with real Core SQLite tests, obtain independent review, then PR and CI.",
+    "run_id": "aecc-mvp1-acceptance-engine-cloud-202612",
+    "head_commit": "30b1f52e35ee343d2da7a9bd6856fe96e2eea5d6",
+    "current_task": "TASK-MVP1-ACCEPTANCE-ENGINE",
+    "next_action": "Complete independent review of the Acceptance Engine design; then implement Goal Version snapshots, per-criterion evaluations fixed to Evidence versions, separate explicit Acceptance Records, migrations, API and tests.",
     "blockers": []
   },
   "migration_backup_sha256": null,

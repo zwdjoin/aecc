@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-EVIDENCE-REGISTRY",
-  "revision": 2,
+  "revision": 5,
   "task": {
     "title": "Add project-scoped Artifact Reference and Evidence Registry",
     "change_ids": [
@@ -19,9 +19,13 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-evidence-registry-cloud-202612",
-    "stage": "IN_PROGRESS",
-    "implementation_commit": null,
-    "required_tests": [],
+    "stage": "DONE",
+    "implementation_commit": "96b2f30ea66ca7c4125287aa58520ae51a732e3e",
+    "required_tests": [
+      "BUILD-MVP1-EVIDENCE-REGISTRY-96B2F30",
+      "CHECK-MVP1-EVIDENCE-REGISTRY-96B2F30",
+      "CI-MVP1-EVIDENCE-REGISTRY-96B2F30"
+    ],
     "verification_inputs": [
       "docs/architecture/AECC-MVP1-EVIDENCE-REGISTRY-DESIGN.md",
       "server/migrations/0006_evidence_registry.sql",
@@ -32,8 +36,17 @@
       "server/core-database.test.ts",
       "package.json",
       "package-lock.json",
-      "tsconfig.json"
+      "tsconfig.json",
+      "docs/development/evidence/MVP1-EVIDENCE-REGISTRY-BUILD.log",
+      "docs/development/evidence/MVP1-EVIDENCE-REGISTRY-CHECK.log"
     ],
-    "verification_revision": 0
+    "verification_revision": 1,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 24,
+        "base_branch": "main"
+      }
+    ]
   }
 }
