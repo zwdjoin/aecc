@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 35,
+  "revision": 39,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -67,18 +67,23 @@
       "title": "Persist immutable project-scoped ExecutionPlans and version-fenced Run lifecycle records",
       "source_ref": "User request: continue AECC MVP-1 product development; next planned capability Run execution management; AECC-PRB-1.0 remains frozen",
       "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-CI-TEST-STABILITY": {
+      "title": "Stabilize mainline CI delegation-test cleanup after asynchronous persistence",
+      "source_ref": "Observed GitHub mainline CI run 52215025040 after PR #28 merge: server/delegation.test.ts fixed adapter cleanup failed with ENOTEMPTY while background persistence was still active; reproduced test currently passes in isolation.",
+      "status": "AUTHORIZED"
     }
   },
   "checkpoint": {
     "coordinator": "primary-agent",
-    "run_id": "aecc-mvp1-run-management-cloud-202612",
-    "head_commit": "d33c77e90379575c383f03c398b16bdd63a2b283",
-    "current_task": "TASK-MVP1-RUN-MANAGEMENT",
-    "next_action": "Review PR #28 final head and wait for all required checks; merge only after the review and CI gates pass.",
+    "run_id": "aecc-mvp1-ci-test-stability-202612",
+    "head_commit": "8c3ba665f6481e2c46178aa456365380826507e9",
+    "current_task": "TASK-MVP1-CI-TEST-STABILITY",
+    "next_action": "Review final PR #29 head and wait for CI; merge after all gates pass.",
     "blockers": [
-      "PR #28 is open; CI is pending.",
-      "Historical dependency evidence remains NEEDS_REVALIDATION and is preserved.",
-      "Ordinary createApp runtime does not mount optional planning API; production assembly remains follow-on work."
+      "PR #29 CI and final-head review pending.",
+      "Original failed run 52215025040 remains recorded immutably.",
+      "Run Management Task remains VERIFYING due historical dependency evidence, despite PR #28 being merged."
     ]
   },
   "migration_backup_sha256": null,
