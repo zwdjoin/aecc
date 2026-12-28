@@ -20,6 +20,10 @@ All three queries use the selected project ID in the API path. The client checks
 
 The view shows loading, API error, and confirmed-empty states. A failed request does not become an empty result. A response containing a record from another project is rejected as a scope mismatch. Existing Task and Run details remain read-only.
 
+## Task definition version history
+
+Task detail reads the existing project-scoped `GET /api/v1/projects/:projectId/tasks/:taskId/versions` endpoint under `task:read`. It displays immutable definition snapshots in version order with their creation time, content hash, scope, Definition of Done, acceptance criteria, and Goal / Requirement links. The current version is identified by the Task's current-version reference. This history describes definition revisions only; it is not a Task status transition or full activity timeline.
+
 ## Verification plan
 
-Exercise nested Goal rendering, Goal-linked and unlinked Tasks, API failure versus empty results, project-scope rejection, and stale refresh handling. Run the repository check, build, and Playwright E2E suite. This UI slice does not claim production identity integration or formal MVP acceptance.
+Exercise nested Goal rendering, Goal-linked and unlinked Tasks, API failure versus empty results, project-scope rejection, stale refresh handling, and immutable Task definition versions. Run the repository check, build, and Playwright E2E suite. This UI slice does not claim production identity integration or formal MVP acceptance.
