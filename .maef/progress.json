@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 62,
+  "revision": 67,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -97,19 +97,23 @@
       "title": "Persist guarded Workspace lifecycle and generation-fenced leases",
       "source_ref": "User request: AECC MVP-1 — Task / Run Management & Runtime Identity Foundation, §8 MAEF / Workspace acceptance; frozen MVP-FR-014 and NFR-003; do not claim full MVP-G3 acceptance.",
       "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-EVIDENCE-CENTER-UI": {
+      "title": "Add a read-only project Evidence Registry UI using existing authorized APIs",
+      "source_ref": "User request: AECC MVP-1 Task / Run Management & Runtime Identity Foundation, §§7-9; MVP-FR-024; AECC-PRB-1.0 remains frozen",
+      "status": "AUTHORIZED"
     }
   },
   "checkpoint": {
     "coordinator": "primary-agent",
-    "run_id": "aecc-mvp1-goal-task-tree-postmerge-20261228",
-    "head_commit": "99d31cbdb21f250ce6208f66f7ba6c043f722633",
-    "current_task": null,
-    "next_action": "Continue MVP-1 with a project-scoped Human Intervention Center UI slice using existing reads and authorization boundaries; keep decisions and writes disabled unless trusted identity is available.",
+    "run_id": "aecc-mvp1-evidence-center-ui-cloud-20261228",
+    "head_commit": "8a72cc1a71692a93807f907ca18270ba9e275cda",
+    "current_task": "TASK-MVP1-EVIDENCE-CENTER-UI-20261228",
+    "next_action": "Push updated Evidence Center PR head 8a72cc1; obtain final independent review and required CI, then merge under the existing authorization and record post-merge state.",
     "blockers": [
-      "The three legacy STATUS.md artifact digest warnings remain unchanged; Project Progress Recover still reports NEEDS_REVALIDATION for unrelated historical records.",
-      "Fresh Cloud Task Doctor/PATH persistence has not been verified on a newly created Cloud Task.",
-      "The production identity provider/account model remains undecided; production planning APIs intentionally fail closed without a trusted identity adapter.",
-      "MVP-G0 remains OPEN / NOT YET PASSED; macOS/Tauri and full physical Worktree fencing acceptance remain open."
+      "Legacy STATUS.md digest warnings remain historical and unchanged.",
+      "Production identity provider and account model remain undecided; production writes must fail closed.",
+      "MVP-G0 remains OPEN / NOT YET PASSED; macOS/Tauri and physical Worktree fencing acceptance remain open."
     ]
   },
   "migration_backup_sha256": null,
