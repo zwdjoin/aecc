@@ -285,3 +285,27 @@ test('delegation preview requires explicit single confirmation and edits invalid
  await page.route('**/api/delegations**',async route=>{const url=new URL(route.request().url());if(url.pathname.endsWith('/preview')){const b=route.request().postDataJSON();await route.fulfill({status:201,json:{id:'preview',confirmationToken:'fixture-token',state:'preview',preview:{...b,repository:'fixture/alpha',workspace:'/isolated/work',executor:'/fixed/codex',permission:'read-only',budgetEnforced:false,expiresAt:new Date(Date.now()+600000).toISOString()}}});return;}if(url.pathname.endsWith('/confirm')){launches++;await route.fulfill({json:{id:'preview',state:'running'}});return;}await route.fulfill({json:{runs:[],configuration:{enabled:true,executor:'/fixed/codex',permission:'read-only',budgetEnforced:false},projects,agents:[agent]}})});
  await page.goto('/delegations');await page.getByLabel('委派项目',{exact:true}).selectOption('alpha');await page.getByLabel('执行 Agent',{exact:true}).selectOption('exec-agent');await page.getByLabel('新执行目标名称').fill('模拟目标');await page.getByLabel('任务目标',{exact:true}).fill('模拟检查');await page.getByLabel('研发提示词',{exact:true}).fill('只读模拟');await page.getByRole('button',{name:'生成委派预览'}).click();const confirm=page.getByRole('button',{name:'确认授权并启动一次'});await expect(confirm).toBeDisabled();expect(launches).toBe(0);await page.getByRole('checkbox').check();await page.getByLabel('研发提示词',{exact:true}).fill('修改后的模拟');await expect(confirm).toHaveCount(0);await page.getByRole('button',{name:'生成委派预览'}).click();await expect(page.getByRole('checkbox')).not.toBeChecked();await page.getByRole('checkbox').check();await confirm.click();await expect.poll(()=>launches).toBe(1);await expect(confirm).toHaveCount(0);
 });
+
+test('Task / Run board shows project-scoped Core data and ignores stale refresh completion',async({page})=>{
+ let taskCalls=0;let releaseOld:(()=>void)|undefined;let oldCompleted=false;
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/tasks*',async route=>{
+  taskCalls++;const requestNo=taskCalls;const title=requestNo===1?'stale task':'current task';
+  if(requestNo===1) await new Promise<void>(resolve=>{releaseOld=resolve});
+  await route.fulfill({json:{tasks:[{id:`task-${requestNo}`,projectId:'beta',status:'in_progress',aggregateVersion:2,versionNo:1,title,description:'fixture',priority:'normal',goalLinks:[],requirementLinks:[],updatedAt:'2026-12-28T00:00:00Z'}],total:1,nextOffset:null}});
+  if(requestNo===1)oldCompleted=true;
+ });
+ await page.route('**/api/v1/projects/beta/runs*',route=>route.fulfill({json:{runs:[{id:'run-current',projectId:'beta',taskId:'task-2',planId:'plan-2',status:'running',aggregateVersion:3,createdAt:'2026-12-28T00:00:00Z',updatedAt:'2026-12-28T00:00:01Z'}],total:1,nextOffset:null}}));
+ await page.goto('/projects/beta');
+ await page.getByRole('button',{name:/Task \/ Run/}).click();
+ await expect(page.getByText('正在读取 Task 与 Run…')).toBeVisible();
+ await page.getByRole('button',{name:'刷新',exact:true}).click();
+ await expect(page.getByText('current task',{exact:true})).toHaveCount(2);
+ await expect(page.getByText('running · Run run-current · version 3',{exact:true})).toBeVisible();
+ releaseOld?.();
+ await expect.poll(()=>taskCalls).toBe(2);
+ await expect.poll(()=>oldCompleted).toBe(true);
+ await expect(page.getByText('stale task',{exact:true})).toHaveCount(0);
+ await expect(page.getByText('current task',{exact:true})).toHaveCount(2);
+ await expect(page.getByText(/Task 状态不代表 Goal 已验收/)).toBeVisible();
+});
