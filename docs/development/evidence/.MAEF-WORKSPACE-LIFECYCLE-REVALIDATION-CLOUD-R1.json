@@ -1,0 +1,26 @@
+{
+  "title": "Persist project-scoped Workspace lifecycle, Task/Run associations, and generation-fenced leases",
+  "change_ids": ["CHG-MVP3-WORKSPACE-LIFECYCLE-FENCING"],
+  "dependencies": [],
+  "allowed_paths": ["server/**", "docs/architecture/**", "docs/development/evidence/**", ".maef/progress/**"],
+  "owner": "primary-agent",
+  "run_id": "aecc-mvp3-workspace-lifecycle-fencing-cloud-20261228",
+  "stage": "DONE",
+  "implementation_commit": "d681ebe341016c2d73d9885c7ecde4653fc17860",
+  "required_tests": ["TEST-MVP3-WORKTREE-CHECK-CLOUD-R1", "TEST-MVP3-WORKTREE-BUILD-CLOUD-R1"],
+  "pull_requests": [{"repository": "zwdjoin/aecc", "number": 35, "base_branch": "main"}],
+  "verification_inputs": [
+    "docs/PRODUCT-REQUIREMENTS-BASELINE.md", "docs/MVP-DETAILED-PLAN.md",
+    "docs/architecture/AECC-CORE-LIFECYCLES-AND-STATE-MACHINES.md",
+    "docs/architecture/AECC-CORE-AGGREGATES-AND-TRANSACTIONS.md",
+    "docs/architecture/AECC-CORE-PERSISTENCE-AND-SQLITE-DESIGN.md",
+    "docs/architecture/AECC-MVP3-WORKSPACE-LIFECYCLE-FENCING-DESIGN.md",
+    "server/core-database.ts", "server/core-database.test.ts",
+    "server/migrations/0010_run_management.sql", "server/migrations/0011_task_dependencies.sql",
+    "server/migrations/0012_workspace_lifecycle.sql", "server/workspace-lifecycle.ts",
+    "server/workspace-lifecycle.test.ts", "server/execution-runs.ts", "server/planning-repository.ts",
+    "server/git-worktree-identity.ts", "server/git-worktree-identity.test.ts",
+    "server/delegation.ts", "server/delegation.test.ts", "package.json", "package-lock.json", "tsconfig.json"
+  ],
+  "verification_revision": 3
+}

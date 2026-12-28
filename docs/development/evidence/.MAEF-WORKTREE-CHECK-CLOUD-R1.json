@@ -1,0 +1,8 @@
+{
+  "task_ids": ["TASK-MVP3-WORKTREE-IDENTITY", "TASK-MVP3-WORKSPACE-LIFECYCLE-FENCING"],
+  "commit": "d681ebe341016c2d73d9885c7ecde4653fc17860",
+  "command": ["npx", "tsx", "--test", "server/git-worktree-identity.test.ts", "server/workspace-lifecycle.test.ts", "server/delegation.test.ts"],
+  "result": "PASS",
+  "exit_code": 0,
+  "artifact": {"path": "docs/development/evidence/MVP3-WORKTREE-LIFECYCLE-TEST-CLOUD-R1.log", "sha256": "7357c9123f502a8edfeb1f5c540c8888f329aa02cc0c555540cb558bc2b9b414"}
+}

@@ -109,9 +109,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-mvp1-evidence-center-ui-cloud-20261228",
-    "head_commit": "1a195c5909eec02abbcd28a2c564a3d1ef9a6774",
-    "current_task": "TASK-CONTROLLED-DELEGATION",
-    "next_action": "PR #48 is merged at 1a195c5909eec02abbcd28a2c564a3d1ef9a6774 and main CI 52282254164 passed. Task View and Runtime Identity design revalidation records are current. Investigate Controlled Delegation stale evidence without treating its modelExecuted=false metadata replay as a real model execution; revalidate only claims supported by available execution capability. Then continue independent MVP-1 product work.",
+    "head_commit": "d681ebe341016c2d73d9885c7ecde4653fc17860",
+    "current_task": "TASK-MVP3-WORKSPACE-LIFECYCLE-FENCING",
+    "next_action": "Cloud revalidation at main d681ebe confirms Git Worktree path identity/symlink containment and Core generation-fenced Workspace leases (20 targeted tests pass; build passes). This does not implement OS process/file-write fencing or a trusted release inspector, so formal physical Worktree fencing acceptance remains open. Controlled Delegation check and E2E are current, while the old metadata replay is still stale and does not evidence model execution. No further authorized, dependency-free product task is present in the current MAEF backlog; continue the first independent implementation that does not require a production identity-provider/account decision or an unavailable real Codex Runtime.",
     "blockers": [
       "Three historical STATUS.md digest warnings remain unchanged.",
       "Production identity provider and account model remain undecided; production writes must fail closed.",

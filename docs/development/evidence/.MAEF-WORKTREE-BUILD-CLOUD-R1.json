@@ -1,0 +1,8 @@
+{
+  "task_ids": ["TASK-MVP3-WORKTREE-IDENTITY", "TASK-MVP3-WORKSPACE-LIFECYCLE-FENCING"],
+  "commit": "d681ebe341016c2d73d9885c7ecde4653fc17860",
+  "command": ["npm", "run", "build"],
+  "result": "PASS",
+  "exit_code": 0,
+  "artifact": {"path": "docs/development/evidence/MVP3-WORKTREE-BUILD-CLOUD-R1.log", "sha256": "d7d808f947a52453708967e586c4bde338f4f91232c79089e7a4b4a95ae7d425"}
+}

@@ -1,0 +1,28 @@
+✔ preview persists digests only, rejects arbitrary execution fields and fails closed without verified containment (312.795923ms)
+✔ fixed adapter is idempotent, streams only safe metadata and distinguishes exit from turn success (258.594095ms)
+✔ repository changes invalidate authorization and restart never relaunches uncertain runs (320.684728ms)
+✔ persisted record field injection is projected away and oversize state fails closed (151.117701ms)
+✔ timeout force-kills an ignoring child and records timeout independently of exit code (2439.948199ms)
+✔ loopback API requires its own preview confirmation and rejects arbitrary execution fields (603.689918ms)
+✔ leader exit after TERM does not cancel owned group cleanup (2403.70057ms)
+✔ record leaf values reject nested body objects (75.248007ms)
+✔ unsupported version, fake MAEF target and workspace escape cannot be confirmed (98.398315ms)
+✔ delegation binding accepts a real linked worktree and pins its repository identity (149.960066ms)
+✔ zero process exit without native completed event is failed (226.317541ms)
+✔ inspects main and linked worktrees, common directory, status and branch identity (146.359373ms)
+✔ does not execute a repository-local fsmonitor helper while reading status (75.344982ms)
+✔ rejects symlink aliases, escaped roots and a different repository common directory (34.538995ms)
+✔ rejects a linked worktree outside the approved path root (64.545811ms)
+✔ rejects a linked worktree whose common directory escapes unless identity is explicit (209.000966ms)
+✔ Workspace lifecycle migration enforces project/repository scope and immutable history (76.255678ms)
+✔ Task link advances Workspace history atomically with its immutable association (35.138148ms)
+✔ Workspace lease generation fences stale writers and serializes concurrent write acquisition (371.695597ms)
+✔ expired Workspace lease enters recovery instead of being silently reclaimed (79.650292ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9010.680301
