@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 47,
+  "revision": 48,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -92,10 +92,11 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-mvp3-workspace-status-ui-cloud-202612",
-    "head_commit": "136ad1677f399c17de598bdacc070cb1a8913fc1",
+    "head_commit": "02b840cf65682d44f93baaa1885787f15a89bd53",
     "current_task": "TASK-MVP3-WORKSPACE-STATUS-UI",
-    "next_action": "Complete Workspace status API/UI validation, independent review, and PR; then continue the next independent MVP-1/3 feature.",
+    "next_action": "Wait for PR #32 required CI; complete final-head CI/review checks before merge, then continue the next independent MVP feature.",
     "blockers": [
+      "PR #32 GitHub required CI is pending.",
       "MAEF historical integrated dependency evidence remains NEEDS_REVALIDATION; original records are preserved.",
       "Cloud new-task MAEF activation remains unverified outside this current workspace.",
       "MVP-G0 remains OPEN / NOT YET PASSED; macOS/Tauri validation remains deferred.",

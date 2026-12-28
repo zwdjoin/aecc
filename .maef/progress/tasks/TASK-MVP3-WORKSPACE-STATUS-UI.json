@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP3-WORKSPACE-STATUS-UI",
-  "revision": 4,
+  "revision": 5,
   "task": {
     "title": "Expose registered Workspace identity and Git status in a read-only project view",
     "change_ids": [
@@ -37,6 +37,13 @@
       "package-lock.json",
       "tsconfig.json"
     ],
-    "verification_revision": 2
+    "verification_revision": 2,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 32,
+        "base_branch": "main"
+      }
+    ]
   }
 }
