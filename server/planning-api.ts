@@ -3,10 +3,11 @@ import { Router, type Request, type Response, type NextFunction } from 'express'
 import type { ProjectRepository } from './core-database.js';
 import type { DomainEventQuery } from './domain-events.js';
 import {
-  DomainEventService, EvidenceRegistryService, GoalDependencyService, GoalService, GoalTreeService, PlanningError, RequirementService, VisionService,
+  AcceptanceEngineService, DomainEventService, EvidenceRegistryService, GoalDependencyService, GoalService, GoalTreeService, PlanningError, RequirementService, VisionService,
   type PlanningAuthorization, type PlanningPermission, type ProjectContext, type RequirementObservationPolicy, type RequirementObservationProvider
 } from './planning-application.js';
 import { EvidenceRegistryRepository, type EvidenceQuery } from './evidence-registry.js';
+import { AcceptanceEngineRepository, type AcceptanceDecisionInput, type AcceptanceEvaluationInput } from './acceptance-engine.js';
 import { PlanningRepository } from './planning-repository.js';
 
 export interface PlanningApiIdentity {
@@ -18,6 +19,7 @@ export interface PlanningApiDependencies {
   projects: ProjectRepository;
   planning: PlanningRepository;
   evidence: EvidenceRegistryRepository;
+  acceptance: AcceptanceEngineRepository;
   identity: PlanningApiIdentity;
   observationProvider?: RequirementObservationProvider;
   observationPolicy?: RequirementObservationPolicy;
@@ -46,6 +48,22 @@ function intField(body: Record<string, unknown>, field: string): number {
   const value = body[field];
   if (!Number.isSafeInteger(value) || (value as number) < 1) throw new PlanningError('INVALID_INPUT', 400, `${field} must be a positive integer`);
   return value as number;
+}
+
+function positivePathVersion(request: Request, name: string): number {
+  const value = param(request, name);
+  if (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(Number(value))) throw new PlanningError('INVALID_INPUT', 400, `${name} is invalid`);
+  return Number(value);
+}
+
+function pageQuery(request: Request): { offset?: number; limit?: number } {
+  const integer = (name: string): number | undefined => {
+    const value = request.query[name];
+    if (value === undefined) return undefined;
+    if (typeof value !== 'string' || !/^(0|[1-9]\d*)$/.test(value)) throw new PlanningError('INVALID_INPUT', 400, `${name} is invalid`);
+    return Number(value);
+  };
+  return { offset: integer('offset'), limit: integer('limit') };
 }
 
 function jsonField(body: Record<string, unknown>, field: string): Record<string, unknown> {
@@ -109,6 +127,7 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
   const router = Router();
   type Services = { visions: VisionService; goals: GoalService; dependencies: GoalDependencyService; events: DomainEventService;
     evidence: EvidenceRegistryService;
+    acceptance: AcceptanceEngineService;
     tree: GoalTreeService; requirements: RequirementService };
 
   router.use((_req, res, next) => {
@@ -132,6 +151,10 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
       const result = await dependencies.identity.authorize(principal.id, projectId, other);
       if (result === true) permissions.add(other);
     }
+    for (const other of ['acceptance:read','acceptance:evaluate','acceptance:decide'] as PlanningPermission[]) {
+      const result = await dependencies.identity.authorize(principal.id, projectId, other);
+      if (result === true) permissions.add(other);
+    }
     const authorization: PlanningAuthorization = {
       assertAllowed(_context, requested) {
         if (!permissions.has(requested)) throw new PlanningError('FORBIDDEN', 403, 'Project permission denied');
@@ -143,6 +166,7 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
       dependencies: new GoalDependencyService(dependencies.projects, dependencies.planning, authorization),
       events: new DomainEventService(dependencies.projects, dependencies.planning, authorization),
       evidence: new EvidenceRegistryService(dependencies.projects, dependencies.planning, authorization, dependencies.evidence),
+      acceptance: new AcceptanceEngineService(dependencies.projects, dependencies.planning, authorization, dependencies.acceptance),
       tree: new GoalTreeService(dependencies.projects, dependencies.planning, authorization),
       requirements: new RequirementService(dependencies.projects, dependencies.planning, authorization,
         dependencies.observationProvider, dependencies.observationPolicy)
@@ -239,6 +263,43 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
     const body = bodyObject(req.body);
     res.json(context.evidence.verify(context, param(req, 'evidenceId'), intField(body, 'expectedVersion'),
       stringField(body, 'status') as any, stringField(body, 'method'), stringField(body, 'result'), stringField(body, 'observedAt')));
+  }));
+
+  router.get('/:projectId/goals/:goalId/versions/:goalVersionNo/acceptance/snapshot', route('acceptance:read', (req, res, context) =>
+    res.json(context.acceptance.snapshot(context, param(req, 'goalId'), positivePathVersion(req, 'goalVersionNo')))));
+  router.post('/:projectId/goals/:goalId/versions/:goalVersionNo/acceptance/snapshot', route('acceptance:evaluate', (req, res, context) =>
+    res.status(201).json(context.acceptance.ensureSnapshot(context, param(req, 'goalId'), positivePathVersion(req, 'goalVersionNo')))));
+  router.get('/:projectId/goals/:goalId/versions/:goalVersionNo/acceptance/evaluations', route('acceptance:read', (req, res, context) => {
+    const page = pageQuery(req);
+    res.json(context.acceptance.evaluations(context, param(req, 'goalId'), positivePathVersion(req, 'goalVersionNo'), page.offset, page.limit));
+  }));
+  router.post('/:projectId/goals/:goalId/versions/:goalVersionNo/acceptance/evaluations', route('acceptance:evaluate', (req, res, context) => {
+    const body = bodyObject(req.body);
+    const input: AcceptanceEvaluationInput = { goalId: param(req, 'goalId'), goalVersionNo: positivePathVersion(req, 'goalVersionNo'),
+      criteriaSnapshotId: stringField(body, 'criteriaSnapshotId'), idempotencyKey: stringField(body, 'idempotencyKey'),
+      method: stringField(body, 'method'), summary: stringField(body, 'summary'), evaluatedAt: stringField(body, 'evaluatedAt'),
+      results: objectArray(body, 'results').map(item => ({ criterionId: stringField(item, 'criterionId'),
+        outcome: stringField(item, 'outcome') as any, rationale: stringField(item, 'rationale'),
+        evidence: objectArray(item, 'evidence').map(reference => ({ evidenceId: stringField(reference, 'evidenceId'),
+          versionNo: intField(reference, 'versionNo') })) })) };
+    res.status(201).json(context.acceptance.evaluate(context, input));
+  }));
+  router.get('/:projectId/goals/:goalId/versions/:goalVersionNo/acceptance/evaluations/:evaluationId', route('acceptance:read', (req, res, context) =>
+    res.json(context.acceptance.evaluation(context, param(req, 'goalId'), positivePathVersion(req, 'goalVersionNo'), param(req, 'evaluationId')))));
+  router.get('/:projectId/goals/:goalId/versions/:goalVersionNo/acceptance', route('acceptance:read', (req, res, context) =>
+    res.json(context.acceptance.currentDecision(context, param(req, 'goalId'), positivePathVersion(req, 'goalVersionNo')))));
+  router.get('/:projectId/goals/:goalId/versions/:goalVersionNo/acceptance/records', route('acceptance:read', (req, res, context) => {
+    const page = pageQuery(req);
+    res.json(context.acceptance.decisions(context, param(req, 'goalId'), positivePathVersion(req, 'goalVersionNo'), page.offset, page.limit));
+  }));
+  router.post('/:projectId/goals/:goalId/versions/:goalVersionNo/acceptance/records', route('acceptance:decide', (req, res, context) => {
+    const body = bodyObject(req.body);
+    const input: AcceptanceDecisionInput = { goalId: param(req, 'goalId'), goalVersionNo: positivePathVersion(req, 'goalVersionNo'),
+      evaluationId: stringField(body, 'evaluationId'), idempotencyKey: stringField(body, 'idempotencyKey'),
+      expectedDecisionVersion: Number.isSafeInteger(body.expectedDecisionVersion) && (body.expectedDecisionVersion as number) >= 0
+        ? body.expectedDecisionVersion as number : -1,
+      outcome: stringField(body, 'outcome') as any, reason: stringField(body, 'reason'), decidedAt: stringField(body, 'decidedAt') };
+    res.status(201).json(context.acceptance.decide(context, input));
   }));
   router.post('/:projectId/goal-dependencies', route('goal:write', (req, res, context) => {
     const body = bodyObject(req.body);

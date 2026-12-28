@@ -2,13 +2,13 @@
 
 状态：本批实施设计；需求基线仍为冻结的 AECC-PRB-1.0，MVP-G0 仍为 OPEN / NOT YET PASSED。
 
-关联：PRD-001（愿景驱动）、MVP-FR-003（Core 分层）、MVP-FR-007（Vision/Goal Tree）、MVP-FR-010（Requirement Reference）、MVP-FR-019（状态分离）。
+关联：PRD-001（愿景驱动）、MVP-FR-003（Core 分层）、MVP-FR-007（Vision/Goal Tree/Acceptance Criteria）、MVP-FR-010（Requirement Reference）、MVP-FR-019（状态分离）、MVP-FR-024（Evidence）。
 
 ## 1. 范围和现状
 
 本批在已合入的 Core/SQLite 与 Goal/Requirement persistence 之上增加应用用例和可注入 HTTP adapter。`PlanningRepository` 继续是已有规划表的唯一持久化入口；应用服务承载项目隔离、用例校验、并发前置条件和事务协调。Express handler 只负责解析 DTO、获得受信上下文、调用 service、映射响应/错误。
 
-本批不重复建立数据库模型，不把外部 Requirement 正文复制为 AECC 权威内容，不增加 Goal Dependency、Evidence、Acceptance Engine、运行时用户认证或授权管理系统。Goal Tree 是一次一致读取的查询视图，父子关系仍由单父节点字段表达。
+本批不重复建立数据库模型，不把外部 Requirement 正文复制为 AECC 权威内容，不增加运行时用户认证或授权管理系统。Goal Tree 是一次一致读取的查询视图，父子关系仍由单父节点字段表达。Acceptance Engine 使用独立 migration 0007 与 `AcceptanceEngineRepository`，依赖已有 Goal Version、Evidence Version 和 Domain Event；其完整领域约束见 `AECC-MVP1-ACCEPTANCE-ENGINE-DESIGN.md`。
 
 ## 2. 分层和依赖
 
@@ -16,9 +16,11 @@
 flowchart LR
   Client --> Http[可注入 HTTP Adapter]
   Http --> Context[可信 Principal / Project Context]
-  Http --> App[Vision / Goal / Tree / Requirement Services]
+  Http --> App[Vision / Goal / Tree / Requirement / Evidence / Acceptance Services]
   App --> ProjectRepo[Project Repository]
   App --> PlanningRepo[Planning Repository]
+  App --> EvidenceRepo[Evidence Registry Repository]
+  App --> AcceptanceRepo[Acceptance Engine Repository]
   PlanningRepo --> CoreDB[CoreDatabase / SQLite]
 ```
 
@@ -32,7 +34,7 @@ Requirement 的 `lifecycle` / `verification` 只表示来源观察。观察写�
 
 ## 4. 应用服务契约
 
-服务按 `VisionService`、`GoalService`、`GoalTreeService`、`RequirementService` 划分。所有公开方法都显式接收可信 `ProjectContext`，所有资源均按 context 项目限定。
+服务按 `VisionService`、`GoalService`、`GoalTreeService`、`RequirementService`、`EvidenceRegistryService`、`AcceptanceEngineService` 划分。所有公开方法都显式接收可信 `ProjectContext`，所有资源均按 context 项目限定。
 
 | Service | 用例 | 一致性/失败语义 |
 |---|---|---|
@@ -40,6 +42,10 @@ Requirement 的 `lifecycle` / `verification` 只表示来源观察。观察写�
 | Goal | create、get、list、revise、archive、versions | 更新要求 `expectedVersion`；版本内容不可变；重复/冲突映射为领域错误 |
 | Goal Tree | full tree、subtree、ancestors、depth、leaves、move、sibling order | 一次 SQLite read snapshot 读取；move 检查同项目、环、父节点及乐观版本；排序变更要求相关版本条件 |
 | Requirement | create/observe reference、get/list、metadata update、snapshots、acceptance snapshot、goal link/unlink | source observation 必须通过 trusted authority；同源版本幂等；metadata 更新按 aggregate version CAS；跨项目操作拒绝；来源 `verified` 不提升 AECC 验收 |
+| Evidence | Artifact registration/observation、Evidence create/verify/read/list/version history | 精确版本不可变；verification 是可信观察；Acceptance 固定引用 Evidence Version，不自行推导充分性 |
+| Acceptance | ensure/read criteria snapshot、evaluate、read/list evaluations、record explicit decision、read current/history | 独立 `acceptance:read/evaluate/decide` 权限；评估逐条覆盖 Goal Version criteria；满意项须链接已验证 Evidence Version；决策用 expected decision version CAS；不修改 Goal execution status |
+
+Acceptance `not_applicable` 结果需要同时具备 `acceptance:evaluate` 和 `acceptance:decide`，并记录可信服务端 principal 为批准者。`accepted` decision 只能引用同一 Goal Version 的 `satisfied` Evaluation。Evaluation 和 Acceptance Record 分开写入，不从 CI、PR merge、MAEF Task 或 Requirement source observation 自动生成。
 
 既有数据库模型没有 Goal archive 字段、同级顺序或 Requirement Reference metadata/version。实施采用新的向前兼容 migration 0003：Goal 增加独立 `archived_at`（不混同 `execution_status=cancelled`）和整数 `sibling_order`，Requirement Reference 增加 `aggregate_version` 与 schema-versioned `metadata_json`。旧 Goal 的 `sibling_order` 用 `created_at, id` 顺序一次性回填为从 0 开始的稳定序号；旧行分别读作未归档及空 metadata，Requirement `aggregate_version` 从 1 开始。历史 Goal Version 与 Requirement Snapshot 不改写。无通用 down migration；数据库恢复沿用 Core 的安全备份机制。
 
@@ -63,6 +69,15 @@ API 版本前缀为 `/api/v1/projects/:projectId`。首批包含：
 - `GET/POST /requirements`、`GET/PATCH /requirements/:requirementId`、`GET /requirements/:requirementId/snapshots`、`POST /requirements/:requirementId/observe`（仅 trusted source adapter 可调用）、`PUT/DELETE /goals/:goalId/requirements/:requirementId`。
 
 每个创建返回 201，读取/更新返回 200，archive/move/link/unlink 响应包含当前资源或明确的状态结果。Vision archive 必须带 `expectedVersion`；当前 `approved_main` Vision 不能直接归档（409 `CONFLICT`，先原子切换主 Vision）。Archive 是单调操作：首次归档要求 expectedVersion 匹配并递增 aggregateVersion；之后任何已授权的重复 archive 请求均返回现有 archived 记录（不再递增版本），即使请求携带首次调用的旧 expectedVersion，从而支持安全网络重试。Goal archive 同样遵循该重试语义。没有配置可信 API dependencies 时默认 app 不挂载该 adapter；这不是生产身份集成完成的声明。
+
+Acceptance 路由（Goal Version 为唯一已支持对象；Task acceptance 等待 Task domain model）：
+
+- `GET/POST /goals/:goalId/versions/:goalVersionNo/acceptance/snapshot`：读取或幂等创建 criteria snapshot。
+- `GET/POST /goals/:goalId/versions/:goalVersionNo/acceptance/evaluations`、`GET .../evaluations/:evaluationId`：分页查询、提交或读取 Evaluation。提交中每条 criterion 显式给 outcome、rationale 和固定 Evidence Version links。
+- `GET /goals/:goalId/versions/:goalVersionNo/acceptance`：读取当前 Acceptance Record/head。
+- `GET/POST /goals/:goalId/versions/:goalVersionNo/acceptance/records`：分页历史或提交显式 decision，提交需提供 `expectedDecisionVersion`、`idempotencyKey` 和 reason。
+
+Exact retry 返回最初的 command/result，复用同 key 但语义内容不同返回 409。`accepted` decision 需要 satisfied Evaluation；并发 decision 使用 expected version，冲突返回 409。API 不提供 Goal `Achieved` 快捷路径。
 
 ## 7. 请求流
 

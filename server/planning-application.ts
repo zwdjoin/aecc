@@ -27,10 +27,16 @@ import {
   type EvidenceVersionPage,
   type EvidenceVersionInput
 } from './evidence-registry.js';
+import {
+  AcceptanceEngineRepository,
+  type AcceptanceDecisionInput,
+  type AcceptanceEvaluationInput
+} from './acceptance-engine.js';
 
 export type PlanningPermission =
   | 'vision:read' | 'vision:write' | 'goal:read' | 'goal:write' | 'requirement:read' | 'requirement:write' | 'event:read'
-  | 'evidence:read' | 'evidence:write' | 'evidence:verify';
+  | 'evidence:read' | 'evidence:write' | 'evidence:verify'
+  | 'acceptance:read' | 'acceptance:evaluate' | 'acceptance:decide';
 
 export interface ProjectContext {
   principalId: string;
@@ -83,7 +89,7 @@ function mapRepositoryError(error: unknown): never {
   }
   if (/same Project|same project|belong to the same/i.test(message)) fail('NOT_FOUND', 404, 'Project resource not found');
   if (/not found/i.test(message)) fail('NOT_FOUND', 404, 'Planning resource not found');
-  if (/cycle|archived|transition|stale/i.test(message)) fail('CONFLICT', 409, 'The operation conflicts with the current planning state');
+  if (/cycle|archived|transition|stale|idempotency|request key/i.test(message)) fail('CONFLICT', 409, 'The operation conflicts with the current planning state');
   if (/required|invalid|must be|expected|non-empty|IDs must/i.test(message)) fail('INVALID_INPUT', 400, 'Planning input is invalid');
   throw error;
 }
@@ -222,6 +228,75 @@ export class EvidenceRegistryService extends PlanningService {
   list(context: ProjectContext, query: EvidenceQuery = {}): EvidencePage {
     this.context(context, 'evidence:read');
     try { return this.evidence.listEvidence(context.projectId, query); }
+    catch (error) { return mapRepositoryError(error); }
+  }
+}
+
+export class AcceptanceEngineService extends PlanningService {
+  constructor(projects: ProjectRepository, planning: PlanningRepository, authorization: PlanningAuthorization,
+    private readonly acceptance: AcceptanceEngineRepository) {
+    super(projects, planning, authorization);
+  }
+
+  ensureSnapshot(context: ProjectContext, goalId: string, goalVersionNo: number) {
+    this.context(context, 'acceptance:evaluate'); text(goalId, 'goalId', 100);
+    if (!Number.isSafeInteger(goalVersionNo) || goalVersionNo < 1) fail('INVALID_INPUT', 400, 'Goal Version is invalid');
+    try { return this.acceptance.ensureCriteriaSnapshot(context.projectId, goalId, goalVersionNo, this.eventContext(context)); }
+    catch (error) { return mapRepositoryError(error); }
+  }
+
+  snapshot(context: ProjectContext, goalId: string, goalVersionNo: number) {
+    this.context(context, 'acceptance:read'); text(goalId, 'goalId', 100);
+    if (!Number.isSafeInteger(goalVersionNo) || goalVersionNo < 1) fail('INVALID_INPUT', 400, 'Goal Version is invalid');
+    const snapshot = this.acceptance.getCriteriaSnapshot(context.projectId, goalId, goalVersionNo);
+    if (!snapshot) fail('NOT_FOUND', 404, 'Acceptance Criteria Snapshot not found');
+    return snapshot;
+  }
+
+  evaluate(context: ProjectContext, input: AcceptanceEvaluationInput) {
+    this.context(context, 'acceptance:evaluate');
+    if (input.results.some(criterion => criterion.outcome === 'not_applicable')) this.context(context, 'acceptance:decide');
+    try { return this.acceptance.createEvaluation(context.projectId, input, this.eventContext(context)); }
+    catch (error) { return mapRepositoryError(error); }
+  }
+
+  evaluation(context: ProjectContext, goalId: string, goalVersionNo: number, id: string) {
+    this.context(context, 'acceptance:read'); text(goalId, 'goalId', 100); text(id, 'evaluationId', 100);
+    if (!Number.isSafeInteger(goalVersionNo) || goalVersionNo < 1) fail('INVALID_INPUT', 400, 'Goal Version is invalid');
+    const record = this.acceptance.getEvaluation(context.projectId, id);
+    if (!record || record.goalId !== goalId || record.goalVersionNo !== goalVersionNo) fail('NOT_FOUND', 404, 'Acceptance Evaluation not found');
+    return record;
+  }
+
+  evaluations(context: ProjectContext, goalId: string, goalVersionNo: number, offset = 0, limit = 50) {
+    this.context(context, 'acceptance:read'); text(goalId, 'goalId', 100);
+    if (!Number.isSafeInteger(goalVersionNo) || goalVersionNo < 1) fail('INVALID_INPUT', 400, 'Goal Version is invalid');
+    try { return this.acceptance.listEvaluations(context.projectId, goalId, goalVersionNo, offset, limit); }
+    catch (error) { return mapRepositoryError(error); }
+  }
+
+  decide(context: ProjectContext, input: AcceptanceDecisionInput) {
+    this.context(context, 'acceptance:decide');
+    if (!Number.isSafeInteger(input.expectedDecisionVersion) || input.expectedDecisionVersion < 0) {
+      fail('INVALID_INPUT', 400, 'Expected decision version is invalid');
+    }
+    try {
+      const record = this.acceptance.createAcceptanceDecision(context.projectId, input, this.eventContext(context));
+      if (!record) fail('CONFLICT', 409, 'Acceptance decision version is stale or unavailable');
+      return record;
+    } catch (error) { return mapRepositoryError(error); }
+  }
+
+  currentDecision(context: ProjectContext, goalId: string, goalVersionNo: number) {
+    this.context(context, 'acceptance:read'); text(goalId, 'goalId', 100);
+    if (!Number.isSafeInteger(goalVersionNo) || goalVersionNo < 1) fail('INVALID_INPUT', 400, 'Goal Version is invalid');
+    return this.acceptance.getCurrentAcceptanceDecision(context.projectId, goalId, goalVersionNo);
+  }
+
+  decisions(context: ProjectContext, goalId: string, goalVersionNo: number, offset = 0, limit = 50) {
+    this.context(context, 'acceptance:read'); text(goalId, 'goalId', 100);
+    if (!Number.isSafeInteger(goalVersionNo) || goalVersionNo < 1) fail('INVALID_INPUT', 400, 'Goal Version is invalid');
+    try { return this.acceptance.listAcceptanceDecisions(context.projectId, goalId, goalVersionNo, offset, limit); }
     catch (error) { return mapRepositoryError(error); }
   }
 }
