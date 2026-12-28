@@ -39,8 +39,9 @@ the UI does not fetch arbitrary paths or URLs.
 - Project isolation: mismatched project IDs from either list are rejected.
 - Evidence details preserve the service-provided version, verification
   provenance, typed subjects, sources, and Artifact references.
-- Artifact details show registered locator metadata and observation history;
-  no untrusted locator is fetched.
+- Artifact details show registered locator metadata and recent observation
+  history. Partial pages show the displayed and total counts; no untrusted
+  locator is fetched.
 - Empty, permission failure, pagination, and out-of-order refresh behavior are
   exercised in browser tests.
 
