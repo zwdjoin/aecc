@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-GOAL-TASK-TREE-CHECK-8D81800",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-GOAL-TASK-TREE-UI-20261228"
+    ],
+    "commit": "8d81800b1831f560694260247601159129ab3d2e",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-GOAL-TASK-TREE-CHECK-20261228.log",
+      "sha256": "48cb84296dba785d141599b6cf6a9baa6748556c6c84f3ae68ece32056c929a5"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "8d81800b1831f560694260247601159129ab3d2e",
+      "tasks": {
+        "TASK-MVP1-GOAL-TASK-TREE-UI-20261228": {
+          "verification_revision": 1,
+          "implementation_commit": "8d81800b1831f560694260247601159129ab3d2e",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "src/TaskRunBoard.tsx",
+            "tests/isolation.spec.ts",
+            "server/planning-api.ts",
+            "server/planning-application.ts",
+            "server/planning-repository.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "playwright.config.ts"
+          ],
+          "verification_inputs_sha256": "8d0a2e50b3a4a0197bef676cb0c16bf2b96bf5e92b11e17d2cab8c76628a92a4",
+          "verification_basis": {
+            "title": "Add project-scoped Goal and Task tree navigation",
+            "change_ids": [
+              "CHG-MVP1-GOAL-REQUIREMENT",
+              "CHG-MVP1-TASK-MANAGEMENT"
+            ],
+            "dependencies": [],
+            "implementation_commit": "8d81800b1831f560694260247601159129ab3d2e",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "src/TaskRunBoard.tsx",
+              "tests/isolation.spec.ts",
+              "server/planning-api.ts",
+              "server/planning-application.ts",
+              "server/planning-repository.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "playwright.config.ts"
+            ]
+          },
+          "verification_basis_sha256": "8650245bd707f93535d5118ef22445a4bf798b462f9848b9eae22fe2325024b8",
+          "task_revision": {
+            "kind": "task",
+            "revision": 3,
+            "task_sha256": "ea4d4beed2f12eb433d35302e3576e7bbd7defdc279a5e763bafc0e23021869e"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}
