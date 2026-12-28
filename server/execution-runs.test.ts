@@ -109,3 +109,18 @@ test('ExecutionPlan rejects cross-project TaskVersion references and backup rest
     } finally { restored.close(); }
   } finally { f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
 });
+
+test('Run creation and preparation recheck live Task dependencies', async () => {
+  const f = await fixture();
+  try {
+    const prerequisite = f.planning.createTask('project-run', taskInput, { ...context, correlationId: 'run-prerequisite' });
+    f.planning.addTaskDependency('project-run', f.task.id, prerequisite.id, 'approved', 1, 'run-dependency', context);
+    const plan = f.repository.createPlan('project-run', planInput(f.task.id, f.task.currentVersionId), context);
+    assert.throws(() => f.repository.createRun('project-run', plan.id, 'run-blocked', context), /unsatisfied blocking dependencies/i);
+    f.planning.changeTaskStatus('project-run', prerequisite.id, 1, 'approved', 'approved', context);
+    const run = f.repository.createRun('project-run', plan.id, 'run-allowed', context);
+    assert.equal(run.status, 'created');
+    assert.equal(f.repository.prepareRun('project-run', run.id, 1, { baseSha: 'f'.repeat(40), context: { schema_version: 1 } },
+      'prepare-live-check', context).status, 'prepared');
+  } finally { f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
+});

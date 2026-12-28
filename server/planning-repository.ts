@@ -35,6 +35,17 @@ export interface TaskRecord {
   createdAt: string; updatedAt: string;
 }
 
+export type TaskDependencyCondition = 'approved' | 'ready';
+function dependencySatisfied(condition: TaskDependencyCondition, status: TaskStatus): boolean {
+  return condition === 'approved'
+    ? ['approved', 'ready', 'queued', 'in_progress', 'awaiting_decision', 'reviewing'].includes(status)
+    : ['ready', 'queued', 'in_progress', 'awaiting_decision', 'reviewing'].includes(status);
+}
+export interface TaskDependencyRecord {
+  id: string; projectId: string; dependentTaskId: string; prerequisiteTaskId: string;
+  condition: TaskDependencyCondition; prerequisiteStatus: TaskStatus; satisfied: boolean; createdAt: string;
+}
+
 export interface VisionRecord {
   id: string;
   projectId: string;
@@ -312,6 +323,106 @@ function goalRow(database: Database.Database, id: string): Record<string, unknow
 
 export class PlanningRepository {
   constructor(private readonly core: CoreDatabase) {}
+
+  listTaskDependencies(projectId: string, taskId: string): { taskVersion: number; dependencies: TaskDependencyRecord[] } {
+    return this.core.readSnapshot(db => {
+      const task = db.prepare('SELECT aggregate_version AS version FROM execution_tasks WHERE project_id=? AND id=?').get(projectId, taskId) as { version: number } | undefined;
+      if (!task) throw new Error('Task not found');
+      const rows = db.prepare(`SELECT d.id, d.project_id AS projectId, d.dependent_task_id AS dependentTaskId,
+        d.prerequisite_task_id AS prerequisiteTaskId, d.condition, p.work_status AS prerequisiteStatus, d.created_at AS createdAt
+        FROM execution_task_dependencies d JOIN execution_tasks p ON p.project_id=d.project_id AND p.id=d.prerequisite_task_id
+        WHERE d.project_id=? AND d.dependent_task_id=? ORDER BY d.created_at, d.id`).all(projectId, taskId) as Array<Record<string, unknown>>;
+      return { taskVersion: Number(task.version), dependencies: rows.map(row => ({ ...row,
+        condition: row.condition as TaskDependencyCondition, prerequisiteStatus: row.prerequisiteStatus as TaskStatus,
+        satisfied: dependencySatisfied(row.condition as TaskDependencyCondition, row.prerequisiteStatus as TaskStatus) }) as TaskDependencyRecord) };
+    });
+  }
+
+  addTaskDependency(projectId: string, dependentTaskId: string, prerequisiteTaskId: string, condition: TaskDependencyCondition,
+    expectedVersion: number, idempotencyKey: string, eventContext: DomainEventContext): TaskDependencyRecord {
+    const result = this.mutateTaskDependency('add', projectId, dependentTaskId, prerequisiteTaskId, condition,
+      expectedVersion, idempotencyKey, eventContext);
+    if (!result) throw new Error('Task dependency command did not return a result');
+    return result;
+  }
+
+  removeTaskDependency(projectId: string, dependentTaskId: string, dependencyId: string, expectedVersion: number,
+    idempotencyKey: string, eventContext: DomainEventContext): void {
+    this.mutateTaskDependency('remove', projectId, dependentTaskId, '', 'approved', expectedVersion, idempotencyKey, eventContext, dependencyId);
+  }
+
+  private mutateTaskDependency(action: 'add' | 'remove', projectId: string, dependentTaskId: string, prerequisiteTaskId: string,
+    condition: TaskDependencyCondition, expectedVersion: number, idempotencyKey: string, eventContext: DomainEventContext,
+    dependencyId?: string): TaskDependencyRecord | void {
+    if (!['approved', 'ready'].includes(condition)) throw new Error('Task dependency condition is invalid');
+    if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) throw new Error('Invalid expected Task version');
+    const key = idempotencyKey.trim(); if (!key || key.length > 200) throw new Error('Idempotency key is invalid');
+    const requestHash = hash({ action, dependentTaskId, prerequisiteTaskId, condition, expectedVersion, dependencyId: dependencyId ?? null });
+    return this.core.transaction(db => {
+      const replay = db.prepare(`SELECT request_hash AS requestHash, result_json AS resultJson FROM execution_task_dependency_commands
+        WHERE project_id=? AND dependent_task_id=? AND idempotency_key=?`).get(projectId, dependentTaskId, key) as
+        { requestHash: string; resultJson: string } | undefined;
+      if (replay) {
+        if (replay.requestHash !== requestHash) throw new Error('Idempotency key conflicts with another request');
+        const result = JSON.parse(replay.resultJson) as { dependency?: TaskDependencyRecord };
+        return result.dependency;
+      }
+      const current = db.prepare(`SELECT work_status AS status, aggregate_version AS aggregateVersion FROM execution_tasks
+        WHERE project_id=? AND id=?`).get(projectId, dependentTaskId) as { status: TaskStatus; aggregateVersion: number } | undefined;
+      if (!current) throw new Error('Task not found in the same Project');
+      if (Number(current.aggregateVersion) !== expectedVersion) throw new Error('Stale Task version');
+      if (!['proposed', 'approved', 'ready', 'blocked'].includes(current.status)) throw new Error('Task dependencies cannot change after queueing');
+      let resolvedPrerequisiteTaskId = prerequisiteTaskId;
+      if (action === 'remove') {
+        const existing = db.prepare(`SELECT prerequisite_task_id AS prerequisiteTaskId FROM execution_task_dependencies
+          WHERE project_id=? AND dependent_task_id=? AND id=?`).get(projectId, dependentTaskId, dependencyId) as { prerequisiteTaskId: string } | undefined;
+        if (!existing) throw new Error('Task dependency not found');
+        resolvedPrerequisiteTaskId = existing.prerequisiteTaskId;
+      }
+      const prerequisite = db.prepare(`SELECT work_status AS status FROM execution_tasks WHERE project_id=? AND id=?`)
+        .get(projectId, resolvedPrerequisiteTaskId) as { status: TaskStatus } | undefined;
+      if (!prerequisite) throw new Error('Task not found in the same Project');
+      if (action === 'add' && (current.status === 'approved' || current.status === 'ready') &&
+          !dependencySatisfied(condition, prerequisite.status)) throw new Error('Unsatisfied dependency requires Task to be blocked');
+      if (action === 'add') {
+        if (dependentTaskId === prerequisiteTaskId) throw new Error('Task cannot depend on itself');
+        const cycle = db.prepare(`WITH RECURSIVE reachable(task_id) AS (
+          SELECT prerequisite_task_id FROM execution_task_dependencies WHERE project_id=? AND dependent_task_id=?
+          UNION SELECT d.prerequisite_task_id FROM execution_task_dependencies d JOIN reachable r ON d.dependent_task_id=r.task_id
+            WHERE d.project_id=?
+        ) SELECT 1 FROM reachable WHERE task_id=? LIMIT 1`).get(projectId, prerequisiteTaskId, projectId, dependentTaskId);
+        if (cycle) throw new Error('Task dependency cycle detected');
+        const id = randomUUID(); const now = new Date().toISOString();
+        db.prepare(`INSERT INTO execution_task_dependencies(id, project_id, dependent_task_id, prerequisite_task_id, condition, created_at)
+          VALUES (?, ?, ?, ?, ?, ?)`).run(id, projectId, dependentTaskId, prerequisiteTaskId, condition, now);
+        const updated = db.prepare(`UPDATE execution_tasks SET aggregate_version=aggregate_version+1, updated_at=?
+          WHERE project_id=? AND id=? AND aggregate_version=?`).run(now, projectId, dependentTaskId, expectedVersion);
+        if (updated.changes !== 1) throw new Error('Stale Task version');
+        appendDomainEvent(db, { ...eventContext, projectId, aggregateType: 'Task', aggregateId: dependentTaskId,
+          aggregateVersion: expectedVersion + 1, eventType: 'TaskDependencyAdded', payload: { schema_version: 1, dependencyId: id,
+            prerequisiteTaskId: resolvedPrerequisiteTaskId, condition } });
+        const result = { id, projectId, dependentTaskId, prerequisiteTaskId: resolvedPrerequisiteTaskId, condition,
+          prerequisiteStatus: prerequisite.status, satisfied: dependencySatisfied(condition, prerequisite.status), createdAt: now } as TaskDependencyRecord;
+        db.prepare(`INSERT INTO execution_task_dependency_commands VALUES (?, ?, ?, ?, ?, ?)`).run(projectId, dependentTaskId, key,
+          requestHash, canonicalJson({ schema_version: 1, dependency: result }), now);
+        return result;
+      }
+      const edge = db.prepare(`SELECT id FROM execution_task_dependencies WHERE project_id=? AND dependent_task_id=? AND id=?`)
+        .get(projectId, dependentTaskId, dependencyId);
+      if (!edge) throw new Error('Task dependency not found');
+      const now = new Date().toISOString();
+      db.prepare('DELETE FROM execution_task_dependencies WHERE project_id=? AND dependent_task_id=? AND id=?')
+        .run(projectId, dependentTaskId, dependencyId);
+      const updated = db.prepare(`UPDATE execution_tasks SET aggregate_version=aggregate_version+1, updated_at=?
+        WHERE project_id=? AND id=? AND aggregate_version=?`).run(now, projectId, dependentTaskId, expectedVersion);
+      if (updated.changes !== 1) throw new Error('Stale Task version');
+      appendDomainEvent(db, { ...eventContext, projectId, aggregateType: 'Task', aggregateId: dependentTaskId,
+        aggregateVersion: expectedVersion + 1, eventType: 'TaskDependencyRemoved', payload: { schema_version: 1, dependencyId,
+          prerequisiteTaskId: resolvedPrerequisiteTaskId } });
+      db.prepare(`INSERT INTO execution_task_dependency_commands VALUES (?, ?, ?, ?, ?, ?)`).run(projectId, dependentTaskId, key,
+        requestHash, canonicalJson({ schema_version: 1 }), now);
+    });
+  }
 
   listDomainEvents(projectId: string, query: DomainEventQuery = {}): DomainEventPage {
     return new DomainEventRepository(this.core).listProject(projectId, query);
@@ -708,6 +819,14 @@ export class PlanningRepository {
         .get(projectId, taskId, expectedVersion) as { status: TaskStatus } | undefined;
       if (!current) return false;
       if (!taskTransitions[current.status].has(status)) throw new Error('Invalid Task status transition');
+      if (['approved', 'ready', 'queued', 'in_progress'].includes(status)) {
+        const blocked = db.prepare(`SELECT 1 FROM execution_task_dependencies d JOIN execution_tasks p
+          ON p.project_id=d.project_id AND p.id=d.prerequisite_task_id WHERE d.project_id=? AND d.dependent_task_id=?
+          AND ((d.condition='approved' AND p.work_status NOT IN ('approved','ready','queued','in_progress','awaiting_decision','reviewing'))
+            OR (d.condition='ready' AND p.work_status NOT IN ('ready','queued','in_progress','awaiting_decision','reviewing'))) LIMIT 1`)
+          .get(projectId, taskId);
+        if (blocked) throw new Error('Task has unsatisfied blocking dependencies');
+      }
       const updated = db.prepare(`UPDATE execution_tasks SET work_status=?, aggregate_version=aggregate_version+1, updated_at=?
         WHERE project_id=? AND id=? AND aggregate_version=? AND work_status=?`)
         .run(status, new Date().toISOString(), projectId, taskId, expectedVersion, current.status).changes === 1;

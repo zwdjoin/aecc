@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "CHECK-MVP1-CI-STABILITY-POSTMERGE-2AE2553",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-CI-TEST-STABILITY"
+    ],
+    "commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+    "command": [
+      "GitHub Actions CI run #272 (52216168784)",
+      "npm run check",
+      "npm run test:e2e"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-MAINLINE-CI-272.md",
+      "sha256": "685defd665c42db20823df90bb6f6752dc30b5b685e17851c87d3ddfaff7a9cd"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+      "tasks": {
+        "TASK-MVP1-CI-TEST-STABILITY": {
+          "verification_revision": 3,
+          "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "server/delegation.test.ts",
+            "server/delegation.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "968aa5f2a2b66a5775580d0a792eeb14017d327177c7b62fdfb8407341740d78",
+          "verification_basis": {
+            "title": "Make delegation stream test cleanup await persisted terminal state",
+            "change_ids": [
+              "CHG-MVP1-CI-TEST-STABILITY"
+            ],
+            "dependencies": [],
+            "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "server/delegation.test.ts",
+              "server/delegation.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "e167dcd1dbb0edb3ed0adf3a81eb7fbf93ccfdc17d32a22a5ce251262b3518c3",
+          "task_revision": {
+            "kind": "task",
+            "revision": 6,
+            "task_sha256": "a8b2439b19bbd0792be34176e24d606393c5c147ac966e227989af01f6efb8fb"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}

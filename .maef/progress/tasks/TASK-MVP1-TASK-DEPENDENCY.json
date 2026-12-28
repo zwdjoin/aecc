@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP1-TASK-DEPENDENCY",
+  "revision": 2,
+  "task": {
+    "title": "Persist project-scoped TaskDependency edges and guard readiness against unresolved prerequisites",
+    "change_ids": [
+      "CHG-MVP1-TASK-DEPENDENCY"
+    ],
+    "dependencies": [
+      "TASK-MVP1-TASK-MANAGEMENT",
+      "TASK-MVP1-DOMAIN-EVENT-AUDIT"
+    ],
+    "allowed_paths": [
+      "server/**",
+      "docs/architecture/**",
+      "docs/development/**",
+      ".maef/progress/**"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-mvp1-task-dependency-cloud-202612",
+    "stage": "IN_PROGRESS",
+    "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+    "verification_inputs": [
+      "docs/MVP-DETAILED-PLAN.md",
+      "docs/architecture/AECC-CORE-DOMAIN-MODEL.md",
+      "docs/architecture/AECC-CORE-AGGREGATES-AND-TRANSACTIONS.md",
+      "docs/architecture/AECC-CORE-COMMANDS-AND-EVENTS.md",
+      "docs/architecture/AECC-CORE-PERSISTENCE-AND-SQLITE-DESIGN.md",
+      "docs/architecture/AECC-MVP1-TASK-PERSISTENCE-DESIGN.md",
+      "server/planning-repository.ts",
+      "server/planning-application.ts",
+      "server/planning-api.ts",
+      "server/domain-events.ts",
+      "server/migrations/0008_task_management.sql",
+      "server/tasks.test.ts",
+      "server/planning-api.test.ts",
+      "server/core-database.test.ts",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json",
+      "docs/architecture/AECC-MVP1-TASK-DEPENDENCY-DESIGN.md",
+      "docs/development/evidence/MVP1-TASK-DEPENDENCY-DESIGN-REVIEW.md"
+    ],
+    "required_tests": [],
+    "verification_revision": 1
+  }
+}

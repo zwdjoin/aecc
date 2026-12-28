@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 39,
+  "revision": 41,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -72,18 +72,22 @@
       "title": "Stabilize mainline CI delegation-test cleanup after asynchronous persistence",
       "source_ref": "Observed GitHub mainline CI run 52215025040 after PR #28 merge: server/delegation.test.ts fixed adapter cleanup failed with ENOTEMPTY while background persistence was still active; reproduced test currently passes in isolation.",
       "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-TASK-DEPENDENCY": {
+      "title": "Persist project-scoped TaskDependency edges and enforce prerequisite completion",
+      "source_ref": "User authorization: continue MVP-1 product development under frozen AECC-PRB-1.0; MVP-DETAILED-PLAN.md MVP-1 entity list includes TaskDependency and the frozen Core command/event model defines AddTaskDependency.",
+      "status": "AUTHORIZED"
     }
   },
   "checkpoint": {
     "coordinator": "primary-agent",
-    "run_id": "aecc-mvp1-ci-test-stability-202612",
-    "head_commit": "8c3ba665f6481e2c46178aa456365380826507e9",
-    "current_task": "TASK-MVP1-CI-TEST-STABILITY",
-    "next_action": "Review final PR #29 head and wait for CI; merge after all gates pass.",
+    "run_id": "aecc-mvp1-task-dependency-cloud-202612",
+    "head_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+    "current_task": "TASK-MVP1-TASK-DEPENDENCY",
+    "next_action": "Independent review of the TaskDependency design; then implement the reviewed schema, repository, API and lifecycle gates.",
     "blockers": [
-      "PR #29 CI and final-head review pending.",
-      "Original failed run 52215025040 remains recorded immutably.",
-      "Run Management Task remains VERIFYING due historical dependency evidence, despite PR #28 being merged."
+      "Future Cloud Tasks do not yet have a verified MAEF activation path in this environment; current venv is task-local.",
+      "Historical v0.3 digest warnings remain preserved."
     ]
   },
   "migration_backup_sha256": null,
