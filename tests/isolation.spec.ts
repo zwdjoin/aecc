@@ -348,6 +348,34 @@ test('Task / Run board loads additional project-scoped pages until Core reports 
  await expect(page.getByText('Run run-2',{exact:false})).toBeVisible();await expect(page.getByRole('button',{name:'加载更多 Run'})).toHaveCount(0);
 });
 
+test('Run details show the project-scoped immutable ExecutionPlan snapshot',async({page})=>{
+ const run={id:'run-plan-1',projectId:'beta',taskId:'task-plan-1',planId:'plan-1',status:'prepared',aggregateVersion:2,createdAt:'2026-12-28T00:00:00Z',updatedAt:'2026-12-28T00:00:01Z',transitions:[{aggregateVersion:2,fromStatus:'created',toStatus:'prepared',actorId:'principal-1',payload:{schema_version:1,baseSha:'b'.repeat(40)},createdAt:'2026-12-28T00:00:01Z'}]};
+ const plan={id:'plan-1',projectId:'beta',taskId:'task-plan-1',taskVersionId:'task-version-7',taskVersionNo:7,taskVersionHash:'a'.repeat(64),snapshot:{schema_version:1,task:{acceptanceCriteria:{schema_version:1,criteria:['review'] }},source:{baseSha:'c'.repeat(40)},execution:{providerRef:'provider-codex',profileRef:'profile-review',runtimeRef:'runtime-local',workspaceRef:'workspace-task-1',providerCapability:'unknown'},permissions:{schema_version:1,scopes:['read-repo']},budget:{schema_version:1,limits:{tokens:1000}},context:{schema_version:1,refs:['evidence-1']}},contentHash:'d'.repeat(64),createdAt:'2026-12-28T00:00:00Z'};
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/goal-tree/progress',route=>route.fulfill({json:{tree:[]}}));
+ await page.route('**/api/v1/projects/beta/tasks*',route=>route.fulfill({json:{tasks:[{id:'task-plan-1',projectId:'beta',status:'ready',aggregateVersion:7,versionNo:7,title:'Run plan review',description:'Pinned Task',priority:'normal',scope:{},definitionOfDone:{},acceptanceCriteria:{},goalLinks:[],requirementLinks:[],contentHash:plan.taskVersionHash,updatedAt:'2026-12-28T00:00:00Z'}],total:1,nextOffset:null}}));
+ await page.route('**/api/v1/projects/beta/runs*',route=>route.fulfill({json:{runs:[run],total:1,nextOffset:null}}));
+ await page.route('**/api/v1/projects/beta/execution-plans/plan-1',route=>route.fulfill({json:plan}));
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Task \/ Run/}).click();
+ await page.getByRole('button',{name:/Run run-plan-1/}).click();
+ await expect(page.getByRole('heading',{name:'固定执行计划'})).toBeVisible();
+ await expect(page.getByText('Task Version 7 · task-version-7')).toBeVisible();
+ await expect(page.getByText(plan.taskVersionHash)).toBeVisible();await expect(page.getByText(plan.contentHash)).toBeVisible();
+ await expect(page.getByText('provider-codex',{exact:false})).toBeVisible();await expect(page.getByText('read-repo',{exact:false})).toBeVisible();
+ await expect(page.getByText('created → prepared')).toBeVisible();
+});
+
+test('Run detail rejects an ExecutionPlan response outside its project and Run identity',async({page})=>{
+ const run={id:'run-plan-2',projectId:'beta',taskId:'task-plan-2',planId:'plan-2',status:'prepared',aggregateVersion:2,createdAt:'2026-12-28T00:00:00Z',updatedAt:'2026-12-28T00:00:01Z',transitions:[]};
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/goal-tree/progress',route=>route.fulfill({json:{tree:[]}}));
+ await page.route('**/api/v1/projects/beta/tasks*',route=>route.fulfill({json:{tasks:[],total:0,nextOffset:null}}));
+ await page.route('**/api/v1/projects/beta/runs*',route=>route.fulfill({json:{runs:[run],total:1,nextOffset:null}}));
+ await page.route('**/api/v1/projects/beta/execution-plans/plan-2',route=>route.fulfill({json:{id:'plan-2',projectId:'alpha',taskId:'task-plan-2'}}));
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Task \/ Run/}).click();await page.getByRole('button',{name:/Run run-plan-2/}).click();
+ await expect(page.getByRole('alert')).toContainText('ExecutionPlan 项目或关联身份不匹配');
+});
+
 test('Task / Run refresh discards a pending load-more page from the previous generation',async({page})=>{
  let taskCalls=0;let releasePage:(()=>void)|undefined;
  const task=(id:string,title:string)=>({id,projectId:'beta',status:'ready',aggregateVersion:1,versionNo:1,title,description:'fixture',priority:'normal',scope:{},definitionOfDone:{},acceptanceCriteria:{},goalLinks:[],requirementLinks:[],contentHash:'fixture',updatedAt:'2026-12-28T00:00:00Z'});
