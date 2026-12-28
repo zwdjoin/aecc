@@ -36,6 +36,31 @@ test('Workspace Status UI applies the newest refresh when responses complete out
   assert.equal(busy, false);
 });
 
+test('stale Workspace Status completion cannot clear busy while the latest request is pending', async () => {
+  const fence = new WorkspaceStatusRequestFence();
+  fence.selectProject('project-a');
+  const stale = deferred<string>();
+  const latest = deferred<string>();
+  let busy = true;
+  let displayed = '';
+  const handlers = {
+    success: (value: string) => { displayed = value; },
+    failure: (error: unknown) => { throw error; },
+    complete: () => { busy = false; },
+  };
+  const staleRequest = runLatestWorkspaceStatusRequest(fence, 'project-a', () => stale.promise, handlers);
+  const latestRequest = runLatestWorkspaceStatusRequest(fence, 'project-a', () => latest.promise, handlers);
+
+  stale.resolve('stale status');
+  assert.equal(await staleRequest, false);
+  assert.equal(displayed, '');
+  assert.equal(busy, true);
+  latest.resolve('latest status');
+  assert.equal(await latestRequest, true);
+  assert.equal(displayed, 'latest status');
+  assert.equal(busy, false);
+});
+
 test('Workspace Status UI ignores stale failure and completion after switching projects', async () => {
   const fence = new WorkspaceStatusRequestFence();
   fence.selectProject('project-a');
