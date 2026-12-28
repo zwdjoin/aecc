@@ -599,7 +599,7 @@ test('Goal tree rejects a response that contains a different project scope',asyn
  await expect(page.getByRole('alert')).toContainText('Core 响应项目身份不匹配');
 });
 
-test('Human Intervention Center shows project queue, fixed Evidence and decision history without write actions',async({page})=>{
+test('Human Intervention Center shows project queue and decision controls only for open records',async({page})=>{
  const record={id:'intervention-1',projectId:'beta',taskId:'task-1',status:'open',aggregateVersion:3,currentVersionId:'version-3',versionNo:2,category:'authorization',priority:'urgent',title:'等待授权确认',description:'需要负责人确认授权范围。',requestedDecision:'是否批准本次受限执行？',evidence:[{evidenceId:'evidence-7',versionNo:4,relation:'supports'}],contentHash:'fixture',createdAt:'2026-12-28T00:00:00Z',updatedAt:'2026-12-28T01:00:00Z',decisions:[{aggregateVersion:2,outcome:'dismissed',rationale:'需补充证据',actorId:'principal-1',decidedAt:'2026-12-28T00:30:00Z'}]};
  await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
  await page.route('**/api/v1/projects/beta/interventions**',route=>route.fulfill({json:{interventions:[record],total:1,nextOffset:null}}));
@@ -607,7 +607,42 @@ test('Human Intervention Center shows project queue, fixed Evidence and decision
  await expect(page.getByRole('heading',{name:'介入队列'})).toBeVisible();await expect(page.getByText('待处理',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:/等待授权确认/}).click();const detail=page.getByRole('dialog',{name:'介入请求详情'});
  await expect(detail).toContainText('是否批准本次受限执行？');await expect(detail).toContainText('evidence-7 · v4');await expect(detail).toContainText('需补充证据');
- await expect(detail.getByRole('button',{name:/解决|忽略|批准/})).toHaveCount(0);
+ await expect(detail.getByLabel('处理理由')).toBeVisible();await expect(detail.getByRole('button',{name:'标记为已解决'})).toBeVisible();await expect(detail.getByRole('button',{name:'忽略此请求'})).toBeVisible();
+});
+
+test('Human Intervention decisions require a rationale and persist the explicit resolved or dismissed outcome',async({page})=>{
+ const makeRecord=(id:string,title:string)=>({id,projectId:'beta',taskId:null,status:'open',aggregateVersion:3,currentVersionId:`version-${id}`,versionNo:1,category:'decision',priority:'normal',title,description:'Decision needed.',requestedDecision:'Choose whether to proceed.',evidence:[],contentHash:id,createdAt:'2026-12-28T00:00:00Z',updatedAt:'2026-12-28T01:00:00Z',decisions:[]});
+ const first=makeRecord('decision-resolve','Resolve request'),second=makeRecord('decision-dismiss','Dismiss request');const requests:Array<{id:string;body:any}>=[];
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/interventions?*',route=>route.fulfill({json:{interventions:[first,second],total:2,nextOffset:null}}));
+ await page.route('**/api/v1/projects/beta/interventions/*/decision',async route=>{const id=new URL(route.request().url()).pathname.split('/').at(-2)!;const body=route.request().postDataJSON();requests.push({id,body});const source=id===first.id?first:second;return route.fulfill({json:{...source,status:body.status,aggregateVersion:source.aggregateVersion+1,updatedAt:'2026-12-28T02:00:00Z',decisions:[{aggregateVersion:source.aggregateVersion+1,outcome:body.status,rationale:body.rationale,actorId:'trusted-principal',decidedAt:'2026-12-28T02:00:00Z'}]}})});
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Human Intervention/}).click();await page.getByRole('button',{name:/Resolve request/}).click();
+ const detail=page.getByRole('dialog',{name:'介入请求详情'});await detail.getByRole('button',{name:'标记为已解决'}).click();await expect(detail.getByRole('alert')).toContainText('请填写处理理由');expect(requests).toHaveLength(0);
+ await detail.getByLabel('处理理由').fill('Reviewed the request and approved the documented scope.');await detail.getByRole('button',{name:'标记为已解决'}).click();await expect(detail.getByText('已解决',{exact:true})).toBeVisible();await expect(page.getByRole('button',{name:/Resolve request/})).toContainText('已解决');
+ expect(requests[0].id).toBe(first.id);expect(requests[0].body.status).toBe('resolved');expect(requests[0].body.expectedVersion).toBe(3);expect(requests[0].body.idempotencyKey).toEqual(expect.any(String));expect(requests[0].body.rationale).toBe('Reviewed the request and approved the documented scope.');
+ await detail.getByRole('button',{name:'关闭'}).click();await page.getByRole('button',{name:/Dismiss request/}).click();await page.getByLabel('处理理由').fill('No longer applicable to the current plan.');await page.getByRole('button',{name:'忽略此请求'}).click();await expect(page.getByRole('dialog',{name:'介入请求详情'}).getByText('已忽略',{exact:true})).toBeVisible();
+ expect(requests[1].id).toBe(second.id);expect(requests[1].body.status).toBe('dismissed');expect(requests[1].body.expectedVersion).toBe(3);expect(requests[1].body.rationale).toBe('No longer applicable to the current plan.');
+});
+
+test('Human Intervention stale decision is not retried and requires refreshing the latest version',async({page})=>{
+ const initial={id:'decision-stale',projectId:'beta',taskId:null,status:'open',aggregateVersion:3,currentVersionId:'version-3',versionNo:1,category:'decision',priority:'high',title:'Stale decision',description:'Request changed.',requestedDecision:'Review current context.',evidence:[],contentHash:'stale',createdAt:'2026-12-28T00:00:00Z',updatedAt:'2026-12-28T01:00:00Z',decisions:[]};
+ const latest={...initial,aggregateVersion:4,currentVersionId:'version-4',updatedAt:'2026-12-28T02:00:00Z'};let writes=0,reads=0;
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/interventions?*',route=>route.fulfill({json:{interventions:[initial],total:1,nextOffset:null}}));
+ await page.route('**/api/v1/projects/beta/interventions/decision-stale',route=>{reads++;return route.fulfill({json:latest})});
+ await page.route('**/api/v1/projects/beta/interventions/decision-stale/decision',route=>{writes++;return route.fulfill({status:409,json:{error:{message:'Intervention conflicts with current state'}}})});
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Human Intervention/}).click();await page.getByRole('button',{name:/Stale decision/}).click();
+ const detail=page.getByRole('dialog',{name:'介入请求详情'});await detail.getByLabel('处理理由').fill('Reviewed version three.');await detail.getByRole('button',{name:'标记为已解决'}).click();await expect(detail.getByRole('alert')).toContainText('版本已变化');expect(writes).toBe(1);
+ await detail.getByRole('button',{name:'刷新最新记录'}).click();await expect(detail.getByText('版本 4',{exact:true})).toBeVisible();await expect(detail.getByLabel('处理理由')).toHaveValue('');expect(reads).toBe(1);expect(writes).toBe(1);
+});
+
+test('Human Intervention write authorization failures stay visible without changing the record',async({page})=>{
+ const record={id:'decision-denied',projectId:'beta',taskId:null,status:'open',aggregateVersion:1,currentVersionId:'version-1',versionNo:1,category:'authorization',priority:'normal',title:'Write denied',description:'Needs review.',requestedDecision:'Confirm access.',evidence:[],contentHash:'denied',createdAt:'2026-12-28T00:00:00Z',updatedAt:'2026-12-28T01:00:00Z',decisions:[]};
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/interventions?*',route=>route.fulfill({json:{interventions:[record],total:1,nextOffset:null}}));
+ await page.route('**/api/v1/projects/beta/interventions/decision-denied/decision',route=>route.fulfill({status:403,json:{error:{message:'Project permission denied'}}}));
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Human Intervention/}).click();await page.getByRole('button',{name:/Write denied/}).click();const detail=page.getByRole('dialog',{name:'介入请求详情'});
+ await detail.getByLabel('处理理由').fill('A decision was attempted by an untrusted user.');await detail.getByRole('button',{name:'忽略此请求'}).click();await expect(detail.getByRole('alert')).toContainText('当前身份没有 intervention:write 权限');await expect(detail.getByText('待处理',{exact:true})).toBeVisible();
 });
 
 test('Human Intervention Center distinguishes failed reads from confirmed empty data',async({page})=>{
