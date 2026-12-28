@@ -109,9 +109,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-mvp1-evidence-center-ui-cloud-20261228",
-    "head_commit": "7654841f9b9e3359096a7f6d8481f77336cd7028",
-    "current_task": "TASK-MVP3-WORKSPACE-LIFECYCLE-FENCING",
-    "next_action": "PR #50 merged at 7654841f9b9e3359096a7f6d8481f77336cd7028 and main CI 52285930309 passed. Cloud Git Worktree path identity/symlink containment and Core Workspace generation fencing are verified (20 targeted tests and build pass), but OS process/file-write fencing and a trusted release inspector are not implemented. Controlled Delegation check/E2E are current; the historical modelExecuted=false metadata replay remains REQUIRED_STALE. All other tasks in the current MAEF backlog are DONE. Continue when a dependency-free MVP-1 task is identified; production identity-provider/account selection and a genuine authorized Codex Runtime execution remain unresolved dependencies.",
+    "head_commit": "c64585a85a25e71a619c718fd38972b3deb2410d",
+    "current_task": "TASK-CONTROLLED-DELEGATION",
+    "next_action": "PR #51 merged at c64585a85a25e71a619c718fd38972b3deb2410d and main CI 52286473224 passed. Cloud Git Worktree path identity/symlink containment and Core Workspace generation fencing are verified (20 targeted tests and build pass), but OS process/file-write fencing and a trusted release inspector are not implemented. Controlled Delegation check/E2E are current; the historical modelExecuted=false metadata replay remains REQUIRED_STALE. All other tasks in the current MAEF backlog are DONE. Continue when a dependency-free MVP-1 task is identified; production identity-provider/account selection and a genuine authorized Codex Runtime execution remain unresolved dependencies.",
     "blockers": [
       "Three historical STATUS.md digest warnings remain unchanged.",
       "Production identity provider and account model remain undecided; production writes must fail closed.",
