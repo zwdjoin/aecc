@@ -319,3 +319,14 @@ test('Task / Run board shows project-scoped Core data and ignores stale refresh 
  await expect(page.getByRole('dialog',{name:'Run 详情'})).toBeVisible();
  await expect(page.getByText('prepared → running',{exact:true})).toBeVisible();
 });
+
+test('Task / Run board distinguishes Core read failure from a confirmed empty result',async({page})=>{
+ let taskCalls=0;
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/tasks*',async route=>{taskCalls++;if(taskCalls===1)await route.fulfill({status:503,json:{error:{message:'Core unavailable'}}});else await route.fulfill({json:{tasks:[],total:0,nextOffset:null}})});
+ await page.route('**/api/v1/projects/beta/runs*',route=>route.fulfill({json:{runs:[],total:0,nextOffset:null}}));
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Task \/ Run/}).click();
+ await expect(page.getByRole('alert')).toContainText('Core unavailable');
+ await page.getByRole('button',{name:'刷新',exact:true}).click();
+ await expect(page.getByText('此项目还没有 AECC Task 或 Run 记录。',{exact:true})).toBeVisible();
+});
