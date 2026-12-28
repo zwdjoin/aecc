@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, mkdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { chmod, mkdtemp, mkdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -22,8 +22,9 @@ test('inspects main and linked worktrees, common directory, status and branch id
     await git(dir, 'init', main);
     await git(main, 'config', 'user.email', 'test@example.invalid');
     await git(main, 'config', 'user.name', 'Test');
+    await writeFile(join(main, '.gitignore'), 'ignored.txt\n');
     await writeFile(join(main, 'tracked.txt'), 'tracked\n');
-    await git(main, 'add', 'tracked.txt'); await git(main, 'commit', '-m', 'initial');
+    await git(main, 'add', '.gitignore', 'tracked.txt'); await git(main, 'commit', '-m', 'initial');
     await git(main, 'branch', 'feature/linked');
     await git(main, 'worktree', 'add', linked, 'feature/linked');
 
@@ -38,10 +39,27 @@ test('inspects main and linked worktrees, common directory, status and branch id
     assert.equal(linkedId.dirty, false);
 
     await writeFile(join(linked, 'untracked.txt'), 'keep me');
+    await writeFile(join(linked, 'ignored.txt'), 'also keep me');
     const dirty = await inspectGitWorktree({ path: linked, allowedRoot: dir });
     assert.equal(dirty.dirty, true);
     assert.equal(dirty.untracked, true);
+    assert.equal(dirty.ignoredUntracked, true);
     assert.equal(await (await import('node:fs/promises')).readFile(join(linked, 'untracked.txt'), 'utf8'), 'keep me');
+    assert.equal(await (await import('node:fs/promises')).readFile(join(linked, 'ignored.txt'), 'utf8'), 'also keep me');
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('does not execute a repository-local fsmonitor helper while reading status', async () => {
+  const dir = await realpath(await mkdtemp(join(tmpdir(), 'aecc-worktree-fsmonitor-')));
+  const main = join(dir, 'repo'); const marker = join(dir, 'helper-ran'); const helper = join(dir, 'fsmonitor-helper');
+  try {
+    await mkdir(main); await git(dir, 'init', main);
+    await git(main, 'config', 'user.email', 'test@example.invalid'); await git(main, 'config', 'user.name', 'Test');
+    await writeFile(join(main, 'tracked.txt'), 'x'); await git(main, 'add', 'tracked.txt'); await git(main, 'commit', '-m', 'initial');
+    await writeFile(helper, `#!/bin/sh\nprintf ran > '${marker}'\nprintf "\n"\n`); await chmod(helper, 0o700);
+    await git(main, 'config', 'core.fsmonitor', helper);
+    await inspectGitWorktree({ path: main, allowedRoot: dir });
+    await assert.rejects((await import('node:fs/promises')).stat(marker));
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 

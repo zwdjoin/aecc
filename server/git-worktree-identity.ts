@@ -22,6 +22,7 @@ export interface GitWorktreeIdentity {
   bare: boolean;
   dirty: boolean;
   untracked: boolean;
+  ignoredUntracked: boolean;
 }
 
 /** Read-only Git identity/containment inspection. It never creates, prunes, or releases worktrees. */
@@ -58,10 +59,12 @@ export async function inspectGitWorktree(input: {
   const bare = (await run(['rev-parse', '--is-bare-repository'])) === 'true';
   if (bare) throw new Error('Bare repositories cannot be bound as workspaces');
   const branchValue = await run(['symbolic-ref', '--quiet', '--short', 'HEAD']).catch(() => '');
-  const status = await run(['status', '--porcelain=v1', '--untracked-files=all']);
+  const status = await run(['-c', 'core.fsmonitor=false', 'status', '--porcelain=v1', '--untracked-files=all', '--ignored=matching']);
+  const statusLines = status ? status.split('\n') : [];
   return {
     requestedPath, worktreePath, gitDirectory, commonDirectory, topLevel,
-    branch: branchValue || null, bare, dirty: status.length > 0,
-    untracked: status.split('\n').some((line) => line.startsWith('??')),
+    branch: branchValue || null, bare, dirty: statusLines.length > 0,
+    untracked: statusLines.some((line) => line.startsWith('??')),
+    ignoredUntracked: statusLines.some((line) => line.startsWith('!!')),
   };
 }
