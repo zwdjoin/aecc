@@ -1,0 +1,1 @@
+Initial revalidation attempt on clean Worktree: npm run check exited 127 because dependencies had not yet been installed (tsx: not found). Lockfile-pinned npm ci later completed; successful rerun is recorded separately.
