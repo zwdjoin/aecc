@@ -427,3 +427,35 @@ test('Run API persists immutable plans, pre-dispatch preparation, and distinct r
     } finally { writeDenied.server.close(); writeDenied.db.close(); await rm(writeDenied.directory, { recursive: true, force: true }); }
   } finally { f.server.close(); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
 });
+
+test('Task Dependency API scopes, persists and authorizes dependency edges', async () => {
+  const f = await start();
+  try {
+    const planning = new PlanningRepository(f.db);
+    const prerequisite = planning.createTask('project-api', { title: 'API prerequisite', description: 'Prerequisite task.', workType: 'engineering', priority: 'normal',
+      scope: { schema_version: 1 }, definitionOfDone: { schema_version: 1 }, acceptanceCriteria: { schema_version: 1 } });
+    const dependent = planning.createTask('project-api', { title: 'API dependent', description: 'Dependent task.', workType: 'engineering', priority: 'normal',
+      scope: { schema_version: 1 }, definitionOfDone: { schema_version: 1 }, acceptanceCriteria: { schema_version: 1 } });
+    const url = `${f.base}/api/v1/projects/project-api/tasks/${dependent.id}/dependencies`;
+    const body = { prerequisiteTaskId: prerequisite.id, condition: 'ready', expectedVersion: 1, idempotencyKey: 'api-task-dep-1' };
+    const added = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' }, body: JSON.stringify(body) });
+    assert.equal(added.status, 201);
+    const edge = await added.json() as any;
+    assert.equal(edge.satisfied, false);
+    const listed = await fetch(url, { headers: { 'x-test-auth': 'ok' } });
+    assert.equal((await listed.json() as any).dependencies[0].id, edge.id);
+    const readOnly = await start(true, ['task:write']);
+    try {
+      const deniedPlanning = new PlanningRepository(readOnly.db);
+      const deniedDependent = deniedPlanning.createTask('project-api', { title: 'Denied API dependent', description: 'Dependent task.', workType: 'engineering', priority: 'normal',
+        scope: { schema_version: 1 }, definitionOfDone: { schema_version: 1 }, acceptanceCriteria: { schema_version: 1 } });
+      const deniedPrerequisite = deniedPlanning.createTask('project-api', { title: 'Denied API prerequisite', description: 'Prerequisite task.', workType: 'engineering', priority: 'normal',
+        scope: { schema_version: 1 }, definitionOfDone: { schema_version: 1 }, acceptanceCriteria: { schema_version: 1 } });
+      const denied = await fetch(`${readOnly.base}/api/v1/projects/project-api/tasks/${deniedDependent.id}/dependencies`, {
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' },
+        body: JSON.stringify({ prerequisiteTaskId: deniedPrerequisite.id, condition: 'ready', expectedVersion: deniedDependent.aggregateVersion,
+          idempotencyKey: 'api-task-dep-denied' }) });
+      assert.equal(denied.status, 403);
+    } finally { readOnly.server.close(); readOnly.db.close(); await rm(readOnly.directory, { recursive: true, force: true }); }
+  } finally { f.server.close(); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
+});

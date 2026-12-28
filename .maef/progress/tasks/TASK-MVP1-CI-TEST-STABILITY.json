@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-CI-TEST-STABILITY",
-  "revision": 5,
+  "revision": 9,
   "task": {
     "title": "Make delegation stream test cleanup await persisted terminal state",
     "change_ids": [
@@ -16,11 +16,11 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-ci-test-stability-202612",
-    "stage": "VERIFYING",
-    "implementation_commit": "8c3ba665f6481e2c46178aa456365380826507e9",
+    "stage": "DONE",
+    "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
     "required_tests": [
-      "CHECK-MVP1-CI-STABILITY-8C3BA66",
-      "BUILD-MVP1-CI-STABILITY-8C3BA66"
+      "CHECK-MVP1-CI-STABILITY-POSTMERGE-2AE2553",
+      "BUILD-MVP1-CI-STABILITY-POSTMERGE-2AE2553"
     ],
     "verification_inputs": [
       "server/delegation.test.ts",
@@ -29,7 +29,7 @@
       "package-lock.json",
       "tsconfig.json"
     ],
-    "verification_revision": 2,
+    "verification_revision": 5,
     "pull_requests": [
       {
         "repository": "zwdjoin/aecc",

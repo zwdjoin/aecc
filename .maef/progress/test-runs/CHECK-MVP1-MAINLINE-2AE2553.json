@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "CHECK-MVP1-MAINLINE-2AE2553",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-DOMAIN-EVENT-AUDIT",
+      "TASK-MVP1-TASK-MANAGEMENT"
+    ],
+    "commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+    "command": [
+      "GitHub Actions CI run #272 (52216168784)",
+      "npm run check",
+      "npm run test:e2e"
+    ],
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-MAINLINE-CI-272.md",
+      "sha256": "685defd665c42db20823df90bb6f6752dc30b5b685e17851c87d3ddfaff7a9cd"
+    },
+    "result": "PASS",
+    "exit_code": 0,
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+      "tasks": {
+        "TASK-MVP1-DOMAIN-EVENT-AUDIT": {
+          "verification_revision": 4,
+          "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "docs/architecture/AECC-MVP1-DOMAIN-EVENT-AUDIT-DESIGN.md",
+            "docs/architecture/AECC-MVP1-TASK-PERSISTENCE-DESIGN.md",
+            "docs/architecture/AECC-MVP1-HUMAN-INTERVENTION-DESIGN.md",
+            "docs/architecture/AECC-MVP1-RUN-MANAGEMENT-DESIGN.md",
+            "server/migrations/0005_domain_events.sql",
+            "server/migrations/0006_evidence_registry.sql",
+            "server/migrations/0007_acceptance_engine.sql",
+            "server/migrations/0008_task_management.sql",
+            "server/migrations/0009_human_interventions.sql",
+            "server/migrations/0010_run_management.sql",
+            "server/domain-events.ts",
+            "server/domain-events.test.ts",
+            "server/planning-repository.ts",
+            "server/planning-repository.test.ts",
+            "server/planning-application.ts",
+            "server/planning-application.test.ts",
+            "server/planning-api.ts",
+            "server/planning-api.test.ts",
+            "server/core-database.test.ts",
+            "server/evidence-registry.ts",
+            "server/evidence-registry.test.ts",
+            "server/acceptance-engine.ts",
+            "server/acceptance-engine.test.ts",
+            "server/tasks.test.ts",
+            "server/human-interventions.ts",
+            "server/human-interventions.test.ts",
+            "server/execution-runs.ts",
+            "server/execution-runs.test.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "e778ea76ade102b518dff07ec9d7d3e67bddf3e33d457425330b835e023e71a0",
+          "verification_basis": {
+            "title": "Add transactional Domain Event audit and project activity queries",
+            "change_ids": [
+              "CHG-MVP1-DOMAIN-EVENT-AUDIT"
+            ],
+            "dependencies": [
+              "TASK-MVP1-GOAL-DEPENDENCY"
+            ],
+            "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "docs/architecture/AECC-MVP1-DOMAIN-EVENT-AUDIT-DESIGN.md",
+              "docs/architecture/AECC-MVP1-TASK-PERSISTENCE-DESIGN.md",
+              "docs/architecture/AECC-MVP1-HUMAN-INTERVENTION-DESIGN.md",
+              "docs/architecture/AECC-MVP1-RUN-MANAGEMENT-DESIGN.md",
+              "server/migrations/0005_domain_events.sql",
+              "server/migrations/0006_evidence_registry.sql",
+              "server/migrations/0007_acceptance_engine.sql",
+              "server/migrations/0008_task_management.sql",
+              "server/migrations/0009_human_interventions.sql",
+              "server/migrations/0010_run_management.sql",
+              "server/domain-events.ts",
+              "server/domain-events.test.ts",
+              "server/planning-repository.ts",
+              "server/planning-repository.test.ts",
+              "server/planning-application.ts",
+              "server/planning-application.test.ts",
+              "server/planning-api.ts",
+              "server/planning-api.test.ts",
+              "server/core-database.test.ts",
+              "server/evidence-registry.ts",
+              "server/evidence-registry.test.ts",
+              "server/acceptance-engine.ts",
+              "server/acceptance-engine.test.ts",
+              "server/tasks.test.ts",
+              "server/human-interventions.ts",
+              "server/human-interventions.test.ts",
+              "server/execution-runs.ts",
+              "server/execution-runs.test.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "e8bc1e171f8bae169ebc5b4bb3dbbff212926eca5522b43d7ed413832d6497bd",
+          "task_revision": {
+            "kind": "task",
+            "revision": 7,
+            "task_sha256": "16375b8a6e531af8f3dad232f6947660e88c59dbeac40f2142e59aad44c789e0"
+          },
+          "dependencies": {
+            "TASK-MVP1-GOAL-DEPENDENCY": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 4,
+                "task_sha256": "a4f65436888c967467a674b4efb5e3929a896b39df028bda74e88cb378e16dd2"
+              },
+              "verification_revision": 0,
+              "implementation_commit": "aef4207c8c1c2e1629c2d807f627db8bb4ef0dfc",
+              "task_sha256": "a4f65436888c967467a674b4efb5e3929a896b39df028bda74e88cb378e16dd2",
+              "verification_basis_sha256": "97fcffc84e90f256cb2111df5274cacdf260f06ae079fbe61f0ce5449b8ae339",
+              "dependencies": []
+            }
+          }
+        },
+        "TASK-MVP1-TASK-MANAGEMENT": {
+          "verification_revision": 4,
+          "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "docs/architecture/AECC-CORE-DOMAIN-MODEL.md",
+            "docs/architecture/AECC-CORE-LIFECYCLES-AND-STATE-MACHINES.md",
+            "docs/architecture/AECC-CORE-COMMANDS-AND-EVENTS.md",
+            "docs/architecture/AECC-MVP1-TASK-PERSISTENCE-DESIGN.md",
+            "docs/architecture/AECC-MVP1-DOMAIN-EVENT-AUDIT-DESIGN.md",
+            "docs/architecture/AECC-MVP1-HUMAN-INTERVENTION-DESIGN.md",
+            "docs/architecture/AECC-MVP1-RUN-MANAGEMENT-DESIGN.md",
+            "server/migrations/0008_task_management.sql",
+            "server/migrations/0009_human_interventions.sql",
+            "server/migrations/0010_run_management.sql",
+            "server/planning-repository.ts",
+            "server/planning-repository.test.ts",
+            "server/domain-events.ts",
+            "server/domain-events.test.ts",
+            "server/planning-application.ts",
+            "server/planning-application.test.ts",
+            "server/planning-api.ts",
+            "server/planning-api.test.ts",
+            "server/tasks.test.ts",
+            "server/core-database.test.ts",
+            "server/human-interventions.ts",
+            "server/human-interventions.test.ts",
+            "server/execution-runs.ts",
+            "server/execution-runs.test.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "57c9e5610625512ca666e73ce92c047a471d102b5c94ae7013af6ec448418771",
+          "verification_basis": {
+            "title": "Persist project-scoped AECC Tasks with versioned definitions and guarded lifecycle transitions",
+            "change_ids": [
+              "CHG-MVP1-TASK-MANAGEMENT"
+            ],
+            "dependencies": [
+              "TASK-MVP1-DOMAIN-EVENT-AUDIT",
+              "TASK-MVP1-ACCEPTANCE-ENGINE"
+            ],
+            "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "docs/architecture/AECC-CORE-DOMAIN-MODEL.md",
+              "docs/architecture/AECC-CORE-LIFECYCLES-AND-STATE-MACHINES.md",
+              "docs/architecture/AECC-CORE-COMMANDS-AND-EVENTS.md",
+              "docs/architecture/AECC-MVP1-TASK-PERSISTENCE-DESIGN.md",
+              "docs/architecture/AECC-MVP1-DOMAIN-EVENT-AUDIT-DESIGN.md",
+              "docs/architecture/AECC-MVP1-HUMAN-INTERVENTION-DESIGN.md",
+              "docs/architecture/AECC-MVP1-RUN-MANAGEMENT-DESIGN.md",
+              "server/migrations/0008_task_management.sql",
+              "server/migrations/0009_human_interventions.sql",
+              "server/migrations/0010_run_management.sql",
+              "server/planning-repository.ts",
+              "server/planning-repository.test.ts",
+              "server/domain-events.ts",
+              "server/domain-events.test.ts",
+              "server/planning-application.ts",
+              "server/planning-application.test.ts",
+              "server/planning-api.ts",
+              "server/planning-api.test.ts",
+              "server/tasks.test.ts",
+              "server/core-database.test.ts",
+              "server/human-interventions.ts",
+              "server/human-interventions.test.ts",
+              "server/execution-runs.ts",
+              "server/execution-runs.test.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "686027e167337bbbb9240585131432d1365c29da88b87be9e8d35b5041362943",
+          "task_revision": {
+            "kind": "task",
+            "revision": 7,
+            "task_sha256": "5b4331ba81ab94a7a82b91de15dcad929f035d6cd1c03388386dd3c44868c460"
+          },
+          "dependencies": {
+            "TASK-MVP1-GOAL-DEPENDENCY": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 4,
+                "task_sha256": "a4f65436888c967467a674b4efb5e3929a896b39df028bda74e88cb378e16dd2"
+              },
+              "verification_revision": 0,
+              "implementation_commit": "aef4207c8c1c2e1629c2d807f627db8bb4ef0dfc",
+              "task_sha256": "a4f65436888c967467a674b4efb5e3929a896b39df028bda74e88cb378e16dd2",
+              "verification_basis_sha256": "97fcffc84e90f256cb2111df5274cacdf260f06ae079fbe61f0ce5449b8ae339",
+              "dependencies": []
+            },
+            "TASK-MVP1-DOMAIN-EVENT-AUDIT": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 7,
+                "task_sha256": "16375b8a6e531af8f3dad232f6947660e88c59dbeac40f2142e59aad44c789e0"
+              },
+              "verification_revision": 4,
+              "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+              "task_sha256": "16375b8a6e531af8f3dad232f6947660e88c59dbeac40f2142e59aad44c789e0",
+              "verification_basis_sha256": "e8bc1e171f8bae169ebc5b4bb3dbbff212926eca5522b43d7ed413832d6497bd",
+              "dependencies": [
+                "TASK-MVP1-GOAL-DEPENDENCY"
+              ]
+            },
+            "TASK-MVP1-ACCEPTANCE-ENGINE": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 5,
+                "task_sha256": "9bd2c0a3ccabca0f0f37e4489829d5875293bfebfa1b831861681318bcf93db1"
+              },
+              "verification_revision": 3,
+              "implementation_commit": "9e0fbf75d90d0650b0892620c90fdd726d5c5374",
+              "task_sha256": "9bd2c0a3ccabca0f0f37e4489829d5875293bfebfa1b831861681318bcf93db1",
+              "verification_basis_sha256": "c78d19f7560b323ee29af94be4755efb8d3310047f83b4cd94afc76678f3458f",
+              "dependencies": [
+                "TASK-MVP1-EVIDENCE-REGISTRY"
+              ]
+            },
+            "TASK-MVP1-EVIDENCE-REGISTRY": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 5,
+                "task_sha256": "b4667e13998c3b336b840e07c14171035734350fe737859800268a0ee25680a5"
+              },
+              "verification_revision": 1,
+              "implementation_commit": "96b2f30ea66ca7c4125287aa58520ae51a732e3e",
+              "task_sha256": "b4667e13998c3b336b840e07c14171035734350fe737859800268a0ee25680a5",
+              "verification_basis_sha256": "ed0514325283bbdf1a9d214af321031d1b43fc043d0d30ac56a516b03fc890ec",
+              "dependencies": [
+                "TASK-MVP1-DOMAIN-EVENT-AUDIT"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

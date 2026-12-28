@@ -282,6 +282,21 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
   }));
   router.get('/:projectId/tasks/:taskId/versions', route('task:read', (req, res, context) =>
     res.json({ versions: context.tasks.versions(context, param(req, 'taskId')) })));
+  router.get('/:projectId/tasks/:taskId/dependencies', route('task:read', (req, res, context) =>
+    res.json(context.tasks.dependencies(context, param(req, 'taskId')))));
+  router.post('/:projectId/tasks/:taskId/dependencies', route('task:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    res.status(201).json(context.tasks.addDependency(context, param(req, 'taskId'), {
+      prerequisiteTaskId: stringField(body, 'prerequisiteTaskId'), condition: stringField(body, 'condition') as any,
+      expectedVersion: intField(body, 'expectedVersion'), idempotencyKey: stringField(body, 'idempotencyKey')
+    }));
+  }));
+  router.delete('/:projectId/tasks/:taskId/dependencies/:dependencyId', route('task:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    context.tasks.removeDependency(context, param(req, 'taskId'), param(req, 'dependencyId'), intField(body, 'expectedVersion'),
+      stringField(body, 'idempotencyKey'));
+    res.status(204).end();
+  }));
   router.get('/:projectId/interventions', route('intervention:read', (req, res, context) => {
     const page = pageQuery(req);
     res.json(context.interventions.list(context.projectId, page.offset, page.limit));

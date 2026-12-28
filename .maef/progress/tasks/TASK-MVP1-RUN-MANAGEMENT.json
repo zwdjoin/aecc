@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-RUN-MANAGEMENT",
-  "revision": 7,
+  "revision": 11,
   "task": {
     "title": "Persist immutable project-scoped ExecutionPlans and version-fenced pre-dispatch Run lifecycle records",
     "change_ids": [
@@ -20,34 +20,33 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-run-management-cloud-202612",
-    "stage": "VERIFYING",
-    "implementation_commit": "d33c77e90379575c383f03c398b16bdd63a2b283",
+    "stage": "DONE",
+    "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
     "required_tests": [
-      "CHECK-MVP1-RUN-MANAGEMENT-D33C77E",
-      "BUILD-MVP1-RUN-MANAGEMENT-D33C77E"
+      "CHECK-MVP1-INTEGRATED-2AE2553",
+      "BUILD-MVP1-INTEGRATED-2AE2553"
     ],
     "verification_inputs": [
-      "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
-      "docs/architecture/AECC-CORE-DOMAIN-MODEL.md",
-      "docs/architecture/AECC-CORE-LIFECYCLES-AND-STATE-MACHINES.md",
-      "docs/architecture/AECC-CORE-COMMANDS-AND-EVENTS.md",
-      "docs/architecture/AECC-CORE-PERSISTENCE-AND-SQLITE-DESIGN.md",
       "docs/architecture/AECC-MVP1-RUN-MANAGEMENT-DESIGN.md",
-      "server/migrations/0008_task_management.sql",
-      "server/migrations/0009_human_interventions.sql",
+      "docs/architecture/AECC-MVP1-TASK-PERSISTENCE-DESIGN.md",
+      "docs/architecture/AECC-MVP1-DOMAIN-EVENT-AUDIT-DESIGN.md",
       "server/migrations/0010_run_management.sql",
       "server/execution-runs.ts",
       "server/execution-runs.test.ts",
+      "server/tasks.test.ts",
+      "server/domain-events.ts",
+      "server/domain-events.test.ts",
       "server/planning-repository.ts",
       "server/planning-application.ts",
       "server/planning-api.ts",
       "server/planning-api.test.ts",
-      "server/core-database.test.ts",
       "package.json",
       "package-lock.json",
-      "tsconfig.json"
+      "tsconfig.json",
+      "server/core-database.test.ts",
+      "server/migrations/0011_task_dependencies.sql"
     ],
-    "verification_revision": 2,
+    "verification_revision": 5,
     "pull_requests": [
       {
         "repository": "zwdjoin/aecc",

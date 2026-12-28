@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-DOMAIN-EVENT-AUDIT",
-  "revision": 5,
+  "revision": 10,
   "task": {
     "title": "Add transactional Domain Event audit and project activity queries",
     "change_ids": [
@@ -20,28 +20,42 @@
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-domain-event-audit-cloud-202612",
     "stage": "DONE",
-    "implementation_commit": "93d275153deff6b24a20e70f719fc4bea9225c7e",
+    "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
     "required_tests": [
-      "CHECK-MVP1-DOMAIN-EVENT-93D2751",
-      "BUILD-MVP1-DOMAIN-EVENT-93D2751"
+      "CHECK-MVP1-INTEGRATED-2AE2553",
+      "BUILD-MVP1-INTEGRATED-2AE2553"
     ],
     "verification_inputs": [
       "docs/architecture/AECC-MVP1-DOMAIN-EVENT-AUDIT-DESIGN.md",
+      "docs/architecture/AECC-MVP1-TASK-PERSISTENCE-DESIGN.md",
       "server/migrations/0005_domain_events.sql",
+      "server/migrations/0006_evidence_registry.sql",
+      "server/migrations/0007_acceptance_engine.sql",
+      "server/migrations/0008_task_management.sql",
+      "server/migrations/0009_human_interventions.sql",
+      "server/migrations/0010_run_management.sql",
       "server/domain-events.ts",
       "server/domain-events.test.ts",
       "server/planning-repository.ts",
       "server/planning-repository.test.ts",
       "server/planning-application.ts",
+      "server/planning-application.test.ts",
       "server/planning-api.ts",
       "server/planning-api.test.ts",
-      "server/core-database.test.ts",
-      "docs/development/evidence/MVP1-DOMAIN-EVENT-AUDIT-CHECK.log",
-      "docs/development/evidence/MVP1-DOMAIN-EVENT-AUDIT-BUILD.log",
+      "server/evidence-registry.ts",
+      "server/evidence-registry.test.ts",
+      "server/acceptance-engine.ts",
+      "server/acceptance-engine.test.ts",
+      "server/tasks.test.ts",
+      "server/human-interventions.ts",
+      "server/human-interventions.test.ts",
+      "server/execution-runs.ts",
+      "server/execution-runs.test.ts",
       "package.json",
       "package-lock.json",
-      "tsconfig.json"
+      "tsconfig.json",
+      "server/core-database.test.ts"
     ],
-    "verification_revision": 2
+    "verification_revision": 5
   }
 }

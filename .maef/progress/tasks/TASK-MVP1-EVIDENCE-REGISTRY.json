@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-EVIDENCE-REGISTRY",
-  "revision": 5,
+  "revision": 7,
   "task": {
     "title": "Add project-scoped Artifact Reference and Evidence Registry",
     "change_ids": [
@@ -20,27 +20,33 @@
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-evidence-registry-cloud-202612",
     "stage": "DONE",
-    "implementation_commit": "96b2f30ea66ca7c4125287aa58520ae51a732e3e",
+    "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
     "required_tests": [
-      "BUILD-MVP1-EVIDENCE-REGISTRY-96B2F30",
-      "CHECK-MVP1-EVIDENCE-REGISTRY-96B2F30",
-      "CI-MVP1-EVIDENCE-REGISTRY-96B2F30"
+      "CHECK-MVP1-INTEGRATED-2AE2553",
+      "BUILD-MVP1-INTEGRATED-2AE2553"
     ],
     "verification_inputs": [
       "docs/architecture/AECC-MVP1-EVIDENCE-REGISTRY-DESIGN.md",
+      "docs/architecture/AECC-MVP1-DOMAIN-EVENT-AUDIT-DESIGN.md",
       "server/migrations/0006_evidence_registry.sql",
       "server/evidence-registry.ts",
       "server/evidence-registry.test.ts",
+      "server/domain-events.ts",
+      "server/domain-events.test.ts",
+      "server/planning-repository.ts",
+      "server/planning-repository.test.ts",
+      "server/planning-application.ts",
+      "server/planning-application.test.ts",
       "server/planning-api.ts",
       "server/planning-api.test.ts",
-      "server/core-database.test.ts",
+      "server/acceptance-engine.ts",
+      "server/acceptance-engine.test.ts",
       "package.json",
       "package-lock.json",
       "tsconfig.json",
-      "docs/development/evidence/MVP1-EVIDENCE-REGISTRY-BUILD.log",
-      "docs/development/evidence/MVP1-EVIDENCE-REGISTRY-CHECK.log"
+      "server/core-database.test.ts"
     ],
-    "verification_revision": 1,
+    "verification_revision": 2,
     "pull_requests": [
       {
         "repository": "zwdjoin/aecc",

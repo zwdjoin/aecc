@@ -16,6 +16,8 @@ import {
   type RequirementSnapshotInput,
   type RequirementVerification,
   type TaskRecord,
+  type TaskDependencyCondition,
+  type TaskDependencyRecord,
   type TaskStatus,
   type TaskVersionInput,
   type VisionRecord
@@ -95,7 +97,7 @@ function mapRepositoryError(error: unknown): never {
   }
   if (/same Project|same project|belong to the same/i.test(message)) fail('NOT_FOUND', 404, 'Project resource not found');
   if (/not found/i.test(message)) fail('NOT_FOUND', 404, 'Planning resource not found');
-  if (/cycle|archived|transition|stale|idempotency|request key/i.test(message)) fail('CONFLICT', 409, 'The operation conflicts with the current planning state');
+  if (/cycle|archived|transition|stale|idempotency|request key|dependency|queueing/i.test(message)) fail('CONFLICT', 409, 'The operation conflicts with the current planning state');
   if (/required|invalid|must be|expected|non-empty|IDs must/i.test(message)) fail('INVALID_INPUT', 400, 'Planning input is invalid');
   throw error;
 }
@@ -439,6 +441,28 @@ export class TaskService extends PlanningService {
   }
 
   versions(context: ProjectContext, id: string) { this.task(context, id); return this.planning.listTaskVersions(context.projectId, id); }
+
+  dependencies(context: ProjectContext, id: string) {
+    this.task(context, id);
+    try { return this.planning.listTaskDependencies(context.projectId, id); }
+    catch (error) { return mapRepositoryError(error); }
+  }
+
+  addDependency(context: ProjectContext, id: string, input: { prerequisiteTaskId: string; condition: TaskDependencyCondition;
+    expectedVersion: number; idempotencyKey: string }): TaskDependencyRecord {
+    this.task(context, id, true); text(input.prerequisiteTaskId, 'prerequisiteTaskId', 100); version(input.expectedVersion);
+    text(input.idempotencyKey, 'idempotencyKey', 200);
+    if (!['approved', 'ready'].includes(input.condition)) fail('INVALID_INPUT', 400, 'Dependency condition is invalid');
+    try { return this.planning.addTaskDependency(context.projectId, id, input.prerequisiteTaskId, input.condition,
+      input.expectedVersion, input.idempotencyKey, this.eventContext(context)); }
+    catch (error) { return mapRepositoryError(error); }
+  }
+
+  removeDependency(context: ProjectContext, id: string, dependencyId: string, expectedVersion: number, idempotencyKey: string): void {
+    this.task(context, id, true); text(dependencyId, 'dependencyId', 100); version(expectedVersion); text(idempotencyKey, 'idempotencyKey', 200);
+    try { this.planning.removeTaskDependency(context.projectId, id, dependencyId, expectedVersion, idempotencyKey, this.eventContext(context)); }
+    catch (error) { return mapRepositoryError(error); }
+  }
 }
 
 export class GoalDependencyService extends PlanningService {

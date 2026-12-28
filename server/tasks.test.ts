@@ -108,15 +108,42 @@ test('Task backup and restore preserve versions, status, links and Domain Events
   const backupPath = join(f.directory, 'backup.sqlite');
   try {
     const task = f.planning.createTask('project-task', input(), context);
-    f.planning.changeTaskStatus('project-task', task.id, 1, 'approved', 'approved for work', context);
+    const prerequisite = f.planning.createTask('project-task', input('Backup prerequisite'), { ...context, correlationId: 'backup-prerequisite' });
+    const dependency = f.planning.addTaskDependency('project-task', task.id, prerequisite.id, 'approved', 1, 'backup-dependency', context);
+    f.planning.changeTaskStatus('project-task', prerequisite.id, 1, 'approved', 'approved for dependency', context);
+    f.planning.changeTaskStatus('project-task', task.id, 2, 'approved', 'approved for work', context);
     await f.db.backup(backupPath);
     const restored = new CoreDatabase(backupPath);
     try {
       assert.equal(restored.integrityCheck().integrity, 'ok');
       const planning = new PlanningRepository(restored);
       assert.equal(planning.getTask('project-task', task.id)?.status, 'approved');
+      assert.equal(planning.listTaskDependencies('project-task', task.id).dependencies[0].id, dependency.id);
       assert.equal(planning.listTaskVersions('project-task', task.id).length, 1);
-      assert.equal(new DomainEventRepository(restored).listAggregate('project-task', 'Task', task.id).total, 2);
+      assert.equal(new DomainEventRepository(restored).listAggregate('project-task', 'Task', task.id).total, 3);
     } finally { restored.close(); }
+  } finally { f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('Task dependencies enforce scope, acyclic graph, idempotency, CAS and status gates', async () => {
+  const f = await fixture();
+  try {
+    const prerequisite = f.planning.createTask('project-task', input('Prerequisite'), { ...context, correlationId: 'pre' });
+    const dependent = f.planning.createTask('project-task', input('Dependent'), { ...context, correlationId: 'dep' });
+    const edge = f.planning.addTaskDependency('project-task', dependent.id, prerequisite.id, 'approved', 1, 'edge-add', context);
+    assert.equal(edge.satisfied, false);
+    assert.equal(f.planning.addTaskDependency('project-task', dependent.id, prerequisite.id, 'approved', 1, 'edge-add', context).id, edge.id);
+    assert.throws(() => f.planning.addTaskDependency('project-task', dependent.id, prerequisite.id, 'approved', 2, 'edge-add', context), /idempotency key conflicts/i);
+    assert.throws(() => f.planning.changeTaskStatus('project-task', dependent.id, 2, 'approved', 'approve', context), /unsatisfied blocking dependencies/i);
+    assert.throws(() => f.planning.addTaskDependency('project-task', prerequisite.id, dependent.id, 'approved', 1, 'cycle', context), /cycle/i);
+    assert.throws(() => f.planning.addTaskDependency('project-task', dependent.id, 'foreign-task', 'approved', 2, 'foreign', context), /same Project/);
+    assert.equal(f.planning.changeTaskStatus('project-task', prerequisite.id, 1, 'approved', 'approved', context), true);
+    const view = f.planning.listTaskDependencies('project-task', dependent.id);
+    assert.equal(view.taskVersion, 2); assert.equal(view.dependencies[0].satisfied, true);
+    assert.equal(f.planning.changeTaskStatus('project-task', dependent.id, 2, 'approved', 'approve', context), true);
+    assert.throws(() => f.planning.removeTaskDependency('project-task', dependent.id, edge.id, 2, 'remove-stale', context), /stale/i);
+    f.planning.removeTaskDependency('project-task', dependent.id, edge.id, 3, 'remove-edge', context);
+    f.planning.removeTaskDependency('project-task', dependent.id, edge.id, 3, 'remove-edge', context);
+    assert.equal(f.planning.listTaskDependencies('project-task', dependent.id).dependencies.length, 0);
   } finally { f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
 });

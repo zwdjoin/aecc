@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-GOAL-DEPENDENCY",
-  "revision": 4,
+  "revision": 6,
   "task": {
     "title": "Implement project-scoped MVP-1 Goal dependency DAG persistence and API",
     "change_ids": [
@@ -18,23 +18,29 @@
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-goal-dependency-cloud-202612",
     "stage": "DONE",
-    "implementation_commit": "aef4207c8c1c2e1629c2d807f627db8bb4ef0dfc",
+    "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
     "required_tests": [
-      "CHECK-MVP1-GOAL-DEP-AEF4207",
-      "BUILD-MVP1-GOAL-DEP-AEF4207"
+      "CHECK-MVP1-INTEGRATED-2AE2553",
+      "BUILD-MVP1-INTEGRATED-2AE2553"
     ],
     "verification_inputs": [
       "docs/architecture/AECC-MVP1-GOAL-DEPENDENCY-DESIGN.md",
+      "docs/architecture/AECC-CORE-DOMAIN-MODEL.md",
+      "docs/architecture/AECC-CORE-COMMANDS-AND-EVENTS.md",
+      "docs/architecture/AECC-CORE-LIFECYCLES-AND-STATE-MACHINES.md",
       "server/migrations/0004_goal_dependencies.sql",
       "server/planning-repository.ts",
       "server/planning-repository.test.ts",
       "server/planning-application.ts",
+      "server/planning-application.test.ts",
       "server/planning-api.ts",
       "server/planning-api.test.ts",
-      "server/core-database.test.ts",
+      "server/domain-events.ts",
+      "server/domain-events.test.ts",
       "package.json",
       "package-lock.json",
-      "tsconfig.json"
+      "tsconfig.json",
+      "server/core-database.test.ts"
     ],
     "pull_requests": [
       {
@@ -43,6 +49,6 @@
         "base_branch": "main"
       }
     ],
-    "verification_revision": 0
+    "verification_revision": 1
   }
 }

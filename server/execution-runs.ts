@@ -133,6 +133,7 @@ export class ExecutionRunRepository {
       if (replay) return replay;
       const plan = db.prepare('SELECT task_id AS taskId FROM execution_plans WHERE project_id=? AND id=?').get(projectId, planId) as { taskId: string } | undefined;
       if (!plan) throw new Error('ExecutionPlan not found');
+      this.assertTaskDependenciesSatisfied(db, projectId, plan.taskId);
       const id = randomUUID();
       db.prepare(`INSERT INTO execution_runs(id, project_id, task_id, plan_id, status, aggregate_version, created_at, updated_at)
         VALUES (?, ?, ?, ?, 'created', 1, ?, ?)`).run(id, projectId, plan.taskId, planId, now, now);
@@ -170,6 +171,8 @@ export class ExecutionRunRepository {
       if (!current) throw new Error('Run not found');
       if (Number(current.aggregateVersion) !== expectedVersion) throw new Error('Stale Run version');
       if (current.status !== 'created') throw new Error('Run cannot be prepared from current status');
+      const runTask = db.prepare('SELECT task_id AS taskId FROM execution_runs WHERE project_id=? AND id=?').get(projectId, id) as { taskId: string };
+      this.assertTaskDependenciesSatisfied(db, projectId, runTask.taskId);
       const updated = db.prepare(`UPDATE execution_runs SET status='prepared', aggregate_version=aggregate_version+1, updated_at=?
         WHERE project_id=? AND id=? AND aggregate_version=? AND status='created'`).run(now, projectId, id, expectedVersion);
       if (updated.changes !== 1) throw new Error('Stale Run version');
@@ -182,6 +185,15 @@ export class ExecutionRunRepository {
       this.saveRunCommand(db, projectId, idempotencyKey, id, 'prepare', requestHash, result, now);
       return result;
     });
+  }
+
+  private assertTaskDependenciesSatisfied(db: Database.Database, projectId: string, taskId: string): void {
+    const blocked = db.prepare(`SELECT 1 FROM execution_task_dependencies d JOIN execution_tasks p
+      ON p.project_id=d.project_id AND p.id=d.prerequisite_task_id WHERE d.project_id=? AND d.dependent_task_id=?
+      AND ((d.condition='approved' AND p.work_status NOT IN ('approved','ready','queued','in_progress','awaiting_decision','reviewing'))
+        OR (d.condition='ready' AND p.work_status NOT IN ('ready','queued','in_progress','awaiting_decision','reviewing'))) LIMIT 1`)
+      .get(projectId, taskId);
+    if (blocked) throw new Error('Task has unsatisfied blocking dependencies');
   }
 
   cancelRun(projectId: string, id: string, expectedVersion: number, reason: string, idempotencyKey: string,
