@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-MAEF-0514-COMPAT-20261228",
-  "revision": 9,
+  "revision": 11,
   "task": {
     "title": "Verify and support MAEF 0.5.14 read-only Task and Recovery adapter",
     "change_ids": [
@@ -17,7 +17,7 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-maef-0514-compat-20261228",
-    "stage": "VERIFYING",
+    "stage": "DONE",
     "implementation_commit": "d91112897a1b3a165e2c8186da0e7cac7b45cf04",
     "required_tests": [
       "TEST-MVP1-MAEF-0514-CHECK-R6-D911128",

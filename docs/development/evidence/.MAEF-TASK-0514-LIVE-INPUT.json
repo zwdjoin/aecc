@@ -12,7 +12,7 @@
   ],
   "owner": "primary-agent",
   "run_id": "aecc-mvp1-maef-0514-compat-20261228",
-  "stage": "VERIFYING",
+  "stage": "DONE",
   "implementation_commit": "d91112897a1b3a165e2c8186da0e7cac7b45cf04",
   "required_tests": [
     "TEST-MVP1-MAEF-0514-CHECK-R6-D911128",

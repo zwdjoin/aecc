@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 77,
+  "revision": 78,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -112,9 +112,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-mvp1-evidence-center-ui-cloud-20261228",
-    "head_commit": "fa7ea94f98e401c68475b9271639b1104d72e93e",
-    "current_task": "TASK-MVP1-MAEF-0514-COMPAT-20261228",
-    "next_action": "PR #48 is open from codex/feature/mvp1-maef-0514-compatibility. Wait for both required CI checks; merge only after they succeed and independent review remains clean, then record the merge and continue independent MVP-1 work.",
+    "head_commit": "1a195c5909eec02abbcd28a2c564a3d1ef9a6774",
+    "current_task": "TASK-CONTROLLED-DELEGATION",
+    "next_action": "PR #48 is merged at 1a195c5909eec02abbcd28a2c564a3d1ef9a6774 and main CI 52282254164 passed. Task View and Runtime Identity design revalidation records are current. Investigate Controlled Delegation stale evidence without treating its modelExecuted=false metadata replay as a real model execution; revalidate only claims supported by available execution capability. Then continue independent MVP-1 product work.",
     "blockers": [
       "Three historical STATUS.md digest warnings remain unchanged.",
       "Production identity provider and account model remain undecided; production writes must fail closed.",
