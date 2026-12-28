@@ -43,3 +43,11 @@ the UI does not fetch arbitrary paths or URLs.
   no untrusted locator is fetched.
 - Empty, permission failure, pagination, and out-of-order refresh behavior are
   exercised in browser tests.
+
+## Engineering dependency boundary
+
+The Evidence Registry API is already integrated in main. This UI slice depends
+on that product contract and includes the Evidence Registry API tests in its
+full `npm run check`; it does not wait on historical MAEF test records for the
+completed backend task. Those historical records remain unchanged and their
+revalidation remains a separate engineering task.
