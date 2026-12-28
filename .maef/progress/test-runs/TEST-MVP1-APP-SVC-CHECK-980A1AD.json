@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-APP-SVC-CHECK-980A1AD",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-APPLICATION-SERVICES-API"
+    ],
+    "commit": "980a1ad89bfa26e57cb82da66f02964a38d71355",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-APP-SVC-CHECK-REVALIDATION-980A1AD.log",
+      "sha256": "74638481f5b4f9f6e893c2471b867cc7b346c2d51a66c59f94084e55c634eeaf"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "980a1ad89bfa26e57cb82da66f02964a38d71355",
+      "tasks": {
+        "TASK-MVP1-APPLICATION-SERVICES-API": {
+          "verification_revision": 3,
+          "implementation_commit": "980a1ad89bfa26e57cb82da66f02964a38d71355",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "docs/architecture/AECC-MVP1-APPLICATION-SERVICES-API.md",
+            "server/migrations/0003_planning_application_support.sql",
+            "server/planning-application.ts",
+            "server/planning-application.test.ts",
+            "server/planning-api.ts",
+            "server/planning-api.test.ts",
+            "server/planning-repository.ts",
+            "server/planning-repository.test.ts",
+            "server/core-database.ts",
+            "server/core-database.test.ts",
+            "server/app.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "c829192572383797a1856726a3a67e48a7f81b9ea7bc21b43f497728f461cd1a",
+          "verification_basis": {
+            "title": "Implement MVP-1 planning application services and injectable HTTP API",
+            "change_ids": [
+              "CHG-MVP1-APPLICATION-SERVICES-API"
+            ],
+            "dependencies": [],
+            "implementation_commit": "980a1ad89bfa26e57cb82da66f02964a38d71355",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "docs/architecture/AECC-MVP1-APPLICATION-SERVICES-API.md",
+              "server/migrations/0003_planning_application_support.sql",
+              "server/planning-application.ts",
+              "server/planning-application.test.ts",
+              "server/planning-api.ts",
+              "server/planning-api.test.ts",
+              "server/planning-repository.ts",
+              "server/planning-repository.test.ts",
+              "server/core-database.ts",
+              "server/core-database.test.ts",
+              "server/app.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "d2ff02b7618f6531cae6e7d856aeab6c8f46074d121ae2c6081bc8087cc45f0e",
+          "task_revision": {
+            "kind": "task",
+            "revision": 6,
+            "task_sha256": "2c62c1c8b6b105666830f373ec2053423aa33c2169c886f81c5270ccd8863908"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}

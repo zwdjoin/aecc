@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-AGENT-RUN-MONITORING",
-  "revision": 9,
+  "revision": 12,
   "task": {
     "title": "Add read-only Agent registration and runtime monitoring",
     "change_ids": [
@@ -28,11 +28,11 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-v04-agent-monitoring-20261213",
-    "stage": "IN_PROGRESS",
-    "implementation_commit": "891afb05bd7716b371f0e27bc5417f885f9bc46e",
+    "stage": "DONE",
+    "implementation_commit": "980a1ad89bfa26e57cb82da66f02964a38d71355",
     "required_tests": [
-      "CHECK-CLI-891AFB0",
-      "E2E-CLI-891AFB0"
+      "TEST-AGENT-RUN-MONITORING-CHECK-980A1AD",
+      "TEST-AGENT-RUN-MONITORING-E2E-980A1AD"
     ],
     "verification_inputs": [
       "server/**",
@@ -46,7 +46,7 @@
       "playwright.config.ts",
       "scripts/collect-codex-events.ts"
     ],
-    "verification_revision": 4,
+    "verification_revision": 5,
     "pull_requests": [
       {
         "repository": "zwdjoin/aecc",

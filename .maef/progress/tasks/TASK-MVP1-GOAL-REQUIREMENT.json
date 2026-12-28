@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-GOAL-REQUIREMENT",
-  "revision": 7,
+  "revision": 10,
   "task": {
     "title": "Persist MVP-1 Vision, Goal Tree, and external Requirement references",
     "change_ids": [
@@ -16,11 +16,11 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-goal-requirement-20261227",
-    "stage": "VERIFYING",
+    "stage": "DONE",
     "required_tests": [
-      "CHECK-MVP1-GOAL-REQ-606F300-R2",
-      "BUILD-MVP1-GOAL-REQ-606F300-R2",
-      "CI-MVP1-GOAL-REQ-606F300-R2"
+      "TEST-MVP1-GOAL-REQ-CHECK-980A1AD",
+      "TEST-MVP1-GOAL-REQ-BUILD-980A1AD",
+      "TEST-MVP1-GOAL-REQ-CI-980A1AD"
     ],
     "verification_inputs": [
       "server/migrations/0002_goal_requirement_persistence.sql",
@@ -33,7 +33,7 @@
       "package-lock.json",
       "tsconfig.json"
     ],
-    "implementation_commit": "606f3003c1f2285cd5d48d6ab09fb1b0c51f8d2a",
+    "implementation_commit": "980a1ad89bfa26e57cb82da66f02964a38d71355",
     "pull_requests": [
       {
         "repository": "zwdjoin/aecc",
@@ -41,6 +41,6 @@
         "base_branch": "main"
       }
     ],
-    "verification_revision": 2
+    "verification_revision": 3
   }
 }

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-TASK-DEPENDENCY",
-  "revision": 5,
+  "revision": 8,
   "task": {
     "title": "Persist project-scoped TaskDependency edges and guard readiness against unresolved prerequisites",
     "change_ids": [
@@ -20,11 +20,11 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-task-dependency-cloud-202612",
-    "stage": "IN_PROGRESS",
-    "implementation_commit": "6bfbe6b3bc384dcbdffc4f1894aded7a2b8c1a87",
+    "stage": "DONE",
+    "implementation_commit": "980a1ad89bfa26e57cb82da66f02964a38d71355",
     "required_tests": [
-      "CHECK-MVP1-TASK-DEPENDENCY-6BFBE6B",
-      "BUILD-MVP1-TASK-DEPENDENCY-6BFBE6B"
+      "TEST-MVP1-TASK-DEPENDENCY-CHECK-980A1AD",
+      "TEST-MVP1-TASK-DEPENDENCY-BUILD-980A1AD"
     ],
     "verification_inputs": [
       "docs/MVP-DETAILED-PLAN.md",
@@ -48,7 +48,7 @@
       "package-lock.json",
       "tsconfig.json"
     ],
-    "verification_revision": 2,
+    "verification_revision": 3,
     "pull_requests": [
       {
         "repository": "zwdjoin/aecc",
