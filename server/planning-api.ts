@@ -496,6 +496,10 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
     const depth = req.query.depth === undefined ? undefined : Number(req.query.depth);
     res.json({ tree: context.tree.tree(context, typeof req.query.rootGoalId === 'string' ? req.query.rootGoalId : undefined, depth) });
   }));
+  router.get('/:projectId/goal-tree/progress', route('goal:read', (req, res, context) => {
+    const depth = req.query.depth === undefined ? undefined : Number(req.query.depth);
+    res.json({ tree: context.tree.progress(context, typeof req.query.rootGoalId === 'string' ? req.query.rootGoalId : undefined, depth) });
+  }));
   router.put('/:projectId/goal-tree/order', route('goal:write', (req, res, context) => {
     const body = bodyObject(req.body);
     res.json({ goals: context.tree.reorder(context, nullableStringField(body, 'parentGoalId', true),

@@ -86,6 +86,13 @@ test('injectable Planning HTTP API uses server context, scopes resources, and re
     assert.equal(goal.principalId, undefined);
     assert.equal(goal.aggregateVersion, 1);
 
+    const progressResponse = await fetch(`${f.base}/api/v1/projects/project-api/goal-tree/progress`, { headers: { 'x-test-auth': 'ok' } });
+    assert.equal(progressResponse.status, 200);
+    const progressTree = await progressResponse.json() as any;
+    assert.equal(progressTree.tree[0].id, goal.id);
+    assert.equal(progressTree.tree[0].progress.direct.totalTasks, 0);
+    assert.equal(progressTree.tree[0].progress.subtree.blockedTasks, 0);
+
     const secondResponse = await fetch(`${f.base}/api/v1/projects/project-api/goals`, {
       method: 'POST', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' },
       body: JSON.stringify({ kind: 'stage', version: { ...version, title: 'Second API Goal' } })
@@ -157,6 +164,16 @@ test('default production app does not mount an unconfigured planning identity ad
     const response = await fetch(`${f.base}/api/v1/projects/project-api/visions`, { headers: { 'x-test-auth': 'ok' } });
     assert.equal(response.status, 404);
     assert.equal((await response.json() as any).error.code, 'NOT_FOUND');
+    assert.equal((await fetch(`${f.base}/api/v1/projects/project-api/goal-tree/progress`, { headers: { 'x-test-auth': 'ok' } })).status, 404);
+  } finally { await new Promise<void>(resolve => f.server.close(() => resolve())); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('Goal progress API requires Task read permission as well as Goal tree access', async () => {
+  const f = await start(true, ['task:read']);
+  try {
+    const response = await fetch(`${f.base}/api/v1/projects/project-api/goal-tree/progress`, { headers: { 'x-test-auth': 'ok' } });
+    assert.equal(response.status, 403);
+    assert.equal((await response.json() as any).error.code, 'FORBIDDEN');
   } finally { await new Promise<void>(resolve => f.server.close(() => resolve())); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
 });
 
