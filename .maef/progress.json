@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 50,
+  "revision": 51,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -86,6 +86,11 @@
     "CHG-MVP3-WORKSPACE-STATUS": {
       "title": "Expose read-only registered Workspace identity and status in the AECC project view",
       "source_ref": "User request: AECC Cloud-first continuous development; MVP-FR-014/NFR-003 and MVP-DETAILED-PLAN.md §MVP-3; follows authorized Worktree identity slice",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-RUNTIME-IDENTITY-DESIGN": {
+      "title": "Define provider-neutral Runtime Principal and Authorization Context",
+      "source_ref": "User request: AECC MVP-1 — Task / Run Management & Runtime Identity Foundation, §5 Runtime Identity Architecture; AECC-PRB-1.0 remains frozen",
       "status": "AUTHORIZED"
     }
   },

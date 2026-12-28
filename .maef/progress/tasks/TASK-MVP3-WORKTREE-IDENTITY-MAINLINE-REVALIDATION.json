@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP3-WORKTREE-IDENTITY-MAINLINE-REVALIDATION",
+  "revision": 2,
+  "task": {
+    "title": "Revalidate merged Worktree identity regression suite on the current mainline integration baseline",
+    "change_ids": [
+      "CHG-MVP3-WORKTREE-IDENTITY"
+    ],
+    "dependencies": [
+      "TASK-MVP3-WORKTREE-IDENTITY"
+    ],
+    "allowed_paths": [
+      "server/**",
+      "docs/development/evidence/**",
+      ".maef/progress/**"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-mvp3-worktree-identity-mainline-revalidation-20261228",
+    "stage": "DONE",
+    "implementation_commit": "69a2a0628d57c53e423517004429089a8d1d80db",
+    "required_tests": [
+      "CHECK-MVP3-WORKTREE-ID-69A2A06",
+      "BUILD-MVP3-WORKTREE-ID-69A2A06"
+    ],
+    "verification_inputs": [
+      "server/git-worktree-identity.ts",
+      "server/git-worktree-identity.test.ts",
+      "server/delegation.ts",
+      "server/delegation.test.ts",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json"
+    ],
+    "verification_revision": 0,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 31,
+        "base_branch": "main"
+      }
+    ]
+  }
+}

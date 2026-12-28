@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "BUILD-MVP3-WORKTREE-ID-69A2A06",
+  "test": {
+    "task_ids": [
+      "TASK-MVP3-WORKTREE-IDENTITY-MAINLINE-REVALIDATION"
+    ],
+    "commit": "69a2a0628d57c53e423517004429089a8d1d80db",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP3-WORKTREE-IDENTITY-REVALIDATION-69A2A06-BUILD.log",
+      "sha256": "2a13b95d46755c1400df7703cba0662936f560a6d7e6bbc3f473701359b85e93"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "69a2a0628d57c53e423517004429089a8d1d80db",
+      "tasks": {
+        "TASK-MVP3-WORKTREE-IDENTITY-MAINLINE-REVALIDATION": {
+          "verification_revision": 0,
+          "implementation_commit": "69a2a0628d57c53e423517004429089a8d1d80db",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "server/git-worktree-identity.ts",
+            "server/git-worktree-identity.test.ts",
+            "server/delegation.ts",
+            "server/delegation.test.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "822885e568b339f02d7cf0e1085467ca5f40b03d65d4d1499758c32dfe4ed905",
+          "verification_basis": {
+            "title": "Revalidate merged Worktree identity regression suite on the current mainline integration baseline",
+            "change_ids": [
+              "CHG-MVP3-WORKTREE-IDENTITY"
+            ],
+            "dependencies": [
+              "TASK-MVP3-WORKTREE-IDENTITY"
+            ],
+            "implementation_commit": "69a2a0628d57c53e423517004429089a8d1d80db",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "server/git-worktree-identity.ts",
+              "server/git-worktree-identity.test.ts",
+              "server/delegation.ts",
+              "server/delegation.test.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "a2d34906969df837294e31c1108dd87e7cf946f15fc23d7fb428e2e8087804bf",
+          "task_revision": {
+            "kind": "task",
+            "revision": 1,
+            "task_sha256": "1ea38ca91e115e93d8b484c6c8185a2b42886a067bb7f90e4215372eb8b048bb"
+          },
+          "dependencies": {
+            "TASK-MVP3-WORKTREE-IDENTITY": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 7,
+                "task_sha256": "8e490f97371aacc7cbc25f911dc04df7bc308db93818a6c4170df06c3236437e"
+              },
+              "verification_revision": 2,
+              "implementation_commit": "a7f304b5bf85eb232d0bc100bb0644062bff4be4",
+              "task_sha256": "8e490f97371aacc7cbc25f911dc04df7bc308db93818a6c4170df06c3236437e",
+              "verification_basis_sha256": "a73d436047da1e75a7b7d85298edd8d4d59639c0af2cf04fcbe95aa5d2a9dda9",
+              "dependencies": []
+            }
+          }
+        }
+      }
+    }
+  }
+}
