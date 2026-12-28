@@ -1,0 +1,4 @@
+Command: PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e
+Commit tested: cbdd2c78f251e681eccc62988c0b8e92653d2a74
+Result: PASS (20 browser tests, 0 failures)
+Note: tests executed on the exact source tree later committed as the stated SHA; only the commit operation followed verification.
