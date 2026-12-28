@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-RUN-PLAN-DETAILS",
-  "revision": 1,
+  "revision": 4,
   "task": {
     "title": "Show the immutable ExecutionPlan snapshot in each project Run detail",
     "change_ids": [
@@ -17,9 +17,13 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-run-plan-details-20261228",
-    "stage": "IN_PROGRESS",
-    "implementation_commit": null,
-    "required_tests": [],
+    "stage": "VERIFYING",
+    "implementation_commit": "ff39ed138d221e25ca4f57d20240e88d5705f752",
+    "required_tests": [
+      "TEST-MVP1-RUN-PLAN-DETAILS-CHECK-FF39ED1",
+      "TEST-MVP1-RUN-PLAN-DETAILS-BUILD-FF39ED1",
+      "TEST-MVP1-RUN-PLAN-DETAILS-E2E-FF39ED1"
+    ],
     "verification_inputs": [
       "src/TaskRunBoard.tsx",
       "tests/isolation.spec.ts",
@@ -30,6 +34,6 @@
       "tsconfig.json",
       "playwright.config.ts"
     ],
-    "verification_revision": 0
+    "verification_revision": 2
   }
 }

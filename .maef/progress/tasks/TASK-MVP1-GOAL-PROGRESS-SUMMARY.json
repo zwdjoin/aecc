@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-GOAL-PROGRESS-SUMMARY",
-  "revision": 8,
+  "revision": 11,
   "task": {
     "title": "Aggregate persisted Task and Goal subtree progress for project planning views",
     "change_ids": [
@@ -22,8 +22,8 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-goal-progress-summary-20261228",
-    "stage": "VERIFYING",
-    "implementation_commit": "18864b10fef0ddbe850d8306a4174c35fa1dec00",
+    "stage": "DONE",
+    "implementation_commit": "ff39ed138d221e25ca4f57d20240e88d5705f752",
     "pull_requests": [
       {
         "repository": "zwdjoin/aecc",
@@ -37,9 +37,9 @@
       }
     ],
     "required_tests": [
-      "TEST-MVP1-GOAL-PROGRESS-CHECK-18864B1",
-      "TEST-MVP1-GOAL-PROGRESS-BUILD-18864B1",
-      "TEST-MVP1-GOAL-PROGRESS-E2E-18864B1"
+      "TEST-MVP1-GOAL-PROGRESS-CHECK-FF39ED1",
+      "TEST-MVP1-GOAL-PROGRESS-BUILD-FF39ED1",
+      "TEST-MVP1-GOAL-PROGRESS-E2E-FF39ED1"
     ],
     "verification_inputs": [
       "server/planning-repository.ts",
@@ -54,6 +54,6 @@
       "tsconfig.json",
       "playwright.config.ts"
     ],
-    "verification_revision": 2
+    "verification_revision": 3
   }
 }
