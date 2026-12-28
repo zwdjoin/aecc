@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-TASK-STATUS-FILTER",
-  "revision": 5,
+  "revision": 6,
   "task": {
     "title": "Filter project Tasks by lifecycle status in the Goal / Task view",
     "change_ids": [
@@ -22,7 +22,7 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-task-status-filter-20261228",
-    "stage": "VERIFYING",
+    "stage": "DONE",
     "implementation_commit": "28e67a984e6be337e2d7e0e3f542f4cc597af525",
     "required_tests": [
       "TEST-MVP1-TASK-STATUS-FILTER-CHECK-28E67A9",

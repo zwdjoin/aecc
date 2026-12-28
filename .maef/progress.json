@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 90,
+  "revision": 91,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -111,10 +111,10 @@
   },
   "checkpoint": {
     "coordinator": "primary-agent",
-    "run_id": "aecc-task-status-filter-20261228",
-    "head_commit": "5fedcd01b3fc4cf9a4f7764ee3d241be04e91682",
-    "current_task": "TASK-MVP1-TASK-STATUS-FILTER",
-    "next_action": "PR #56 is open at implementation head 28e67a9; reconcile its latest head, independent review, and both required CI checks before merge. The Task filter implementation and local check/build/E2E evidence are recorded. Keep formal acceptance NOT_ASSESSED and MVP-G0 OPEN.",
+    "run_id": "aecc-task-version-history-20261228",
+    "head_commit": "6d499b11e5cd4d58f381c84982aad02b6db43edb",
+    "current_task": "TASK-MVP1-TASK-VERSION-HISTORY",
+    "next_action": "PR #56 is merged at 6d499b11e5cd4d58f381c84982aad02b6db43edb and main CI 52305326364 passed. TASK-MVP1-TASK-STATUS-FILTER is engineering DONE. Implement and verify the read-only immutable Task definition version history in Task details. Keep status/definition history distinctions clear, formal acceptance NOT_ASSESSED and MVP-G0 OPEN.",
     "blockers": []
   },
   "migration_backup_sha256": null,
