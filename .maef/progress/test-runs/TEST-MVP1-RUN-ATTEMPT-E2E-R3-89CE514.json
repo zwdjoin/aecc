@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-RUN-ATTEMPT-E2E-R3-89CE514",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-RUN-ATTEMPT-LIFECYCLE"
+    ],
+    "commit": "89ce5144232eb3429a03767aedeafda0f85d7627",
+    "command": [
+      "npm",
+      "run",
+      "test:e2e"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-RUN-ATTEMPT-E2E-89CE514.log",
+      "sha256": "11749ede78c9bc547d76b10a13975e62a3ed9a2fd87bd364b178ca7239af3d68"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "89ce5144232eb3429a03767aedeafda0f85d7627",
+      "tasks": {
+        "TASK-MVP1-RUN-ATTEMPT-LIFECYCLE": {
+          "verification_revision": 2,
+          "implementation_commit": "89ce5144232eb3429a03767aedeafda0f85d7627",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "server/migrations/0013_run_attempts.sql",
+            "server/execution-runs.ts",
+            "server/execution-runs.test.ts",
+            "server/planning-api.ts",
+            "server/planning-api.test.ts",
+            "server/planning-application.ts",
+            "server/core-database.ts",
+            "server/domain-events.ts",
+            "docs/architecture/AECC-MVP1-RUN-MANAGEMENT-DESIGN.md",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "08fc4097bdcfc486ff1ce72ec71f0d388653ee1a60d5244e2f569fc7e8fbf1e7",
+          "verification_basis": {
+            "title": "Persist fenced Run Attempt lifecycle and results",
+            "change_ids": [
+              "CHG-MVP1-RUN-MANAGEMENT"
+            ],
+            "dependencies": [],
+            "implementation_commit": "89ce5144232eb3429a03767aedeafda0f85d7627",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "server/migrations/0013_run_attempts.sql",
+              "server/execution-runs.ts",
+              "server/execution-runs.test.ts",
+              "server/planning-api.ts",
+              "server/planning-api.test.ts",
+              "server/planning-application.ts",
+              "server/core-database.ts",
+              "server/domain-events.ts",
+              "docs/architecture/AECC-MVP1-RUN-MANAGEMENT-DESIGN.md",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "5b597b98f439f85100d307cd726840e6b3ea2d1db7163bf39d37bd94835c2acd",
+          "task_revision": {
+            "kind": "task",
+            "revision": 6,
+            "task_sha256": "c101d2410e7e6439a41b521ac8cd641fbbb27ff4426296ea68ac80cfda4523f5"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}

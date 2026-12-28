@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-RUN-ATTEMPT-UI-BUILD-4C2BA5B",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-RUN-ATTEMPT-UI"
+    ],
+    "commit": "4c2ba5b964f10005b4664ba87bcdf2895410bab9",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-RUN-ATTEMPT-UI-BUILD-4C2BA5B.log",
+      "sha256": "7eb45cdb640c43c427bed6dce4aee1f4f6cbe1031e79838b107c57536b7bd7ba"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "4c2ba5b964f10005b4664ba87bcdf2895410bab9",
+      "tasks": {
+        "TASK-MVP1-RUN-ATTEMPT-UI": {
+          "verification_revision": 1,
+          "implementation_commit": "4c2ba5b964f10005b4664ba87bcdf2895410bab9",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "src/TaskRunBoard.tsx",
+            "tests/isolation.spec.ts",
+            "server/planning-api.ts",
+            "server/execution-runs.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "playwright.config.ts"
+          ],
+          "verification_inputs_sha256": "0cd2e3a081c2584311cbe112c39c489a7e93b2533b638d6fde9351b3940caade",
+          "verification_basis": {
+            "title": "Show Run Attempt status, outcome, and bounded event history in Task / Run details",
+            "change_ids": [
+              "CHG-MVP1-RUN-MANAGEMENT"
+            ],
+            "dependencies": [],
+            "implementation_commit": "4c2ba5b964f10005b4664ba87bcdf2895410bab9",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "src/TaskRunBoard.tsx",
+              "tests/isolation.spec.ts",
+              "server/planning-api.ts",
+              "server/execution-runs.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "playwright.config.ts"
+            ]
+          },
+          "verification_basis_sha256": "d17c3d7b0fd0de9a7d6c6d1c2a4cd0c5c606169a943c1ce4c3b2d466904c0672",
+          "task_revision": {
+            "kind": "task",
+            "revision": 2,
+            "task_sha256": "b260061871503cfa62414d26f312a281be7d5b7d6a9c5ea8767f01ba0a6854b6"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}
