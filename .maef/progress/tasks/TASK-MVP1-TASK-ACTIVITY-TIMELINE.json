@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-TASK-ACTIVITY-TIMELINE",
-  "revision": 3,
+  "revision": 4,
   "task": {
     "title": "Show project-scoped Task lifecycle event history in Task details",
     "change_ids": [
@@ -38,6 +38,13 @@
       "tsconfig.json",
       "playwright.config.ts"
     ],
-    "verification_revision": 1
+    "verification_revision": 1,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 58,
+        "base_branch": "main"
+      }
+    ]
   }
 }
