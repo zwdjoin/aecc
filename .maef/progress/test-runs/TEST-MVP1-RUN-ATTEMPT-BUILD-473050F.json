@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-RUN-ATTEMPT-BUILD-473050F",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-RUN-ATTEMPT-LIFECYCLE"
+    ],
+    "commit": "473050fa4d05689bc33c0d6936e9fe4599533fbb",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-RUN-ATTEMPT-BUILD-473050F.log",
+      "sha256": "e153d1745affae99fce4a0258cbf6e7489ed81987ac8c49d73d4d979446fae72"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "473050fa4d05689bc33c0d6936e9fe4599533fbb",
+      "tasks": {
+        "TASK-MVP1-RUN-ATTEMPT-LIFECYCLE": {
+          "verification_revision": 0,
+          "implementation_commit": "473050fa4d05689bc33c0d6936e9fe4599533fbb",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "server/migrations/0010_run_management.sql",
+            "server/execution-runs.ts",
+            "server/execution-runs.test.ts",
+            "server/core-database.ts",
+            "server/domain-events.ts",
+            "docs/architecture/AECC-MVP1-RUN-MANAGEMENT-DESIGN.md",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "e7a2fbb4e47b218ec86f4e6cae715d20932f526f301d6732d5f626a702d2b0b9",
+          "verification_basis": {
+            "title": "Persist fenced Run Attempt lifecycle and results",
+            "change_ids": [
+              "CHG-MVP1-RUN-MANAGEMENT"
+            ],
+            "dependencies": [
+              "TASK-MVP1-RUN-MANAGEMENT",
+              "TASK-MVP1-TASK-MANAGEMENT"
+            ],
+            "implementation_commit": "473050fa4d05689bc33c0d6936e9fe4599533fbb",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "server/migrations/0010_run_management.sql",
+              "server/execution-runs.ts",
+              "server/execution-runs.test.ts",
+              "server/core-database.ts",
+              "server/domain-events.ts",
+              "docs/architecture/AECC-MVP1-RUN-MANAGEMENT-DESIGN.md",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "9d884e05320224619172066a5d864407af48d9e74da47f44ca4526173043db23",
+          "task_revision": {
+            "kind": "task",
+            "revision": 1,
+            "task_sha256": "6fd6700bce5a93797f9e9a7b9f6ec60984f55d6ad77854f3e8cd462282e3f654"
+          },
+          "dependencies": {
+            "TASK-MVP1-EVIDENCE-REGISTRY": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 7,
+                "task_sha256": "66d0b6f0e67748698959d3ee26ab8be2c1619f1e51bf87e22525a4eba2973940"
+              },
+              "verification_revision": 2,
+              "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+              "task_sha256": "66d0b6f0e67748698959d3ee26ab8be2c1619f1e51bf87e22525a4eba2973940",
+              "verification_basis_sha256": "7f32336ab3f5c50b07e4f5221891ad67b18e55586832743bd04904152addf151",
+              "dependencies": [
+                "TASK-MVP1-DOMAIN-EVENT-AUDIT"
+              ]
+            },
+            "TASK-MVP1-GOAL-DEPENDENCY": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 6,
+                "task_sha256": "b614fa02541175fc1115c8e8709c3a8c1b870b6bdd0ca3c6ceba0f013194dc6b"
+              },
+              "verification_revision": 1,
+              "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+              "task_sha256": "b614fa02541175fc1115c8e8709c3a8c1b870b6bdd0ca3c6ceba0f013194dc6b",
+              "verification_basis_sha256": "ce4bf49f92e449c43730163cb14f2dce1c4f4c318e11d180cdd4fc5f154b2289",
+              "dependencies": []
+            },
+            "TASK-MVP1-RUN-MANAGEMENT": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 11,
+                "task_sha256": "7dd910539be70d84dab5c70980696833d84f0623b3d2601868aafb0d4ffd93fd"
+              },
+              "verification_revision": 5,
+              "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+              "task_sha256": "7dd910539be70d84dab5c70980696833d84f0623b3d2601868aafb0d4ffd93fd",
+              "verification_basis_sha256": "b3bc083968856642e05f1f410be2c7e7e86afee68b11d81e6069df64432ba4ea",
+              "dependencies": [
+                "TASK-MVP1-TASK-MANAGEMENT",
+                "TASK-MVP1-DOMAIN-EVENT-AUDIT"
+              ]
+            },
+            "TASK-MVP1-TASK-MANAGEMENT": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 10,
+                "task_sha256": "1fe1f27db6b2be5389077a5b1f06745df7d5d7b8dae476bcb706da32173afa8f"
+              },
+              "verification_revision": 5,
+              "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+              "task_sha256": "1fe1f27db6b2be5389077a5b1f06745df7d5d7b8dae476bcb706da32173afa8f",
+              "verification_basis_sha256": "205e166d95746ba9f19157b535468cc1c1a3b576bc6757425d6e20416b83f90f",
+              "dependencies": [
+                "TASK-MVP1-DOMAIN-EVENT-AUDIT",
+                "TASK-MVP1-ACCEPTANCE-ENGINE"
+              ]
+            },
+            "TASK-MVP1-ACCEPTANCE-ENGINE": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 7,
+                "task_sha256": "104d18b2a39dbc9713f42a841397775f7aab8e595ce74b3193cf9ad0284182dc"
+              },
+              "verification_revision": 4,
+              "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+              "task_sha256": "104d18b2a39dbc9713f42a841397775f7aab8e595ce74b3193cf9ad0284182dc",
+              "verification_basis_sha256": "16db066bc8c7044462c513aeaf315c590f5c41a6b32f0120ffdd85a60d0eed35",
+              "dependencies": [
+                "TASK-MVP1-EVIDENCE-REGISTRY"
+              ]
+            },
+            "TASK-MVP1-DOMAIN-EVENT-AUDIT": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 10,
+                "task_sha256": "bd6d813495dcc4193b3982ef9a329a6e0204a4f5799c364e79f26c5a3ef15f57"
+              },
+              "verification_revision": 5,
+              "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+              "task_sha256": "bd6d813495dcc4193b3982ef9a329a6e0204a4f5799c364e79f26c5a3ef15f57",
+              "verification_basis_sha256": "8554152a960ea5e22a807ad9fdf7c2588c119b46af2bbf698374240d7ae54249",
+              "dependencies": [
+                "TASK-MVP1-GOAL-DEPENDENCY"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

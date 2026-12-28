@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-RUN-ATTEMPT-E2E-R2-473050F",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-RUN-ATTEMPT-LIFECYCLE"
+    ],
+    "commit": "473050fa4d05689bc33c0d6936e9fe4599533fbb",
+    "command": [
+      "npm",
+      "run",
+      "test:e2e"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-RUN-ATTEMPT-E2E-473050F.log",
+      "sha256": "7ebe1e29f8c89e624c29547fbb008193738caee8fcabb0bd4d7b09cc65784481"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "473050fa4d05689bc33c0d6936e9fe4599533fbb",
+      "tasks": {
+        "TASK-MVP1-RUN-ATTEMPT-LIFECYCLE": {
+          "verification_revision": 1,
+          "implementation_commit": "473050fa4d05689bc33c0d6936e9fe4599533fbb",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "server/migrations/0010_run_management.sql",
+            "server/execution-runs.ts",
+            "server/execution-runs.test.ts",
+            "server/core-database.ts",
+            "server/domain-events.ts",
+            "docs/architecture/AECC-MVP1-RUN-MANAGEMENT-DESIGN.md",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "e7a2fbb4e47b218ec86f4e6cae715d20932f526f301d6732d5f626a702d2b0b9",
+          "verification_basis": {
+            "title": "Persist fenced Run Attempt lifecycle and results",
+            "change_ids": [
+              "CHG-MVP1-RUN-MANAGEMENT"
+            ],
+            "dependencies": [],
+            "implementation_commit": "473050fa4d05689bc33c0d6936e9fe4599533fbb",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "server/migrations/0010_run_management.sql",
+              "server/execution-runs.ts",
+              "server/execution-runs.test.ts",
+              "server/core-database.ts",
+              "server/domain-events.ts",
+              "docs/architecture/AECC-MVP1-RUN-MANAGEMENT-DESIGN.md",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "b8a2946ec26beb747e7b13667af41677bced4d9eae8d1d81f8a6727d2dbe0c47",
+          "task_revision": {
+            "kind": "task",
+            "revision": 3,
+            "task_sha256": "018b5e2c74fce79a9f204e1252ab0c40c0f4179cd41f9977115920f83a8a0b51"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}
