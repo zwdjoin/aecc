@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "CHECK-MVP3-WORKTREE-ID-A7F304B",
+  "test": {
+    "task_ids": [
+      "TASK-MVP3-WORKTREE-IDENTITY"
+    ],
+    "commit": "a7f304b5bf85eb232d0bc100bb0644062bff4be4",
+    "command": [
+      "npm run check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP3-WORKTREE-IDENTITY-CHECK-A7F304B.log",
+      "sha256": "c1db52088e7f91580f2994c469a675ffcc43192faa66160c459bffb4699ffdfd"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "a7f304b5bf85eb232d0bc100bb0644062bff4be4",
+      "tasks": {
+        "TASK-MVP3-WORKTREE-IDENTITY": {
+          "verification_revision": 2,
+          "implementation_commit": "a7f304b5bf85eb232d0bc100bb0644062bff4be4",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "docs/MVP-DETAILED-PLAN.md",
+            "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
+            "docs/development/MVP-0-BASELINE-2026-12.md",
+            "server/git-worktree-identity.ts",
+            "server/git-worktree-identity.test.ts",
+            "server/delegation.ts",
+            "server/delegation.test.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "fe89c42bfeecfafb1ff4b9e03523b1688b8329c7df174fdc782206d5bb94a7e2",
+          "verification_basis": {
+            "title": "Inspect Git Worktree repository identity and bind delegation previews to Worktree identity",
+            "change_ids": [
+              "CHG-MVP3-WORKTREE-IDENTITY"
+            ],
+            "dependencies": [],
+            "implementation_commit": "a7f304b5bf85eb232d0bc100bb0644062bff4be4",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "docs/MVP-DETAILED-PLAN.md",
+              "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
+              "docs/development/MVP-0-BASELINE-2026-12.md",
+              "server/git-worktree-identity.ts",
+              "server/git-worktree-identity.test.ts",
+              "server/delegation.ts",
+              "server/delegation.test.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "a73d436047da1e75a7b7d85298edd8d4d59639c0af2cf04fcbe95aa5d2a9dda9",
+          "task_revision": {
+            "kind": "task",
+            "revision": 5,
+            "task_sha256": "f4adf18d73519fd1759bf0f9fb91a8964de1afd2268f493f2fdf346590c4d719"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}

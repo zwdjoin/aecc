@@ -1,6 +1,6 @@
 import {policyOverrides} from './execution-policy.js';
 import { randomUUID,randomBytes,createHash,timingSafeEqual } from 'node:crypto';
-import { mkdir,readFile,writeFile,rename,realpath,lstat,stat,open,constants,unlink } from 'node:fs/promises';
+import { mkdir,readFile,writeFile,rename,realpath,lstat,open,constants,unlink } from 'node:fs/promises';
 import { isAbsolute,join,dirname } from 'node:path';
 import { execFile,spawn,type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -8,6 +8,7 @@ import { InputError,type Registry } from './registry.js';
 import type { AgentRegistry } from './agent-registry.js';
 import type { MaefAdapter } from './maef/adapter.js';
 import { projectCliEvent,closeCliStream,type CliSnapshot } from './codex-cli.js';
+import { inspectGitWorktree } from './git-worktree-identity.js';
 const exec=promisify(execFile);
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
 const terminal=new Set(['completed','failed','timed_out','permission_denied','expired_after_restart']);
@@ -38,11 +39,12 @@ export class DelegationManager {
   if(!p||!a||a.platform!=='codex'||!a.bindings.some(b=>b.projectId===projectId)||!configured||configured.repository.toLowerCase()!==p.repository.toLowerCase())throw new InputError('项目、执行 Agent 或工作区身份不匹配');
   if(a.sessionReference&&!this.records!.some(r=>r.agentId===agentId&&r.sessionId===a.sessionReference&&terminal.has(r.state)))throw new InputError('禁止覆盖未授权的已有会话');
   if(!isAbsolute(configured.root)||!this.opts.executor||!isAbsolute(this.opts.executor))throw new InputError('未配置可信执行器与工作区');
-  const root=await realpath(configured.root);try{await lstat(join(root,'.codex','config.toml'));throw new InputError('工作区包含执行配置，拒绝启动');}catch(e:any){if(e.code!=='ENOENT')throw e;}for(let parent=dirname(root);;parent=dirname(parent)){if(parent===process.env.HOME){if(parent===dirname(parent))break;continue;}try{await lstat(join(parent,'.codex','config.toml'));throw new InputError('上级目录包含执行配置，拒绝启动')}catch(e:any){if(e.code!=='ENOENT')throw e}if(parent===dirname(parent))break;}if(root!==configured.root||!(await stat(root)).isDirectory()||!(await lstat(join(root,'.git'))).isDirectory()||(await lstat(join(root,'.git'))).isSymbolicLink())throw new InputError('工作区路径或 Git 身份无效');
+  const root=await realpath(configured.root);try{await lstat(join(root,'.codex','config.toml'));throw new InputError('工作区包含执行配置，拒绝启动');}catch(e:any){if(e.code!=='ENOENT')throw e;}for(let parent=dirname(root);;parent=dirname(parent)){if(parent===process.env.HOME){if(parent===dirname(parent))break;continue;}try{await lstat(join(parent,'.codex','config.toml'));throw new InputError('上级目录包含执行配置，拒绝启动')}catch(e:any){if(e.code!=='ENOENT')throw e}if(parent===dirname(parent))break;}if(root!==configured.root)throw new InputError('工作区路径或 Git 身份无效');
+  const worktree=await inspectGitWorktree({path:root,allowedRoot:dirname(root)});
   const gitEnv={PATH:'/usr/bin:/bin',HOME:this.opts.dataDir,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null'};
   try{await exec('/usr/bin/git',['-C',root,'config','--local','--no-includes','--get-regexp','^include'],{env:gitEnv,timeout:5000,maxBuffer:4096});throw new InputError('Git include 配置不在首批安全范围')}catch(e:any){if(e.code!==1)throw e;}const origin=await exec('/usr/bin/git',['-C',root,'remote','get-url','origin'],{env:gitEnv,timeout:5000,maxBuffer:4096});if(repository(origin.stdout)!==p.repository.toLowerCase())throw new InputError('Git 仓库身份不匹配');
   const executable=await realpath(this.opts.executor);const version=await exec(executable,['--version'],{env:{PATH:'/usr/bin:/bin'},timeout:5000,maxBuffer:4096});if(!/^codex-cli 0\.166\.0\s*$/.test(version.stdout))throw new InputError('执行器版本尚未验证');
-  return {root,executable,repository:p.repository,binding:hash(JSON.stringify({root,executable,repository:p.repository,agentId,origin:origin.stdout}))};
+  return {root,executable,repository:p.repository,binding:hash(JSON.stringify({root,executable,repository:p.repository,agentId,origin:origin.stdout,commonDirectory:worktree.commonDirectory,branch:worktree.branch}))};
  }
  async preview(input:any){return this.serial(async()=>{
   await this.load();only(input,['projectId','agentId','target','goal','prompt','plannedTokenBudget']);only(input.target,['type','label','taskId']);if(!text(input.goal,4000)||!text(input.prompt,24000)||!['new','maef'].includes(input.target.type)||input.plannedTokenBudget!==null&&input.plannedTokenBudget!==undefined&&(!Number.isSafeInteger(input.plannedTokenBudget)||input.plannedTokenBudget<1))throw new InputError('目标、提示词或计划预算无效');

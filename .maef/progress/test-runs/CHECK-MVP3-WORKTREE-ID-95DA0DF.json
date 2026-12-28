@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "CHECK-MVP3-WORKTREE-ID-95DA0DF",
+  "test": {
+    "task_ids": [
+      "TASK-MVP3-WORKTREE-IDENTITY"
+    ],
+    "commit": "95da0df475a616f989a4a5bbff40271ff24095d5",
+    "command": [
+      "npm run check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP3-WORKTREE-IDENTITY-CHECK-95DA0DF.log",
+      "sha256": "594137342169bb5954faaf494a7fa80ca5c149c6e8ada10c3c17743c67ece747"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "95da0df475a616f989a4a5bbff40271ff24095d5",
+      "tasks": {
+        "TASK-MVP3-WORKTREE-IDENTITY": {
+          "verification_revision": 1,
+          "implementation_commit": "95da0df475a616f989a4a5bbff40271ff24095d5",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "docs/MVP-DETAILED-PLAN.md",
+            "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
+            "docs/development/MVP-0-BASELINE-2026-12.md",
+            "server/git-worktree-identity.ts",
+            "server/git-worktree-identity.test.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "16712e79f7f216bdc58f11f0548143c178f192163c466e4c451c95da3cd67556",
+          "verification_basis": {
+            "title": "Inspect Git Worktree repository identity and approved path containment",
+            "change_ids": [
+              "CHG-MVP3-WORKTREE-IDENTITY"
+            ],
+            "dependencies": [],
+            "implementation_commit": "95da0df475a616f989a4a5bbff40271ff24095d5",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "docs/MVP-DETAILED-PLAN.md",
+              "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
+              "docs/development/MVP-0-BASELINE-2026-12.md",
+              "server/git-worktree-identity.ts",
+              "server/git-worktree-identity.test.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "9b54264fa4cb6082ec4e047a1e5cefa6507455541974e4454140e11f6e546e91",
+          "task_revision": {
+            "kind": "task",
+            "revision": 2,
+            "task_sha256": "62f81ab82c52940be0783a5f263015e3ad77f1c0eca4ffbc4b9e5d7ac7f15956"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}
