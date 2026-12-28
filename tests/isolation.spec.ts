@@ -289,6 +289,7 @@ test('delegation preview requires explicit single confirmation and edits invalid
 test('Task / Run board shows project-scoped Core data and ignores stale refresh completion',async({page})=>{
  let taskCalls=0;let releaseOld:(()=>void)|undefined;let oldCompleted=false;
  await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/goal-tree',route=>route.fulfill({json:{tree:[]}}));
  await page.route('**/api/v1/projects/beta/tasks*',async route=>{
   taskCalls++;const requestNo=taskCalls;const title=requestNo===1?'stale task':'current task';
   if(requestNo===1) await new Promise<void>(resolve=>{releaseOld=resolve});
@@ -300,7 +301,7 @@ test('Task / Run board shows project-scoped Core data and ignores stale refresh 
  await page.route('**/api/v1/projects/beta/tasks/task-2/dependencies',route=>route.fulfill({json:{taskVersion:2,dependencies:[{id:'edge-1',projectId:'beta',prerequisiteTaskId:'task-prereq',condition:'ready',prerequisiteStatus:'approved',satisfied:true,createdAt:'2026-12-28T00:00:00Z'}]}}));
  await page.goto('/projects/beta');
  await page.getByRole('button',{name:/Task \/ Run/}).click();
- await expect(page.getByText('正在读取 Task 与 Run…')).toBeVisible();
+ await expect(page.getByText('正在读取 Goal、Task 与 Run…')).toBeVisible();
  await page.getByRole('button',{name:'刷新',exact:true}).click();
  await expect(page.getByText('current task',{exact:true})).toHaveCount(2);
  await expect(page.getByText('running · Run run-current · version 3',{exact:true})).toBeVisible();
@@ -310,7 +311,7 @@ test('Task / Run board shows project-scoped Core data and ignores stale refresh 
  await expect(page.getByText('stale task',{exact:true})).toHaveCount(0);
  await expect(page.getByText('current task',{exact:true})).toHaveCount(2);
  await expect(page.getByText(/Task 状态不代表 Goal 已验收/)).toBeVisible();
- await page.getByRole('button',{name:/task-2/}).click();
+ await page.getByRole('button',{name:/task-2/}).first().click();
  await expect(page.getByRole('dialog',{name:'Task 详情'})).toBeVisible();
  await expect(page.getByText('Task description',{exact:true})).toBeVisible();
  await expect(page.getByText('ready · approved · 已满足',{exact:true})).toBeVisible();
@@ -323,10 +324,38 @@ test('Task / Run board shows project-scoped Core data and ignores stale refresh 
 test('Task / Run board distinguishes Core read failure from a confirmed empty result',async({page})=>{
  let taskCalls=0;
  await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/goal-tree',route=>route.fulfill({json:{tree:[]}}));
  await page.route('**/api/v1/projects/beta/tasks*',async route=>{taskCalls++;if(taskCalls===1)await route.fulfill({status:503,json:{error:{message:'Core unavailable'}}});else await route.fulfill({json:{tasks:[],total:0,nextOffset:null}})});
  await page.route('**/api/v1/projects/beta/runs*',route=>route.fulfill({json:{runs:[],total:0,nextOffset:null}}));
  await page.goto('/projects/beta');await page.getByRole('button',{name:/Task \/ Run/}).click();
  await expect(page.getByRole('alert')).toContainText('Core unavailable');
  await page.getByRole('button',{name:'刷新',exact:true}).click();
- await expect(page.getByText('此项目还没有 AECC Task 或 Run 记录。',{exact:true})).toBeVisible();
+ await expect(page.getByText('此项目还没有 AECC Goal、Task 或 Run 记录。',{exact:true})).toBeVisible();
+});
+
+test('Goal / Task tree renders nested goals and linked and unlinked tasks from the project API',async({page})=>{
+ const goal=(id:string,title:string,parentGoalId:string|null,children:any[]=[])=>(
+  {id,projectId:'beta',parentGoalId,title,kind:parentGoalId?'Capability':'Stage',executionStatus:'in_progress',maturity:'developing',aggregateVersion:1,siblingOrder:0,children});
+ const root=goal('goal-mvp1','MVP-1',null,[goal('goal-task','Task Management','goal-mvp1')]);
+ const task=(id:string,title:string,goalLinks:{goalId:string;relation:string}[])=>({id,projectId:'beta',status:'ready',aggregateVersion:1,versionNo:1,title,description:'fixture',priority:'normal',scope:{},definitionOfDone:{},acceptanceCriteria:{},goalLinks,requirementLinks:[],contentHash:'fixture',updatedAt:'2026-12-28T00:00:00Z'});
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/goal-tree',route=>route.fulfill({json:{tree:[root]}}));
+ await page.route('**/api/v1/projects/beta/tasks*',route=>route.fulfill({json:{tasks:[task('task-linked','Persist Task',[{goalId:'goal-task',relation:'implements'}]),task('task-unlinked','Unlinked follow-up',[])],total:2,nextOffset:null}}));
+ await page.route('**/api/v1/projects/beta/runs*',route=>route.fulfill({json:{runs:[],total:0,nextOffset:null}}));
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Task \/ Run/}).click();
+ const tree=page.getByRole('tree',{name:'Goal / Task Tree'});await expect(tree).toBeVisible();
+ await expect(tree.getByRole('treeitem',{name:/MVP-1/})).toBeVisible();await expect(tree.getByRole('treeitem',{name:/Task Management/})).toBeVisible();
+ await expect(tree.getByText('Persist Task',{exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:/task-linked/})).toHaveCount(1);
+ await expect(page.getByRole('heading',{name:'未关联 Goal 的 Task'})).toBeVisible();await expect(page.getByText('Unlinked follow-up',{exact:true})).toBeVisible();
+ await expect(page.getByText('依赖关系单独表达')).toBeVisible();
+});
+
+test('Goal tree rejects a response that contains a different project scope',async({page})=>{
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/goal-tree',route=>route.fulfill({json:{tree:[{id:'other-goal',projectId:'alpha',parentGoalId:null,title:'Wrong project',kind:'Stage',executionStatus:'ready',maturity:'developing',aggregateVersion:1,siblingOrder:0,children:[]}]}}));
+ await page.route('**/api/v1/projects/beta/tasks*',route=>route.fulfill({json:{tasks:[],total:0,nextOffset:null}}));
+ await page.route('**/api/v1/projects/beta/runs*',route=>route.fulfill({json:{runs:[],total:0,nextOffset:null}}));
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Task \/ Run/}).click();
+ await expect(page.getByRole('alert')).toContainText('Core 响应项目身份不匹配');
 });
