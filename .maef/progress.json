@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 85,
+  "revision": 86,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -112,9 +112,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-mvp1-run-plan-details-20261228",
-    "head_commit": "ff39ed138d221e25ca4f57d20240e88d5705f752",
+    "head_commit": "bd9760fb416f20b640ff86bf405e2a258103f3f4",
     "current_task": "TASK-MVP1-RUN-PLAN-DETAILS",
-    "next_action": "Complete independent review of the Run ExecutionPlan details slice, push its branch, open a PR, and wait for required CI before merge. PR #54 is merged at 75f8c786b4a6efd9551bc6c950f000025cd9898f and main CI passed. Keep product acceptance NOT_ASSESSED and MVP-G0 OPEN.",
+    "next_action": "Push codex/feature/mvp1-run-plan-details and open a PR; obtain independent final-head review and required CI before merge. The implementation is ff39ed138d221e25ca4f57d20240e88d5705f752; immutable CHECK/BUILD/Task-Run E2E/Goal-tree E2E records are current.",
     "blockers": []
   },
   "migration_backup_sha256": null,
