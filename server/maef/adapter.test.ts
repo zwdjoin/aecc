@@ -108,10 +108,13 @@ test('supports the explicitly validated MAEF 0.5.14 read-only Task and Recovery 
  }finally{await rm(f.dir,{recursive:true,force:true});}
 });
 
-test('keeps unvalidated MAEF releases fail-closed',async()=>{
- for(const version of ['0.5.13','0.5.15','0.172.0-alpha.2']){
-  const f=await fixture(async(_command,args)=>args[0]==='--version'?{code:0,stdout:`maef ${version}`,stderr:''}:{code:0,stdout:tasksNative(),stderr:''});
-  try{assert.equal((await f.adapter.tasks('aecc',f.one)).adapterStatus,'incompatible')}finally{await rm(f.dir,{recursive:true,force:true});}
+test('keeps unvalidated MAEF releases and suffixed versions fail-closed for Task and Recovery',async()=>{
+ for(const version of ['0.5.13','0.5.15','0.172.0-alpha.2','0.5.14-alpha.1','0.5.14garbage']){
+  const f=await fixture(async(_command,args)=>args[0]==='--version'?{code:0,stdout:`maef ${version}\n`,stderr:''}:{code:0,stdout:tasksNative(),stderr:''});
+  try{
+   assert.equal((await f.adapter.tasks('aecc',f.one)).adapterStatus,'incompatible',`Task accepted ${version}`);
+   assert.equal((await f.adapter.recover('aecc',f.one)).adapterStatus,'incompatible',`Recovery accepted ${version}`);
+  }finally{await rm(f.dir,{recursive:true,force:true});}
  }
 });
 
