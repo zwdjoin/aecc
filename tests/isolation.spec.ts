@@ -540,6 +540,22 @@ test('Run Attempt event responses are scoped and stale pages are ignored after s
  releaseEvents?.();await expect(page.getByText('old-event')).toHaveCount(0);await expect(page.getByText('Plan 内容哈希：plan-new',{exact:true})).toBeVisible();
 });
 
+test('Run Timeline and Attempt pagination failures are visible and retryable',async({page})=>{
+ const transitions=Array.from({length:50},(_,index)=>({aggregateVersion:index+1,fromStatus:'running',toStatus:'running',actorId:'runtime-a',payload:{schema_version:1},createdAt:'2026-12-28T00:00:00Z'}));
+ const attempts=Array.from({length:50},(_,index)=>({id:`attempt-${index+1}`,projectId:'beta',runId:'run-pages',attemptNo:index+1,status:'failed',aggregateVersion:2,result:null,failure:null,resourceUsage:null,createdAt:'2026-12-28T00:00:00Z',updatedAt:'2026-12-28T00:00:01Z',finishedAt:'2026-12-28T00:00:01Z'}));
+ const run={id:'run-pages',projectId:'beta',taskId:'task-pages',planId:'plan-pages',status:'failed',aggregateVersion:50,createdAt:'2026-12-28T00:00:00Z',updatedAt:'2026-12-28T00:00:01Z',transitionCount:51,transitionsNextOffset:50,transitions,attemptCount:51,latestAttempt:null};
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/goal-tree/progress',route=>route.fulfill({json:{tree:[]}}));
+ await page.route('**/api/v1/projects/beta/tasks*',route=>route.fulfill({json:{tasks:[],total:0,nextOffset:null}}));
+ await page.route('**/api/v1/projects/beta/runs*',route=>route.fulfill({json:{runs:[run],total:1,nextOffset:null}}));
+ await page.route('**/api/v1/projects/beta/runs/run-pages/transitions*',route=>{const offset=Number(new URL(route.request().url()).searchParams.get('offset')||0);return offset?route.fulfill({status:500,json:{error:{message:'timeline unavailable'}}}):route.fulfill({json:{items:transitions,total:51,offset:0,limit:50,nextOffset:50}})});
+ await page.route('**/api/v1/projects/beta/runs/run-pages/attempts*',route=>{const offset=Number(new URL(route.request().url()).searchParams.get('offset')||0);return offset?route.fulfill({status:500,json:{error:{message:'attempt page unavailable'}}}):route.fulfill({json:{items:attempts,total:51,offset:0,limit:50,nextOffset:50}})});
+ await page.route('**/api/v1/projects/beta/execution-plans/plan-pages',route=>route.fulfill({json:{id:'plan-pages',projectId:'beta',taskId:'task-pages',taskVersionId:'version-pages',taskVersionNo:1,taskVersionHash:'hash-pages',snapshot:{task:{acceptanceCriteria:{schema_version:1}},source:{baseSha:null},execution:{providerRef:null,profileRef:null,runtimeRef:null,workspaceRef:null,providerCapability:'unknown'},permissions:{schema_version:1},budget:{schema_version:1},context:{schema_version:1}},contentHash:'plan-pages',createdAt:'2026-12-28T00:00:00Z'}}));
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Task \/ Run/}).click();await page.getByRole('button',{name:/Run run-pages/}).click();
+ await page.getByRole('button',{name:'加载更多 Run 状态'}).click();await expect(page.getByRole('alert')).toContainText('加载 Run Timeline 失败：timeline unavailable');
+ await page.getByRole('button',{name:'加载更多 Attempt'}).click();await expect(page.getByRole('alert')).toContainText('加载更多 Run Attempt 失败：attempt page unavailable');
+});
+
 test('Task / Run refresh discards a pending load-more page from the previous generation',async({page})=>{
  let taskCalls=0;let releasePage:(()=>void)|undefined;
  const task=(id:string,title:string)=>({id,projectId:'beta',status:'ready',aggregateVersion:1,versionNo:1,title,description:'fixture',priority:'normal',scope:{},definitionOfDone:{},acceptanceCriteria:{},goalLinks:[],requirementLinks:[],contentHash:'fixture',updatedAt:'2026-12-28T00:00:00Z'});
