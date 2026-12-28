@@ -49,9 +49,15 @@ export async function inspectGitWorktree(input: {
   const gitDirectory = await realpath(await run(['rev-parse', '--absolute-git-dir']));
   const commonDirectory = await realpath(await run(['rev-parse', '--path-format=absolute', '--git-common-dir']));
   if (topLevel !== worktreePath) throw new Error('Git worktree root does not match configured path');
+  if (input.expectedCommonDirectory === undefined) {
+    const commonRel = relative(allowedRoot, commonDirectory);
+    if (commonRel === '..' || commonRel.startsWith(`..${sep}`) || isAbsolute(commonRel)) {
+      throw new Error('Git common directory escapes allowed root');
+    }
+  }
   const commonStat = await stat(commonDirectory);
   if (!commonStat.isDirectory()) throw new Error('Git common directory is invalid');
-  if (input.expectedCommonDirectory) {
+  if (input.expectedCommonDirectory !== undefined) {
     if (!isAbsolute(input.expectedCommonDirectory) || commonDirectory !== await realpath(input.expectedCommonDirectory)) {
       throw new Error(`Git repository identity mismatch: expected ${await realpath(input.expectedCommonDirectory)}, got ${commonDirectory}`);
     }

@@ -88,3 +88,19 @@ test('rejects a linked worktree outside the approved path root', async () => {
     await assert.rejects(inspectGitWorktree({ path: outside, allowedRoot: approved }));
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
+
+test('rejects a linked worktree whose common directory escapes unless identity is explicit', async () => {
+  const dir = await realpath(await mkdtemp(join(tmpdir(), 'aecc-worktree-common-')));
+  const approved = join(dir, 'approved'); const main = join(dir, 'repo'); const linked = join(approved, 'linked');
+  try {
+    await mkdir(approved); await mkdir(main);
+    await git(dir, 'init', main); await git(main, 'config', 'user.email', 'test@example.invalid');
+    await git(main, 'config', 'user.name', 'Test'); await writeFile(join(main, 'file'), 'x');
+    await git(main, 'add', 'file'); await git(main, 'commit', '-m', 'initial');
+    await git(main, 'branch', 'feature/contained-path'); await git(main, 'worktree', 'add', linked, 'feature/contained-path');
+    await assert.rejects(inspectGitWorktree({ path: linked, allowedRoot: approved }));
+    await assert.rejects(inspectGitWorktree({ path: linked, allowedRoot: approved, expectedCommonDirectory: '' }));
+    const identity = await inspectGitWorktree({ path: linked, allowedRoot: approved, expectedCommonDirectory: join(main, '.git') });
+    assert.equal(identity.commonDirectory, await realpath(join(main, '.git')));
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});

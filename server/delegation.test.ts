@@ -60,6 +60,17 @@ test('record leaf values reject nested body objects',async()=>{
 test('unsupported version, fake MAEF target and workspace escape cannot be confirmed',async()=>{
  const f=await fixture(()=>child());try{await assert.rejects(f.manager.preview({...f.input,target:{type:'maef',taskId:'TASK-FAKE'}}));await writeFile(f.bin,'#!/bin/sh\nprintf "codex-cli 0.177.4\\n"\n');await assert.rejects(f.manager.preview(f.input));const bad=new DelegationManager({...f.options,workspaces:{aecc:{root:join(f.root,'..'),repository:'zwdjoin/aecc'}}});await assert.rejects(bad.preview(f.input));}finally{await rm(f.dir,{recursive:true,force:true})}
 });
+test('delegation binding accepts a real linked worktree and pins its repository identity',async()=>{
+ const f=await fixture(()=>child());const linked=join(f.dir,'linked');try{
+  await exec('/usr/bin/git',['-C',f.root,'config','user.email','test@example.invalid']);await exec('/usr/bin/git',['-C',f.root,'config','user.name','Test']);
+  await writeFile(join(f.root,'tracked.txt'),'tracked\n');await exec('/usr/bin/git',['-C',f.root,'add','tracked.txt']);await exec('/usr/bin/git',['-C',f.root,'commit','-m','initial']);
+  await exec('/usr/bin/git',['-C',f.root,'branch','feature/linked']);await exec('/usr/bin/git',['-C',f.root,'worktree','add',linked,'feature/linked']);
+  const manager=new DelegationManager({...f.options,workspaces:{aecc:{root:linked,repository:'zwdjoin/aecc'}}});
+  const preview=await manager.preview({...f.input});assert.equal(preview.preview.workspace,linked);assert.equal(preview.state,'preview');
+  await exec('/usr/bin/git',['-C',linked,'switch','-c','feature/changed']);
+  await assert.rejects(manager.confirm(preview.id,{confirmed:true,confirmationToken:preview.confirmationToken}),/执行身份已变化/);
+ }finally{await rm(f.dir,{recursive:true,force:true})}
+});
 test('zero process exit without native completed event is failed',async()=>{
  const c=child();const f=await fixture(()=>c);try{const p=await f.manager.preview(f.input);await f.manager.confirm(p.id,{confirmed:true,confirmationToken:p.confirmationToken});c.emit('close',0);await new Promise(r=>setTimeout(r,100));assert.equal((await f.manager.list())[0].state,'failed');}finally{await rm(f.dir,{recursive:true,force:true})}
 });
