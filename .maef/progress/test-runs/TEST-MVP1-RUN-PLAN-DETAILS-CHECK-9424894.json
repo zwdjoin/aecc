@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-RUN-PLAN-DETAILS-CHECK-9424894",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-RUN-PLAN-DETAILS"
+    ],
+    "commit": "9424894e090c31d1d5aef4e483dab5f95170ecb1",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/mvp1-run-plan-details/CHECK-9424894.log",
+      "sha256": "055b95bc131bab72488b7a8ed423c676c433b8dbd801295b3132401c43f4817c"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "9424894e090c31d1d5aef4e483dab5f95170ecb1",
+      "tasks": {
+        "TASK-MVP1-RUN-PLAN-DETAILS": {
+          "verification_revision": 4,
+          "implementation_commit": "9424894e090c31d1d5aef4e483dab5f95170ecb1",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "src/TaskRunBoard.tsx",
+            "tests/isolation.spec.ts",
+            "server/planning-api.ts",
+            "server/execution-runs.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "playwright.config.ts"
+          ],
+          "verification_inputs_sha256": "0cd2e3a081c2584311cbe112c39c489a7e93b2533b638d6fde9351b3940caade",
+          "verification_basis": {
+            "title": "Show the immutable ExecutionPlan snapshot in each project Run detail",
+            "change_ids": [
+              "CHG-MVP1-RUN-MANAGEMENT"
+            ],
+            "dependencies": [],
+            "implementation_commit": "9424894e090c31d1d5aef4e483dab5f95170ecb1",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "src/TaskRunBoard.tsx",
+              "tests/isolation.spec.ts",
+              "server/planning-api.ts",
+              "server/execution-runs.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "playwright.config.ts"
+            ]
+          },
+          "verification_basis_sha256": "8d722d7fe30ef07fbe28d3282181bf67f649580a98145f6a2aea2d5c522147a6",
+          "task_revision": {
+            "kind": "task",
+            "revision": 7,
+            "task_sha256": "d8fdeca83584d4b7fdbbd40c2dbc7455afbedaafedf733481a5d66093d5ac37d"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}

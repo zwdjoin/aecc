@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 84,
+  "revision": 89,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -111,10 +111,10 @@
   },
   "checkpoint": {
     "coordinator": "primary-agent",
-    "run_id": "aecc-task-run-pagination-20261228",
-    "head_commit": "426e79550ac7b0fe714521a2c18a50ba7013774c",
-    "current_task": "TASK-MVP1-TASK-RUN-PAGINATION",
-    "next_action": "Finish PR for Task/Run pagination from codex/feature/mvp1-task-run-pagination at 18864b10fef0ddbe850d8306a4174c35fa1dec00; complete independent final-head review and CI. Task/Goal progress PR #53 is merged at 426e795 with main CI passed. Keep formal product acceptance and MVP-G0 unchanged.",
+    "run_id": "aecc-mvp1-run-plan-details-20261228",
+    "head_commit": "2d1b8e24ccb8ea7f0a657a190809bb63c65647a9",
+    "current_task": "TASK-MVP1-RUN-PLAN-DETAILS",
+    "next_action": "Review exact PR #55 head 2d1b8e24ccb8ea7f0a657a190809bb63c65647a9 independently, then wait for all required GitHub CI. Run details include the pinned Acceptance Criteria; the delayed Plan response E2E is covered. Keep formal acceptance NOT_ASSESSED and MVP-G0 OPEN.",
     "blockers": []
   },
   "migration_backup_sha256": null,
