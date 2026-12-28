@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-HUMAN-INTERVENTION-UI-20261228",
-  "revision": 3,
+  "revision": 5,
   "task": {
     "title": "Add project-scoped Human Intervention Center UI",
     "change_ids": [
@@ -21,9 +21,14 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-intervention-center-ui-cloud-20261228",
-    "stage": "IN_PROGRESS",
-    "implementation_commit": null,
-    "required_tests": [],
+    "stage": "DONE",
+    "implementation_commit": "f9296496c488e45a304582ec20a19a8733ec47b1",
+    "required_tests": [
+      "TEST-MVP1-HUMAN-INTERVENTION-UI-CHECK-F929649",
+      "TEST-MVP1-HUMAN-INTERVENTION-UI-BUILD-F929649",
+      "TEST-MVP1-HUMAN-INTERVENTION-UI-E2E-F929649",
+      "TEST-MVP1-HUMAN-INTERVENTION-UI-FINISH-F929649"
+    ],
     "verification_inputs": [
       "src/main.tsx",
       "src/HumanInterventionCenter.tsx",
@@ -38,6 +43,6 @@
       "playwright.config.ts",
       "docs/architecture/AECC-MVP1-HUMAN-INTERVENTION-DESIGN.md"
     ],
-    "verification_revision": 1
+    "verification_revision": 2
   }
 }
