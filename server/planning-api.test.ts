@@ -11,13 +11,14 @@ import { AcceptanceEngineRepository } from './acceptance-engine.js';
 import { PlanningRepository } from './planning-repository.js';
 import { HumanInterventionRepository } from './human-interventions.js';
 import { ExecutionRunRepository } from './execution-runs.js';
+import type { RunAttemptObservationVerifier } from './planning-api.js';
 
 const version = { title: 'API Goal', description: 'API description',
   acceptance: { schema_version: 1, criteria: [{ id: 'AC-1', text: 'A result exists' }] },
   assumptions: { schema_version: 1 }, entryCriteria: { schema_version: 1 },
   exitCriteria: { schema_version: 1 }, plannedWindow: { schema_version: 1, scheduled: false } };
 
-async function start(withPlanning = true, deniedPermissions: string[] = []) {
+async function start(withPlanning = true, deniedPermissions: string[] = [], runAttemptObservationVerifier?: RunAttemptObservationVerifier) {
   const directory = await mkdtemp(join(tmpdir(), 'aecc-planning-api-'));
   const db = new CoreDatabase(join(directory, 'api.sqlite'));
   const projects = new ProjectRepository(db);
@@ -31,6 +32,7 @@ async function start(withPlanning = true, deniedPermissions: string[] = []) {
     acceptance: new AcceptanceEngineRepository(db),
     interventions: new HumanInterventionRepository(db),
     executionRuns: new ExecutionRunRepository(db),
+    runAttemptObservationVerifier,
     identity: {
       resolvePrincipal: request => request.get('x-test-auth') === 'ok' ? { id: 'server-test-actor' } : null,
       authorize: (_principal, projectId, permission) => projectId === 'project-api' && !deniedPermissions.includes(permission)
@@ -168,9 +170,10 @@ test('default production app does not mount an unconfigured planning identity ad
   } finally { await new Promise<void>(resolve => f.server.close(() => resolve())); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
 });
 
-test('Run Attempt API returns immutable attempt history and requires trusted run:write context', async () => {
-  const f = await start();
+test('Run Attempt API returns paginated immutable history and requires trusted run:observe context', async () => {
+  const f = await start(true, [], { verifyObservation: request => request.get('x-test-runtime-source') === 'trusted-test-runtime' });
   const headers = { 'content-type': 'application/json', 'x-test-auth': 'ok' };
+  const observationHeaders = { ...headers, 'x-test-runtime-source': 'trusted-test-runtime' };
   try {
     const planning = new PlanningRepository(f.db);
     const task = planning.createTask('project-api', { title: 'Attempt API task', description: 'Test-only plan.',
@@ -194,14 +197,24 @@ test('Run Attempt API returns immutable attempt history and requires trusted run
       body: JSON.stringify({ expectedRunVersion: 2, idempotencyKey: 'attempt-api-start' }) });
     assert.equal(attemptResponse.status, 201);
     const attempt = await attemptResponse.json() as { id: string; status: string; aggregateVersion: number };
-    const observed = await fetch(`${f.base}/api/v1/projects/project-api/runs/${run.id}/attempts/${attempt.id}/observations`, { method: 'POST', headers,
+    const observed = await fetch(`${f.base}/api/v1/projects/project-api/runs/${run.id}/attempts/${attempt.id}/observations`, { method: 'POST', headers: observationHeaders,
       body: JSON.stringify({ expectedVersion: 1, status: 'succeeded', result: { schema_version: 1, artifactRefs: [] },
         idempotencyKey: 'attempt-api-success' }) });
     assert.equal(observed.status, 200);
     const detail = await fetch(`${f.base}/api/v1/projects/project-api/runs/${run.id}`, { headers });
-    const record = await detail.json() as { status: string; attempts: Array<{ id: string; status: string; result: unknown }> };
-    assert.equal(record.status, 'succeeded'); assert.equal(record.attempts.length, 1);
-    assert.equal(record.attempts[0].id, attempt.id); assert.equal(record.attempts[0].status, 'succeeded');
+    const record = await detail.json() as { status: string; attemptCount: number; latestAttempt: { id: string; status: string };
+      transitionsNextOffset: number | null };
+    assert.equal(record.status, 'succeeded'); assert.equal(record.attemptCount, 1);
+    assert.equal(record.latestAttempt.id, attempt.id); assert.equal(record.latestAttempt.status, 'succeeded');
+    const transitionsPage = await fetch(`${f.base}/api/v1/projects/project-api/runs/${run.id}/transitions?offset=1&limit=1`, { headers });
+    const transitionPage = await transitionsPage.json() as { items: unknown[]; total: number; nextOffset: number | null };
+    assert.equal(transitionPage.total, 3); assert.equal(transitionPage.items.length, 1); assert.equal(transitionPage.nextOffset, 2);
+    const attemptsPage = await fetch(`${f.base}/api/v1/projects/project-api/runs/${run.id}/attempts?offset=0&limit=1`, { headers });
+    const attempts = await attemptsPage.json() as { items: Array<{ id: string; status: string }>; total: number; nextOffset: number | null };
+    assert.equal(attempts.total, 1); assert.equal(attempts.items[0].id, attempt.id); assert.equal(attempts.nextOffset, null);
+    const attemptEvents = await fetch(`${f.base}/api/v1/projects/project-api/runs/${run.id}/attempts/${attempt.id}/events?offset=0&limit=1`, { headers });
+    const eventPage = await attemptEvents.json() as { items: unknown[]; total: number; nextOffset: number | null };
+    assert.equal(eventPage.total, 2); assert.equal(eventPage.items.length, 1); assert.equal(eventPage.nextOffset, 1);
     const denied = await fetch(`${f.base}/api/v1/projects/project-api/runs/${run.id}/attempts`, { method: 'POST',
       headers: { 'content-type': 'application/json' }, body: JSON.stringify({ expectedRunVersion: 5, idempotencyKey: 'no-auth' }) });
     assert.equal(denied.status, 401);
@@ -218,13 +231,33 @@ test('Run Attempt API returns immutable attempt history and requires trusted run
     const cancelAttemptResponse = await fetch(`${f.base}/api/v1/projects/project-api/runs/${cancelRun.id}/attempts`, { method: 'POST', headers,
       body: JSON.stringify({ expectedRunVersion: 2, idempotencyKey: 'attempt-api-cancel-start' }) });
     const cancelAttempt = await cancelAttemptResponse.json() as { id: string };
+    const emptyCancelRequest = await fetch(`${f.base}/api/v1/projects/project-api/runs/${cancelRun.id}/attempts/${cancelAttempt.id}/cancel`, { method: 'POST', headers,
+      body: JSON.stringify({ expectedVersion: 1, reason: '   ', idempotencyKey: 'attempt-api-cancel-empty-reason' }) });
+    assert.equal(emptyCancelRequest.status, 400);
     const cancelRequest = await fetch(`${f.base}/api/v1/projects/project-api/runs/${cancelRun.id}/attempts/${cancelAttempt.id}/cancel`, { method: 'POST', headers,
       body: JSON.stringify({ expectedVersion: 1, reason: 'user request', idempotencyKey: 'attempt-api-cancel-request' }) });
     assert.equal(cancelRequest.status, 200); assert.equal((await cancelRequest.json() as any).status, 'cancel_requested');
-    const cancelConfirmed = await fetch(`${f.base}/api/v1/projects/project-api/runs/${cancelRun.id}/attempts/${cancelAttempt.id}/observations`, { method: 'POST', headers,
+    const cancelConfirmed = await fetch(`${f.base}/api/v1/projects/project-api/runs/${cancelRun.id}/attempts/${cancelAttempt.id}/observations`, { method: 'POST', headers: observationHeaders,
       body: JSON.stringify({ expectedVersion: 2, status: 'cancelled', idempotencyKey: 'attempt-api-cancel-confirmed' }) });
     assert.equal(cancelConfirmed.status, 200); assert.equal((await cancelConfirmed.json() as any).status, 'cancelled');
   } finally { await new Promise<void>(resolve => f.server.close(() => resolve())); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('Run Attempt observations fail closed without a verifier or when the source is untrusted', async () => {
+  const noVerifier = await start();
+  try {
+    const response = await fetch(`${noVerifier.base}/api/v1/projects/project-api/runs/run-x/attempts/attempt-x/observations`, { method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' },
+      body: JSON.stringify({ expectedVersion: 1, status: 'succeeded', result: { schema_version: 1 }, idempotencyKey: 'no-verifier' }) });
+    assert.equal(response.status, 503); assert.equal((await response.json() as any).error.code, 'RUNTIME_OBSERVATION_UNAVAILABLE');
+  } finally { await new Promise<void>(resolve => noVerifier.server.close(() => resolve())); noVerifier.db.close(); await rm(noVerifier.directory, { recursive: true, force: true }); }
+  const rejectingVerifier = await start(true, [], { verifyObservation: () => false });
+  try {
+    const response = await fetch(`${rejectingVerifier.base}/api/v1/projects/project-api/runs/run-x/attempts/attempt-x/observations`, { method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' },
+      body: JSON.stringify({ expectedVersion: 1, status: 'succeeded', result: { schema_version: 1 }, idempotencyKey: 'untrusted' }) });
+    assert.equal(response.status, 403); assert.equal((await response.json() as any).error.code, 'FORBIDDEN');
+  } finally { await new Promise<void>(resolve => rejectingVerifier.server.close(() => resolve())); rejectingVerifier.db.close(); await rm(rejectingVerifier.directory, { recursive: true, force: true }); }
 });
 
 test('Goal progress API requires Task read permission as well as Goal tree access', async () => {

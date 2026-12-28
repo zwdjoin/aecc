@@ -17,6 +17,10 @@ export interface PlanningApiIdentity {
   authorize(principalId: string, projectId: string, permission: PlanningPermission): Promise<boolean> | boolean;
 }
 
+export interface RunAttemptObservationVerifier {
+  verifyObservation(request: Request, context: ProjectContext, runId: string, attemptId: string): Promise<boolean> | boolean;
+}
+
 export interface PlanningApiDependencies {
   projects: ProjectRepository;
   planning: PlanningRepository;
@@ -25,6 +29,7 @@ export interface PlanningApiDependencies {
   interventions: HumanInterventionRepository;
   executionRuns: ExecutionRunRepository;
   identity: PlanningApiIdentity;
+  runAttemptObservationVerifier?: RunAttemptObservationVerifier;
   observationProvider?: RequirementObservationProvider;
   observationPolicy?: RequirementObservationPolicy;
 }
@@ -182,7 +187,7 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
     if (await dependencies.identity.authorize(principal.id, projectId, permission)) permissions.add(permission);
     // Services can verify scoped related resources with their own read permission.
     for (const other of ['vision:read','vision:write','goal:read','goal:write','requirement:read','requirement:write','event:read','task:read','task:write',
-      'evidence:read','evidence:write','evidence:verify','intervention:read','intervention:write','run:read','run:write'] as PlanningPermission[]) {
+      'evidence:read','evidence:write','evidence:verify','intervention:read','intervention:write','run:read','run:write','run:observe'] as PlanningPermission[]) {
       const result = await dependencies.identity.authorize(principal.id, projectId, other);
       if (result === true) permissions.add(other);
     }
@@ -368,6 +373,35 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
     if (!run) throw new PlanningError('NOT_FOUND', 404, 'Run not found');
     res.json(run);
   }));
+  router.get('/:projectId/runs/:runId/transitions', route('run:read', (req, res, context) => {
+    const page = pageQuery(req);
+    try {
+      const result = context.executionRuns.listRunTransitions(context.projectId, param(req, 'runId'), page.offset, page.limit);
+      if (!result) throw new PlanningError('NOT_FOUND', 404, 'Run not found');
+      res.json(result);
+    } catch (error) { throw runApiError(error); }
+  }));
+  router.get('/:projectId/runs/:runId/attempts', route('run:read', (req, res, context) => {
+    const page = pageQuery(req);
+    try {
+      const result = context.executionRuns.listAttempts(context.projectId, param(req, 'runId'), page.offset, page.limit);
+      if (!result) throw new PlanningError('NOT_FOUND', 404, 'Run not found');
+      res.json(result);
+    } catch (error) { throw runApiError(error); }
+  }));
+  router.get('/:projectId/runs/:runId/attempts/:attemptId', route('run:read', (req, res, context) => {
+    const attempt = context.executionRuns.getAttempt(context.projectId, param(req, 'runId'), param(req, 'attemptId'));
+    if (!attempt) throw new PlanningError('NOT_FOUND', 404, 'Run Attempt not found');
+    res.json(attempt);
+  }));
+  router.get('/:projectId/runs/:runId/attempts/:attemptId/events', route('run:read', (req, res, context) => {
+    const page = pageQuery(req);
+    try {
+      const result = context.executionRuns.listAttemptEvents(context.projectId, param(req, 'runId'), param(req, 'attemptId'), page.offset, page.limit);
+      if (!result) throw new PlanningError('NOT_FOUND', 404, 'Run Attempt not found');
+      res.json(result);
+    } catch (error) { throw runApiError(error); }
+  }));
   router.post('/:projectId/runs/:runId/prepare', route('run:write', (req, res, context) => {
     const body = bodyObject(req.body);
     try {
@@ -395,10 +429,17 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
         }));
     } catch (error) { throw runApiError(error); }
   }));
-  router.post('/:projectId/runs/:runId/attempts/:attemptId/observations', route('run:write', (req, res, context) => {
+  router.post('/:projectId/runs/:runId/attempts/:attemptId/observations', route('run:observe', async (req, res, context) => {
+    if (!dependencies.runAttemptObservationVerifier) {
+      throw new PlanningError('RUNTIME_OBSERVATION_UNAVAILABLE', 503, 'Trusted Runtime observation verification is unavailable');
+    }
+    const runId = param(req, 'runId'); const attemptId = param(req, 'attemptId');
+    if (!await dependencies.runAttemptObservationVerifier.verifyObservation(req, context, runId, attemptId)) {
+      throw new PlanningError('FORBIDDEN', 403, 'Run Attempt observation source could not be verified');
+    }
     const body = bodyObject(req.body);
     try {
-      res.json(context.executionRuns.observeAttempt(context.projectId, param(req, 'runId'), param(req, 'attemptId'),
+      res.json(context.executionRuns.observeAttempt(context.projectId, runId, attemptId,
         intField(body, 'expectedVersion'), {
           status: stringField(body, 'status') as any,
           result: body.result === undefined || body.result === null ? null : jsonField(body, 'result') as any,

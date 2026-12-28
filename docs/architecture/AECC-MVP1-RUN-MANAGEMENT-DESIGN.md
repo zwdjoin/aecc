@@ -20,13 +20,13 @@ The persistence contract supports the architecture's future Run states, but this
 
 Attempt creation records a dispatch intent but does not call a Provider or Runtime. The initial `starting` state means only that the intent was recorded. Later states (`dispatched`, `running`, `awaiting_input`, and terminal `succeeded`, `failed`, `cancelled`, `timed_out`, `unknown`, or `reconciliation_required`) require an explicit trusted observation at the application boundary. No test adapter or synthetic observation is a real Provider verification.
 
-Each attempt has its own monotonically increasing version and append-only event history. Commands use expected attempt version plus an idempotency key. A Run has at most one nonterminal attempt. New attempts are allowed only when no attempt exists or the latest attempt is known terminal (`failed`, `cancelled`, or `timed_out`); `unknown` and `reconciliation_required` block retry until reconciliation is implemented. The Run's status is updated in the same transaction as the attempt event and its matching project-scoped Domain Event, so a failed append rolls back both projections. Terminal outcomes keep a versioned result or failure object and optional bounded resource usage; result and failure cannot both be present. Events and terminal outcome snapshots are immutable.
+Each attempt has its own monotonically increasing version and append-only event history. Commands use expected attempt version plus an idempotency key. A Run has at most one nonterminal attempt. New attempts are allowed only when no attempt exists or the latest attempt is known terminal (`failed`, `cancelled`, or `timed_out`); `unknown` and `reconciliation_required` block retry until reconciliation is implemented. The Run's status is updated in the same transaction as the attempt event and its matching project-scoped Domain Event, so a failed append rolls back both projections. Terminal outcomes keep a versioned result or failure object and optional bounded resource usage; result and failure cannot both be present. Events and terminal outcome snapshots are immutable. Cancellation requests require a nonempty reason.
 
 The existing Run status constraint is preserved as an immutable migration contract. A `timed_out` Attempt projects to Run status `failed`; the Attempt record and event retain the exact timeout status and failure details.
 
 Run-level cancellation remains valid only before any attempt is created. Once an attempt exists, cancellation is an attempt command and must carry its expected version. A cancellation request is not a confirmed cancellation; `cancel_requested` remains nonterminal until an observation confirms `cancelled` or reports another outcome. A timeout observation is terminal only when the runtime reports execution stopped; an uncertain stop must be recorded as `unknown`, not as a safe-to-retry timeout.
 
-The follow-up implementation is limited to the Cloud persistence/domain/API boundary and tests. It does not dispatch a real Provider, add scheduling, choose an authentication vendor, or claim production execution validation.
+The follow-up implementation is limited to the Cloud persistence/domain/API boundary and tests. Observations require the distinct `run:observe` permission and an injected trusted Runtime observation verifier. Without a verifier, the API fails closed with 503; an untrusted observation gets 403. Test verifiers exercise this boundary only and are not real Provider evidence. The implementation does not dispatch a real Provider, add scheduling, choose an authentication vendor, or claim production execution validation.
 
 ## Transactions and events
 
@@ -41,14 +41,16 @@ Composite foreign keys enforce same-project Task and TaskVersion references. Imm
 - `POST /runs/:runId/prepare` with expected aggregate version, base SHA, and resolved context snapshot.
 - `POST /runs/:runId/cancel` with expected aggregate version and a reason; accepted only before dispatch.
 - `POST /runs/:runId/attempts` with expected Run version and idempotency key; records a `starting` intent without dispatch.
-- `POST /runs/:runId/attempts/:attemptId/observations` with expected Attempt version and idempotency key; records a trusted status/result observation.
+- `POST /runs/:runId/attempts/:attemptId/observations` with expected Attempt version and idempotency key; requires `run:observe` plus the trusted Runtime verifier.
 - `POST /runs/:runId/attempts/:attemptId/cancel` with expected Attempt version; records a cancellation request, not a confirmed stop.
-- `GET /runs/:runId` includes ordered Attempt snapshots and their append-only events.
+- `GET /runs/:runId` includes at most the first 50 ordered Run transitions and a latest Attempt summary. Run lists do not inline history. `/runs/:runId/transitions`, `/runs/:runId/attempts`, and `/runs/:runId/attempts/:attemptId/events` return bounded pages; Attempt details are available separately.
 
-Use distinct `run:read` and `run:write` permissions under trusted project context. Cross-project IDs are hidden as not found, stale versions return conflicts, and no API accepts arbitrary commands or provider process-control fields.
+Use distinct `run:read`, `run:write`, and `run:observe` permissions under trusted project context. Cross-project IDs are hidden as not found, stale versions return conflicts, and no API accepts arbitrary commands or provider process-control fields.
 
 ## Migration and verification
 
 Migration `0010_run_management.sql` adds immutable `execution_plans`, project-scoped `execution_runs`, append-only transition history, and idempotency receipts. Migration `0013_run_attempts.sql` adds project/Run-scoped Attempts, append-only Attempt events, an active-attempt uniqueness fence, and immutable idempotency receipts. Check and composite foreign-key constraints enforce lifecycle, version, Run/Attempt identity, plan/Task consistency, canonical time, and versioned JSON.
 
 Tests cover clean migration, populated v9 upgrade, migration failure rollback, same-project TaskVersion constraints, normalized plan hashes, plan immutability, idempotent Run creation, CAS prepare/cancel races, event failure rollback, history integrity, backup/restore, and API authorization. Existing Task, Intervention, Evidence, Acceptance, Domain Event, SQLite, and security suites remain in regression scope. No test in this slice claims a real Provider ran.
+
+Migration `0013` is an upgrade-only schema contract: the older application version does not have a downgrade migration and rejects a database with an unknown applied migration. Rolling back the application binary therefore requires restoring a pre-upgrade database backup; it must not open or rewrite the upgraded database.

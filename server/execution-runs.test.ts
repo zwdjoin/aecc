@@ -63,6 +63,7 @@ test('Run creation, preparation and pre-dispatch cancellation are idempotent, CA
     assert.equal(cancelled.status, 'cancelled'); assert.equal(cancelled.aggregateVersion, 3);
     assert.equal(cancelled.transitions.length, 2);
     assert.deepEqual(f.repository.cancelRun('project-run', run.id, 2, 'User cancelled before dispatch.', ' run-cancel-1 ', context), cancelled);
+    assert.throws(() => f.repository.startAttempt('project-run', run.id, 3, 'attempt-after-run-cancel', context), /prepared before/i);
     assert.equal(f.events.listAggregate('project-run', 'Run', run.id).total, 3);
     assert.equal(f.events.listAggregate('project-run', 'ExecutionPlan', plan.id).total, 1);
   } finally { f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
@@ -78,7 +79,7 @@ test('Run Attempts preserve sequential execution history, result, failure, timeo
     const first = f.repository.startAttempt('project-run', prepared.id, prepared.aggregateVersion, 'attempt-start-1', context);
     assert.equal(first.status, 'starting'); assert.equal(first.attemptNo, 1); assert.equal(first.aggregateVersion, 1);
     assert.deepEqual(f.repository.startAttempt('project-run', prepared.id, prepared.aggregateVersion, ' attempt-start-1 ', context), first);
-    assert.throws(() => f.repository.startAttempt('project-run', prepared.id, first.aggregateVersion + 2, 'attempt-start-duplicate', context), /active|unknown/i);
+    assert.throws(() => f.repository.startAttempt('project-run', prepared.id, first.aggregateVersion + 2, 'attempt-start-duplicate', context), /reconciled|active|unknown/i);
     const running = f.repository.observeAttempt('project-run', prepared.id, first.id, 1,
       { status: 'running', details: { schema_version: 1, source: 'runtime-observation' } }, 'attempt-running-1', context);
     assert.equal(running.status, 'running'); assert.equal(running.aggregateVersion, 2);
@@ -92,13 +93,13 @@ test('Run Attempts preserve sequential execution history, result, failure, timeo
       'attempt-failed-1', context);
     assert.equal(failed.status, 'failed'); assert.ok(failed.finishedAt); assert.equal(failed.result, null);
     assert.equal((f.repository.getRun('project-run', prepared.id)?.status), 'failed');
-    assert.equal(f.repository.getRun('project-run', prepared.id)?.attempts.length, 1);
+    assert.equal(f.repository.getRun('project-run', prepared.id)?.attemptCount, 1);
     const retry = f.repository.startAttempt('project-run', prepared.id, 5, 'attempt-start-2', context);
     assert.equal(retry.attemptNo, 2); assert.equal(retry.status, 'starting');
     const unknown = f.repository.observeAttempt('project-run', prepared.id, retry.id, 1,
       { status: 'unknown', details: { schema_version: 1, reason: 'runtime disconnected before final status' } }, 'attempt-unknown-2', context);
     assert.equal(unknown.status, 'unknown'); assert.equal(unknown.finishedAt, null);
-    assert.throws(() => f.repository.startAttempt('project-run', prepared.id, 7, 'attempt-start-blocked', context), /active or unknown/i);
+    assert.throws(() => f.repository.startAttempt('project-run', prepared.id, 7, 'attempt-start-blocked', context), /reconciled|active or unknown/i);
     const resolved = f.repository.observeAttempt('project-run', prepared.id, retry.id, 2,
       { status: 'timed_out', failure: { schema_version: 1, code: 'timeout', stopped: true } }, 'attempt-timeout-2', context);
     assert.equal(resolved.status, 'timed_out'); assert.ok(resolved.finishedAt);
@@ -107,9 +108,12 @@ test('Run Attempts preserve sequential execution history, result, failure, timeo
       { status: 'succeeded', result: { schema_version: 1, artifactRefs: ['result-1'] } }, 'attempt-success-3', context);
     assert.equal(succeeded.result?.schema_version, 1); assert.equal(succeeded.failure, null);
     const finalRun = f.repository.getRun('project-run', prepared.id)!;
-    assert.equal(finalRun.status, 'succeeded'); assert.deepEqual(finalRun.attempts.map(item => item.attemptNo), [1, 2, 3]);
-    assert.equal(finalRun.attempts[0].resourceUsage?.schema_version, 1);
-    assert.equal(finalRun.attempts[0].events.length, 3);
+    const attempts = f.repository.listAttempts('project-run', prepared.id)!.items;
+    assert.equal(finalRun.status, 'succeeded'); assert.deepEqual(attempts.map(item => item.attemptNo), [1, 2, 3]);
+    assert.equal(attempts[0].resourceUsage?.schema_version, 1);
+    assert.equal(f.repository.listAttemptEvents('project-run', prepared.id, first.id)!.items.length, 3);
+    assert.equal(f.repository.listRunTransitions('project-run', prepared.id, 0, 2)?.nextOffset, 2);
+    assert.equal(f.repository.listAttempts('project-run', prepared.id, 1, 1)?.items[0].attemptNo, 2);
     assert.equal(f.events.listAggregate('project-run', 'Run', prepared.id).total, finalRun.aggregateVersion);
     assert.throws(() => f.repository.observeAttempt('project-run', prepared.id, third.id, 2,
       { status: 'failed', failure: { schema_version: 1 } }, 'attempt-after-terminal', context), /transition/i);
@@ -129,14 +133,14 @@ test('Run Attempt CAS and Domain Event failure roll back atomically and scope lo
       Promise.resolve().then(() => f.repository.startAttempt('project-run', prepared.id, prepared.aggregateVersion, 'attempt-start-b', context))
     ]);
     assert.equal(starters.filter(item => item.status === 'fulfilled').length, 1);
-    const attempt = f.repository.getRun('project-run', prepared.id)!.attempts[0];
+    const attempt = f.repository.listAttempts('project-run', prepared.id)!.items[0];
     assert.equal(f.repository.getRun('project-other', prepared.id), null);
     f.db.transaction(db => db.exec(`CREATE TRIGGER reject_attempt_event BEFORE INSERT ON integration_domain_events
       WHEN NEW.aggregate_type='Run' AND NEW.event_type='RunAttemptStatusChanged' BEGIN SELECT RAISE(ABORT, 'injected attempt event failure'); END`));
     assert.throws(() => f.repository.observeAttempt('project-run', prepared.id, attempt.id, 1,
       { status: 'running' }, 'attempt-atomic-running-fail', context), /Domain Event append failed/);
     assert.equal(f.repository.getRun('project-run', prepared.id)?.status, 'dispatch_requested');
-    assert.equal(f.repository.getRun('project-run', prepared.id)?.attempts[0].aggregateVersion, 1);
+    assert.equal(f.repository.getAttempt('project-run', prepared.id, attempt.id)?.aggregateVersion, 1);
     f.db.transaction(db => db.exec('DROP TRIGGER reject_attempt_event'));
     const results = await Promise.allSettled([
       Promise.resolve().then(() => f.repository.observeAttempt('project-run', prepared.id, attempt.id, 1,
@@ -146,7 +150,7 @@ test('Run Attempt CAS and Domain Event failure roll back atomically and scope lo
     ]);
     assert.equal(results.filter(item => item.status === 'fulfilled').length, 1);
     const final = f.repository.getRun('project-run', prepared.id)!;
-    assert.equal(final.attempts[0].aggregateVersion, 2);
+    assert.equal(f.repository.listAttempts('project-run', prepared.id)!.items[0].aggregateVersion, 2);
     assert.equal(final.aggregateVersion, 4);
     assert.deepEqual(f.db.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
   } finally { f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
@@ -160,6 +164,8 @@ test('Run Attempt cancellation is a request until confirmed and terminal cancell
     const prepared = f.repository.prepareRun('project-run', run.id, 1, { baseSha: 'c'.repeat(40), context: { schema_version: 1 } },
       'attempt-cancel-prepare', context);
     const attempt = f.repository.startAttempt('project-run', run.id, prepared.aggregateVersion, 'attempt-cancel-start', context);
+    assert.throws(() => f.repository.observeAttempt('project-run', run.id, attempt.id, 1,
+      { status: 'cancel_requested', details: { schema_version: 1, reason: '   ' } }, 'attempt-cancel-empty-reason', context), /Cancellation reason/i);
     const requested = f.repository.observeAttempt('project-run', run.id, attempt.id, 1,
       { status: 'cancel_requested', details: { schema_version: 1, reason: 'Operator requested cancellation' } }, 'attempt-cancel-request', context);
     assert.equal(requested.status, 'cancel_requested'); assert.equal(requested.finishedAt, null);
@@ -235,8 +241,9 @@ test('ExecutionPlan rejects cross-project TaskVersion references and backup rest
       assert.equal(repository.getPlan('project-run', plan.id)?.taskVersionId, f.task.currentVersionId);
       assert.equal(repository.getRun('project-run', run.id)?.status, 'failed');
       assert.equal(repository.getRun('project-run', run.id)?.transitions.length, 3);
-      assert.equal(repository.getRun('project-run', run.id)?.attempts[0].status, 'failed');
-      assert.equal(repository.getRun('project-run', run.id)?.attempts[0].events.length, 2);
+      const attempts = repository.listAttempts('project-run', run.id)!.items;
+      assert.equal(attempts[0].status, 'failed');
+      assert.equal(repository.listAttemptEvents('project-run', run.id, attempts[0].id)?.items.length, 2);
     } finally { restored.close(); }
   } finally { f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
 });
