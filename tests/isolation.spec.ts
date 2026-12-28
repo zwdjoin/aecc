@@ -394,8 +394,8 @@ test('Run detail ignores a delayed Plan response after another Run is opened',as
  await page.goto('/projects/beta');await page.getByRole('button',{name:/Task \/ Run/}).click();
  await page.getByRole('button',{name:/Run run-old/}).click();await expect(page.getByText('正在读取详情…')).toBeVisible();
  await page.getByRole('button',{name:'关闭'}).click();await page.getByRole('button',{name:/Run run-new/}).click();
- await expect(page.getByText('new-hash')).toBeVisible();releaseOldPlan?.();
- await expect(page.getByText('new-hash')).toBeVisible();await expect(page.getByText('old-hash')).toHaveCount(0);
+ await expect(page.getByText('Plan 内容哈希：new-hash',{exact:true})).toBeVisible();releaseOldPlan?.();
+ await expect(page.getByText('Plan 内容哈希：new-hash',{exact:true})).toBeVisible();await expect(page.getByText('Task 内容哈希：old-hash',{exact:true})).toHaveCount(0);
 });
 
 test('Task / Run refresh discards a pending load-more page from the previous generation',async({page})=>{
