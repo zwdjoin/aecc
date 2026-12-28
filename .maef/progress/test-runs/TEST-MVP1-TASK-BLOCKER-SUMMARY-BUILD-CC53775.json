@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-TASK-BLOCKER-SUMMARY-BUILD-CC53775",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-TASK-BLOCKER-SUMMARY"
+    ],
+    "commit": "cc537758d01269ad7435cbdbb4f84ad5102924e3",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-TASK-BLOCKER-SUMMARY-BUILD.log",
+      "sha256": "5c3a3be8612a83779a1e2ee9e83a50c937f82b6a4c51bccbae2808a04c56e25f"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "cc537758d01269ad7435cbdbb4f84ad5102924e3",
+      "tasks": {
+        "TASK-MVP1-TASK-BLOCKER-SUMMARY": {
+          "verification_revision": 1,
+          "implementation_commit": "cc537758d01269ad7435cbdbb4f84ad5102924e3",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "src/TaskRunBoard.tsx",
+            "tests/isolation.spec.ts",
+            "docs/architecture/AECC-MVP1-GOAL-TASK-TREE-UI.md",
+            "server/planning-repository.ts",
+            "server/domain-events.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "playwright.config.ts"
+          ],
+          "verification_inputs_sha256": "7d3f7347ffeea10eed8235d2d8274bc89bd7c480725ba23d1ee778b565bb9516",
+          "verification_basis": {
+            "title": "Show Task blockers from unsatisfied dependencies and recorded events",
+            "change_ids": [
+              "CHG-MVP1-TASK-MANAGEMENT"
+            ],
+            "dependencies": [],
+            "implementation_commit": "cc537758d01269ad7435cbdbb4f84ad5102924e3",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "src/TaskRunBoard.tsx",
+              "tests/isolation.spec.ts",
+              "docs/architecture/AECC-MVP1-GOAL-TASK-TREE-UI.md",
+              "server/planning-repository.ts",
+              "server/domain-events.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "playwright.config.ts"
+            ]
+          },
+          "verification_basis_sha256": "4da382fa9f5a6ed0aa8be22f4fcc6c5b154967c571120a719c7134c6c39bbf9a",
+          "task_revision": {
+            "kind": "task",
+            "revision": 2,
+            "task_sha256": "35a7457bebc45b731ad3eb2d223563f7b3441ea13b5a5abeb1aed1ec42f5610c"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}
