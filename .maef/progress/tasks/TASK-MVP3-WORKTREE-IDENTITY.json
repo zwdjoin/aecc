@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP3-WORKTREE-IDENTITY",
-  "revision": 3,
+  "revision": 4,
   "task": {
     "title": "Inspect Git Worktree repository identity and approved path containment",
     "change_ids": [
@@ -16,7 +16,7 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp3-worktree-identity-cloud-202612",
-    "stage": "IN_PROGRESS",
+    "stage": "VERIFYING",
     "implementation_commit": "95da0df475a616f989a4a5bbff40271ff24095d5",
     "required_tests": [
       "CHECK-MVP3-WORKTREE-ID-95DA0DF",
@@ -32,6 +32,13 @@
       "package-lock.json",
       "tsconfig.json"
     ],
-    "verification_revision": 1
+    "verification_revision": 1,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 31,
+        "base_branch": "main"
+      }
+    ]
   }
 }

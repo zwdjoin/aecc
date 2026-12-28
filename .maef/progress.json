@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 43,
+  "revision": 44,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -87,14 +87,15 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-mvp3-worktree-identity-cloud-202612",
-    "head_commit": "2efb45cb550557cf2275a8873e4d5ce978ee3a6e",
-    "current_task": null,
-    "next_action": "Implement and test read-only Git worktree identity inspection; keep lifecycle, locking, fencing and MVP-G3 acceptance open.",
+    "head_commit": "df148e916f20c71ab587899ae0611c0c47aa30d1",
+    "current_task": "TASK-MVP3-WORKTREE-IDENTITY",
+    "next_action": "Wait for PR #31 required CI on final head and address any findings; merge only after all gates pass, then continue Worktree lifecycle/fencing and other independent MVP work.",
     "blockers": [
-      "MAEF generic task lease CLI reports project uninitialized; use native v3 progress records without creating a second project metadata source.",
-      "Historical integrated test snapshots cannot bind multiple task implementation commits to one integrated test SHA; preserve NEEDS_REVALIDATION for upstream chain.",
-      "Worktree create/release, lease/fencing, process containment and MVP-G3 remain unimplemented.",
-      "MVP-G0 remains OPEN / NOT YET PASSED; macOS/Tauri checks remain deferred.",
+      "PR #31 CI runs 52229028746 and 52229058102 are pending/in progress.",
+      "MVP-3 Worktree lifecycle, locks, Lease/fencing and cleanup preservation remain incomplete.",
+      "MAEF historical integrated dependency evidence remains NEEDS_REVALIDATION; original records are preserved.",
+      "Cloud future-task initialization is not yet verified; generic task lease command reports project uninitialized.",
+      "MVP-G0 remains OPEN / NOT YET PASSED and macOS/Tauri validation remains deferred.",
       "Historical v0.3 digest warnings remain preserved."
     ]
   },
