@@ -2,9 +2,9 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP3-WORKTREE-IDENTITY",
-  "revision": 4,
+  "revision": 6,
   "task": {
-    "title": "Inspect Git Worktree repository identity and approved path containment",
+    "title": "Inspect Git Worktree repository identity and bind delegation previews to Worktree identity",
     "change_ids": [
       "CHG-MVP3-WORKTREE-IDENTITY"
     ],
@@ -17,10 +17,10 @@
     "owner": "primary-agent",
     "run_id": "aecc-mvp3-worktree-identity-cloud-202612",
     "stage": "VERIFYING",
-    "implementation_commit": "95da0df475a616f989a4a5bbff40271ff24095d5",
+    "implementation_commit": "a7f304b5bf85eb232d0bc100bb0644062bff4be4",
     "required_tests": [
-      "CHECK-MVP3-WORKTREE-ID-95DA0DF",
-      "BUILD-MVP3-WORKTREE-ID-95DA0DF"
+      "CHECK-MVP3-WORKTREE-ID-A7F304B",
+      "BUILD-MVP3-WORKTREE-ID-A7F304B"
     ],
     "verification_inputs": [
       "docs/MVP-DETAILED-PLAN.md",
@@ -28,17 +28,19 @@
       "docs/development/MVP-0-BASELINE-2026-12.md",
       "server/git-worktree-identity.ts",
       "server/git-worktree-identity.test.ts",
+      "server/delegation.ts",
+      "server/delegation.test.ts",
       "package.json",
       "package-lock.json",
       "tsconfig.json"
     ],
-    "verification_revision": 1,
     "pull_requests": [
       {
         "repository": "zwdjoin/aecc",
         "number": 31,
         "base_branch": "main"
       }
-    ]
+    ],
+    "verification_revision": 2
   }
 }
