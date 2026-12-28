@@ -25,6 +25,7 @@ test('inspects main and linked worktrees, common directory, status and branch id
     await writeFile(join(main, '.gitignore'), 'ignored.txt\n');
     await writeFile(join(main, 'tracked.txt'), 'tracked\n');
     await git(main, 'add', '.gitignore', 'tracked.txt'); await git(main, 'commit', '-m', 'initial');
+    await git(main, 'remote', 'add', 'origin', 'https://github.com/zwdjoin/aecc.git');
     await git(main, 'branch', 'feature/linked');
     await git(main, 'worktree', 'add', linked, 'feature/linked');
 
@@ -33,6 +34,7 @@ test('inspects main and linked worktrees, common directory, status and branch id
     assert.equal(mainId.worktreePath, main);
     assert.equal(mainId.gitDirectory, await realpath(join(main, '.git')));
     assert.equal(mainId.commonDirectory, mainId.gitDirectory);
+    assert.equal(mainId.originRepository, 'zwdjoin/aecc');
     assert.equal(linkedId.gitDirectory, await realpath(join(main, '.git', 'worktrees', 'linked')));
     assert.equal(linkedId.commonDirectory, mainId.commonDirectory);
     assert.equal(linkedId.branch, 'feature/linked');

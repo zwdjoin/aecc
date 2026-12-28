@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "BUILD-MVP3-WORKSPACE-STATUS-F4B3B61",
+  "test": {
+    "task_ids": [
+      "TASK-MVP3-WORKSPACE-STATUS-UI"
+    ],
+    "commit": "f4b3b618f24047847069c58702ec5d0d81d4810e",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP3-WORKSPACE-STATUS-BUILD.log",
+      "sha256": "d8785c989aaa89a67401c04655a1b850bd08fabaf60b2fe3efeebb486d7d3faf"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "f4b3b618f24047847069c58702ec5d0d81d4810e",
+      "tasks": {
+        "TASK-MVP3-WORKSPACE-STATUS-UI": {
+          "verification_revision": 2,
+          "implementation_commit": "f4b3b618f24047847069c58702ec5d0d81d4810e",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
+            "docs/MVP-DETAILED-PLAN.md",
+            "docs/PRODUCT-DEVELOPMENT-PLAN.md",
+            "server/app.ts",
+            "server/registry.ts",
+            "server/git-worktree-identity.ts",
+            "src/main.tsx",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "747d947bf4e2a4cbb59fdf520d38c624e31825d442807be35272a3d9171b1458",
+          "verification_basis": {
+            "title": "Expose registered Workspace identity and Git status in a read-only project view",
+            "change_ids": [
+              "CHG-MVP3-WORKSPACE-STATUS"
+            ],
+            "dependencies": [
+              "TASK-MVP3-WORKTREE-IDENTITY"
+            ],
+            "implementation_commit": "f4b3b618f24047847069c58702ec5d0d81d4810e",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
+              "docs/MVP-DETAILED-PLAN.md",
+              "docs/PRODUCT-DEVELOPMENT-PLAN.md",
+              "server/app.ts",
+              "server/registry.ts",
+              "server/git-worktree-identity.ts",
+              "src/main.tsx",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "e5cf3f1bebf5ae8b533a136798ec4a77ab3f01fd305b233dc28e79e16f762300",
+          "task_revision": {
+            "kind": "task",
+            "revision": 3,
+            "task_sha256": "3c12f57266bc7e15410d59c7c02874ad79d5505adadcd9c77d2da20f3bf7b778"
+          },
+          "dependencies": {
+            "TASK-MVP3-WORKTREE-IDENTITY": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 7,
+                "task_sha256": "8e490f97371aacc7cbc25f911dc04df7bc308db93818a6c4170df06c3236437e"
+              },
+              "verification_revision": 2,
+              "implementation_commit": "a7f304b5bf85eb232d0bc100bb0644062bff4be4",
+              "task_sha256": "8e490f97371aacc7cbc25f911dc04df7bc308db93818a6c4170df06c3236437e",
+              "verification_basis_sha256": "a73d436047da1e75a7b7d85298edd8d4d59639c0af2cf04fcbe95aa5d2a9dda9",
+              "dependencies": []
+            }
+          }
+        }
+      }
+    }
+  }
+}

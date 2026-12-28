@@ -23,6 +23,7 @@ export interface GitWorktreeIdentity {
   dirty: boolean;
   untracked: boolean;
   ignoredUntracked: boolean;
+  originRepository: string | null;
 }
 
 /** Read-only Git identity/containment inspection. It never creates, prunes, or releases worktrees. */
@@ -65,12 +66,27 @@ export async function inspectGitWorktree(input: {
   const bare = (await run(['rev-parse', '--is-bare-repository'])) === 'true';
   if (bare) throw new Error('Bare repositories cannot be bound as workspaces');
   const branchValue = await run(['symbolic-ref', '--quiet', '--short', 'HEAD']).catch(() => '');
+  const originUrl = await run(['remote', 'get-url', 'origin']).catch(() => '');
+  const originRepository = githubRepository(originUrl);
   const status = await run(['-c', 'core.fsmonitor=false', 'status', '--porcelain=v1', '--untracked-files=all', '--ignored=matching']);
   const statusLines = status ? status.split('\n') : [];
   return {
     requestedPath, worktreePath, gitDirectory, commonDirectory, topLevel,
     branch: branchValue || null, bare, dirty: statusLines.length > 0,
     untracked: statusLines.some((line) => line.startsWith('??')),
-    ignoredUntracked: statusLines.some((line) => line.startsWith('!!')),
+    ignoredUntracked: statusLines.some((line) => line.startsWith('!!')), originRepository,
   };
+}
+
+function githubRepository(remote: string): string | null {
+  if (!remote) return null;
+  try {
+    const url = new URL(remote);
+    if (url.hostname.toLowerCase() !== 'github.com') return null;
+    const parts = url.pathname.replace(/^\//, '').replace(/\.git$/i, '').split('/');
+    return parts.length === 2 && parts.every(Boolean) ? `${parts[0]}/${parts[1]}`.toLowerCase() : null;
+  } catch {
+    const match = remote.match(/^(?:git@github\.com:|ssh:\/\/git@github\.com\/)([^/]+\/[^/]+?)(?:\.git)?$/i);
+    return match ? match[1].toLowerCase() : null;
+  }
 }
