@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-EVIDENCE-CENTER-UI-BUILD-R2-DF936C8",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-EVIDENCE-CENTER-UI-20261228"
+    ],
+    "commit": "df936c8a3d746006e67ae365d1809c0fd376e3e6",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-EVIDENCE-CENTER-BUILD-R2-DF936C8.log",
+      "sha256": "7e16fe3c8fa663ecfabd862d69c2d1434aeccacac5aafc22eee41ffaeaa428d5"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "df936c8a3d746006e67ae365d1809c0fd376e3e6",
+      "tasks": {
+        "TASK-MVP1-EVIDENCE-CENTER-UI-20261228": {
+          "verification_revision": 2,
+          "implementation_commit": "df936c8a3d746006e67ae365d1809c0fd376e3e6",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "src/**",
+            "tests/isolation.spec.ts",
+            "server/evidence-registry.ts",
+            "server/planning-api.ts",
+            "server/planning-api.test.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "playwright.config.ts",
+            "docs/architecture/AECC-MVP1-EVIDENCE-CENTER-UI.md"
+          ],
+          "verification_inputs_sha256": "36d084d46464ab818ba294402d6fd148543decbcb4c42e6116f20bdd7d2b5c88",
+          "verification_basis": {
+            "title": "Add read-only Evidence Registry Center UI",
+            "change_ids": [
+              "CHG-MVP1-EVIDENCE-CENTER-UI"
+            ],
+            "dependencies": [
+              "TASK-MVP1-EVIDENCE-REGISTRY"
+            ],
+            "implementation_commit": "df936c8a3d746006e67ae365d1809c0fd376e3e6",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "src/**",
+              "tests/isolation.spec.ts",
+              "server/evidence-registry.ts",
+              "server/planning-api.ts",
+              "server/planning-api.test.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "playwright.config.ts",
+              "docs/architecture/AECC-MVP1-EVIDENCE-CENTER-UI.md"
+            ]
+          },
+          "verification_basis_sha256": "b5ccae2bcc15ced392714ed9a892befd6682984e1fccddf1da4b3a855bc60f26",
+          "task_revision": {
+            "kind": "task",
+            "revision": 3,
+            "task_sha256": "62b0a07a141f99cd247f8fe0db58d7b8a48e5bdf4d83f7512682da5dd91565e8"
+          },
+          "dependencies": {
+            "TASK-MVP1-DOMAIN-EVENT-AUDIT": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 10,
+                "task_sha256": "bd6d813495dcc4193b3982ef9a329a6e0204a4f5799c364e79f26c5a3ef15f57"
+              },
+              "verification_revision": 5,
+              "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+              "task_sha256": "bd6d813495dcc4193b3982ef9a329a6e0204a4f5799c364e79f26c5a3ef15f57",
+              "verification_basis_sha256": "8554152a960ea5e22a807ad9fdf7c2588c119b46af2bbf698374240d7ae54249",
+              "dependencies": [
+                "TASK-MVP1-GOAL-DEPENDENCY"
+              ]
+            },
+            "TASK-MVP1-EVIDENCE-REGISTRY": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 7,
+                "task_sha256": "66d0b6f0e67748698959d3ee26ab8be2c1619f1e51bf87e22525a4eba2973940"
+              },
+              "verification_revision": 2,
+              "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+              "task_sha256": "66d0b6f0e67748698959d3ee26ab8be2c1619f1e51bf87e22525a4eba2973940",
+              "verification_basis_sha256": "7f32336ab3f5c50b07e4f5221891ad67b18e55586832743bd04904152addf151",
+              "dependencies": [
+                "TASK-MVP1-DOMAIN-EVENT-AUDIT"
+              ]
+            },
+            "TASK-MVP1-GOAL-DEPENDENCY": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 6,
+                "task_sha256": "b614fa02541175fc1115c8e8709c3a8c1b870b6bdd0ca3c6ceba0f013194dc6b"
+              },
+              "verification_revision": 1,
+              "implementation_commit": "2ae2553f3df58b0cc13bfd9acf66e54fdd9f32c8",
+              "task_sha256": "b614fa02541175fc1115c8e8709c3a8c1b870b6bdd0ca3c6ceba0f013194dc6b",
+              "verification_basis_sha256": "ce4bf49f92e449c43730163cb14f2dce1c4f4c318e11d180cdd4fc5f154b2289",
+              "dependencies": []
+            }
+          }
+        }
+      }
+    }
+  }
+}
