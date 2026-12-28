@@ -3,6 +3,7 @@ import type { ProjectRepository } from './core-database.js';
 import { DomainEventPersistenceError, type DomainEventContext, type DomainEventPage, type DomainEventQuery } from './domain-events.js';
 import {
   PlanningRepository,
+  isTaskStatus,
   type GoalKind,
   type GoalDependencyType,
   type GoalMaturity,
@@ -419,9 +420,10 @@ export class TaskService extends PlanningService {
   }
 
   get(context: ProjectContext, id: string): TaskRecord { return this.task(context, id); }
-  list(context: ProjectContext, offset = 0, limit = 50) {
+  list(context: ProjectContext, offset = 0, limit = 50, status?: string) {
     this.context(context, 'task:read');
-    try { return this.planning.listTasks(context.projectId, offset, limit); }
+    if (status !== undefined && !isTaskStatus(status)) fail('INVALID_INPUT', 400, 'Task status filter is invalid');
+    try { return this.planning.listTasks(context.projectId, offset, limit, status); }
     catch (error) { return mapRepositoryError(error); }
   }
 

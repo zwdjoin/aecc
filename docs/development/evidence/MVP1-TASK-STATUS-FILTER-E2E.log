@@ -1,0 +1,126 @@
+
+> aecc@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node:308184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:308197) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 36 tests using 1 worker
+
+(node:308215) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] 9:20:31 PM [vite] http proxy error: /api/projects/alpha/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+[WebServer] 9:20:31 PM [vite] http proxy error: /api/projects/beta/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+[WebServer] 9:20:33 PM [vite] http proxy error: /api/projects/gamma/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+[WebServer] 9:20:33 PM [vite] http proxy error: /api/projects/delta/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+[WebServer] 9:20:33 PM [vite] http proxy error: /api/projects/alpha/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+  ✓   1 tests/isolation.spec.ts:12:1 › four independent project routes isolate delayed responses, filters and details (3.5s)
+  ✓   2 tests/isolation.spec.ts:37:1 › failed project data is unknown in overview and excluded from known counts (1.5s)
+[WebServer] 9:20:35 PM [vite] http proxy error: /api/projects/beta/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+  ✓   3 tests/isolation.spec.ts:46:1 › filters, board, empty state and milestone filtering (1.6s)
+[WebServer] 9:20:37 PM [vite] http proxy error: /api/projects/beta/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+  ✓   4 tests/isolation.spec.ts:63:1 › milestone, PR and CI resources display actual fixture states and source links (1.7s)
+[WebServer] 9:20:39 PM [vite] http proxy error: /api/projects/beta/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+[WebServer] 9:20:40 PM [vite] http proxy error: /api/projects/beta/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+  ✓   5 tests/isolation.spec.ts:82:1 › repository edit accepts new identity and clears old data, details and filters (2.1s)
+[WebServer] 9:20:41 PM [vite] http proxy error: /api/projects/beta/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+  ✓   6 tests/isolation.spec.ts:105:1 › mismatched snapshot identity is rejected rather than displayed (834ms)
+[WebServer] 9:20:42 PM [vite] http proxy error: /api/projects/alpha/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+[WebServer] 9:20:42 PM [vite] http proxy error: /api/projects/beta/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+  ✓   7 tests/isolation.spec.ts:111:1 › MAEF recovery panel preserves native task evidence, staleness and unknown acceptance per project (1.5s)
+[WebServer] 9:20:43 PM [vite] http proxy error: /api/projects/beta/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+[WebServer] 9:20:44 PM [vite] http proxy error: /api/projects/beta/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+  ✓   8 tests/isolation.spec.ts:125:1 › repository edits invalidate old asynchronous MAEF recovery responses (3.5s)
+[WebServer] 9:20:47 PM [vite] http proxy error: /api/projects/alpha/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+  ✓   9 tests/isolation.spec.ts:136:1 › MAEF task workspace uses structured task records, preserves diagnostics and keeps task recovery separate (1.6s)
+[WebServer] 9:20:49 PM [vite] http proxy error: /api/projects/alpha/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+  ✓  10 tests/isolation.spec.ts:162:1 › MAEF task view paginates and performs native exact task ID lookup (1.5s)
+[WebServer] 9:20:50 PM [vite] http proxy error: /api/projects/alpha/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+[WebServer] 9:20:52 PM [vite] http proxy error: /api/projects/alpha/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+  ✓  11 tests/isolation.spec.ts:170:1 › editing repository clears MAEF selection, query, badge cache and GitHub errors (2.7s)
+[WebServer] 9:20:53 PM [vite] http proxy error: /api/projects/alpha/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+[WebServer] 9:20:53 PM [vite] http proxy error: /api/projects/beta/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+  ✓  12 tests/isolation.spec.ts:211:1 › MAEF task query loading and data stay isolated while switching projects (2.9s)
+[WebServer] 9:20:56 PM [vite] http proxy error: /api/projects/alpha/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+[WebServer] 9:20:56 PM [vite] http proxy error: /api/projects/beta/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+  ✓  13 tests/isolation.spec.ts:219:1 › empty and unavailable structured task queries preserve native status and diagnostics (1.5s)
+  ✓  14 tests/isolation.spec.ts:226:1 › global MAEF overview aggregates only native task summaries and preserves unknown projects (1.0s)
+[WebServer] 9:20:59 PM [vite] http proxy error: /api/projects/alpha/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+[WebServer] 9:21:00 PM [vite] http proxy error: /api/projects/beta/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+  ✓  15 tests/isolation.spec.ts:250:1 › Agent registry links projects and MAEF tasks explicitly while showing live telemetry unavailable (2.7s)
+  ✓  16 tests/isolation.spec.ts:260:1 › simulated Codex events preserve active, interrupted, unknown tokens and stale connection labels (1.9s)
+  ✓  17 tests/isolation.spec.ts:270:1 › CLI resource snapshots are visibly distinct from native App Server state and show actual components (1.4s)
+[WebServer] 9:21:06 PM [vite] http proxy error: /api/projects/beta/workspace-status
+[WebServer] Error: connect ECONNREFUSED 127.0.0.1:3000
+[WebServer]     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16)
+  ✓  18 tests/isolation.spec.ts:275:1 › resource center isolates global and project views, renders native fields and filters history (3.0s)
+  ✓  19 tests/isolation.spec.ts:283:1 › delegation preview requires explicit single confirmation and edits invalidate approval (2.0s)
+  ✓  20 tests/isolation.spec.ts:289:1 › Task / Run board shows project-scoped Core data and ignores stale refresh completion (3.2s)
+  ✓  21 tests/isolation.spec.ts:325:1 › Task / Run board distinguishes Core read failure from a confirmed empty result (1.3s)
+  ✓  22 tests/isolation.spec.ts:337:1 › Task / Run board loads additional project-scoped pages until Core reports no next offset (1.3s)
+  ✓  23 tests/isolation.spec.ts:352:1 › Task status filter applies to project Task pages and Goal tree items while preserving aggregate progress (1.7s)
+  ✓  24 tests/isolation.spec.ts:373:1 › Run details show the project-scoped immutable ExecutionPlan snapshot (930ms)
+  ✓  25 tests/isolation.spec.ts:393:1 › Run detail rejects an ExecutionPlan response outside its project and Run identity (1.0s)
+  ✓  26 tests/isolation.spec.ts:404:1 › Run detail ignores a delayed Plan response after another Run is opened (1.4s)
+  ✓  27 tests/isolation.spec.ts:422:1 › Task / Run refresh discards a pending load-more page from the previous generation (1.3s)
+  ✓  28 tests/isolation.spec.ts:435:1 › Goal / Task tree renders nested goals and linked and unlinked tasks from the project API (1.2s)
+  ✓  29 tests/isolation.spec.ts:455:1 › Goal tree rejects a response that contains a different project scope (960ms)
+  ✓  30 tests/isolation.spec.ts:465:1 › Human Intervention Center shows project queue, fixed Evidence and decision history without write actions (1.4s)
+  ✓  31 tests/isolation.spec.ts:476:1 › Human Intervention Center distinguishes failed reads from confirmed empty data (1.2s)
+  ✓  32 tests/isolation.spec.ts:485:1 › Human Intervention Center ignores stale refresh results and rejects cross-project records (1.3s)
+  ✓  33 tests/isolation.spec.ts:496:1 › Evidence Center reads project Evidence and Artifact details without implying acceptance (1.7s)
+  ✓  34 tests/isolation.spec.ts:511:1 › Evidence Center distinguishes permission failure from an empty project (1.4s)
+  ✓  35 tests/isolation.spec.ts:519:1 › Evidence Center ignores stale responses and rejects cross-project records (1.4s)
+  ✓  36 tests/isolation.spec.ts:530:1 › Evidence Center clears rows while a new server-side filter is loading (1.2s)
+
+  36 passed (1.1m)

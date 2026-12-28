@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-TASK-STATUS-FILTER-CHECK-28E67A9",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-TASK-STATUS-FILTER"
+    ],
+    "commit": "28e67a984e6be337e2d7e0e3f542f4cc597af525",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-TASK-STATUS-FILTER-CHECK.log",
+      "sha256": "b411c55d747303920676f19b93f57fa8631f7ad31e439bfa74012b536ec63459"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "28e67a984e6be337e2d7e0e3f542f4cc597af525",
+      "tasks": {
+        "TASK-MVP1-TASK-STATUS-FILTER": {
+          "verification_revision": 2,
+          "implementation_commit": "28e67a984e6be337e2d7e0e3f542f4cc597af525",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "server/planning-repository.ts",
+            "server/planning-application.ts",
+            "server/planning-api.ts",
+            "server/planning-api.test.ts",
+            "src/TaskRunBoard.tsx",
+            "tests/isolation.spec.ts",
+            "docs/architecture/AECC-MVP1-TASK-PERSISTENCE-DESIGN.md",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "playwright.config.ts"
+          ],
+          "verification_inputs_sha256": "6de3b55c3b73424fe7c80980532523dedd1e7c6d0c5eabc52184195f5cffe788",
+          "verification_basis": {
+            "title": "Filter project Tasks by lifecycle status in the Goal / Task view",
+            "change_ids": [
+              "CHG-MVP1-TASK-MANAGEMENT"
+            ],
+            "dependencies": [],
+            "implementation_commit": "28e67a984e6be337e2d7e0e3f542f4cc597af525",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "server/planning-repository.ts",
+              "server/planning-application.ts",
+              "server/planning-api.ts",
+              "server/planning-api.test.ts",
+              "src/TaskRunBoard.tsx",
+              "tests/isolation.spec.ts",
+              "docs/architecture/AECC-MVP1-TASK-PERSISTENCE-DESIGN.md",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "playwright.config.ts"
+            ]
+          },
+          "verification_basis_sha256": "97d0de1c12b8c456f7b09742fb553524b4b031f437097cdf7ec761248bf4ad72",
+          "task_revision": {
+            "kind": "task",
+            "revision": 3,
+            "task_sha256": "d20a5886b0490a9d7edbbbed8b63c7aa3a92abb8d34e817cf538bf8102a955e0"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}
