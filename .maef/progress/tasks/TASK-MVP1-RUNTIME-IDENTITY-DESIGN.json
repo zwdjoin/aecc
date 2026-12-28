@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-RUNTIME-IDENTITY-DESIGN",
-  "revision": 3,
+  "revision": 4,
   "task": {
     "title": "Define provider-neutral Runtime Principal and Authorization Context without selecting a production authentication provider",
     "change_ids": [
@@ -29,6 +29,12 @@
       "docs/development/evidence/MVP1-RUNTIME-IDENTITY-ARCHITECTURE-REVIEW.md"
     ],
     "verification_revision": 2,
-    "pull_requests": []
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 34,
+        "base_branch": "main"
+      }
+    ]
   }
 }
