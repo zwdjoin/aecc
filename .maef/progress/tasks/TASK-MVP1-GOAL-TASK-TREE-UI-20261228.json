@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-GOAL-TASK-TREE-UI-20261228",
-  "revision": 2,
+  "revision": 5,
   "task": {
     "title": "Add project-scoped Goal and Task tree navigation",
     "change_ids": [
@@ -19,9 +19,14 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-goal-task-tree-cloud-20261228",
-    "stage": "IN_PROGRESS",
-    "implementation_commit": null,
-    "required_tests": [],
+    "stage": "DONE",
+    "implementation_commit": "8d81800b1831f560694260247601159129ab3d2e",
+    "required_tests": [
+      "TEST-MVP1-GOAL-TASK-TREE-CHECK-8D81800",
+      "TEST-MVP1-GOAL-TASK-TREE-BUILD-8D81800",
+      "TEST-MVP1-GOAL-TASK-TREE-E2E-8D81800",
+      "TEST-MVP1-GOAL-TASK-TREE-FINISH-8D81800"
+    ],
     "verification_inputs": [
       "src/TaskRunBoard.tsx",
       "tests/isolation.spec.ts",
@@ -33,6 +38,6 @@
       "tsconfig.json",
       "playwright.config.ts"
     ],
-    "verification_revision": 0
+    "verification_revision": 1
   }
 }
