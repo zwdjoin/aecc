@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 66,
+  "revision": 67,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -107,9 +107,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-mvp1-evidence-center-ui-cloud-20261228",
-    "head_commit": "a412cc98969d3e8c195caf6a72837d18dee96c36",
+    "head_commit": "8a72cc1a71692a93807f907ca18270ba9e275cda",
     "current_task": "TASK-MVP1-EVIDENCE-CENTER-UI-20261228",
-    "next_action": "Open the Evidence Center PR for a412cc9, obtain final independent review and required CI, then merge under the existing authorization; update task and mainline recovery records.",
+    "next_action": "Push updated Evidence Center PR head 8a72cc1; obtain final independent review and required CI, then merge under the existing authorization and record post-merge state.",
     "blockers": [
       "Legacy STATUS.md digest warnings remain historical and unchanged.",
       "Production identity provider and account model remain undecided; production writes must fail closed.",

@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-EVIDENCE-CENTER-UI-CHECK-FINAL-8A72CC1",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-EVIDENCE-CENTER-UI-20261228"
+    ],
+    "commit": "8a72cc1a71692a93807f907ca18270ba9e275cda",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-EVIDENCE-CENTER-CHECK-FINAL-8A72CC1.log",
+      "sha256": "43686cc2d27bb0999272135699ea80c5deb13b5e122c039427e3ecb5386de7a8"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "8a72cc1a71692a93807f907ca18270ba9e275cda",
+      "tasks": {
+        "TASK-MVP1-EVIDENCE-CENTER-UI-20261228": {
+          "verification_revision": 5,
+          "implementation_commit": "8a72cc1a71692a93807f907ca18270ba9e275cda",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "src/**",
+            "tests/isolation.spec.ts",
+            "server/evidence-registry.ts",
+            "server/planning-api.ts",
+            "server/planning-api.test.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "playwright.config.ts",
+            "docs/architecture/AECC-MVP1-EVIDENCE-CENTER-UI.md"
+          ],
+          "verification_inputs_sha256": "36d084d46464ab818ba294402d6fd148543decbcb4c42e6116f20bdd7d2b5c88",
+          "verification_basis": {
+            "title": "Add read-only Evidence Registry Center UI",
+            "change_ids": [
+              "CHG-MVP1-EVIDENCE-CENTER-UI"
+            ],
+            "dependencies": [],
+            "implementation_commit": "8a72cc1a71692a93807f907ca18270ba9e275cda",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "src/**",
+              "tests/isolation.spec.ts",
+              "server/evidence-registry.ts",
+              "server/planning-api.ts",
+              "server/planning-api.test.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "playwright.config.ts",
+              "docs/architecture/AECC-MVP1-EVIDENCE-CENTER-UI.md"
+            ]
+          },
+          "verification_basis_sha256": "83bb06c8d4ebf60ac4d569503d103c2d4210d53e16754a5155b8914c28bbfda0",
+          "task_revision": {
+            "kind": "task",
+            "revision": 9,
+            "task_sha256": "4655a30827ec2ad38707feb74e066a5c561dbb3cd0ef4f3f696bae105a311d7b"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}
