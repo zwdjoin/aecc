@@ -35,6 +35,13 @@ export interface TaskRecord {
   createdAt: string; updatedAt: string;
 }
 
+export interface TaskProgressState {
+  id: string;
+  status: TaskStatus;
+  goalIds: string[];
+  hasUnsatisfiedDependency: boolean;
+}
+
 export type TaskDependencyCondition = 'approved' | 'ready';
 function dependencySatisfied(condition: TaskDependencyCondition, status: TaskStatus): boolean {
   return condition === 'approved'
@@ -323,6 +330,43 @@ function goalRow(database: Database.Database, id: string): Record<string, unknow
 
 export class PlanningRepository {
   constructor(private readonly core: CoreDatabase) {}
+
+  getGoalTaskProgressSnapshot(projectId: string): { goals: GoalRecord[]; tasks: TaskProgressState[] } {
+    return this.core.readSnapshot(db => {
+      const goals = db.prepare(`SELECT g.id, g.project_id AS projectId, g.vision_id AS visionId,
+        g.parent_goal_id AS parentGoalId, g.goal_kind AS goalKind, g.maturity, g.execution_status AS executionStatus,
+        g.current_version_id AS currentVersionId, g.aggregate_version AS aggregateVersion,
+        g.archived_at AS archivedAt, g.sibling_order AS siblingOrder,
+        v.version_no AS versionNo, v.title, v.description, v.acceptance_json AS acceptanceJson,
+        v.assumptions_json AS assumptionsJson, v.entry_criteria_json AS entryCriteriaJson,
+        v.exit_criteria_json AS exitCriteriaJson, v.planned_window_json AS plannedWindowJson,
+        v.content_hash AS contentHash, v.created_at AS createdAt
+        FROM planning_goals g JOIN planning_goal_versions v ON v.id = g.current_version_id
+        WHERE g.project_id = ? ORDER BY g.parent_goal_id, g.sibling_order, g.created_at, g.id`).all(projectId)
+        .map(row => mapGoal(row as Record<string, unknown>));
+      const rows = db.prepare(`SELECT t.id, t.work_status AS status, vg.goal_id AS goalId,
+        EXISTS (SELECT 1 FROM execution_task_dependencies d
+          JOIN execution_tasks p ON p.project_id=d.project_id AND p.id=d.prerequisite_task_id
+          WHERE d.project_id=t.project_id AND d.dependent_task_id=t.id
+            AND ((d.condition='approved' AND p.work_status NOT IN ('approved','ready','queued','in_progress','awaiting_decision','reviewing'))
+              OR (d.condition='ready' AND p.work_status NOT IN ('ready','queued','in_progress','awaiting_decision','reviewing')))) AS hasUnsatisfiedDependency
+        FROM execution_tasks t
+        LEFT JOIN execution_task_version_goals vg
+          ON vg.project_id=t.project_id AND vg.task_id=t.id AND vg.task_version_id=t.current_version_id
+        WHERE t.project_id=? ORDER BY t.id, vg.goal_id`).all(projectId) as Array<Record<string, unknown>>;
+      const byId = new Map<string, TaskProgressState>();
+      for (const row of rows) {
+        const id = String(row.id);
+        let state = byId.get(id);
+        if (!state) {
+          state = { id, status: row.status as TaskStatus, goalIds: [], hasUnsatisfiedDependency: Number(row.hasUnsatisfiedDependency) === 1 };
+          byId.set(id, state);
+        }
+        if (typeof row.goalId === 'string' && !state.goalIds.includes(row.goalId)) state.goalIds.push(row.goalId);
+      }
+      return { goals, tasks: [...byId.values()] };
+    });
+  }
 
   listTaskDependencies(projectId: string, taskId: string): { taskVersion: number; dependencies: TaskDependencyRecord[] } {
     return this.core.readSnapshot(db => {

@@ -16,6 +16,7 @@ import {
   type RequirementSnapshotInput,
   type RequirementVerification,
   type TaskRecord,
+  type TaskProgressState,
   type TaskDependencyCondition,
   type TaskDependencyRecord,
   type TaskStatus,
@@ -502,22 +503,80 @@ export class GoalDependencyService extends PlanningService {
 
 export interface GoalTreeNode extends GoalRecord { children: GoalTreeNode[] }
 
+export interface GoalProgressSummary {
+  totalTasks: number;
+  completedTasks: number;
+  activeTasks: number;
+  blockedTasks: number;
+  failedTasks: number;
+  reconciliationRequiredTasks: number;
+  cancelledTasks: number;
+  proposedTasks: number;
+  blockingTaskIds: string[];
+}
+export interface GoalProgressTreeNode extends GoalTreeNode {
+  progress: { direct: GoalProgressSummary; subtree: GoalProgressSummary };
+  children: GoalProgressTreeNode[];
+}
+
+function summarizeTaskProgress(tasks: TaskProgressState[]): GoalProgressSummary {
+  const blocksProgress = (task: TaskProgressState) => task.status === 'blocked' ||
+    (task.hasUnsatisfiedDependency && !['completed', 'failed', 'cancelled'].includes(task.status));
+  return {
+    totalTasks: tasks.length,
+    completedTasks: tasks.filter(task => task.status === 'completed').length,
+    activeTasks: tasks.filter(task => ['approved', 'ready', 'queued', 'in_progress', 'awaiting_decision', 'reviewing'].includes(task.status)).length,
+    blockedTasks: tasks.filter(blocksProgress).length,
+    failedTasks: tasks.filter(task => task.status === 'failed').length,
+    reconciliationRequiredTasks: tasks.filter(task => task.status === 'reconciliation_required').length,
+    cancelledTasks: tasks.filter(task => task.status === 'cancelled').length,
+    proposedTasks: tasks.filter(task => task.status === 'proposed').length,
+    blockingTaskIds: tasks.filter(blocksProgress).map(task => task.id).sort()
+  };
+}
+
+function buildGoalTree(records: GoalRecord[], rootGoalId?: string, depth?: number): GoalTreeNode[] {
+  if (depth !== undefined && (!Number.isSafeInteger(depth) || depth < 0 || depth > 100)) fail('INVALID_INPUT', 400, 'depth is invalid');
+  if (rootGoalId && !records.some(item => item.id === rootGoalId)) fail('NOT_FOUND', 404, 'Goal not found');
+  const byParent = new Map<string | null, GoalRecord[]>();
+  for (const item of records) byParent.set(item.parentGoalId, [...(byParent.get(item.parentGoalId) ?? []), item]);
+  const build = (item: GoalRecord, level: number, path: Set<string>): GoalTreeNode => {
+    if (path.has(item.id)) fail('CONFLICT', 409, 'Stored Goal tree contains a cycle');
+    const next = new Set(path).add(item.id);
+    return { ...item, children: depth !== undefined && level >= depth ? [] :
+      (byParent.get(item.id) ?? []).map(child => build(child, level + 1, next)) };
+  };
+  const roots = rootGoalId ? [records.find(item => item.id === rootGoalId)!] : byParent.get(null) ?? [];
+  return roots.map(item => build(item, 0, new Set()));
+}
+
 export class GoalTreeService extends PlanningService {
   tree(context: ProjectContext, rootGoalId?: string, depth?: number): GoalTreeNode[] {
     this.context(context, 'goal:read');
+    return buildGoalTree(this.planning.listGoals(context.projectId), rootGoalId, depth);
+  }
+
+  progress(context: ProjectContext, rootGoalId?: string, depth?: number): GoalProgressTreeNode[] {
+    this.context(context, 'goal:read');
+    this.context(context, 'task:read');
     if (depth !== undefined && (!Number.isSafeInteger(depth) || depth < 0 || depth > 100)) fail('INVALID_INPUT', 400, 'depth is invalid');
-    const records = this.planning.listGoals(context.projectId);
-    if (rootGoalId && !records.some(item => item.id === rootGoalId)) fail('NOT_FOUND', 404, 'Goal not found');
-    const byParent = new Map<string | null, GoalRecord[]>();
-    for (const item of records) byParent.set(item.parentGoalId, [...(byParent.get(item.parentGoalId) ?? []), item]);
-    const build = (item: GoalRecord, level: number, path: Set<string>): GoalTreeNode => {
-      if (path.has(item.id)) fail('CONFLICT', 409, 'Stored Goal tree contains a cycle');
-      const next = new Set(path).add(item.id);
-      return { ...item, children: depth !== undefined && level >= depth ? [] :
-        (byParent.get(item.id) ?? []).map(child => build(child, level + 1, next)) };
+    const snapshot = this.planning.getGoalTaskProgressSnapshot(context.projectId);
+    const states = snapshot.tasks;
+    const stateById = new Map(states.map(state => [state.id, state]));
+    const attach = (node: GoalTreeNode): { value: GoalProgressTreeNode; ids: Set<string> } => {
+      const childResults = node.children.map(attach);
+      const subtreeIds = new Set<string>();
+      for (const state of states) if (state.goalIds.includes(node.id)) subtreeIds.add(state.id);
+      for (const child of childResults) for (const id of child.ids) subtreeIds.add(id);
+      const direct = states.filter(state => state.goalIds.includes(node.id));
+      const subtree = [...subtreeIds].map(id => stateById.get(id)!).filter(Boolean);
+      return { value: { ...node, children: childResults.map(child => child.value),
+        progress: { direct: summarizeTaskProgress(direct), subtree: summarizeTaskProgress(subtree) } }, ids: subtreeIds };
     };
-    const roots = rootGoalId ? [records.find(item => item.id === rootGoalId)!] : byParent.get(null) ?? [];
-    return roots.map(item => build(item, 0, new Set()));
+    const summarized = buildGoalTree(snapshot.goals, rootGoalId).map(attach).map(result => result.value);
+    const limitDepth = (node: GoalProgressTreeNode, level: number): GoalProgressTreeNode => ({ ...node,
+      children: depth !== undefined && level >= depth ? [] : node.children.map(child => limitDepth(child, level + 1)) });
+    return summarized.map(node => limitDepth(node, 0));
   }
 
   children(context: ProjectContext, id: string): GoalRecord[] {

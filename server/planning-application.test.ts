@@ -4,13 +4,16 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { CoreDatabase, ProjectRepository } from './core-database.js';
-import { GoalService, GoalTreeService, PlanningError, RequirementService, VisionService, type PlanningAuthorization } from './planning-application.js';
+import { GoalService, GoalTreeService, PlanningError, RequirementService, TaskService, VisionService, type PlanningAuthorization } from './planning-application.js';
 import { PlanningRepository, type GoalVersionInput, type JsonObject } from './planning-repository.js';
 
 const json = (value: Record<string, unknown> = {}): JsonObject => ({ schema_version: 1, ...value });
 const goalVersion = (title: string): GoalVersionInput => ({ title, description: `${title} description`,
   acceptance: json({ criteria: [{ id: 'AC-1', text: 'Completion is evidenced' }] }), assumptions: json({ items: [] }),
   entryCriteria: json({ items: [] }), exitCriteria: json({ items: [] }), plannedWindow: json({ scheduled: false }) });
+const taskVersion = (title: string, goalId: string) => ({ title, description: `${title} description`, workType: 'engineering' as const,
+  priority: 'normal' as const, scope: json(), definitionOfDone: json({ items: ['verified'] }), acceptanceCriteria: json(),
+  goalLinks: [{ goalId, relation: 'supports' as const }] });
 const context = { principalId: 'test-principal', projectId: 'project-a' };
 
 class TestAuthorization implements PlanningAuthorization {
@@ -32,6 +35,7 @@ async function fixture() {
     visions: new VisionService(projects, planning, authorization),
     goals: new GoalService(projects, planning, authorization),
     tree: new GoalTreeService(projects, planning, authorization),
+    tasks: new TaskService(projects, planning, authorization),
     requirements: new RequirementService(projects, planning, authorization) };
 }
 
@@ -53,6 +57,60 @@ test('Vision service scopes projects, preserves versions, and makes archive retr
     const main = f.visions.create(context, { content: json({ statement: 'Main' }), status: 'approved_main' });
     assert.throws(() => f.visions.archive(context, main.id, main.aggregateVersion),
       (error: unknown) => error instanceof PlanningError && error.status === 409);
+  } finally { f.core.close(); await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('Goal progress aggregates persisted Task state and dependency blockers across its subtree without accepting the Goal', async () => {
+  const f = await fixture();
+  try {
+    const root = f.goals.create(context, { kind: 'strategic', version: goalVersion('Root') });
+    const child = f.goals.create(context, { kind: 'capability', parentGoalId: root.id, version: goalVersion('Child') });
+    const prerequisite = f.tasks.create(context, { ...taskVersion('Root task', root.id),
+      goalLinks: [{ goalId: root.id, relation: 'supports' }, { goalId: root.id, relation: 'informs' }] });
+    const dependent = f.tasks.create(context, taskVersion('Child task', child.id));
+    const cancelledDependent = f.tasks.create(context, taskVersion('Cancelled child task', child.id));
+    const completedDependent = f.tasks.create(context, taskVersion('Completed child task', child.id));
+    const uncertainTask = f.tasks.create(context, taskVersion('Reconciliation child task', child.id));
+    f.tasks.addDependency(context, dependent.id, { prerequisiteTaskId: prerequisite.id, condition: 'ready',
+      expectedVersion: dependent.aggregateVersion, idempotencyKey: 'goal-progress-blocker' });
+    f.tasks.addDependency(context, cancelledDependent.id, { prerequisiteTaskId: prerequisite.id, condition: 'ready',
+      expectedVersion: cancelledDependent.aggregateVersion, idempotencyKey: 'goal-progress-cancelled' });
+    f.tasks.addDependency(context, completedDependent.id, { prerequisiteTaskId: prerequisite.id, condition: 'ready',
+      expectedVersion: completedDependent.aggregateVersion, idempotencyKey: 'goal-progress-completed' });
+    f.tasks.changeStatus(context, cancelledDependent.id, 2, 'cancelled', 'Task is no longer required');
+    // Simulate an older persisted terminal Task whose dependency state remains unsatisfied.
+    f.core.transaction(db => db.prepare("UPDATE execution_tasks SET work_status='completed', aggregate_version=aggregate_version+1 WHERE project_id=? AND id=?")
+      .run(context.projectId, completedDependent.id));
+    f.tasks.changeStatus(context, uncertainTask.id, 1, 'approved', 'Task is approved');
+    f.tasks.changeStatus(context, uncertainTask.id, 2, 'ready', 'Task is ready');
+    f.tasks.changeStatus(context, uncertainTask.id, 3, 'queued', 'Task is queued');
+    f.tasks.changeStatus(context, uncertainTask.id, 4, 'in_progress', 'Task started');
+    f.tasks.changeStatus(context, uncertainTask.id, 5, 'reconciliation_required', 'External outcome is unknown');
+
+    const [summary] = f.tree.progress(context);
+    assert.equal(summary.id, root.id);
+    assert.equal(summary.progress.direct.totalTasks, 1);
+    assert.equal(summary.progress.subtree.totalTasks, 5);
+    assert.equal(summary.progress.subtree.completedTasks, 1);
+    assert.equal(summary.progress.subtree.blockedTasks, 1);
+    assert.equal(summary.progress.subtree.failedTasks, 0);
+    assert.equal(summary.progress.subtree.reconciliationRequiredTasks, 1);
+    assert.deepEqual(summary.progress.subtree.blockingTaskIds, [dependent.id]);
+    assert.equal(summary.children[0].progress.direct.blockedTasks, 1);
+    const shallowSummary = f.tree.progress(context, root.id, 0)[0];
+    assert.equal(shallowSummary.children.length, 0);
+    assert.equal(shallowSummary.progress.subtree.totalTasks, 5);
+    assert.equal(f.goals.get(context, root.id).executionStatus, root.executionStatus);
+  } finally { f.core.close(); await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('Goal progress service requires both Goal and Task read permissions', async () => {
+  const f = await fixture();
+  try {
+    const goalOnly = new GoalTreeService(f.projects, f.planning, new TestAuthorization(new Set(['task:read'])));
+    const taskOnly = new GoalTreeService(f.projects, f.planning, new TestAuthorization(new Set(['goal:read'])));
+    assert.throws(() => goalOnly.progress(context), (error: unknown) => error instanceof PlanningError && error.status === 403);
+    assert.throws(() => taskOnly.progress(context), (error: unknown) => error instanceof PlanningError && error.status === 403);
   } finally { f.core.close(); await rm(f.directory, { recursive: true, force: true }); }
 });
 
