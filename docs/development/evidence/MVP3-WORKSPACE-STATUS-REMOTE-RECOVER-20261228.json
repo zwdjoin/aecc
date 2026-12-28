@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "command": "maef progress recover --project . --remote --pr 32 --summary",
+  "status": "NEEDS_REVALIDATION",
+  "checkpoint_consistency": {
+    "status": "RECONCILED",
+    "kind": "CHECKPOINT_MERGE_RECONCILED",
+    "checkpoint_commit": "ea18a8222588b2038769be13808fe81ca1984190",
+    "mainline_commit": "ea18a8222588b2038769be13808fe81ca1984190",
+    "pr_number": 32,
+    "final_pr_head": "b6be5475f51f967142cde4cafeef56455dd2de16",
+    "merge_commit": "ea18a8222588b2038769be13808fe81ca1984190",
+    "mainline_ancestry_verified": true
+  },
+  "pull_request": {
+    "state": "MERGED",
+    "base_branch": "main",
+    "checks": [
+      {"name": "verify", "run_id": 52232652308, "conclusion": "SUCCESS"},
+      {"name": "verify", "run_id": 52232657035, "conclusion": "SUCCESS"}
+    ]
+  },
+  "mainline_ci": {"run_id": 52232878185, "commit": "ea18a8222588b2038769be13808fe81ca1984190", "conclusion": "SUCCESS"},
+  "current_task": {
+    "task_id": "TASK-MVP3-WORKSPACE-STATUS-UI",
+    "stage": "DONE",
+    "required_tests": [
+      {"test_id": "CHECK-MVP3-WORKSPACE-STATUS-F4B3B61", "status": "REQUIRED_CURRENT"},
+      {"test_id": "BUILD-MVP3-WORKSPACE-STATUS-F4B3B61", "status": "REQUIRED_CURRENT"}
+    ],
+    "dependency_blocker": "DEPENDENCY_EVIDENCE_UNRESOLVED:TASK-MVP3-WORKTREE-IDENTITY"
+  },
+  "historical_evidence": "Preserved; no ledger or prior test record was rewritten."
+}
