@@ -5,7 +5,21 @@ import { appendDomainEvent, type DomainEventContext } from './domain-events.js';
 
 export type RunStatus = 'created' | 'prepared' | 'dispatch_requested' | 'dispatched' | 'running' | 'awaiting_input' |
   'cancel_requested' | 'succeeded' | 'failed' | 'cancelled' | 'unknown' | 'reconciliation_required';
+export type RunAttemptStatus = 'starting' | 'dispatched' | 'running' | 'awaiting_input' | 'cancel_requested' |
+  'succeeded' | 'failed' | 'cancelled' | 'timed_out' | 'unknown' | 'reconciliation_required';
 export type VersionedJson = Record<string, unknown> & { schema_version: 1 };
+export interface RunAttemptRecord {
+  id: string; projectId: string; runId: string; attemptNo: number; status: RunAttemptStatus; aggregateVersion: number;
+  result: VersionedJson | null; failure: VersionedJson | null; resourceUsage: VersionedJson | null;
+  createdAt: string; updatedAt: string; finishedAt: string | null;
+  events: Array<{ aggregateVersion: number; fromStatus: RunAttemptStatus | null; toStatus: RunAttemptStatus;
+    actorId: string; payload: VersionedJson; createdAt: string }>;
+}
+export interface RunAttemptObservation {
+  status: Exclude<RunAttemptStatus, 'starting'>;
+  result?: VersionedJson | null; failure?: VersionedJson | null; resourceUsage?: VersionedJson | null;
+  details?: VersionedJson;
+}
 export interface ExecutionPlanInput {
   taskId: string; taskVersionId: string; sourceBaseSha?: string | null;
   providerRef?: string | null; profileRef?: string | null; runtimeRef?: string | null; workspaceRef?: string | null;
@@ -26,6 +40,7 @@ export interface RunRecord {
   createdAt: string; updatedAt: string;
   transitions: Array<{ aggregateVersion: number; fromStatus: RunStatus; toStatus: RunStatus; actorId: string;
     payload: VersionedJson; createdAt: string }>;
+  attempts: RunAttemptRecord[];
 }
 
 function stable(value: unknown): string {
@@ -75,6 +90,20 @@ const planSelect = `p.id, p.project_id AS projectId, p.task_id AS taskId, p.task
   v.version_no AS taskVersionNo, v.content_hash AS taskVersionHash`;
 const runSelect = `id, project_id AS projectId, task_id AS taskId, plan_id AS planId, status,
   aggregate_version AS aggregateVersion, created_at AS createdAt, updated_at AS updatedAt`;
+const attemptSelect = `id, project_id AS projectId, run_id AS runId, attempt_no AS attemptNo, status,
+  aggregate_version AS aggregateVersion, result_json AS resultJson, failure_json AS failureJson,
+  resource_usage_json AS resourceUsageJson, created_at AS createdAt, updated_at AS updatedAt, finished_at AS finishedAt`;
+
+const attemptTransitions: Record<RunAttemptStatus, ReadonlySet<RunAttemptStatus>> = {
+  starting: new Set(['dispatched', 'running', 'awaiting_input', 'cancel_requested', 'succeeded', 'failed', 'cancelled', 'timed_out', 'unknown', 'reconciliation_required']),
+  dispatched: new Set(['running', 'awaiting_input', 'cancel_requested', 'succeeded', 'failed', 'timed_out', 'unknown', 'reconciliation_required']),
+  running: new Set(['awaiting_input', 'cancel_requested', 'succeeded', 'failed', 'timed_out', 'unknown', 'reconciliation_required']),
+  awaiting_input: new Set(['running', 'cancel_requested', 'succeeded', 'failed', 'timed_out', 'unknown', 'reconciliation_required']),
+  cancel_requested: new Set(['running', 'succeeded', 'failed', 'cancelled', 'timed_out', 'unknown', 'reconciliation_required']),
+  unknown: new Set(['succeeded', 'failed', 'cancelled', 'timed_out', 'reconciliation_required']),
+  reconciliation_required: new Set(['succeeded', 'failed', 'cancelled', 'timed_out']),
+  succeeded: new Set(), failed: new Set(), cancelled: new Set(), timed_out: new Set()
+};
 
 export class ExecutionRunRepository {
   constructor(private readonly core: CoreDatabase) {}
@@ -144,7 +173,7 @@ export class ExecutionRunRepository {
       return result;
     });
   }
-  getRun(projectId: string, id: string): RunRecord | null { return this.core.read(db => this.getRunInTransaction(db, projectId, id)); }
+  getRun(projectId: string, id: string): RunRecord | null { return this.core.readSnapshot(db => this.getRunInTransaction(db, projectId, id)); }
   listRuns(projectId: string, offset = 0, limit = 50): { runs: RunRecord[]; total: number; nextOffset: number | null } {
     if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100_000 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new Error('Run pagination is invalid');
     return this.core.readSnapshot(db => {
@@ -153,6 +182,120 @@ export class ExecutionRunRepository {
         ORDER BY updated_at DESC, id LIMIT ? OFFSET ?`).all(projectId, limit, offset) as Array<Record<string, unknown>>;
       const runs = rows.map(row => this.mapRun(db, row));
       return { runs, total, nextOffset: offset + runs.length < total ? offset + runs.length : null };
+    });
+  }
+
+  startAttempt(projectId: string, runId: string, expectedRunVersion: number, idempotencyKey: string,
+    eventContext: DomainEventContext): RunAttemptRecord {
+    if (!Number.isSafeInteger(expectedRunVersion) || expectedRunVersion < 1) throw new Error('Expected Run version is invalid');
+    text(runId, 'Run ID', 160); idempotencyKey = normalizeIdempotencyKey(idempotencyKey);
+    const requestHash = digest({ runId, expectedRunVersion }); const now = new Date().toISOString();
+    return this.core.transaction(db => {
+      const replay = this.attemptReplay(db, projectId, idempotencyKey, 'start', requestHash);
+      if (replay) return replay;
+      const run = db.prepare('SELECT status, aggregate_version AS aggregateVersion FROM execution_runs WHERE project_id=? AND id=?')
+        .get(projectId, runId) as { status: RunStatus; aggregateVersion: number } | undefined;
+      if (!run) throw new Error('Run not found');
+      if (Number(run.aggregateVersion) !== expectedRunVersion) throw new Error('Stale Run version');
+      if (!['prepared', 'failed', 'cancelled', 'timed_out'].includes(run.status)) {
+        throw new Error('Run cannot start an Attempt while its result is active or unknown');
+      }
+      const prior = db.prepare(`SELECT status FROM execution_run_attempts WHERE project_id=? AND run_id=? ORDER BY attempt_no DESC LIMIT 1`)
+        .get(projectId, runId) as { status: RunAttemptStatus } | undefined;
+      if (prior && !['failed', 'cancelled', 'timed_out'].includes(prior.status)) {
+        throw new Error('Run Attempt must be reconciled before retry');
+      }
+      const attemptNo = Number((db.prepare('SELECT coalesce(max(attempt_no), 0) AS value FROM execution_run_attempts WHERE project_id=? AND run_id=?')
+        .get(projectId, runId) as { value: number }).value) + 1;
+      const attemptId = randomUUID();
+      db.prepare(`INSERT INTO execution_run_attempts(id, project_id, run_id, attempt_no, status, aggregate_version,
+        result_json, failure_json, resource_usage_json, created_at, updated_at, finished_at)
+        VALUES (?, ?, ?, ?, 'starting', 1, NULL, NULL, NULL, ?, ?, NULL)`)
+        .run(attemptId, projectId, runId, attemptNo, now, now);
+      const attemptPayload = { schema_version: 1 as const, runId, attemptNo, status: 'starting' as const };
+      db.prepare(`INSERT INTO execution_run_attempt_events(id, project_id, run_id, attempt_id, aggregate_version,
+        from_status, to_status, actor_id, payload_json, created_at) VALUES (?, ?, ?, ?, 1, NULL, 'starting', ?, ?, ?)`)
+        .run(randomUUID(), projectId, runId, attemptId, eventContext.actor.id, stable(attemptPayload), now);
+      const updated = db.prepare(`UPDATE execution_runs SET status='dispatch_requested', aggregate_version=aggregate_version+1, updated_at=?
+        WHERE project_id=? AND id=? AND aggregate_version=? AND status=?`).run(now, projectId, runId, expectedRunVersion, run.status);
+      if (updated.changes !== 1) throw new Error('Stale Run version');
+      db.prepare(`INSERT INTO execution_run_transitions(id, project_id, run_id, aggregate_version, from_status, to_status, actor_id, payload_json, created_at)
+        VALUES (?, ?, ?, ?, ?, 'dispatch_requested', ?, ?, ?)`).run(randomUUID(), projectId, runId, expectedRunVersion + 1,
+        run.status, eventContext.actor.id, stable({ schema_version: 1, attemptId, attemptNo }), now);
+      appendDomainEvent(db, { ...eventContext, projectId, aggregateType: 'Run', aggregateId: runId,
+        aggregateVersion: expectedRunVersion + 1, eventType: 'RunAttemptStarted',
+        payload: { schema_version: 1, attemptId, attemptNo, status: 'starting' } });
+      const result = this.getAttemptInTransaction(db, projectId, runId, attemptId)!;
+      db.prepare(`INSERT INTO execution_run_attempt_commands(project_id, idempotency_key, run_id, attempt_id, operation, request_hash, result_json, created_at)
+        VALUES (?, ?, ?, ?, 'start', ?, ?, ?)`).run(projectId, idempotencyKey, runId, attemptId, requestHash,
+        stable({ schema_version: 1, result }), now);
+      return result;
+    });
+  }
+
+  observeAttempt(projectId: string, runId: string, attemptId: string, expectedVersion: number,
+    observation: RunAttemptObservation, idempotencyKey: string, eventContext: DomainEventContext): RunAttemptRecord {
+    if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) throw new Error('Expected Run Attempt version is invalid');
+    text(runId, 'Run ID', 160); text(attemptId, 'Run Attempt ID', 160); idempotencyKey = normalizeIdempotencyKey(idempotencyKey);
+    if (!observation || typeof observation !== 'object' || !Object.hasOwn(attemptTransitions, observation.status)) {
+      throw new Error('Run Attempt observation is invalid');
+    }
+    const result = observation.result == null ? null : jsonObject(observation.result, 'Run Attempt result');
+    const failure = observation.failure == null ? null : jsonObject(observation.failure, 'Run Attempt failure');
+    const resourceUsage = observation.resourceUsage == null ? null : jsonObject(observation.resourceUsage, 'Run Attempt resource usage');
+    const details = observation.details == null ? null : jsonObject(observation.details, 'Run Attempt details');
+    if (observation.status === 'succeeded' && (!result || failure)) throw new Error('Succeeded Attempt requires a result and cannot include a failure');
+    if ((observation.status === 'failed' || observation.status === 'timed_out') && (!failure || result)) throw new Error('Failed or timed out Attempt requires a failure and cannot include a result');
+    if (!['succeeded', 'failed', 'timed_out'].includes(observation.status) && (result || failure)) throw new Error('Only a terminal result may include result or failure');
+    const normalized = { status: observation.status, result, failure, resourceUsage, details };
+    const requestHash = digest({ runId, attemptId, expectedVersion, normalized }); const now = new Date().toISOString();
+    return this.core.transaction(db => {
+      const replay = this.attemptReplay(db, projectId, idempotencyKey, 'observe', requestHash);
+      if (replay) return replay;
+      const current = db.prepare(`SELECT status, aggregate_version AS aggregateVersion FROM execution_run_attempts
+        WHERE project_id=? AND run_id=? AND id=?`).get(projectId, runId, attemptId) as
+        { status: RunAttemptStatus; aggregateVersion: number } | undefined;
+      if (!current) throw new Error('Run Attempt not found');
+      if (Number(current.aggregateVersion) !== expectedVersion) throw new Error('Stale Run Attempt version');
+      if (!attemptTransitions[current.status].has(observation.status)) throw new Error('Invalid Run Attempt transition');
+      const run = db.prepare('SELECT aggregate_version AS aggregateVersion FROM execution_runs WHERE project_id=? AND id=?')
+        .get(projectId, runId) as { aggregateVersion: number } | undefined;
+      if (!run) throw new Error('Run not found');
+      const nextVersion = expectedVersion + 1; const runVersion = Number(run.aggregateVersion) + 1;
+      const runStatus: RunStatus = observation.status === 'timed_out' ? 'failed' : observation.status;
+      const terminal = ['succeeded', 'failed', 'cancelled', 'timed_out'].includes(observation.status);
+      const existingUsage = db.prepare(`SELECT resource_usage_json AS resourceUsageJson FROM execution_run_attempts
+        WHERE project_id=? AND run_id=? AND id=?`).get(projectId, runId, attemptId) as { resourceUsageJson: string | null };
+      const usageJson = resourceUsage ? stable(resourceUsage) : existingUsage.resourceUsageJson;
+      const resultJson = result ? stable(result) : null; const failureJson = failure ? stable(failure) : null;
+      const updatedAttempt = db.prepare(`UPDATE execution_run_attempts SET status=?, aggregate_version=?, result_json=?, failure_json=?,
+        resource_usage_json=?, updated_at=?, finished_at=? WHERE project_id=? AND run_id=? AND id=? AND aggregate_version=?`)
+        .run(observation.status, nextVersion, resultJson, failureJson, usageJson, now, terminal ? now : null,
+          projectId, runId, attemptId, expectedVersion);
+      if (updatedAttempt.changes !== 1) throw new Error('Stale Run Attempt version');
+      const payload = { schema_version: 1 as const, attemptId, attemptVersion: nextVersion, status: observation.status,
+        result, failure, resourceUsage: usageJson ? JSON.parse(usageJson) as VersionedJson : null, details };
+      db.prepare(`INSERT INTO execution_run_attempt_events(id, project_id, run_id, attempt_id, aggregate_version,
+        from_status, to_status, actor_id, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .run(randomUUID(), projectId, runId, attemptId, nextVersion, current.status, observation.status,
+          eventContext.actor.id, stable(payload), now);
+      const runUpdate = db.prepare(`UPDATE execution_runs SET status=?, aggregate_version=aggregate_version+1, updated_at=?
+        WHERE project_id=? AND id=? AND aggregate_version=?`).run(runStatus, now, projectId, runId, runVersion - 1);
+      if (runUpdate.changes !== 1) throw new Error('Stale Run version');
+      db.prepare(`INSERT INTO execution_run_transitions(id, project_id, run_id, aggregate_version, from_status, to_status, actor_id, payload_json, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(randomUUID(), projectId, runId, runVersion, current.status === 'starting' ? 'dispatch_requested' :
+          current.status, runStatus, eventContext.actor.id, stable({ schema_version: 1, attemptId, attemptVersion: nextVersion,
+            attemptStatus: observation.status }), now);
+      appendDomainEvent(db, { ...eventContext, projectId, aggregateType: 'Run', aggregateId: runId,
+        aggregateVersion: runVersion, eventType: 'RunAttemptStatusChanged', payload: {
+          schema_version: 1, attemptId, attemptVersion: nextVersion, fromStatus: current.status,
+          status: observation.status, result, failure, resourceUsage: payload.resourceUsage, details
+        } });
+      const record = this.getAttemptInTransaction(db, projectId, runId, attemptId)!;
+      db.prepare(`INSERT INTO execution_run_attempt_commands(project_id, idempotency_key, run_id, attempt_id, operation, request_hash, result_json, created_at)
+        VALUES (?, ?, ?, ?, 'observe', ?, ?, ?)`).run(projectId, idempotencyKey, runId, attemptId, requestHash,
+        stable({ schema_version: 1, result: record }), now);
+      return record;
     });
   }
 
@@ -242,6 +385,18 @@ export class ExecutionRunRepository {
     if (stored.schema_version !== 1 || stored.result?.id !== row.runId) throw new Error('Stored Run command result is invalid');
     return stored.result;
   }
+  private attemptReplay(db: Database.Database, projectId: string, key: string, operation: string, requestHash: string): RunAttemptRecord | null {
+    const row = db.prepare(`SELECT run_id AS runId, attempt_id AS attemptId, operation, request_hash AS requestHash, result_json AS resultJson
+      FROM execution_run_attempt_commands WHERE project_id=? AND idempotency_key=?`).get(projectId, key) as
+      { runId: string; attemptId: string; operation: string; requestHash: string; resultJson: string } | undefined;
+    if (!row) return null;
+    if (row.operation !== operation || row.requestHash !== requestHash) throw new Error('Idempotency key conflicts with another Run Attempt request');
+    const stored = JSON.parse(row.resultJson) as { schema_version: number; result: RunAttemptRecord };
+    if (stored.schema_version !== 1 || stored.result?.id !== row.attemptId || stored.result?.runId !== row.runId) {
+      throw new Error('Stored Run Attempt command result is invalid');
+    }
+    return stored.result;
+  }
   private saveRunCommand(db: Database.Database, projectId: string, key: string, id: string, operation: string,
     requestHash: string, result: RunRecord, now: string): void {
     db.prepare(`INSERT INTO execution_run_commands(project_id, idempotency_key, run_id, operation, request_hash, result_json, created_at)
@@ -256,6 +411,11 @@ export class ExecutionRunRepository {
     const row = db.prepare(`SELECT ${runSelect} FROM execution_runs WHERE project_id=? AND id=?`).get(projectId, id) as Record<string, unknown> | undefined;
     return row ? this.mapRun(db, row) : null;
   }
+  private getAttemptInTransaction(db: Database.Database, projectId: string, runId: string, id: string): RunAttemptRecord | null {
+    const row = db.prepare(`SELECT ${attemptSelect} FROM execution_run_attempts WHERE project_id=? AND run_id=? AND id=?`)
+      .get(projectId, runId, id) as Record<string, unknown> | undefined;
+    return row ? this.mapAttempt(db, row) : null;
+  }
   private mapPlan(row: Record<string, unknown>): ExecutionPlanRecord {
     return { id: String(row.id), projectId: String(row.projectId), taskId: String(row.taskId), taskVersionId: String(row.taskVersionId),
       taskVersionNo: Number(row.taskVersionNo), taskVersionHash: String(row.taskVersionHash), snapshot: JSON.parse(String(row.snapshotJson)) as ExecutionPlanSnapshot,
@@ -265,10 +425,26 @@ export class ExecutionRunRepository {
     const transitions = db.prepare(`SELECT aggregate_version AS aggregateVersion, from_status AS fromStatus, to_status AS toStatus,
       actor_id AS actorId, payload_json AS payloadJson, created_at AS createdAt FROM execution_run_transitions
       WHERE project_id=? AND run_id=? ORDER BY aggregate_version`).all(row.projectId, row.id) as Array<Record<string, unknown>>;
+    const attemptRows = db.prepare(`SELECT ${attemptSelect} FROM execution_run_attempts WHERE project_id=? AND run_id=? ORDER BY attempt_no`)
+      .all(row.projectId, row.id) as Array<Record<string, unknown>>;
     return { id: String(row.id), projectId: String(row.projectId), taskId: String(row.taskId), planId: String(row.planId),
       status: row.status as RunStatus, aggregateVersion: Number(row.aggregateVersion), createdAt: String(row.createdAt), updatedAt: String(row.updatedAt),
       transitions: transitions.map(item => ({ aggregateVersion: Number(item.aggregateVersion), fromStatus: item.fromStatus as RunStatus,
         toStatus: item.toStatus as RunStatus, actorId: String(item.actorId), payload: JSON.parse(String(item.payloadJson)) as VersionedJson,
+        createdAt: String(item.createdAt) })), attempts: attemptRows.map(item => this.mapAttempt(db, item)) };
+  }
+  private mapAttempt(db: Database.Database, row: Record<string, unknown>): RunAttemptRecord {
+    const events = db.prepare(`SELECT aggregate_version AS aggregateVersion, from_status AS fromStatus, to_status AS toStatus,
+      actor_id AS actorId, payload_json AS payloadJson, created_at AS createdAt FROM execution_run_attempt_events
+      WHERE project_id=? AND run_id=? AND attempt_id=? ORDER BY aggregate_version`).all(row.projectId, row.runId, row.id) as Array<Record<string, unknown>>;
+    return { id: String(row.id), projectId: String(row.projectId), runId: String(row.runId), attemptNo: Number(row.attemptNo),
+      status: row.status as RunAttemptStatus, aggregateVersion: Number(row.aggregateVersion),
+      result: row.resultJson === null ? null : JSON.parse(String(row.resultJson)) as VersionedJson,
+      failure: row.failureJson === null ? null : JSON.parse(String(row.failureJson)) as VersionedJson,
+      resourceUsage: row.resourceUsageJson === null ? null : JSON.parse(String(row.resourceUsageJson)) as VersionedJson,
+      createdAt: String(row.createdAt), updatedAt: String(row.updatedAt), finishedAt: row.finishedAt === null ? null : String(row.finishedAt),
+      events: events.map(item => ({ aggregateVersion: Number(item.aggregateVersion), fromStatus: item.fromStatus as RunAttemptStatus | null,
+        toStatus: item.toStatus as RunAttemptStatus, actorId: String(item.actorId), payload: JSON.parse(String(item.payloadJson)) as VersionedJson,
         createdAt: String(item.createdAt) })) };
   }
 }

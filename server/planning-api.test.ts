@@ -168,6 +168,65 @@ test('default production app does not mount an unconfigured planning identity ad
   } finally { await new Promise<void>(resolve => f.server.close(() => resolve())); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
 });
 
+test('Run Attempt API returns immutable attempt history and requires trusted run:write context', async () => {
+  const f = await start();
+  const headers = { 'content-type': 'application/json', 'x-test-auth': 'ok' };
+  try {
+    const planning = new PlanningRepository(f.db);
+    const task = planning.createTask('project-api', { title: 'Attempt API task', description: 'Test-only plan.',
+      workType: 'engineering', priority: 'normal', scope: { schema_version: 1, statement: 'Test the API.' },
+      definitionOfDone: { schema_version: 1 }, acceptanceCriteria: { schema_version: 1, criteria: [] } },
+      { actor: { type: 'principal', id: 'server-test-actor' }, correlationId: 'attempt-api-task' });
+    const planResponse = await fetch(`${f.base}/api/v1/projects/project-api/execution-plans`, { method: 'POST', headers,
+      body: JSON.stringify({ taskId: task.id, taskVersionId: task.currentVersionId, sourceBaseSha: 'a'.repeat(40),
+        permissions: { schema_version: 1, scopes: [] }, budget: { schema_version: 1 }, context: { schema_version: 1 },
+        idempotencyKey: 'attempt-api-plan' }) });
+    assert.equal(planResponse.status, 201);
+    const plan = await planResponse.json() as { id: string };
+    const runResponse = await fetch(`${f.base}/api/v1/projects/project-api/runs`, { method: 'POST', headers,
+      body: JSON.stringify({ planId: plan.id, idempotencyKey: 'attempt-api-run' }) });
+    assert.equal(runResponse.status, 201);
+    const run = await runResponse.json() as { id: string; aggregateVersion: number };
+    const preparedResponse = await fetch(`${f.base}/api/v1/projects/project-api/runs/${run.id}/prepare`, { method: 'POST', headers,
+      body: JSON.stringify({ expectedVersion: 1, baseSha: 'b'.repeat(40), context: { schema_version: 1 }, idempotencyKey: 'attempt-api-prepare' }) });
+    assert.equal(preparedResponse.status, 200);
+    const attemptResponse = await fetch(`${f.base}/api/v1/projects/project-api/runs/${run.id}/attempts`, { method: 'POST', headers,
+      body: JSON.stringify({ expectedRunVersion: 2, idempotencyKey: 'attempt-api-start' }) });
+    assert.equal(attemptResponse.status, 201);
+    const attempt = await attemptResponse.json() as { id: string; status: string; aggregateVersion: number };
+    const observed = await fetch(`${f.base}/api/v1/projects/project-api/runs/${run.id}/attempts/${attempt.id}/observations`, { method: 'POST', headers,
+      body: JSON.stringify({ expectedVersion: 1, status: 'succeeded', result: { schema_version: 1, artifactRefs: [] },
+        idempotencyKey: 'attempt-api-success' }) });
+    assert.equal(observed.status, 200);
+    const detail = await fetch(`${f.base}/api/v1/projects/project-api/runs/${run.id}`, { headers });
+    const record = await detail.json() as { status: string; attempts: Array<{ id: string; status: string; result: unknown }> };
+    assert.equal(record.status, 'succeeded'); assert.equal(record.attempts.length, 1);
+    assert.equal(record.attempts[0].id, attempt.id); assert.equal(record.attempts[0].status, 'succeeded');
+    const denied = await fetch(`${f.base}/api/v1/projects/project-api/runs/${run.id}/attempts`, { method: 'POST',
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ expectedRunVersion: 5, idempotencyKey: 'no-auth' }) });
+    assert.equal(denied.status, 401);
+    const cancelPlanResponse = await fetch(`${f.base}/api/v1/projects/project-api/execution-plans`, { method: 'POST', headers,
+      body: JSON.stringify({ taskId: task.id, taskVersionId: task.currentVersionId, sourceBaseSha: 'c'.repeat(40),
+        permissions: { schema_version: 1, scopes: [] }, budget: { schema_version: 1 }, context: { schema_version: 1 },
+        idempotencyKey: 'attempt-api-cancel-plan' }) });
+    const cancelPlan = await cancelPlanResponse.json() as { id: string };
+    const cancelRunResponse = await fetch(`${f.base}/api/v1/projects/project-api/runs`, { method: 'POST', headers,
+      body: JSON.stringify({ planId: cancelPlan.id, idempotencyKey: 'attempt-api-cancel-run' }) });
+    const cancelRun = await cancelRunResponse.json() as { id: string };
+    await fetch(`${f.base}/api/v1/projects/project-api/runs/${cancelRun.id}/prepare`, { method: 'POST', headers,
+      body: JSON.stringify({ expectedVersion: 1, baseSha: 'd'.repeat(40), context: { schema_version: 1 }, idempotencyKey: 'attempt-api-cancel-prepare' }) });
+    const cancelAttemptResponse = await fetch(`${f.base}/api/v1/projects/project-api/runs/${cancelRun.id}/attempts`, { method: 'POST', headers,
+      body: JSON.stringify({ expectedRunVersion: 2, idempotencyKey: 'attempt-api-cancel-start' }) });
+    const cancelAttempt = await cancelAttemptResponse.json() as { id: string };
+    const cancelRequest = await fetch(`${f.base}/api/v1/projects/project-api/runs/${cancelRun.id}/attempts/${cancelAttempt.id}/cancel`, { method: 'POST', headers,
+      body: JSON.stringify({ expectedVersion: 1, reason: 'user request', idempotencyKey: 'attempt-api-cancel-request' }) });
+    assert.equal(cancelRequest.status, 200); assert.equal((await cancelRequest.json() as any).status, 'cancel_requested');
+    const cancelConfirmed = await fetch(`${f.base}/api/v1/projects/project-api/runs/${cancelRun.id}/attempts/${cancelAttempt.id}/observations`, { method: 'POST', headers,
+      body: JSON.stringify({ expectedVersion: 2, status: 'cancelled', idempotencyKey: 'attempt-api-cancel-confirmed' }) });
+    assert.equal(cancelConfirmed.status, 200); assert.equal((await cancelConfirmed.json() as any).status, 'cancelled');
+  } finally { await new Promise<void>(resolve => f.server.close(() => resolve())); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
+});
+
 test('Goal progress API requires Task read permission as well as Goal tree access', async () => {
   const f = await start(true, ['task:read']);
   try {

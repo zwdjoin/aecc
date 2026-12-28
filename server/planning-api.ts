@@ -150,7 +150,7 @@ function runApiError(error: unknown): PlanningError {
   const message = error instanceof Error ? error.message : '';
   const code = (error as { code?: string } | null)?.code ?? '';
   if (/not found/i.test(message) || code.includes('FOREIGNKEY')) return new PlanningError('NOT_FOUND', 404, 'Project resource not found');
-  if (/stale|cannot be|idempotency|conflicts|already exists/i.test(message) || code.includes('CONSTRAINT_UNIQUE')) {
+  if (/stale|cannot be|idempotency|conflicts|already exists|must be reconciled/i.test(message) || code.includes('CONSTRAINT_UNIQUE')) {
     return new PlanningError('CONFLICT', 409, 'Run command conflicts with current state');
   }
   if (/invalid|required|must be|is invalid|too large/i.test(message)) return new PlanningError('INVALID_INPUT', 400, 'Run input is invalid');
@@ -383,6 +383,44 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
       res.json(context.executionRuns.cancelRun(context.projectId, param(req, 'runId'), intField(body, 'expectedVersion'),
         stringField(body, 'reason'), stringField(body, 'idempotencyKey'), { actor: { type: 'principal', id: context.principalId },
           correlationId: context.correlationId ?? randomUUID(), causationId: context.causationId ?? null }));
+    } catch (error) { throw runApiError(error); }
+  }));
+  router.post('/:projectId/runs/:runId/attempts', route('run:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    try {
+      res.status(201).json(context.executionRuns.startAttempt(context.projectId, param(req, 'runId'),
+        intField(body, 'expectedRunVersion'), stringField(body, 'idempotencyKey'), {
+          actor: { type: 'principal', id: context.principalId }, correlationId: context.correlationId ?? randomUUID(),
+          causationId: context.causationId ?? null
+        }));
+    } catch (error) { throw runApiError(error); }
+  }));
+  router.post('/:projectId/runs/:runId/attempts/:attemptId/observations', route('run:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    try {
+      res.json(context.executionRuns.observeAttempt(context.projectId, param(req, 'runId'), param(req, 'attemptId'),
+        intField(body, 'expectedVersion'), {
+          status: stringField(body, 'status') as any,
+          result: body.result === undefined || body.result === null ? null : jsonField(body, 'result') as any,
+          failure: body.failure === undefined || body.failure === null ? null : jsonField(body, 'failure') as any,
+          resourceUsage: body.resourceUsage === undefined || body.resourceUsage === null ? null : jsonField(body, 'resourceUsage') as any,
+          details: body.details === undefined || body.details === null ? undefined : jsonField(body, 'details') as any
+        }, stringField(body, 'idempotencyKey'), {
+          actor: { type: 'principal', id: context.principalId }, correlationId: context.correlationId ?? randomUUID(),
+          causationId: context.causationId ?? null
+        }));
+    } catch (error) { throw runApiError(error); }
+  }));
+  router.post('/:projectId/runs/:runId/attempts/:attemptId/cancel', route('run:write', (req, res, context) => {
+    const body = bodyObject(req.body);
+    try {
+      res.json(context.executionRuns.observeAttempt(context.projectId, param(req, 'runId'), param(req, 'attemptId'),
+        intField(body, 'expectedVersion'), {
+          status: 'cancel_requested', details: { schema_version: 1, reason: stringField(body, 'reason') }
+        }, stringField(body, 'idempotencyKey'), {
+          actor: { type: 'principal', id: context.principalId }, correlationId: context.correlationId ?? randomUUID(),
+          causationId: context.causationId ?? null
+        }));
     } catch (error) { throw runApiError(error); }
   }));
   router.post('/:projectId/interventions/:interventionId/decision', route('intervention:write', (req, res, context) => {
