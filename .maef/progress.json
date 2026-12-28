@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 94,
+  "revision": 95,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -112,9 +112,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-task-version-history-20261228",
-    "head_commit": "09eff2902ca9fefa3629cb483728df306961f35c",
+    "head_commit": "e4ecf3c66cc50325fc698b4e9760b0e23fe8c18e",
     "current_task": "TASK-MVP1-TASK-ACTIVITY-PAGINATION",
-    "next_action": "PR #59 merged at 09eff2902ca9fefa3629cb483728df306961f35c; PR CI and main CI 52315327906 passed. TASK-MVP1-TASK-BLOCKER-SUMMARY is engineering DONE with CHECK/BUILD/40 E2E and independent review. Extend the Task activity view to load older event pages using the existing project-scoped aggregate API; preserve order, reject wrong identities, and fence stale or duplicate page responses. Keep formal acceptance NOT_ASSESSED and MVP-G0 OPEN.",
+    "next_action": "PR #60 merged at e4ecf3c66cc50325fc698b4e9760b0e23fe8c18e after both PR checks passed; main CI 52318537935 passed. TASK-MVP1-TASK-ACTIVITY-PAGINATION is engineering DONE with check/build/43 E2E, independent review, and closeout evidence. Re-read the MVP-1 Task/Run backlog on current main and select the next independently executable authorized product slice. Keep formal acceptance NOT_ASSESSED and MVP-G0 OPEN.",
     "blockers": []
   },
   "migration_backup_sha256": null,
