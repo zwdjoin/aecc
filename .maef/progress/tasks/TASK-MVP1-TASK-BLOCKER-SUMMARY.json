@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-TASK-BLOCKER-SUMMARY",
-  "revision": 4,
+  "revision": 5,
   "task": {
     "title": "Show Task blockers from unsatisfied dependencies and recorded events",
     "change_ids": [
@@ -19,12 +19,13 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-task-blocker-summary-20261228",
-    "stage": "VERIFYING",
+    "stage": "DONE",
     "implementation_commit": "cc537758d01269ad7435cbdbb4f84ad5102924e3",
     "required_tests": [
       "TEST-MVP1-TASK-BLOCKER-SUMMARY-CHECK-CC53775",
       "TEST-MVP1-TASK-BLOCKER-SUMMARY-BUILD-CC53775",
-      "TEST-MVP1-TASK-BLOCKER-SUMMARY-E2E-CC53775"
+      "TEST-MVP1-TASK-BLOCKER-SUMMARY-E2E-CC53775",
+      "TEST-MVP1-TASK-BLOCKER-SUMMARY-CLOSEOUT-CC53775"
     ],
     "verification_inputs": [
       "src/TaskRunBoard.tsx",
