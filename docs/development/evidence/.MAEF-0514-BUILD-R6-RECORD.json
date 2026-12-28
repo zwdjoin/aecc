@@ -1,0 +1,8 @@
+{
+  "task_ids": ["TASK-MVP1-MAEF-0514-COMPAT-20261228"],
+  "commit": "d91112897a1b3a165e2c8186da0e7cac7b45cf04",
+  "command": ["npm", "run", "build"],
+  "result": "PASS",
+  "exit_code": 0,
+  "artifact": {"path": "docs/development/evidence/MAEF-0514-BUILD-R6-D911128.log", "sha256": "c006f893964632f8e95c1a22ca24bbffcf00e9cf4be376607516811683f266c1"}
+}

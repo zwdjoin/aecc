@@ -1,0 +1,11 @@
+{
+  "task_ids": ["TASK-MVP1-MAEF-0514-COMPAT-20261228"],
+  "commit": "8b5b75b57b8dae8e1c59a36e8f7b58123c9c398c",
+  "command": ["npx", "tsx", "docs/development/evidence/verify-maef-0514-live-adapter.ts"],
+  "result": "PASS",
+  "exit_code": 0,
+  "artifact": {
+    "path": "docs/development/evidence/MAEF-0514-REAL-ADAPTER-R5-PARSER-FIX.log",
+    "sha256": "f7fc82433e51fb9f4f7fa8dd08bd6041189f1fa05ac310f0152fcad08f3c2460"
+  }
+}

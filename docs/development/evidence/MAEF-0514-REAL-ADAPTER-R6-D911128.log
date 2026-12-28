@@ -1,0 +1,17 @@
+{
+  "tasks": {
+    "adapterStatus": "available",
+    "version": "0.5.14",
+    "querySchemaVersion": 1,
+    "exitCode": 0,
+    "workspace": "/workspace/aecc-evidence-center-ui",
+    "taskId": "TASK-MVP1-MAEF-0514-COMPAT-20261228"
+  },
+  "recovery": {
+    "adapterStatus": "diagnostic",
+    "version": "0.5.14",
+    "exitCode": 1,
+    "status": "NEEDS_REVALIDATION",
+    "repositoryRoot": "/workspace/aecc-evidence-center-ui"
+  }
+}

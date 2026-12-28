@@ -1,0 +1,121 @@
+{
+  "changes": {
+    "CHG-TASK-VIEW": {
+      "title": "Add independent project MAEF task workspace",
+      "source_ref": "user request: AECC V0.2 limited acceptance and next-stage continuous development, section 2",
+      "status": "AUTHORIZED"
+    },
+    "CHG-AGENT-RUN-MONITORING": {
+      "title": "Add read-only Agent registration and run monitoring capability",
+      "source_ref": "user request: AECC V0.3 limited acceptance and V0.4 Agent runtime monitoring development, sections 3-7",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MODEL-RESOURCE-CENTER": {
+      "title": "Add persistent model and resource center",
+      "source_ref": "user request: AECC V0.5 模型与资源管理中心研发, sections 2-9",
+      "status": "AUTHORIZED"
+    },
+    "CHG-CONTROLLED-DELEGATION": {
+      "title": "Add trusted local controlled development delegation",
+      "source_ref": "User request AECC V0.5 limited acceptance and V0.6 controlled delegation, sections 3-9",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-GOAL-REQUIREMENT": {
+      "title": "Persist MVP-1 Vision, Goals, Goal Versions, and Requirement References",
+      "source_ref": "user request: continue AECC MVP-1 Goal / Requirement Persistence under AECC-PRB-1.0",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-APPLICATION-SERVICES-API": {
+      "title": "Add MVP-1 planning application services and injectable HTTP API",
+      "source_ref": "User request: AECC MVP-1 — Application Services & API 重建及交付, sections 1-12; confirmed to continue in current Cloud environment",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-GOAL-DEPENDENCY": {
+      "title": "Persist and expose the project-scoped MVP-1 Goal dependency DAG",
+      "source_ref": "User request: AECC MVP-1 multi-stage continuous development, initial GoalDependency slice; AECC-PRB-1.0 remains frozen",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-DOMAIN-EVENT-AUDIT": {
+      "title": "Add transactional Domain Event audit and project activity queries",
+      "source_ref": "User request: AECC MVP-1 multi-stage continuous development, stage 2 Domain Event and Event Audit; AECC-PRB-1.0 frozen",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-EVIDENCE-REGISTRY": {
+      "title": "Register and trace project research evidence references",
+      "source_ref": "User request: AECC MVP-1 multi-stage continuous development, stage 3 Evidence Registry; AECC-PRB-1.0 frozen",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-ACCEPTANCE-ENGINE": {
+      "title": "Evaluate Goal acceptance criteria against versioned Evidence and record explicit decisions",
+      "source_ref": "User authorization: AECC MVP-1 multi-stage continuous development, Stage 4 Acceptance Engine; AECC-PRB-1.0 remains frozen",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-TASK-MANAGEMENT": {
+      "title": "Persist project-scoped AECC Tasks with versioned definitions and guarded lifecycle transitions",
+      "source_ref": "User authorization: AECC MVP-1 continuing Cloud-first development; prioritize Task management after Acceptance Engine; AECC-PRB-1.0 remains frozen",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-HUMAN-INTERVENTION": {
+      "title": "Record project-scoped human interventions and explicit decisions with lifecycle fencing",
+      "source_ref": "User request: AECC continuous MVP-1 development, explicit priority Human Intervention; AECC-PRB-1.0 remains frozen",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-RUN-MANAGEMENT": {
+      "title": "Persist immutable project-scoped ExecutionPlans and version-fenced Run lifecycle records",
+      "source_ref": "User request: continue AECC MVP-1 product development; next planned capability Run execution management; AECC-PRB-1.0 remains frozen",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-CI-TEST-STABILITY": {
+      "title": "Stabilize mainline CI delegation-test cleanup after asynchronous persistence",
+      "source_ref": "Observed GitHub mainline CI run 52215025040 after PR #28 merge: server/delegation.test.ts fixed adapter cleanup failed with ENOTEMPTY while background persistence was still active; reproduced test currently passes in isolation.",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-TASK-DEPENDENCY": {
+      "title": "Persist project-scoped TaskDependency edges and enforce prerequisite completion",
+      "source_ref": "User authorization: continue MVP-1 product development under frozen AECC-PRB-1.0; MVP-DETAILED-PLAN.md MVP-1 entity list includes TaskDependency and the frozen Core command/event model defines AddTaskDependency.",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP3-WORKTREE-IDENTITY": {
+      "title": "Inspect Git Worktree identity and approved path containment",
+      "source_ref": "User request: AECC Cloud-first continuous development, prioritize Worktree containment and fencing; frozen MVP-3 requirements MVP-FR-014/NFR-003 and MVP-DETAILED-PLAN.md §MVP-3",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP3-WORKSPACE-STATUS": {
+      "title": "Expose read-only registered Workspace identity and status in the AECC project view",
+      "source_ref": "User request: AECC Cloud-first continuous development; MVP-FR-014/NFR-003 and MVP-DETAILED-PLAN.md §MVP-3; follows authorized Worktree identity slice",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-RUNTIME-IDENTITY-DESIGN": {
+      "title": "Define provider-neutral Runtime Principal and Authorization Context",
+      "source_ref": "User request: AECC MVP-1 — Task / Run Management & Runtime Identity Foundation, §5 Runtime Identity Architecture; AECC-PRB-1.0 remains frozen",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP3-WORKSPACE-LIFECYCLE-FENCING": {
+      "title": "Persist guarded Workspace lifecycle and generation-fenced leases",
+      "source_ref": "User request: AECC MVP-1 — Task / Run Management & Runtime Identity Foundation, §8 MAEF / Workspace acceptance; frozen MVP-FR-014 and NFR-003; do not claim full MVP-G3 acceptance.",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-EVIDENCE-CENTER-UI": {
+      "title": "Add a read-only project Evidence Registry UI using existing authorized APIs",
+      "source_ref": "User request: AECC MVP-1 Task / Run Management & Runtime Identity Foundation, §§7-9; MVP-FR-024; AECC-PRB-1.0 remains frozen",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-MAEF-0514-ADAPTER": {
+      "title": "Support the authorized Cloud MAEF 0.5.14 CLI contract in the read-only Task / Recovery adapter",
+      "source_ref": "User request: AECC MVP-1 Task / Run Management & Runtime Identity Foundation, §§2 and 8; current Cloud MAEF 0.5.14 must be validated and not hidden behind the legacy 0.3.28 version gate.",
+      "status": "AUTHORIZED"
+    }
+  },
+  "checkpoint": {
+    "coordinator": "primary-agent",
+    "run_id": "aecc-mvp1-evidence-center-ui-cloud-20261228",
+    "head_commit": "fa7ea94f98e401c68475b9271639b1104d72e93e",
+    "current_task": "TASK-MVP1-MAEF-0514-COMPAT-20261228",
+    "next_action": "PR #48 is open from codex/feature/mvp1-maef-0514-compatibility. Wait for both required CI checks; merge only after they succeed and independent review remains clean, then record the merge and continue independent MVP-1 work.",
+    "blockers": [
+      "Three historical STATUS.md digest warnings remain unchanged.",
+      "Production identity provider and account model remain undecided; production writes must fail closed.",
+      "MVP-G0 remains OPEN / NOT YET PASSED; macOS/Tauri and physical Worktree fencing acceptance remain open."
+    ]
+  }
+}

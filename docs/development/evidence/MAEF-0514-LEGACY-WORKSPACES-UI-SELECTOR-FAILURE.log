@@ -1,0 +1,16 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByText('Codex / Scheduled Tasks', { exact: true }) to be visible[22m
+
+    at /workspace/aecc-evidence-center-ui/docs/development/evidence/v0.4-agent-monitoring-20261213/verify-real-workspaces.mjs:35:96 {
+  log: [
+    "  - waiting for getByText('Codex / Scheduled Tasks', { exact: true }) to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

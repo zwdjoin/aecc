@@ -1,0 +1,9 @@
+file:///workspace/aecc-evidence-center-ui/docs/development/evidence/verify-maef-0514-real-workspaces.mjs:40
+  if (data.maefVersion !== '0.5.14' || data.querySchemaVersion !== 1 || data.nativeExitCode !== 0) throw new Error(`MAEF 0.5.14 task contract failed for ${project.id}`);
+                                                                                                         ^
+
+Error: MAEF 0.5.14 task contract failed for maef
+    at file:///workspace/aecc-evidence-center-ui/docs/development/evidence/verify-maef-0514-real-workspaces.mjs:40:106
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.22.3

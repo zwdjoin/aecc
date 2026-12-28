@@ -1,0 +1,30 @@
+{
+  "title": "Verify and support MAEF 0.5.14 read-only Task and Recovery adapter",
+  "change_ids": [
+    "CHG-MVP1-MAEF-0514-ADAPTER"
+  ],
+  "dependencies": [],
+  "allowed_paths": [
+    "server/maef/**",
+    "docs/architecture/**",
+    "docs/development/evidence/**",
+    ".maef/progress/**"
+  ],
+  "owner": "primary-agent",
+  "run_id": "aecc-mvp1-maef-0514-compat-20261228",
+  "stage": "IN_PROGRESS",
+  "implementation_commit": "32a1dc567357aa3672ce9af2cd6be825018d0d3b",
+  "required_tests": [],
+  "verification_inputs": [
+    "server/maef/adapter.ts",
+    "server/maef/adapter.test.ts",
+    "server/maef/app.ts",
+    "server/maef/app.test.ts",
+    "docs/architecture/AECC-MAEF-CLI-INTEGRATION.md",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "docs/development/evidence/verify-maef-0514-real-workspaces.mjs"
+  ],
+  "verification_revision": 2
+}

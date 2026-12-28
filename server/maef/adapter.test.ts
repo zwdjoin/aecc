@@ -94,6 +94,30 @@ test('structured task query preserves current task fields, evidence and bounded 
  finally{await rm(f.dir,{recursive:true,force:true});}
 });
 
+test('supports the explicitly validated MAEF 0.5.14 read-only Task and Recovery contracts',async()=>{
+ const f=await fixture(async(_command,args)=>{
+  if(args[0]==='--version')return {code:0,stdout:'maef 0.5.14\n',stderr:''};
+  if(args[0]==='progress'&&args[1]==='tasks')return {code:0,stdout:tasksNative('OK',0,{repository_root:f.one}),stderr:''};
+  return {code:1,stdout:native('NEEDS_REVALIDATION',1,{repository_root:f.one}),stderr:'historical evidence requires revalidation'};
+ });
+ try{
+  const tasks=await f.adapter.tasks('aecc',f.one,{taskId:'TASK-1'});
+  assert.equal(tasks.adapterStatus,'available');assert.equal(tasks.maefVersion,'0.5.14');assert.equal(tasks.querySchemaVersion,1);assert.equal(tasks.native.repository_root,f.one);
+  const recovery=await f.adapter.recover('aecc',f.one);
+  assert.equal(recovery.adapterStatus,'diagnostic');assert.equal(recovery.maefVersion,'0.5.14');assert.equal(recovery.native.status,'NEEDS_REVALIDATION');
+ }finally{await rm(f.dir,{recursive:true,force:true});}
+});
+
+test('keeps unvalidated MAEF releases and suffixed versions fail-closed for Task and Recovery',async()=>{
+ for(const version of ['0.5.13','0.5.15','0.172.0-alpha.2','0.5.14-alpha.1','0.5.14garbage']){
+  const f=await fixture(async(_command,args)=>args[0]==='--version'?{code:0,stdout:`maef ${version}\n`,stderr:''}:{code:0,stdout:tasksNative(),stderr:''});
+  try{
+   assert.equal((await f.adapter.tasks('aecc',f.one)).adapterStatus,'incompatible',`Task accepted ${version}`);
+   assert.equal((await f.adapter.recover('aecc',f.one)).adapterStatus,'incompatible',`Recovery accepted ${version}`);
+  }finally{await rm(f.dir,{recursive:true,force:true});}
+ }
+});
+
 test('valid task diagnostic JSON with nonzero exit remains diagnostic and retains tasks',async()=>{
  const f=await fixture(async(_command,args)=>args[0]==='--version'?{code:0,stdout:'maef 0.3.28',stderr:''}:{code:1,stdout:tasksNative('OK_WITH_VALIDATION_ISSUES',1,{diagnostics:['historical evidence warning']}),stderr:'MAEF warning'});
  try{const result=await f.adapter.tasks('one',f.one);assert.equal(result.adapterStatus,'diagnostic');assert.equal(result.nativeExitCode,1);assert.equal(result.native.tasks[0].title,'real task');assert.match(result.diagnostics.join(' '),/原生诊断/);}

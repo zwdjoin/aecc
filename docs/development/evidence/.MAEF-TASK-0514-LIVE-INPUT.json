@@ -1,0 +1,40 @@
+{
+  "title": "Verify and support MAEF 0.5.14 read-only Task and Recovery adapter",
+  "change_ids": [
+    "CHG-MVP1-MAEF-0514-ADAPTER"
+  ],
+  "dependencies": [],
+  "allowed_paths": [
+    "server/maef/**",
+    "docs/architecture/**",
+    "docs/development/evidence/**",
+    ".maef/progress/**"
+  ],
+  "owner": "primary-agent",
+  "run_id": "aecc-mvp1-maef-0514-compat-20261228",
+  "stage": "VERIFYING",
+  "implementation_commit": "d91112897a1b3a165e2c8186da0e7cac7b45cf04",
+  "required_tests": [
+    "TEST-MVP1-MAEF-0514-CHECK-R6-D911128",
+    "TEST-MVP1-MAEF-0514-BUILD-R6-D911128",
+    "TEST-MVP1-MAEF-0514-E2E-R6-D911128",
+    "TEST-MVP1-MAEF-0514-LIVE-ADAPTER-R6-D911128",
+    "TEST-MVP1-MAEF-0514-REAL-WORKSPACES-R7-D911128"
+  ],
+  "pull_requests": [
+    {"repository": "zwdjoin/aecc", "number": 48, "base_branch": "main"}
+  ],
+  "verification_inputs": [
+    "server/maef/adapter.ts",
+    "server/maef/adapter.test.ts",
+    "server/maef/app.ts",
+    "server/maef/app.test.ts",
+    "docs/architecture/AECC-MAEF-CLI-INTEGRATION.md",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "docs/development/evidence/verify-maef-0514-real-workspaces.mjs",
+    "docs/development/evidence/verify-maef-0514-live-adapter.ts"
+  ],
+  "verification_revision": 3
+}

@@ -1,0 +1,90 @@
+{
+  "base": "http://127.0.0.1:3214",
+  "projects": [
+    {
+      "project": "maef",
+      "repository": "zwdjoin/maef",
+      "adapterStatus": "diagnostic",
+      "maefVersion": "0.5.14",
+      "querySchemaVersion": 1,
+      "nativeStatus": "OK_WITH_VALIDATION_ISSUES",
+      "nativeExitCode": 1,
+      "taskCount": 4,
+      "recoveryStatus": "NEEDS_REVALIDATION",
+      "recoveryExitCode": 1
+    },
+    {
+      "project": "imu-analyzer",
+      "repository": "zwdjoin/imu-analyzer",
+      "adapterStatus": "diagnostic",
+      "maefVersion": "0.5.14",
+      "querySchemaVersion": 1,
+      "nativeStatus": "OK_WITH_VALIDATION_ISSUES",
+      "nativeExitCode": 1,
+      "taskCount": 35,
+      "recoveryStatus": "NEEDS_REVALIDATION",
+      "recoveryExitCode": 1
+    },
+    {
+      "project": "uim",
+      "repository": "zwdjoin/uim",
+      "adapterStatus": "diagnostic",
+      "maefVersion": "0.5.14",
+      "querySchemaVersion": 1,
+      "nativeStatus": "EMPTY",
+      "nativeExitCode": 0,
+      "taskCount": 0,
+      "recoveryStatus": "NEEDS_REVALIDATION",
+      "recoveryExitCode": 1
+    },
+    {
+      "project": "aecc",
+      "repository": "zwdjoin/aecc",
+      "adapterStatus": "available",
+      "maefVersion": "0.5.14",
+      "querySchemaVersion": 1,
+      "nativeStatus": "OK",
+      "nativeExitCode": 0,
+      "taskCount": 26,
+      "recoveryStatus": "NEEDS_REVALIDATION",
+      "recoveryExitCode": 1
+    }
+  ],
+  "exactTaskId": "TASK-PROJECT-TASK-VIEW",
+  "ui": [
+    {
+      "project": "maef",
+      "taskCount": 4
+    },
+    {
+      "project": "imu-analyzer",
+      "taskCount": 35
+    },
+    {
+      "project": "uim",
+      "taskCount": 0
+    },
+    {
+      "project": "aecc",
+      "taskCount": 26
+    }
+  ],
+  "aeccDetailOpened": true,
+  "agentSafeUnknown": true,
+  "workspaceLedgerHashes": {
+    "before": {
+      "maef": "f0a8e6fad1d1f6c026e45c088ba178c516c046e51799d44d205202866499072b",
+      "imu-analyzer": "9d40f5ef127bbdc5489388e1a960b67469d75b954f7b8f6c7f614f5c94d2bc5e",
+      "uim": "dca94b2e2c19b6fea750fd3e8b59c3f4b7ea9e9fec364e89df664c4ebbc5df89",
+      "aecc": "b7aa9a300835c9854d6028da732b1b2e42e53f41177d37bb1594597ebe637318"
+    },
+    "after": {
+      "maef": "f0a8e6fad1d1f6c026e45c088ba178c516c046e51799d44d205202866499072b",
+      "imu-analyzer": "9d40f5ef127bbdc5489388e1a960b67469d75b954f7b8f6c7f614f5c94d2bc5e",
+      "uim": "dca94b2e2c19b6fea750fd3e8b59c3f4b7ea9e9fec364e89df664c4ebbc5df89",
+      "aecc": "b7aa9a300835c9854d6028da732b1b2e42e53f41177d37bb1594597ebe637318"
+    },
+    "unchanged": true
+  },
+  "pageErrors": []
+}

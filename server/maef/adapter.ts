@@ -7,6 +7,8 @@ export interface Recovery {adapterStatus:'available'|'diagnostic'|'not_configure
 export interface TaskQueryOptions {taskId?:string;limit?:number;offset?:number;evidenceLimit?:number;maxBytes?:number}
 export interface TaskQuery extends Recovery {querySchemaVersion:number|null;options:Required<Omit<TaskQueryOptions,'taskId'>> & {taskId?:string}}
 const MAX_OUTPUT=4*1024*1024,MAX_TIMEOUT=20_000;
+const SUPPORTED_MAEF_VERSIONS=new Set(['0.3.28','0.5.14']);
+const parseMaefVersion=(output:string)=>output.match(/^maef[ \t]+(\d+\.\d+\.\d+)[ \t]*\r?\n?$/i)?.[1]??null;
 const run:Runner=(command,args,options)=>new Promise(resolveResult=>{
  let stdout='',stderr='',finished=false;const child=spawn(command,args,{cwd:options.cwd,shell:false,windowsHide:true,env:options.env});
  const finish=(result:RunnerResult)=>{if(finished)return;finished=true;clearTimeout(timer);resolveResult(result)};
@@ -31,8 +33,8 @@ export class MaefAdapter {
   // Python/Node imports, Git, gh, or other child-process behavior.
   const processOptions={cwd:dirname(executable),timeout:this.timeout,env:{PATH:'/usr/bin:/bin',LANG:'C.UTF-8',LC_ALL:'C.UTF-8'}};
   const version=await this.runner(executable,['--version'],{...processOptions,maxBuffer:32*1024});if(version.code!==0)return {...base,workspace:real,adapterStatus:'unavailable',nativeExitCode:version.code,diagnostics:['MAEF 版本命令不可用']};
-  const maefVersion=version.stdout.trim().match(/maef\s+(\d+\.\d+\.\d+)/i)?.[1]??null;if(!maefVersion)return {...base,workspace:real,adapterStatus:'incompatible',nativeExitCode:version.code,diagnostics:['MAEF 版本输出无法识别']};
-  if(maefVersion!=='0.3.28')return {...base,workspace:real,maefVersion,adapterStatus:'incompatible',diagnostics:[`未验证的 MAEF 版本：${maefVersion}`]};
+  const maefVersion=parseMaefVersion(version.stdout);if(!maefVersion)return {...base,workspace:real,adapterStatus:'incompatible',nativeExitCode:version.code,diagnostics:['MAEF 版本输出无法识别']};
+  if(!SUPPORTED_MAEF_VERSIONS.has(maefVersion))return {...base,workspace:real,maefVersion,adapterStatus:'incompatible',diagnostics:[`未验证的 MAEF 版本：${maefVersion}`]};
   const result=await this.runner(executable,['progress','recover','--project',real,'--summary'],{...processOptions,maxBuffer:this.maxOutput});
   if(result.error)return {...base,workspace:real,maefVersion,nativeExitCode:result.code,adapterStatus:'unavailable',diagnostics:[result.error]};
   let native:any;try{native=JSON.parse(result.stdout)}catch{return {...base,workspace:real,maefVersion,nativeExitCode:result.code,adapterStatus:'incompatible',diagnostics:['MAEF 未返回有效 JSON']};}
@@ -56,8 +58,8 @@ export class MaefAdapter {
    if(!isAbsolute(this.executable))throw Error('MAEF 可执行文件必须使用绝对路径');const executable=await realpath(this.executable);const bin=await stat(executable);if(!bin.isFile())throw Error('MAEF 可执行路径不是文件');
    const processOptions={cwd:dirname(executable),timeout:this.timeout,env:{PATH:'/usr/bin:/bin',LANG:'C.UTF-8',LC_ALL:'C.UTF-8'}};
    const version=await this.runner(executable,['--version'],{...processOptions,maxBuffer:32*1024});if(version.code!==0)return {...base,workspace:real,adapterStatus:'unavailable',nativeExitCode:version.code,diagnostics:['MAEF 版本命令不可用']};
-   const maefVersion=version.stdout.trim().match(/maef\s+(\d+\.\d+\.\d+)/i)?.[1]??null;if(!maefVersion)return {...base,workspace:real,adapterStatus:'incompatible',diagnostics:['MAEF 版本输出无法识别']};
-   if(maefVersion!=='0.3.28')return {...base,workspace:real,maefVersion,adapterStatus:'incompatible',diagnostics:[`未验证的 MAEF 版本：${maefVersion}`]};
+   const maefVersion=parseMaefVersion(version.stdout);if(!maefVersion)return {...base,workspace:real,adapterStatus:'incompatible',nativeExitCode:version.code,diagnostics:['MAEF 版本输出无法识别']};
+   if(!SUPPORTED_MAEF_VERSIONS.has(maefVersion))return {...base,workspace:real,maefVersion,adapterStatus:'incompatible',diagnostics:[`未验证的 MAEF 版本：${maefVersion}`]};
    const args=['progress','tasks','--project',real,'--format','json','--limit',String(queryOptions.limit),'--offset',String(queryOptions.offset),'--evidence-limit',String(queryOptions.evidenceLimit),'--max-bytes',String(queryOptions.maxBytes)];if(queryOptions.taskId)args.push('--task-id',queryOptions.taskId);
    const result=await this.runner(executable,args,{...processOptions,maxBuffer:this.maxOutput});if(result.error)return {...base,workspace:real,maefVersion,nativeExitCode:result.code,adapterStatus:'unavailable',diagnostics:[result.error]};
    let native:any;try{native=JSON.parse(result.stdout)}catch{return {...base,workspace:real,maefVersion,nativeExitCode:result.code,adapterStatus:'incompatible',diagnostics:['MAEF 未返回有效 JSON']};}
