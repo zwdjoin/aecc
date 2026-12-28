@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-TASK-RUN-DETAILS-20261228",
-  "revision": 4,
+  "revision": 6,
   "task": {
     "title": "Add project-scoped Task details, dependency and Run history views",
     "change_ids": [
@@ -19,11 +19,11 @@
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-task-run-details-cloud-20261228",
     "stage": "IN_PROGRESS",
-    "implementation_commit": "cbdd2c78f251e681eccc62988c0b8e92653d2a74",
+    "implementation_commit": "53ee1ac298c0643da8b8d7b9fe5d97d2a3e21cc3",
     "required_tests": [
-      "TEST-MVP1-TASK-RUN-DETAILS-CHECK-CBDD2C7",
-      "TEST-MVP1-TASK-RUN-DETAILS-BUILD-CBDD2C7",
-      "TEST-MVP1-TASK-RUN-DETAILS-E2E-CBDD2C7"
+      "TEST-MVP1-TASK-RUN-DETAILS-CHECK-53EE1AC",
+      "TEST-MVP1-TASK-RUN-DETAILS-BUILD-53EE1AC",
+      "TEST-MVP1-TASK-RUN-DETAILS-E2E-53EE1AC"
     ],
     "pull_requests": [
       {
@@ -44,6 +44,6 @@
       "tsconfig.json",
       "playwright.config.ts"
     ],
-    "verification_revision": 1
+    "verification_revision": 2
   }
 }
