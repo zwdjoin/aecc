@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-RUN-PLAN-DETAILS",
-  "revision": 4,
+  "revision": 5,
   "task": {
     "title": "Show the immutable ExecutionPlan snapshot in each project Run detail",
     "change_ids": [
@@ -34,6 +34,13 @@
       "tsconfig.json",
       "playwright.config.ts"
     ],
-    "verification_revision": 2
+    "verification_revision": 2,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 55,
+        "base_branch": "main"
+      }
+    ]
   }
 }
