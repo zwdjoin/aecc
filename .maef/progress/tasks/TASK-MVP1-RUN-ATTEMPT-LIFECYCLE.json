@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-RUN-ATTEMPT-LIFECYCLE",
-  "revision": 4,
+  "revision": 5,
   "task": {
     "title": "Persist fenced Run Attempt lifecycle and results",
     "change_ids": [
@@ -37,6 +37,12 @@
       "tsconfig.json"
     ],
     "verification_revision": 1,
-    "pull_requests": []
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 62,
+        "base_branch": "main"
+      }
+    ]
   }
 }
