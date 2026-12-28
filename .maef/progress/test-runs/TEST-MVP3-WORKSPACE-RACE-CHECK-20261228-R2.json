@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP3-WORKSPACE-RACE-CHECK-20261228-R2",
+  "test": {
+    "task_ids": [
+      "TASK-MVP3-WORKSPACE-STATUS-ASYNC-RACE"
+    ],
+    "commit": "4bbf0b3e1e42bb18cec37b1ff2c73e59a580a654",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/WORKSPACE-STATUS-RACE-REVALIDATION-CHECK-20261228.log",
+      "sha256": "1e9e0b9f588d8f35e7c0e69567cdda6930a8c1fd4107bc8e57eadfcc64c4e4c7"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "4bbf0b3e1e42bb18cec37b1ff2c73e59a580a654",
+      "tasks": {
+        "TASK-MVP3-WORKSPACE-STATUS-ASYNC-RACE": {
+          "verification_revision": 2,
+          "implementation_commit": "4bbf0b3e1e42bb18cec37b1ff2c73e59a580a654",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
+            "docs/MVP-DETAILED-PLAN.md",
+            "src/main.tsx",
+            "src/workspace-status-request.ts",
+            "server/workspace-status-race.test.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "260026a14ede42edabd30c0aa9f489cc13a54d24625bc52677d83a38743ced86",
+          "verification_basis": {
+            "title": "Prove Workspace Status UI ignores out-of-order and obsolete asynchronous responses",
+            "change_ids": [
+              "CHG-MVP3-WORKSPACE-STATUS"
+            ],
+            "dependencies": [],
+            "implementation_commit": "4bbf0b3e1e42bb18cec37b1ff2c73e59a580a654",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
+              "docs/MVP-DETAILED-PLAN.md",
+              "src/main.tsx",
+              "src/workspace-status-request.ts",
+              "server/workspace-status-race.test.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "c4c9feb392533b4e4b5509fb42ef82cb29ab8fad565816519be5eccdde7caab9",
+          "task_revision": {
+            "kind": "task",
+            "revision": 4,
+            "task_sha256": "70767e913c437aa054797416896b6c43a820e722be60d160f0b7f474ffb5dae2"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}

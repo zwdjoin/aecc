@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 57,
+  "revision": 60,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -102,15 +102,11 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-mvp3-workspace-lifecycle-fencing-cloud-20261228",
-    "head_commit": "c2416f5e4155531fd4a44f4c677105891a1f7fb3",
-    "current_task": null,
-    "next_action": "Continue authorized MVP-1 work by testing Workspace Status UI asynchronous response ordering, then resume the still-unverified physical Worktree lifecycle/fencing checks; do not infer MVP-G3 acceptance.",
+    "head_commit": "eaef9bb9bf1f8975755b70d82026903ee184ebaa",
+    "current_task": "TASK-MVP3-WORKSPACE-STATUS-ASYNC-RACE",
+    "next_action": "Finish independent review and both required CI checks for PR #37; after merge and main CI, preserve the open physical Worktree fencing acceptance separately.",
     "blockers": [
-      "Production identity and Workspace API/UI integration remain fail-closed pending account and Local IPC decisions.",
-      "Original TASK-MVP3-WORKTREE-IDENTITY tests remain stale; latest-main check/build evidence exists in a separate revalidation Task.",
-      "Cloud new-Task MAEF PATH/Doctor persistence remains unverified; current Task PATH and Doctor are available.",
-      "MVP-G0 remains OPEN / NOT YET PASSED; macOS/Tauri validation remains deferred.",
-      "Historical V0.3 digest warnings remain preserved."
+      "PR #37 final-head independent review and CI are pending."
     ]
   },
   "migration_backup_sha256": null,
