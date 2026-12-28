@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 97,
+  "revision": 100,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -112,10 +112,12 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-task-version-history-20261228",
-    "head_commit": "1c7e9be32ebffeb32213562daecd4ce798f4228d",
-    "current_task": "TASK-MVP1-RUN-ATTEMPT-UI",
-    "next_action": "PR #63 merged with Merge Commit 1c7e9be32ebffeb32213562daecd4ce798f4228d after independent review PASS at final PR Head 4c2ba5b964f10005b4664ba87bcdf2895410bab9. PR checks 52335554798 and 52335677413 passed; main CI 52335968367 passed on the merge commit. The Run Attempt read-only UI task is DONE with MAEF check/build/E2E and CI records. Continue MVP-1: inspect the remaining authorized Task/Run backlog and select the next uncompleted, dependency-ready product slice; keep AECC-PRB-1.0 frozen, formal acceptance NOT_ASSESSED and MVP-G0 OPEN. Preserve historical MAEF NEEDS_REVALIDATION and digest warnings.",
-    "blockers": []
+    "head_commit": "59ed1dd490c55bccef1311718d658938abdfd609",
+    "current_task": "TASK-CONTROLLED-DELEGATION",
+    "next_action": "PR #65 Human Intervention decision UI is merged at 59ed1dd490c55bccef1311718d658938abdfd609; PR CI 52341071290 and main CI 52341385219 passed. TASK-MVP1-INTERVENTION-DECISION-UI is DONE in MAEF revision 5 with final-head check/build/E2E, focused project-switch E2E, review and PR evidence. The only non-DONE recorded task is TASK-CONTROLLED-DELEGATION; its required tests are stale after later src/** and tests/** commits. Its read-only audit needs the explicit local fixture API at 127.0.0.1:3016, which is currently unavailable. Preserve old evidence; do not relabel it current or launch a real Provider/model. Continue only after recovering that authorized audit fixture or selecting another dependency-ready MVP-1 task. AECC-PRB-1.0 remains frozen; formal acceptance NOT_ASSESSED, MVP-G0 OPEN / NOT YET PASSED, and macOS/Tauri acceptance remains deferred.",
+    "blockers": [
+      "TASK-CONTROLLED-DELEGATION required verification is stale; expected read-only audit service 127.0.0.1:3016 is unavailable"
+    ]
   },
   "migration_backup_sha256": null,
   "migration_manifest_sha256": null

@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-INTERVENTION-DECISION-UI-CHECK-B1116A8",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-INTERVENTION-DECISION-UI"
+    ],
+    "commit": "b1116a8242c4c4ea904414233a098f038c419c01",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-INTERVENTION-DECISION-UI-CHECK-B1116A8.log",
+      "sha256": "25eb0cb918663b99853f4b90583a7adaa23e872988044c347322fcb2cf3d2bf0"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "tasks": {
+        "TASK-MVP1-INTERVENTION-DECISION-UI": {
+          "verification_revision": 1,
+          "implementation_commit": "b1116a8242c4c4ea904414233a098f038c419c01",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "src/HumanInterventionCenter.tsx",
+            "tests/isolation.spec.ts",
+            "server/planning-api.ts",
+            "server/human-interventions.ts",
+            "server/planning-api.test.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "playwright.config.ts"
+          ],
+          "verification_inputs_sha256": "4a8a2128d6f1494b9f62f98e1eb0f4c862b1b925b24ec1ea4d33fb77d357e056",
+          "verification_basis": {
+            "title": "Resolve or dismiss Human Interventions with explicit versioned decisions",
+            "change_ids": [
+              "CHG-MVP1-HUMAN-INTERVENTION"
+            ],
+            "dependencies": [],
+            "implementation_commit": "b1116a8242c4c4ea904414233a098f038c419c01",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "src/HumanInterventionCenter.tsx",
+              "tests/isolation.spec.ts",
+              "server/planning-api.ts",
+              "server/human-interventions.ts",
+              "server/planning-api.test.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "playwright.config.ts"
+            ]
+          },
+          "verification_basis_sha256": "7d88849a2dd75912f3967450a167b94bc622518602ec9497d20f3129a18d8d25",
+          "task_revision": {
+            "kind": "task",
+            "revision": 2,
+            "task_sha256": "cb4b4a71d5cef29dbe13783ac4fffaf167fab8ca956907633091a07a754075d8"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}
