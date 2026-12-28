@@ -295,7 +295,9 @@ test('Task / Run board shows project-scoped Core data and ignores stale refresh 
   await route.fulfill({json:{tasks:[{id:`task-${requestNo}`,projectId:'beta',status:'in_progress',aggregateVersion:2,versionNo:1,title,description:'fixture',priority:'normal',goalLinks:[],requirementLinks:[],updatedAt:'2026-12-28T00:00:00Z'}],total:1,nextOffset:null}});
   if(requestNo===1)oldCompleted=true;
  });
- await page.route('**/api/v1/projects/beta/runs*',route=>route.fulfill({json:{runs:[{id:'run-current',projectId:'beta',taskId:'task-2',planId:'plan-2',status:'running',aggregateVersion:3,createdAt:'2026-12-28T00:00:00Z',updatedAt:'2026-12-28T00:00:01Z'}],total:1,nextOffset:null}}));
+ await page.route('**/api/v1/projects/beta/runs*',route=>route.fulfill({json:{runs:[{id:'run-current',projectId:'beta',taskId:'task-2',planId:'plan-2',status:'running',aggregateVersion:3,createdAt:'2026-12-28T00:00:00Z',updatedAt:'2026-12-28T00:00:01Z',transitions:[{aggregateVersion:2,fromStatus:'created',toStatus:'prepared',actorId:'principal-1',payload:{schema_version:1},createdAt:'2026-12-28T00:00:00Z'},{aggregateVersion:3,fromStatus:'prepared',toStatus:'running',actorId:'principal-1',payload:{schema_version:1},createdAt:'2026-12-28T00:00:01Z'}]}],total:1,nextOffset:null}}));
+ await page.route('**/api/v1/projects/beta/tasks/task-2',route=>route.fulfill({json:{id:'task-2',projectId:'beta',status:'in_progress',aggregateVersion:2,versionNo:1,title:'current task',description:'Task description',priority:'normal',scope:{area:'UI'},definitionOfDone:{items:['board shown']},acceptanceCriteria:{criteria:['read only']},goalLinks:[],requirementLinks:[],contentHash:'abc',updatedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/tasks/task-2/dependencies',route=>route.fulfill({json:{taskVersion:2,dependencies:[{id:'edge-1',projectId:'beta',prerequisiteTaskId:'task-prereq',condition:'ready',prerequisiteStatus:'approved',satisfied:true,createdAt:'2026-12-28T00:00:00Z'}]}}));
  await page.goto('/projects/beta');
  await page.getByRole('button',{name:/Task \/ Run/}).click();
  await expect(page.getByText('正在读取 Task 与 Run…')).toBeVisible();
@@ -308,4 +310,23 @@ test('Task / Run board shows project-scoped Core data and ignores stale refresh 
  await expect(page.getByText('stale task',{exact:true})).toHaveCount(0);
  await expect(page.getByText('current task',{exact:true})).toHaveCount(2);
  await expect(page.getByText(/Task 状态不代表 Goal 已验收/)).toBeVisible();
+ await page.getByRole('button',{name:/task-2/}).click();
+ await expect(page.getByRole('dialog',{name:'Task 详情'})).toBeVisible();
+ await expect(page.getByText('Task description',{exact:true})).toBeVisible();
+ await expect(page.getByText('ready · approved · 已满足',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'关闭'}).click();
+ await page.getByRole('button',{name:/running · Run run-current/}).click();
+ await expect(page.getByRole('dialog',{name:'Run 详情'})).toBeVisible();
+ await expect(page.getByText('prepared → running',{exact:true})).toBeVisible();
+});
+
+test('Task / Run board distinguishes Core read failure from a confirmed empty result',async({page})=>{
+ let taskCalls=0;
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/tasks*',async route=>{taskCalls++;if(taskCalls===1)await route.fulfill({status:503,json:{error:{message:'Core unavailable'}}});else await route.fulfill({json:{tasks:[],total:0,nextOffset:null}})});
+ await page.route('**/api/v1/projects/beta/runs*',route=>route.fulfill({json:{runs:[],total:0,nextOffset:null}}));
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Task \/ Run/}).click();
+ await expect(page.getByRole('alert')).toContainText('Core unavailable');
+ await page.getByRole('button',{name:'刷新',exact:true}).click();
+ await expect(page.getByText('此项目还没有 AECC Task 或 Run 记录。',{exact:true})).toBeVisible();
 });

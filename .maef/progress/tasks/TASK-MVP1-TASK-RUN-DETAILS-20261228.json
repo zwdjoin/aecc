@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP1-TASK-RUN-DETAILS-20261228",
+  "revision": 6,
+  "task": {
+    "title": "Add project-scoped Task details, dependency and Run history views",
+    "change_ids": [
+      "CHG-MVP1-TASK-MANAGEMENT",
+      "CHG-MVP1-RUN-MANAGEMENT"
+    ],
+    "dependencies": [],
+    "allowed_paths": [
+      "src/TaskRunBoard.tsx",
+      "tests/isolation.spec.ts",
+      "docs/development/evidence/**",
+      ".maef/progress/**"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-mvp1-task-run-details-cloud-20261228",
+    "stage": "IN_PROGRESS",
+    "implementation_commit": "53ee1ac298c0643da8b8d7b9fe5d97d2a3e21cc3",
+    "required_tests": [
+      "TEST-MVP1-TASK-RUN-DETAILS-CHECK-53EE1AC",
+      "TEST-MVP1-TASK-RUN-DETAILS-BUILD-53EE1AC",
+      "TEST-MVP1-TASK-RUN-DETAILS-E2E-53EE1AC"
+    ],
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 40,
+        "base_branch": "main"
+      }
+    ],
+    "verification_inputs": [
+      "src/TaskRunBoard.tsx",
+      "src/main.tsx",
+      "tests/isolation.spec.ts",
+      "server/planning-api.ts",
+      "server/execution-runs.ts",
+      "server/planning-repository.ts",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json",
+      "playwright.config.ts"
+    ],
+    "verification_revision": 2
+  }
+}

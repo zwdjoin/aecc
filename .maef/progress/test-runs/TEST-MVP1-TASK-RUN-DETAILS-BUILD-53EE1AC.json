@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-TASK-RUN-DETAILS-BUILD-53EE1AC",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-TASK-RUN-DETAILS-20261228"
+    ],
+    "commit": "53ee1ac298c0643da8b8d7b9fe5d97d2a3e21cc3",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-TASK-RUN-DETAILS-BUILD-20261228-R2.log",
+      "sha256": "fa7b6de7744c8f7e03dd796e4807130c1471f7495610d98011baee72ab2c6f1a"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "53ee1ac298c0643da8b8d7b9fe5d97d2a3e21cc3",
+      "tasks": {
+        "TASK-MVP1-TASK-RUN-DETAILS-20261228": {
+          "verification_revision": 2,
+          "implementation_commit": "53ee1ac298c0643da8b8d7b9fe5d97d2a3e21cc3",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "src/TaskRunBoard.tsx",
+            "src/main.tsx",
+            "tests/isolation.spec.ts",
+            "server/planning-api.ts",
+            "server/execution-runs.ts",
+            "server/planning-repository.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "playwright.config.ts"
+          ],
+          "verification_inputs_sha256": "87e58b7a0d31a930b0ee8a7d4ec1cfb322f099454e464dc2d91297bc2192b04f",
+          "verification_basis": {
+            "title": "Add project-scoped Task details, dependency and Run history views",
+            "change_ids": [
+              "CHG-MVP1-TASK-MANAGEMENT",
+              "CHG-MVP1-RUN-MANAGEMENT"
+            ],
+            "dependencies": [],
+            "implementation_commit": "53ee1ac298c0643da8b8d7b9fe5d97d2a3e21cc3",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "src/TaskRunBoard.tsx",
+              "src/main.tsx",
+              "tests/isolation.spec.ts",
+              "server/planning-api.ts",
+              "server/execution-runs.ts",
+              "server/planning-repository.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "playwright.config.ts"
+            ]
+          },
+          "verification_basis_sha256": "dc71dd5716b2cbe6a6405f4bbace1e0fea0f74ef2a481569532978b3fbaabd6c",
+          "task_revision": {
+            "kind": "task",
+            "revision": 5,
+            "task_sha256": "8c388bcf5cb456200442d55a91d6d428565b601d89c1da32175ffdbeef966dd7"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}
