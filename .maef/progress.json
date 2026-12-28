@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 49,
+  "revision": 50,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -91,16 +91,15 @@
   },
   "checkpoint": {
     "coordinator": "primary-agent",
-    "run_id": "aecc-mvp3-workspace-status-ui-cloud-202612",
-    "head_commit": "97cee3276105ae6accd1aea6e3e40529a2d6563f",
-    "current_task": "TASK-MVP3-WORKSPACE-STATUS-UI",
-    "next_action": "Wait for PR #32 required CI at head 97cee327; finish final review/CI gates before merge, then proceed to the next independent MVP feature.",
+    "run_id": "aecc-mvp3-workspace-status-closeout-cloud-202612",
+    "head_commit": "ea18a8222588b2038769be13808fe81ca1984190",
+    "current_task": null,
+    "next_action": "Review current MVP-1 backlog and start the next unblocked product slice; first resolve MAEF dependency revalidation without rewriting history, and assess production planning identity integration as a security-bound design item.",
     "blockers": [
-      "PR #32 GitHub required CI is pending.",
-      "MAEF historical integrated dependency evidence remains NEEDS_REVALIDATION; original records are preserved.",
-      "Cloud new-task MAEF activation remains unverified outside this current workspace.",
+      "MAEF recover remains NEEDS_REVALIDATION because TASK-MVP3-WORKTREE-IDENTITY verification inputs changed in PR #32; its original required test evidence is preserved as stale.",
+      "MAEF CLI is installed in this current workspace but new Cloud Task PATH activation is not persistent or verified.",
       "MVP-G0 remains OPEN / NOT YET PASSED; macOS/Tauri validation remains deferred.",
-      "MVP-3 full lifecycle, race-resistant fencing, and formal MVP-G3 acceptance remain incomplete.",
+      "MVP-3 full Worktree lifecycle, race-resistant fencing, and formal MVP-G3 acceptance remain incomplete.",
       "Historical v0.3 digest warnings remain preserved."
     ]
   },
