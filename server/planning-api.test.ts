@@ -10,6 +10,7 @@ import { EvidenceRegistryRepository } from './evidence-registry.js';
 import { AcceptanceEngineRepository } from './acceptance-engine.js';
 import { PlanningRepository } from './planning-repository.js';
 import { HumanInterventionRepository } from './human-interventions.js';
+import { ExecutionRunRepository } from './execution-runs.js';
 
 const version = { title: 'API Goal', description: 'API description',
   acceptance: { schema_version: 1, criteria: [{ id: 'AC-1', text: 'A result exists' }] },
@@ -29,6 +30,7 @@ async function start(withPlanning = true, deniedPermissions: string[] = []) {
     evidence: new EvidenceRegistryRepository(db),
     acceptance: new AcceptanceEngineRepository(db),
     interventions: new HumanInterventionRepository(db),
+    executionRuns: new ExecutionRunRepository(db),
     identity: {
       resolvePrincipal: request => request.get('x-test-auth') === 'ok' ? { id: 'server-test-actor' } : null,
       authorize: (_principal, projectId, permission) => projectId === 'project-api' && !deniedPermissions.includes(permission)
@@ -371,6 +373,55 @@ test('Human Intervention API uses separate project permissions and idempotent ex
     try {
       const denied = await fetch(`${writeDenied.base}/api/v1/projects/project-api/interventions`, {
         method: 'POST', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' }, body: JSON.stringify(body)
+      });
+      assert.equal(denied.status, 403);
+    } finally { writeDenied.server.close(); writeDenied.db.close(); await rm(writeDenied.directory, { recursive: true, force: true }); }
+  } finally { f.server.close(); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('Run API persists immutable plans, pre-dispatch preparation, and distinct read/write permissions', async () => {
+  const f = await start();
+  try {
+    const task = new PlanningRepository(f.db).createTask('project-api', {
+      title: 'API execution plan task', description: 'A scoped task.', workType: 'engineering', priority: 'normal',
+      scope: { schema_version: 1 }, definitionOfDone: { schema_version: 1 }, acceptanceCriteria: { schema_version: 1 }
+    });
+    const planBody = { taskId: task.id, taskVersionId: task.currentVersionId, sourceBaseSha: 'a'.repeat(40),
+      providerRef: null, profileRef: null, runtimeRef: null, workspaceRef: null,
+      permissions: { schema_version: 1, scopes: [] }, budget: { schema_version: 1, limits: {} },
+      context: { schema_version: 1, refs: [] }, idempotencyKey: 'api-plan-1' };
+    const createdPlanResponse = await fetch(`${f.base}/api/v1/projects/project-api/execution-plans`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' }, body: JSON.stringify(planBody)
+    });
+    assert.equal(createdPlanResponse.status, 201);
+    const plan = await createdPlanResponse.json() as any;
+    assert.equal(plan.taskVersionId, task.currentVersionId);
+    assert.equal(plan.snapshot.execution.providerCapability, 'unknown');
+    const createdRunResponse = await fetch(`${f.base}/api/v1/projects/project-api/runs`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' },
+      body: JSON.stringify({ planId: plan.id, idempotencyKey: 'api-run-1' })
+    });
+    assert.equal(createdRunResponse.status, 201);
+    const run = await createdRunResponse.json() as any;
+    assert.equal(run.status, 'created');
+    const prepared = await fetch(`${f.base}/api/v1/projects/project-api/runs/${run.id}/prepare`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' },
+      body: JSON.stringify({ expectedVersion: 1, baseSha: 'b'.repeat(40), context: { schema_version: 1, refs: ['input'] }, idempotencyKey: 'api-prepare-1' })
+    });
+    assert.equal(prepared.status, 200);
+    const preparedRun = await prepared.json() as any;
+    assert.equal(preparedRun.status, 'prepared');
+    const list = await fetch(`${f.base}/api/v1/projects/project-api/runs`, { headers: { 'x-test-auth': 'ok' } });
+    assert.equal((await list.json() as any).total, 1);
+    const readDenied = await start(true, ['run:read']);
+    try {
+      const denied = await fetch(`${readDenied.base}/api/v1/projects/project-api/runs`, { headers: { 'x-test-auth': 'ok' } });
+      assert.equal(denied.status, 403);
+    } finally { readDenied.server.close(); readDenied.db.close(); await rm(readDenied.directory, { recursive: true, force: true }); }
+    const writeDenied = await start(true, ['run:write']);
+    try {
+      const denied = await fetch(`${writeDenied.base}/api/v1/projects/project-api/execution-plans`, {
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' }, body: JSON.stringify(planBody)
       });
       assert.equal(denied.status, 403);
     } finally { writeDenied.server.close(); writeDenied.db.close(); await rm(writeDenied.directory, { recursive: true, force: true }); }
