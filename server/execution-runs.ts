@@ -43,6 +43,12 @@ function nullableRef(value: unknown, field: string): string | null {
   text(value, field, 500);
   return value.trim();
 }
+function normalizeIdempotencyKey(value: unknown): string {
+  if (typeof value !== 'string' || value.length > 202) throw new Error('Idempotency key is invalid');
+  const normalized = value.trim();
+  text(normalized, 'Idempotency key', 200);
+  return normalized;
+}
 function jsonObject(value: unknown, field: string): VersionedJson {
   if (!value || typeof value !== 'object' || Array.isArray(value) || (value as Record<string, unknown>).schema_version !== 1) {
     throw new Error(`${field} is invalid`);
@@ -58,12 +64,11 @@ function baseSha(value: unknown): string | null {
 }
 function normalizePlan(input: ExecutionPlanInput) {
   text(input.taskId, 'Task ID', 160); text(input.taskVersionId, 'Task Version ID', 160);
-  text(input.idempotencyKey, 'Idempotency key', 200);
   return { taskId: input.taskId.trim(), taskVersionId: input.taskVersionId.trim(), sourceBaseSha: baseSha(input.sourceBaseSha),
     providerRef: nullableRef(input.providerRef, 'Provider reference'), profileRef: nullableRef(input.profileRef, 'Profile reference'),
     runtimeRef: nullableRef(input.runtimeRef, 'Runtime reference'), workspaceRef: nullableRef(input.workspaceRef, 'Workspace reference'),
     permissions: jsonObject(input.permissions, 'Permissions'), budget: jsonObject(input.budget, 'Budget'), context: jsonObject(input.context, 'Context'),
-    idempotencyKey: input.idempotencyKey.trim() };
+    idempotencyKey: normalizeIdempotencyKey(input.idempotencyKey) };
 }
 const planSelect = `p.id, p.project_id AS projectId, p.task_id AS taskId, p.task_version_id AS taskVersionId,
   p.snapshot_json AS snapshotJson, p.content_hash AS contentHash, p.created_at AS createdAt,
@@ -121,7 +126,7 @@ export class ExecutionRunRepository {
   }
 
   createRun(projectId: string, planId: string, idempotencyKey: string, eventContext: DomainEventContext): RunRecord {
-    text(planId, 'ExecutionPlan ID', 160); text(idempotencyKey, 'Idempotency key', 200);
+    text(planId, 'ExecutionPlan ID', 160); idempotencyKey = normalizeIdempotencyKey(idempotencyKey);
     const requestHash = digest({ planId }); const now = new Date().toISOString();
     return this.core.transaction(db => {
       const replay = this.runReplay(db, projectId, idempotencyKey, 'create', requestHash);
@@ -153,7 +158,7 @@ export class ExecutionRunRepository {
   prepareRun(projectId: string, id: string, expectedVersion: number, preparation: { baseSha: string; context: VersionedJson },
     idempotencyKey: string, eventContext: DomainEventContext): RunRecord {
     if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) throw new Error('Expected Run version is invalid');
-    text(idempotencyKey, 'Idempotency key', 200);
+    idempotencyKey = normalizeIdempotencyKey(idempotencyKey);
     const snapshot = { schema_version: 1 as const, baseSha: baseSha(preparation.baseSha), context: jsonObject(preparation.context, 'Resolved context') };
     if (!snapshot.baseSha) throw new Error('Base SHA is required for preparation');
     const requestHash = digest({ id, expectedVersion, snapshot }); const now = new Date().toISOString();
@@ -182,7 +187,7 @@ export class ExecutionRunRepository {
   cancelRun(projectId: string, id: string, expectedVersion: number, reason: string, idempotencyKey: string,
     eventContext: DomainEventContext): RunRecord {
     if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) throw new Error('Expected Run version is invalid');
-    text(reason, 'Cancellation reason', 2000); text(idempotencyKey, 'Idempotency key', 200);
+    text(reason, 'Cancellation reason', 2000); idempotencyKey = normalizeIdempotencyKey(idempotencyKey);
     const requestHash = digest({ id, expectedVersion, reason: reason.trim() }); const now = new Date().toISOString();
     return this.core.transaction(db => {
       const replay = this.runReplay(db, projectId, idempotencyKey, 'cancel', requestHash);

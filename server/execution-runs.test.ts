@@ -51,17 +51,18 @@ test('Run creation, preparation and pre-dispatch cancellation are idempotent, CA
   try {
     const plan = f.repository.createPlan('project-run', planInput(f.task.id, f.task.currentVersionId), context);
     const run = f.repository.createRun('project-run', plan.id, 'run-create-1', context);
-    assert.deepEqual(f.repository.createRun('project-run', plan.id, 'run-create-1', context), run);
+    assert.deepEqual(f.repository.createRun('project-run', plan.id, ' run-create-1 ', context), run);
     assert.equal(run.status, 'created'); assert.equal(run.aggregateVersion, 1);
     const prepared = f.repository.prepareRun('project-run', run.id, 1, { baseSha: 'c'.repeat(40),
       context: { schema_version: 1, artifactRefs: ['source-tree'] } }, 'run-prepare-1', context);
     assert.equal(prepared.status, 'prepared'); assert.equal(prepared.aggregateVersion, 2);
     assert.equal(prepared.transitions[0].payload.baseSha, 'c'.repeat(40));
     assert.equal(f.repository.prepareRun('project-run', run.id, 1, { baseSha: 'c'.repeat(40),
-      context: { schema_version: 1, artifactRefs: ['source-tree'] } }, 'run-prepare-1', context).aggregateVersion, 2);
+      context: { schema_version: 1, artifactRefs: ['source-tree'] } }, ' run-prepare-1 ', context).aggregateVersion, 2);
     const cancelled = f.repository.cancelRun('project-run', run.id, 2, 'User cancelled before dispatch.', 'run-cancel-1', context);
     assert.equal(cancelled.status, 'cancelled'); assert.equal(cancelled.aggregateVersion, 3);
     assert.equal(cancelled.transitions.length, 2);
+    assert.deepEqual(f.repository.cancelRun('project-run', run.id, 2, 'User cancelled before dispatch.', ' run-cancel-1 ', context), cancelled);
     assert.equal(f.events.listAggregate('project-run', 'Run', run.id).total, 3);
     assert.equal(f.events.listAggregate('project-run', 'ExecutionPlan', plan.id).total, 1);
   } finally { f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
