@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP1-EVIDENCE-CENTER-UI-20261228",
+  "revision": 1,
+  "task": {
+    "title": "Add read-only Evidence Registry Center UI",
+    "change_ids": [
+      "CHG-MVP1-EVIDENCE-CENTER-UI"
+    ],
+    "dependencies": [
+      "TASK-MVP1-EVIDENCE-REGISTRY"
+    ],
+    "allowed_paths": [
+      "src/**",
+      "tests/**",
+      "docs/architecture/AECC-MVP1-EVIDENCE-CENTER-UI.md",
+      "docs/development/evidence/**",
+      ".maef/progress/**"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-mvp1-evidence-center-ui-cloud-20261228",
+    "stage": "IN_PROGRESS",
+    "implementation_commit": "e7c520bcf77e738562e81687cf70bf3b216d19f9",
+    "required_tests": [],
+    "verification_inputs": [
+      "src/main.tsx",
+      "src/TaskRunBoard.tsx",
+      "src/HumanInterventionCenter.tsx",
+      "server/evidence-registry.ts",
+      "server/planning-api.ts",
+      "server/planning-api.test.ts",
+      "tests/isolation.spec.ts",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json",
+      "playwright.config.ts"
+    ],
+    "verification_revision": 0
+  }
+}

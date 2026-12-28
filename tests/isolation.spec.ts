@@ -390,3 +390,47 @@ test('Human Intervention Center ignores stale refresh results and rejects cross-
  await page.route('**/api/v1/projects/beta/interventions**',route=>route.fulfill({json:{interventions:[row('wrong','其他项目记录','alpha')],total:1,nextOffset:null}}));
  await page.getByRole('button',{name:'刷新',exact:true}).click();await expect(page.getByRole('alert')).toContainText('Core 响应项目身份不匹配');
 });
+
+test('Evidence Center reads project Evidence and Artifact details without implying acceptance',async({page})=>{
+ const evidence={id:'evidence-22',projectId:'beta',aggregateVersion:2,currentVersionNo:2,createdAt:'2026-12-28T00:00:00Z',updatedAt:'2026-12-28T01:00:00Z',current:{id:'evidence-version-22',evidenceId:'evidence-22',projectId:'beta',versionNo:2,verificationStatus:'verified',verifierId:'principal-7',verificationMethod:'CI record review',verificationResult:'Run reference matches',contentHash:'fixed-hash',createdAt:'2026-12-28T01:00:00Z',producedAt:'2026-12-28T00:30:00Z',observedAt:'2026-12-28T00:45:00Z',claim:'Build output was recorded for the Task',sources:[{sourceKind:'ci',sourceRef:'CI run 22',sourceVersion:'head-22',observedAt:'2026-12-28T00:45:00Z'}],subjects:[{subjectType:'task',subjectId:'task-22',subjectVersion:'3',relation:'supports'}],artifacts:[{artifactId:'artifact-22',relation:'produces'}]}};
+ const artifact={id:'artifact-22',projectId:'beta',sourceKind:'ci',locatorKind:'run_id',locator:'artifact/run/22',sourceVersion:'head-22',mediaType:'text/plain',contentSummary:'Build log reference',claimedSha256:'a'.repeat(64),producedAt:'2026-12-28T00:30:00Z',observedAt:'2026-12-28T00:45:00Z',registeredAt:'2026-12-28T00:50:00Z',everRead:true,latestObservation:{id:'observation-22',outcome:'hash_matched',method:'trusted adapter',observedSha256:'a'.repeat(64),detail:{},observedAt:'2026-12-28T00:45:00Z'},observations:[{id:'observation-22',outcome:'hash_matched',method:'trusted adapter',observedSha256:'a'.repeat(64),detail:{},observedAt:'2026-12-28T00:45:00Z'}],observationsTotal:1,observationsNextOffset:null};
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/evidence**',route=>route.fulfill({json:{evidence:[evidence],offset:0,limit:50,total:1,nextOffset:null}}));
+ await page.route('**/api/v1/projects/beta/artifacts**',route=>route.fulfill({json:{artifacts:[artifact],offset:0,limit:50,total:1,nextOffset:null}}));
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Evidence/}).click();
+ await expect(page.getByRole('heading',{name:/Evidence Registry/})).toBeVisible();await page.getByRole('button',{name:/Build output was recorded/}).click();
+ const evidenceDetail=page.getByRole('dialog',{name:'Evidence 详情'});await expect(evidenceDetail).toContainText('CI run 22');await expect(evidenceDetail).toContainText('task-22');await expect(evidenceDetail).toContainText('不等于 Acceptance Engine');
+ await evidenceDetail.getByRole('button',{name:'关闭'}).click();await page.getByRole('button',{name:'Artifacts',exact:true}).click();await expect(page.getByRole('combobox',{name:'来源类型'})).toBeDisabled();
+ await page.getByRole('button',{name:/artifact\/run\/22/}).click();const artifactDetail=page.getByRole('dialog',{name:'Artifact 详情'});
+ await expect(artifactDetail).toContainText('hash_matched');await expect(artifactDetail).toContainText('登记引用本身不会读取文件');
+ await expect(artifactDetail.getByRole('button',{name:/写入|核验|观测/})).toHaveCount(0);
+});
+
+test('Evidence Center distinguishes permission failure from an empty project',async({page})=>{
+ let calls=0;
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/evidence**',route=>{calls++;return calls===1?route.fulfill({status:403,json:{error:{message:'Evidence read permission denied'}}}):route.fulfill({json:{evidence:[],offset:0,limit:50,total:0,nextOffset:null}})});
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Evidence/}).click();await expect(page.getByRole('alert')).toContainText('Evidence read permission denied');
+ await page.getByRole('button',{name:'刷新',exact:true}).click();await expect(page.getByText('此项目没有已记录的 Evidence。',{exact:true})).toBeVisible();
+});
+
+test('Evidence Center ignores stale responses and rejects cross-project records',async({page})=>{
+ let calls=0,releaseOld:(()=>void)|undefined,oldCompleted=false;
+ const row=(id:string,claim:string,projectId='beta')=>({id,projectId,aggregateVersion:1,currentVersionNo:1,createdAt:'2026-12-28T00:00:00Z',updatedAt:'2026-12-28T00:00:00Z',current:{projectId,claim,verificationStatus:'unverified',versionNo:1,sources:[],subjects:[],artifacts:[]}});
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/evidence**',async route=>{calls++;const requestNo=calls;if(requestNo===1)await new Promise<void>(resolve=>{releaseOld=resolve});const item=requestNo===1?row('stale','Expired response'):row('current','Current response');await route.fulfill({json:{evidence:[item],total:1,nextOffset:null}});if(requestNo===1)oldCompleted=true});
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Evidence/}).click();await expect(page.getByText('正在读取 Evidence…')).toBeVisible();
+ await page.getByRole('button',{name:'刷新',exact:true}).click();await expect(page.getByText('Current response',{exact:true})).toBeVisible();releaseOld?.();await expect.poll(()=>oldCompleted).toBe(true);await expect(page.getByText('Expired response',{exact:true})).toHaveCount(0);
+ await page.route('**/api/v1/projects/beta/evidence**',route=>route.fulfill({json:{evidence:[row('wrong','Wrong project','alpha')],total:1,nextOffset:null}}));
+ await page.getByRole('button',{name:'刷新',exact:true}).click();await expect(page.getByRole('alert')).toContainText('Core 响应项目身份不匹配');
+});
+
+test('Evidence Center clears rows while a new server-side filter is loading',async({page})=>{
+ let releaseFiltered:(()=>void)|undefined;
+ const row=(id:string,claim:string,status:string)=>({id,projectId:'beta',aggregateVersion:1,currentVersionNo:1,createdAt:'2026-12-28T00:00:00Z',updatedAt:'2026-12-28T00:00:00Z',current:{projectId:'beta',claim,verificationStatus:status,versionNo:1,sources:[],subjects:[],artifacts:[]}});
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/evidence**',async route=>{const verified=new URL(route.request().url()).searchParams.get('verificationStatus')==='verified';if(verified)await new Promise<void>(resolve=>{releaseFiltered=resolve});const item=verified?row('verified','Verified response','verified'):row('unverified','Unverified response','unverified');await route.fulfill({json:{evidence:[item],total:1,nextOffset:null}})});
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Evidence/}).click();await expect(page.getByText('Unverified response',{exact:true})).toBeVisible();
+ await page.getByRole('combobox',{name:'Evidence 核验状态'}).selectOption('verified');await expect(page.getByText('正在读取 Evidence…')).toBeVisible();await expect(page.getByText('Unverified response',{exact:true})).toHaveCount(0);
+ await expect.poll(()=>Boolean(releaseFiltered)).toBe(true);releaseFiltered?.();await expect(page.getByText('Verified response',{exact:true})).toBeVisible();
+});
