@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-HUMAN-INTERVENTION-UI-20261228",
-  "revision": 5,
+  "revision": 6,
   "task": {
     "title": "Add project-scoped Human Intervention Center UI",
     "change_ids": [
@@ -43,6 +43,13 @@
       "playwright.config.ts",
       "docs/architecture/AECC-MVP1-HUMAN-INTERVENTION-DESIGN.md"
     ],
-    "verification_revision": 2
+    "verification_revision": 2,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 44,
+        "base_branch": "main"
+      }
+    ]
   }
 }
