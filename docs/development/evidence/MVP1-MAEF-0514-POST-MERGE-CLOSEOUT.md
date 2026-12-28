@@ -5,6 +5,7 @@
 - PR #48 merged to `main` as `1a195c5909eec02abbcd28a2c564a3d1ef9a6774`.
 - PR checks passed; main CI run `52282254164` passed for the merge commit.
 - The compatibility Task is recorded DONE in MAEF with actual CLI, check, build, E2E, and workspace evidence. The three historical `STATUS.md` digest warnings remain unchanged.
+- The MAEF Task's finish action was performed through the native CLI and its native status is DONE. A previously added test-like record incorrectly called a `npm run check` artifact a finish test; that immutable historical record is retained but has been removed from the Task's active required-test list. The check remains represented by its correctly named check record.
 
 ## Additional current records
 
