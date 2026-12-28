@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-TASK-RUN-PAGINATION",
-  "revision": 7,
+  "revision": 11,
   "task": {
     "title": "Load additional project Tasks and Runs from Core pagination",
     "change_ids": [
@@ -19,7 +19,7 @@
     "owner": "primary-agent",
     "run_id": "aecc-task-run-pagination-20261228",
     "stage": "DONE",
-    "implementation_commit": "ff39ed138d221e25ca4f57d20240e88d5705f752",
+    "implementation_commit": "9424894e090c31d1d5aef4e483dab5f95170ecb1",
     "pull_requests": [
       {
         "repository": "zwdjoin/aecc",
@@ -28,8 +28,8 @@
       }
     ],
     "required_tests": [
-      "TEST-MVP1-TASK-RUN-PAGINATION-BUILD-FF39ED1",
-      "TEST-MVP1-TASK-RUN-PAGINATION-E2E-FF39ED1"
+      "TEST-MVP1-TASK-RUN-PAGINATION-BUILD-9424894",
+      "TEST-MVP1-TASK-RUN-PAGINATION-E2E-9424894"
     ],
     "verification_inputs": [
       "src/TaskRunBoard.tsx",
@@ -39,6 +39,6 @@
       "tsconfig.json",
       "playwright.config.ts"
     ],
-    "verification_revision": 2
+    "verification_revision": 4
   }
 }

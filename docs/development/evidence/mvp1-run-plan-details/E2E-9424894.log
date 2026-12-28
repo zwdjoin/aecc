@@ -1,0 +1,21 @@
+[WebServer] (node:296964) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:296977) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 8 tests using 1 worker
+
+(node:296995) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/8] tests/isolation.spec.ts:289:1 › Task / Run board shows project-scoped Core data and ignores stale refresh completion
+[2/8] tests/isolation.spec.ts:325:1 › Task / Run board distinguishes Core read failure from a confirmed empty result
+[3/8] tests/isolation.spec.ts:337:1 › Task / Run board loads additional project-scoped pages until Core reports no next offset
+[4/8] tests/isolation.spec.ts:352:1 › Run details show the project-scoped immutable ExecutionPlan snapshot
+[5/8] tests/isolation.spec.ts:372:1 › Run detail rejects an ExecutionPlan response outside its project and Run identity
+[6/8] tests/isolation.spec.ts:383:1 › Task / Run refresh discards a pending load-more page from the previous generation
+[7/8] tests/isolation.spec.ts:396:1 › Goal / Task tree renders nested goals and linked and unlinked tasks from the project API
+[8/8] tests/isolation.spec.ts:416:1 › Goal tree rejects a response that contains a different project scope
+  8 passed (14.7s)
