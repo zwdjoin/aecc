@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 87,
+  "revision": 88,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -112,9 +112,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-mvp1-run-plan-details-20261228",
-    "head_commit": "4b1dc9f9a3fe570a7bb5eb7d33d348716ea630de",
+    "head_commit": "bb585beee5eee08d40244c5f3ecceaa6f0035c53",
     "current_task": "TASK-MVP1-RUN-PLAN-DETAILS",
-    "next_action": "PR #55 is open from codex/feature/mvp1-run-plan-details. Review exact head 4b1dc9f9a3fe570a7bb5eb7d33d348716ea630de independently, then wait for required CI; merge only after both pass. PR #54 and its main CI are complete.",
+    "next_action": "Review the latest PR #55 head independently, then wait for required GitHub CI. The Run detail now displays the pinned Task Version Acceptance Criteria and labels the mutable title as current; final CHECK/BUILD/Task-Run/Goal-tree evidence is bound to 9424894e090c31d1d5aef4e483dab5f95170ecb1.",
     "blockers": []
   },
   "migration_backup_sha256": null,
