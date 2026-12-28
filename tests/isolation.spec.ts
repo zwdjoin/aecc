@@ -333,6 +333,34 @@ test('Task / Run board distinguishes Core read failure from a confirmed empty re
  await expect(page.getByText('此项目还没有 AECC Goal、Task 或 Run 记录。',{exact:true})).toBeVisible();
 });
 
+test('Task / Run board loads additional project-scoped pages until Core reports no next offset',async({page})=>{
+ const task=(id:string,title:string)=>({id,projectId:'beta',status:'ready',aggregateVersion:1,versionNo:1,title,description:'fixture',priority:'normal',scope:{},definitionOfDone:{},acceptanceCriteria:{},goalLinks:[],requirementLinks:[],contentHash:'fixture',updatedAt:'2026-12-28T00:00:00Z'});
+ const run=(id:string,taskId:string)=>({id,projectId:'beta',taskId,planId:`plan-${id}`,status:'prepared',aggregateVersion:2,createdAt:'2026-12-28T00:00:00Z',updatedAt:'2026-12-28T00:00:01Z',transitions:[]});
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/goal-tree/progress',route=>route.fulfill({json:{tree:[]}}));
+ await page.route('**/api/v1/projects/beta/tasks*',route=>{const offset=new URL(route.request().url()).searchParams.get('offset');return route.fulfill({json:{tasks:[task(offset==='100'?'task-2':'task-1',offset==='100'?'Second Task':'First Task')],total:101,nextOffset:offset==='100'?null:100}})});
+ await page.route('**/api/v1/projects/beta/runs*',route=>{const offset=new URL(route.request().url()).searchParams.get('offset');return route.fulfill({json:{runs:[run(offset==='100'?'run-2':'run-1',offset==='100'?'task-2':'task-1')],total:101,nextOffset:offset==='100'?null:100}})});
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Task \/ Run/}).click();
+ await expect(page.getByRole('button',{name:/task-1 · ready First Task/})).toBeVisible();
+ await page.getByRole('button',{name:'加载更多 Task'}).click();await expect(page.getByRole('button',{name:/task-2 · ready Second Task/})).toBeVisible();
+ await expect(page.getByRole('button',{name:'加载更多 Task'})).toHaveCount(0);
+ await expect(page.getByText(/Run 1 \/ 101 项/)).toBeVisible();await page.getByRole('button',{name:'加载更多 Run'}).click();
+ await expect(page.getByText('Run run-2',{exact:false})).toBeVisible();await expect(page.getByRole('button',{name:'加载更多 Run'})).toHaveCount(0);
+});
+
+test('Task / Run refresh discards a pending load-more page from the previous generation',async({page})=>{
+ let taskCalls=0;let releasePage:(()=>void)|undefined;
+ const task=(id:string,title:string)=>({id,projectId:'beta',status:'ready',aggregateVersion:1,versionNo:1,title,description:'fixture',priority:'normal',scope:{},definitionOfDone:{},acceptanceCriteria:{},goalLinks:[],requirementLinks:[],contentHash:'fixture',updatedAt:'2026-12-28T00:00:00Z'});
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/goal-tree/progress',route=>route.fulfill({json:{tree:[]}}));
+ await page.route('**/api/v1/projects/beta/tasks*',async route=>{taskCalls++;const offset=new URL(route.request().url()).searchParams.get('offset');if(offset==='100'){await new Promise<void>(resolve=>{releasePage=resolve});await route.fulfill({json:{tasks:[task('stale-task','Stale page Task')],total:101,nextOffset:null}});return;}const title=taskCalls===1?'First Task':'Refreshed Task';await route.fulfill({json:{tasks:[task(`task-${taskCalls}`,title)],total:101,nextOffset:100}})});
+ await page.route('**/api/v1/projects/beta/runs*',route=>route.fulfill({json:{runs:[],total:0,nextOffset:null}}));
+ await page.goto('/projects/beta');await page.getByRole('button',{name:/Task \/ Run/}).click();await expect(page.getByText('First Task',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'加载更多 Task'}).click();await expect(page.getByText('正在加载 Task…')).toBeVisible();
+ await page.getByRole('button',{name:'刷新',exact:true}).click();await expect(page.getByText('Refreshed Task',{exact:true})).toBeVisible();releasePage?.();
+ await expect(page.getByText('Stale page Task',{exact:true})).toHaveCount(0);await expect(page.getByText('Refreshed Task',{exact:true})).toHaveCount(1);
+});
+
 test('Goal / Task tree renders nested goals and linked and unlinked tasks from the project API',async({page})=>{
  const progress={totalTasks:1,completedTasks:0,activeTasks:1,blockedTasks:0,failedTasks:0,reconciliationRequiredTasks:0,cancelledTasks:0,proposedTasks:0,blockingTaskIds:[]};
  const goal=(id:string,title:string,parentGoalId:string|null,children:any[]=[])=>(

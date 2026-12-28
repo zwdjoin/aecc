@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-TASK-RUN-PAGINATION-E2E-18864B1",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-TASK-RUN-PAGINATION"
+    ],
+    "commit": "18864b10fef0ddbe850d8306a4174c35fa1dec00",
+    "command": [
+      "npx",
+      "playwright",
+      "test",
+      "tests/isolation.spec.ts",
+      "--grep",
+      "Task / Run"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/mvp1-task-run-pagination/E2E-18864b1.log",
+      "sha256": "f87c4a9fb5d90c2e3dcb3b99ec9a378b4cc126f35a9a61262be76d32d50df830"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "18864b10fef0ddbe850d8306a4174c35fa1dec00",
+      "tasks": {
+        "TASK-MVP1-TASK-RUN-PAGINATION": {
+          "verification_revision": 1,
+          "implementation_commit": "18864b10fef0ddbe850d8306a4174c35fa1dec00",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "src/TaskRunBoard.tsx",
+            "tests/isolation.spec.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "playwright.config.ts"
+          ],
+          "verification_inputs_sha256": "60cd0f5ecb0bd181a7cb9d6f209acbf2e6cee5132e18ea082e0d890e3d0bda0c",
+          "verification_basis": {
+            "title": "Load additional project Tasks and Runs from Core pagination",
+            "change_ids": [
+              "CHG-MVP1-TASK-MANAGEMENT",
+              "CHG-MVP1-RUN-MANAGEMENT"
+            ],
+            "dependencies": [],
+            "implementation_commit": "18864b10fef0ddbe850d8306a4174c35fa1dec00",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "src/TaskRunBoard.tsx",
+              "tests/isolation.spec.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "playwright.config.ts"
+            ]
+          },
+          "verification_basis_sha256": "379fb8b34e4d53a4a49ae582a9286d777517dc492c2107ca44c7a54a4150a985",
+          "task_revision": {
+            "kind": "task",
+            "revision": 2,
+            "task_sha256": "c3760bab0855da92f36a1d267e55d2522a205dede766b9a6e56c6a7e75f22852"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}
