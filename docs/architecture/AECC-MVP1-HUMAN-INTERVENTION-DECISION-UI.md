@@ -20,4 +20,4 @@ Closing the detail or switching projects invalidates any pending response. Faile
 
 ## Verification
 
-Use the existing API and repository contracts. UI tests cover resolve/dismiss payloads, required rationale, disabled duplicate submission, server-authoritative refresh, stale-version conflict, authorization failure, malformed or cross-project responses, and late completion after closing or switching projects. No test fixture is presented as a production identity adapter.
+Use the existing API and repository contracts. UI tests cover resolve/dismiss payloads, required rationale, server-authoritative refresh, stale-version conflict, authorization failure, mismatched successful decision responses, and late completion after a project switch. Repository tests continue to cover API idempotency and authorization. No test fixture is presented as a production identity adapter.

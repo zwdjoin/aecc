@@ -645,6 +645,29 @@ test('Human Intervention write authorization failures stay visible without chang
  await detail.getByLabel('处理理由').fill('A decision was attempted by an untrusted user.');await detail.getByRole('button',{name:'忽略此请求'}).click();await expect(detail.getByRole('alert')).toContainText('当前身份没有 intervention:write 权限');await expect(detail.getByText('待处理',{exact:true})).toBeVisible();
 });
 
+test('Human Intervention discards a pending decision response after switching projects',async({page})=>{
+ const row=(id:string,projectId:string,title:string)=>({id,projectId,taskId:null,status:'open',aggregateVersion:2,currentVersionId:`version-${id}`,versionNo:1,category:'decision',priority:'normal',title,description:'Project scoped request.',requestedDecision:'Review this request.',evidence:[],contentHash:id,createdAt:'2026-12-28T00:00:00Z',updatedAt:'2026-12-28T01:00:00Z',decisions:[]});
+ let finishDecision:(()=>void)|undefined,decisionStarted=false;
+ await page.route('**/api/projects',route=>route.fulfill({json:projects}));
+ await page.route('**/api/projects/*/workspace-status',route=>{const projectId=new URL(route.request().url()).pathname.split('/')[3];return route.fulfill({json:{status:'unavailable',projectId,repository:`fixture/${projectId}`,workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}})});
+ await page.route('**/api/v1/projects/beta/interventions**',route=>route.fulfill({json:{interventions:[row('beta-request','beta','Beta request')],total:1,nextOffset:null}}));
+ await page.route('**/api/v1/projects/alpha/interventions**',route=>route.fulfill({json:{interventions:[row('alpha-request','alpha','Alpha request')],total:1,nextOffset:null}}));
+ await page.route('**/api/v1/projects/beta/interventions/beta-request/decision',async route=>{decisionStarted=true;await new Promise<void>(resolve=>{finishDecision=resolve});return route.fulfill({json:{...row('beta-request','beta','Beta request'),status:'resolved',aggregateVersion:3,updatedAt:'2026-12-28T02:00:00Z',decisions:[{aggregateVersion:3,outcome:'resolved',rationale:'Reviewed in beta.',actorId:'trusted-principal',decidedAt:'2026-12-28T02:00:00Z'}]}})});
+ await page.goto('/projects/beta');await page.getByRole('button',{name:'Human Intervention'}).click();await page.getByRole('button',{name:/Beta request/}).click();const betaDetail=page.getByRole('dialog',{name:'介入请求详情'});
+ await betaDetail.getByLabel('处理理由').fill('Reviewed in beta.');await betaDetail.getByRole('button',{name:'标记为已解决'}).click();await expect.poll(()=>decisionStarted).toBe(true);
+ await betaDetail.getByRole('button',{name:'关闭'}).click();await expect(page.getByRole('dialog',{name:'介入请求详情'})).toHaveCount(0);await page.getByRole('button',{name:/ALPHA/}).click();await expect(page.getByRole('heading',{name:'ALPHA'})).toBeVisible();await page.getByRole('button',{name:'Human Intervention'}).click();await expect(page.getByRole('button',{name:/Alpha request/})).toBeVisible();await expect(page.getByRole('button',{name:/Beta request/})).toHaveCount(0);
+ finishDecision?.();await expect(page.getByRole('dialog',{name:'介入请求详情'})).toHaveCount(0);await expect(page.getByRole('button',{name:/Alpha request/})).toContainText('待处理');
+});
+
+test('Human Intervention rejects a mismatched successful decision response',async({page})=>{
+ const record={id:'decision-mismatch',projectId:'beta',taskId:null,status:'open',aggregateVersion:1,currentVersionId:'version-1',versionNo:1,category:'decision',priority:'normal',title:'Mismatched response',description:'Check response identity.',requestedDecision:'Resolve this request.',evidence:[],contentHash:'mismatch',createdAt:'2026-12-28T00:00:00Z',updatedAt:'2026-12-28T01:00:00Z',decisions:[]};
+ await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
+ await page.route('**/api/v1/projects/beta/interventions?*',route=>route.fulfill({json:{interventions:[record],total:1,nextOffset:null}}));
+ await page.route('**/api/v1/projects/beta/interventions/decision-mismatch/decision',route=>route.fulfill({json:{...record,id:'another-record',status:'resolved',aggregateVersion:2}}));
+ await page.goto('/projects/beta');await page.getByRole('button',{name:'Human Intervention'}).click();await page.getByRole('button',{name:/Mismatched response/}).click();const detail=page.getByRole('dialog',{name:'介入请求详情'});
+ await detail.getByLabel('处理理由').fill('A reason for the decision.');await detail.getByRole('button',{name:'标记为已解决'}).click();await expect(detail.getByRole('alert')).toContainText('服务端返回的介入决定与本次请求不匹配');await expect(detail.getByText('待处理',{exact:true})).toBeVisible();await expect(page.getByRole('button',{name:/Mismatched response/})).toContainText('待处理');
+});
+
 test('Human Intervention Center distinguishes failed reads from confirmed empty data',async({page})=>{
  let calls=0;
  await page.route('**/api/projects/beta/workspace-status',route=>route.fulfill({json:{status:'unavailable',projectId:'beta',repository:'fixture/beta',workspace:null,fetchedAt:'2026-12-28T00:00:00Z'}}));
