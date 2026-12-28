@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 42,
+  "revision": 43,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -77,18 +77,24 @@
       "title": "Persist project-scoped TaskDependency edges and enforce prerequisite completion",
       "source_ref": "User authorization: continue MVP-1 product development under frozen AECC-PRB-1.0; MVP-DETAILED-PLAN.md MVP-1 entity list includes TaskDependency and the frozen Core command/event model defines AddTaskDependency.",
       "status": "AUTHORIZED"
+    },
+    "CHG-MVP3-WORKTREE-IDENTITY": {
+      "title": "Inspect Git Worktree identity and approved path containment",
+      "source_ref": "User request: AECC Cloud-first continuous development, prioritize Worktree containment and fencing; frozen MVP-3 requirements MVP-FR-014/NFR-003 and MVP-DETAILED-PLAN.md §MVP-3",
+      "status": "AUTHORIZED"
     }
   },
   "checkpoint": {
     "coordinator": "primary-agent",
-    "run_id": "aecc-mvp1-task-dependency-cloud-202612",
-    "head_commit": "6466a91280aa1fa0bce37ad7d40f65600cfbc26e",
-    "current_task": "TASK-MVP1-TASK-DEPENDENCY",
-    "next_action": "Complete final-head independent review and PR CI #30; merge only after all required gates pass, then verify mainline and MAEF recovery.",
+    "run_id": "aecc-mvp3-worktree-identity-cloud-202612",
+    "head_commit": "2efb45cb550557cf2275a8873e4d5ce978ee3a6e",
+    "current_task": null,
+    "next_action": "Implement and test read-only Git worktree identity inspection; keep lifecycle, locking, fencing and MVP-G3 acceptance open.",
     "blockers": [
-      "PR #30 CI #274 is running and final-head CI/review gate remains pending.",
-      "MAEF dependency evidence for Task Management and Domain Event remains stale from the integrated 2ae baseline; preserve warning and revalidate against merged mainline after PR #30.",
-      "Future Cloud Tasks still lack a verified MAEF activation path in the current environment.",
+      "MAEF generic task lease CLI reports project uninitialized; use native v3 progress records without creating a second project metadata source.",
+      "Historical integrated test snapshots cannot bind multiple task implementation commits to one integrated test SHA; preserve NEEDS_REVALIDATION for upstream chain.",
+      "Worktree create/release, lease/fencing, process containment and MVP-G3 remain unimplemented.",
+      "MVP-G0 remains OPEN / NOT YET PASSED; macOS/Tauri checks remain deferred.",
       "Historical v0.3 digest warnings remain preserved."
     ]
   },
