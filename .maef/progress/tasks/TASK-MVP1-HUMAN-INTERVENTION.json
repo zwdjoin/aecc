@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-HUMAN-INTERVENTION",
-  "revision": 5,
+  "revision": 6,
   "task": {
     "title": "Persist project-scoped human interventions and explicit decisions with lifecycle fencing",
     "change_ids": [
@@ -21,7 +21,7 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-human-intervention-cloud-202612",
-    "stage": "VERIFYING",
+    "stage": "DONE",
     "implementation_commit": "3e709e4fb8830af22b69260b5617fd90f8562540",
     "required_tests": [
       "CHECK-MVP1-HUMAN-INTERVENTION-3E709E4",
