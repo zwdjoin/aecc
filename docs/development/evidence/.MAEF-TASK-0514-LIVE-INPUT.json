@@ -21,6 +21,9 @@
     "TEST-MVP1-MAEF-0514-LIVE-ADAPTER-R6-D911128",
     "TEST-MVP1-MAEF-0514-REAL-WORKSPACES-R7-D911128"
   ],
+  "pull_requests": [
+    {"repository": "zwdjoin/aecc", "number": 48, "base_branch": "main"}
+  ],
   "verification_inputs": [
     "server/maef/adapter.ts",
     "server/maef/adapter.test.ts",

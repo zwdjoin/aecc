@@ -109,9 +109,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-mvp1-evidence-center-ui-cloud-20261228",
-    "head_commit": "d91112897a1b3a165e2c8186da0e7cac7b45cf04",
+    "head_commit": "fa7ea94f98e401c68475b9271639b1104d72e93e",
     "current_task": "TASK-MVP1-MAEF-0514-COMPAT-20261228",
-    "next_action": "Open the MAEF 0.5.14 adapter PR from codex/feature/mvp1-maef-0514-compatibility, complete required CI, merge only after review and checks, then record the post-merge MAEF closure and continue independent MVP-1 work.",
+    "next_action": "PR #48 is open from codex/feature/mvp1-maef-0514-compatibility. Wait for both required CI checks; merge only after they succeed and independent review remains clean, then record the merge and continue independent MVP-1 work.",
     "blockers": [
       "Three historical STATUS.md digest warnings remain unchanged.",
       "Production identity provider and account model remain undecided; production writes must fail closed.",
