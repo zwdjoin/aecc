@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-EVIDENCE-CENTER-UI-20261228",
-  "revision": 10,
+  "revision": 12,
   "task": {
     "title": "Add read-only Evidence Registry Center UI",
     "change_ids": [
@@ -18,12 +18,13 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp1-evidence-center-ui-cloud-20261228",
-    "stage": "VERIFYING",
+    "stage": "DONE",
     "implementation_commit": "8a72cc1a71692a93807f907ca18270ba9e275cda",
     "required_tests": [
       "TEST-MVP1-EVIDENCE-CENTER-UI-CHECK-FINAL-8A72CC1",
       "TEST-MVP1-EVIDENCE-CENTER-UI-BUILD-FINAL-8A72CC1",
-      "TEST-MVP1-EVIDENCE-CENTER-UI-E2E-FINAL-8A72CC1"
+      "TEST-MVP1-EVIDENCE-CENTER-UI-E2E-FINAL-8A72CC1",
+      "TEST-MVP1-EVIDENCE-CENTER-UI-E2E-FINISH-A8A72CC1"
     ],
     "verification_inputs": [
       "src/**",
@@ -37,6 +38,13 @@
       "playwright.config.ts",
       "docs/architecture/AECC-MVP1-EVIDENCE-CENTER-UI.md"
     ],
-    "verification_revision": 5
+    "verification_revision": 5,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 45,
+        "base_branch": "main"
+      }
+    ]
   }
 }
