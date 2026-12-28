@@ -1,10 +1,11 @@
 import test from 'node:test';
 import { randomBytes } from 'node:crypto';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Registry, defaults } from './registry.js';
+import { execFileSync } from 'node:child_process';
+import { Registry, WorkspaceBindings, defaults } from './registry.js';
 import { GitHub } from './github.js';
 import { createApp } from './app.js';
 const json=(body:any,status=200,headers:Record<string,string>={})=>new Response(JSON.stringify(body),{status,headers});
@@ -79,4 +80,14 @@ test('HTTP snapshots keep fake server credential out of responses for successful
  const github=new GitHub((async(url:any,init:any)=>{authorization.push(init.headers.Authorization);if(permissionDenied)return json({message:`denied ${token}`,headers:{authorization:`Bearer ${token}`}},403);const records=[{id:1,title:token,body:`echo ${token}`}];return json(String(url).includes('/actions/runs')?{workflow_runs:records}:records);}) as typeof fetch,token);
  const dir=await mkdtemp(join(tmpdir(),'aecc-'));const server=createApp({registry:new Registry(join(dir,'registry.json')),github}).listen(0,'127.0.0.1');await new Promise<void>(resolve=>server.once('listening',resolve));const root=`http://127.0.0.1:${(server.address() as any).port}`;
  try{const first=await fetch(root+'/api/projects/maef/snapshot');assert.equal(first.status,200);const raw=await first.text();assert.ok(!raw.includes(token));assert.ok(raw.includes('[REDACTED]'));assert.equal(authorization.length,4);assert.ok(authorization.every(value=>value===`Bearer ${token}`));permissionDenied=true;const second=await fetch(root+'/api/projects/uim/snapshot');assert.equal(second.status,200);const denied=await second.text();assert.ok(!denied.includes(token));const snapshot=JSON.parse(denied);assert.equal(snapshot.fetchedAt,null);assert.equal(snapshot.errors.length,4);assert.ok(snapshot.errors.every((error:any)=>error.kind==='permission'));}finally{server.close();await rm(dir,{recursive:true,force:true});}
+});
+
+test('workspace status API is read-only and uses the server-bound workspace identity only',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'aecc-workspace-status-'));const repo=join(dir,'repo');await mkdir(repo);execFileSync('/usr/bin/git',['init','-b','main',repo]);execFileSync('/usr/bin/git',['-C',repo,'config','user.email','test@example.invalid']);execFileSync('/usr/bin/git',['-C',repo,'config','user.name','Test']);await writeFile(join(repo,'README.md'),'workspace');execFileSync('/usr/bin/git',['-C',repo,'add','README.md']);execFileSync('/usr/bin/git',['-C',repo,'commit','-m','init']);
+ const registry=new Registry(join(dir,'projects.json'));const bindings=new WorkspaceBindings(join(dir,'workspaces.json'));await bindings.bind('aecc','zwdjoin/aecc',repo,[dir]);const server=createApp({registry,bindings}).listen(0,'127.0.0.1');await new Promise<void>(resolve=>server.once('listening',resolve));const root=`http://127.0.0.1:${(server.address() as any).port}`;
+ try{const response=await fetch(root+'/api/projects/aecc/workspace-status');assert.equal(response.status,200);const result=await response.json() as any;assert.equal(result.status,'available');assert.equal(result.identity.worktreePath,repo);assert.equal(result.identity.branch,'main');assert.equal(result.identity.dirty,false);assert.equal((await fetch(root+'/api/projects/missing/workspace-status')).status,404);const repeated=await (await fetch(root+'/api/projects/aecc/workspace-status')).json() as any;assert.deepEqual(repeated.identity,result.identity);assert.equal(repeated.status,result.status);}finally{server.close();await rm(dir,{recursive:true,force:true});}
+});
+test('workspace status API reports missing and repository-mismatched bindings honestly',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'aecc-workspace-unbound-'));const bindings=new WorkspaceBindings(join(dir,'workspaces.json'));await bindings.bind('aecc','other/repo',dir,[dir]);const server=createApp({registry:new Registry(join(dir,'projects.json')),bindings}).listen(0,'127.0.0.1');await new Promise<void>(resolve=>server.once('listening',resolve));const root=`http://127.0.0.1:${(server.address() as any).port}`;
+ try{assert.equal((await (await fetch(root+'/api/projects/uim/workspace-status')).json() as any).status,'not_configured');assert.equal((await (await fetch(root+'/api/projects/aecc/workspace-status')).json() as any).status,'binding_mismatch');}finally{server.close();await rm(dir,{recursive:true,force:true});}
 });

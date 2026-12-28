@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP3-WORKTREE-IDENTITY",
-  "revision": 6,
+  "revision": 7,
   "task": {
     "title": "Inspect Git Worktree repository identity and bind delegation previews to Worktree identity",
     "change_ids": [
@@ -16,7 +16,7 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-mvp3-worktree-identity-cloud-202612",
-    "stage": "VERIFYING",
+    "stage": "DONE",
     "implementation_commit": "a7f304b5bf85eb232d0bc100bb0644062bff4be4",
     "required_tests": [
       "CHECK-MVP3-WORKTREE-ID-A7F304B",
