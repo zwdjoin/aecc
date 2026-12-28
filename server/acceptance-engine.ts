@@ -1,0 +1,476 @@
+import { createHash, randomUUID } from 'node:crypto';
+import type Database from 'better-sqlite3';
+import { CoreDatabase } from './core-database.js';
+import { appendDomainEvent, type DomainEventContext } from './domain-events.js';
+
+export type AcceptanceCriterionOutcome = 'satisfied' | 'not_satisfied' | 'unknown' | 'not_applicable';
+export type AcceptanceEvaluationOutcome = 'satisfied' | 'not_satisfied' | 'inconclusive';
+export type AcceptanceDecisionOutcome = 'accepted' | 'rejected';
+
+export interface AcceptanceCriterionRecord { id: string; text: string; }
+
+export interface AcceptanceCriteriaSnapshotRecord {
+  id: string;
+  projectId: string;
+  goalId: string;
+  goalVersionNo: number;
+  criteria: AcceptanceCriterionRecord[];
+  criteriaJson: Record<string, unknown>;
+  contentHash: string;
+  createdAt: string;
+}
+
+export interface AcceptanceEvidenceReference { evidenceId: string; versionNo: number; }
+
+export interface AcceptanceCriterionEvaluationInput {
+  criterionId: string;
+  outcome: AcceptanceCriterionOutcome;
+  rationale: string;
+  evidence: AcceptanceEvidenceReference[];
+}
+
+export interface AcceptanceEvaluationInput {
+  goalId: string;
+  goalVersionNo: number;
+  criteriaSnapshotId: string;
+  idempotencyKey: string;
+  method: string;
+  summary: string;
+  evaluatedAt: string;
+  results: AcceptanceCriterionEvaluationInput[];
+}
+
+export interface AcceptanceEvidenceLinkRecord extends AcceptanceEvidenceReference {
+  verificationStatus: 'unverified' | 'verified' | 'rejected' | 'disputed' | 'expired';
+}
+
+export interface AcceptanceCriterionEvaluationRecord extends AcceptanceCriterionEvaluationInput {
+  criterionText: string;
+  notApplicableApprovedById: string | null;
+}
+
+export interface AcceptanceEvaluationRecord {
+  id: string;
+  commandId: string;
+  idempotencyKey: string;
+  requestHash: string;
+  projectId: string;
+  goalId: string;
+  goalVersionNo: number;
+  criteriaSnapshotId: string;
+  evaluatorId: string;
+  method: string;
+  summary: string;
+  outcome: AcceptanceEvaluationOutcome;
+  evaluatedAt: string;
+  createdAt: string;
+  results: AcceptanceCriterionEvaluationRecord[];
+}
+
+export interface AcceptanceEvaluationPage {
+  evaluations: AcceptanceEvaluationRecord[];
+  offset: number;
+  limit: number;
+  total: number;
+  nextOffset: number | null;
+}
+
+export interface AcceptanceDecisionInput {
+  goalId: string;
+  goalVersionNo: number;
+  evaluationId: string;
+  idempotencyKey: string;
+  expectedDecisionVersion: number;
+  outcome: AcceptanceDecisionOutcome;
+  reason: string;
+  decidedAt: string;
+}
+
+export interface AcceptanceDecisionRecord extends AcceptanceDecisionInput {
+  id: string;
+  commandId: string;
+  requestHash: string;
+  projectId: string;
+  decisionVersion: number;
+  deciderId: string;
+  createdAt: string;
+}
+
+export interface AcceptanceDecisionCurrent {
+  projectId: string;
+  goalId: string;
+  goalVersionNo: number;
+  aggregateVersion: number;
+  current: AcceptanceDecisionRecord;
+}
+
+export interface AcceptanceDecisionPage {
+  decisions: AcceptanceDecisionRecord[];
+  offset: number;
+  limit: number;
+  total: number;
+  nextOffset: number | null;
+}
+
+function canonical(value: unknown): string {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
+  const object = value as Record<string, unknown>;
+  return `{${Object.keys(object).sort().map(key => `${JSON.stringify(key)}:${canonical(object[key])}`).join(',')}}`;
+}
+
+function hash(value: unknown): string { return createHash('sha256').update(canonical(value)).digest('hex'); }
+
+function text(value: unknown, name: string, max: number): asserts value is string {
+  if (typeof value !== 'string' || !value.trim() || value.length > max) throw new Error(`${name} is invalid`);
+}
+
+function positiveInteger(value: unknown, name: string): asserts value is number {
+  if (!Number.isSafeInteger(value) || (value as number) < 1) throw new Error(`${name} is invalid`);
+}
+
+function normalizedTime(value: unknown, name: string): string {
+  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?(?:Z|[+-]\d\d:\d\d)$/.test(value)) {
+    throw new Error(`${name} is invalid`);
+  }
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) throw new Error(`${name} is invalid`);
+  return date.toISOString();
+}
+
+function parseObject(value: string): Record<string, unknown> {
+  return JSON.parse(value) as Record<string, unknown>;
+}
+
+function criteriaFromJson(value: Record<string, unknown>): AcceptanceCriterionRecord[] {
+  if (value.schema_version !== 1 || !Array.isArray(value.criteria)) throw new Error('Acceptance Criteria are invalid');
+  const criteria = value.criteria.map(item => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('Acceptance Criteria are invalid');
+    const candidate = item as Record<string, unknown>;
+    text(candidate.id, 'Acceptance criterion ID', 200);
+    text(candidate.text, 'Acceptance criterion text', 4000);
+    return { id: candidate.id.trim(), text: candidate.text.trim() };
+  });
+  if (new Set(criteria.map(item => item.id)).size !== criteria.length) throw new Error('Acceptance Criteria IDs must be unique');
+  return criteria;
+}
+
+function normalizeEvaluationInput(input: AcceptanceEvaluationInput): AcceptanceEvaluationInput {
+  text(input.goalId, 'Goal ID', 100); positiveInteger(input.goalVersionNo, 'Goal Version');
+  text(input.criteriaSnapshotId, 'Criteria Snapshot ID', 100); text(input.idempotencyKey, 'Idempotency key', 200);
+  text(input.method, 'Evaluation method', 500); text(input.summary, 'Evaluation summary', 4000);
+  if (!Array.isArray(input.results) || input.results.length > 256) throw new Error('Acceptance criterion results are invalid');
+  const results = input.results.map(result => {
+    text(result.criterionId, 'Acceptance criterion ID', 200);
+    if (!['satisfied', 'not_satisfied', 'unknown', 'not_applicable'].includes(result.outcome)) throw new Error('Acceptance criterion outcome is invalid');
+    if (typeof result.rationale !== 'string' || result.rationale.length > 4000 ||
+      (result.outcome === 'not_applicable' && !result.rationale.trim())) throw new Error('Acceptance criterion rationale is invalid');
+    if (!Array.isArray(result.evidence) || result.evidence.length > 128) throw new Error('Acceptance Evidence links are invalid');
+    const evidence = result.evidence.map(reference => {
+      text(reference.evidenceId, 'Evidence ID', 100); positiveInteger(reference.versionNo, 'Evidence Version');
+      return { evidenceId: reference.evidenceId.trim(), versionNo: reference.versionNo };
+    }).sort((a, b) => a.evidenceId < b.evidenceId ? -1 : a.evidenceId > b.evidenceId ? 1 : a.versionNo - b.versionNo);
+    if (new Set(evidence.map(item => `${item.evidenceId}\0${item.versionNo}`)).size !== evidence.length) {
+      throw new Error('Acceptance Evidence links must be unique');
+    }
+    return { criterionId: result.criterionId.trim(), outcome: result.outcome, rationale: result.rationale.trim(), evidence };
+  }).sort((a, b) => a.criterionId < b.criterionId ? -1 : a.criterionId > b.criterionId ? 1 : 0);
+  if (new Set(results.map(item => item.criterionId)).size !== results.length) throw new Error('Acceptance criterion results must be unique');
+  return { ...input, goalId: input.goalId.trim(), criteriaSnapshotId: input.criteriaSnapshotId.trim(),
+    idempotencyKey: input.idempotencyKey.trim(), method: input.method.trim(), summary: input.summary.trim(),
+    evaluatedAt: normalizedTime(input.evaluatedAt, 'Evaluation time'), results };
+}
+
+function normalizeDecisionInput(input: AcceptanceDecisionInput): AcceptanceDecisionInput {
+  text(input.goalId, 'Goal ID', 100); positiveInteger(input.goalVersionNo, 'Goal Version');
+  text(input.evaluationId, 'Evaluation ID', 100); text(input.idempotencyKey, 'Idempotency key', 200);
+  if (!Number.isSafeInteger(input.expectedDecisionVersion) || input.expectedDecisionVersion < 0) throw new Error('Expected decision version is invalid');
+  if (!['accepted', 'rejected'].includes(input.outcome)) throw new Error('Acceptance decision outcome is invalid');
+  text(input.reason, 'Acceptance decision reason', 4000);
+  return { ...input, goalId: input.goalId.trim(), evaluationId: input.evaluationId.trim(),
+    idempotencyKey: input.idempotencyKey.trim(), reason: input.reason.trim(), decidedAt: normalizedTime(input.decidedAt, 'Decision time') };
+}
+
+const snapshotSelection = `id, project_id AS projectId, goal_id AS goalId, goal_version_no AS goalVersionNo,
+  criteria_json AS criteriaJson, content_hash AS contentHash, created_at AS createdAt`;
+const evaluationSelection = `id, project_id AS projectId, goal_id AS goalId, goal_version_no AS goalVersionNo,
+  criteria_snapshot_id AS criteriaSnapshotId, command_id AS commandId, idempotency_key AS idempotencyKey,
+  request_hash AS requestHash, evaluator_id AS evaluatorId, method, summary, outcome, evaluated_at AS evaluatedAt,
+  created_at AS createdAt`;
+const decisionSelection = `id, command_id AS commandId, idempotency_key AS idempotencyKey, request_hash AS requestHash,
+  project_id AS projectId, goal_id AS goalId, goal_version_no AS goalVersionNo, evaluation_id AS evaluationId,
+  decision_version AS decisionVersion, outcome, decider_id AS deciderId, reason, decided_at AS decidedAt, created_at AS createdAt`;
+
+function mapSnapshot(row: Record<string, unknown>): AcceptanceCriteriaSnapshotRecord {
+  const criteriaJson = parseObject(String(row.criteriaJson));
+  return { id: String(row.id), projectId: String(row.projectId), goalId: String(row.goalId),
+    goalVersionNo: Number(row.goalVersionNo), criteria: criteriaFromJson(criteriaJson), criteriaJson,
+    contentHash: String(row.contentHash), createdAt: String(row.createdAt) };
+}
+
+function mapDecision(row: Record<string, unknown>): AcceptanceDecisionRecord {
+  return { id: String(row.id), commandId: String(row.commandId), idempotencyKey: String(row.idempotencyKey),
+    requestHash: String(row.requestHash), projectId: String(row.projectId), goalId: String(row.goalId),
+    goalVersionNo: Number(row.goalVersionNo), evaluationId: String(row.evaluationId),
+    expectedDecisionVersion: Number(row.decisionVersion) - 1, outcome: String(row.outcome) as AcceptanceDecisionOutcome,
+    reason: String(row.reason), decidedAt: String(row.decidedAt), decisionVersion: Number(row.decisionVersion),
+    deciderId: String(row.deciderId), createdAt: String(row.createdAt) };
+}
+
+export class AcceptanceEngineRepository {
+  constructor(private readonly core: CoreDatabase) {}
+
+  ensureCriteriaSnapshot(projectId: string, goalId: string, goalVersionNo: number,
+    event: DomainEventContext): AcceptanceCriteriaSnapshotRecord {
+    text(projectId, 'Project ID', 100); text(goalId, 'Goal ID', 100); positiveInteger(goalVersionNo, 'Goal Version');
+    text(event.actor?.id, 'Acceptance snapshot actor', 200); text(event.correlationId, 'Correlation ID', 200);
+    return this.core.transaction(db => {
+      const source = db.prepare(`SELECT v.acceptance_json AS acceptanceJson
+        FROM planning_goal_versions v JOIN planning_goals g ON g.id = v.goal_id
+        WHERE g.project_id = ? AND v.goal_id = ? AND v.version_no = ?`).get(projectId, goalId, goalVersionNo) as
+        { acceptanceJson: string } | undefined;
+      if (!source) throw new Error('Goal Version not found in Project');
+      const criteriaJson = parseObject(source.acceptanceJson);
+      criteriaFromJson(criteriaJson);
+      const criteriaText = canonical(criteriaJson);
+      const contentHash = hash(criteriaJson);
+      const existing = db.prepare(`SELECT ${snapshotSelection} FROM planning_acceptance_criteria_snapshots
+        WHERE project_id = ? AND goal_id = ? AND goal_version_no = ?`).get(projectId, goalId, goalVersionNo) as
+        Record<string, unknown> | undefined;
+      if (existing) {
+        if (String(existing.criteriaJson) !== criteriaText || String(existing.contentHash) !== contentHash) {
+          throw new Error('Acceptance Criteria Snapshot does not match its immutable Goal Version');
+        }
+        return mapSnapshot(existing);
+      }
+      const id = randomUUID(); const commandId = randomUUID(); const now = new Date().toISOString();
+      db.prepare(`INSERT INTO planning_acceptance_criteria_snapshots
+        (id, project_id, goal_id, goal_version_no, criteria_json, content_hash, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)`).run(id, projectId, goalId, goalVersionNo, criteriaText, contentHash, now);
+      appendDomainEvent(db, { ...event, projectId, causationId: event.causationId ?? commandId,
+        aggregateType: 'AcceptanceCriteriaSnapshot', aggregateId: id, aggregateVersion: 1,
+        eventType: 'AcceptanceCriteriaSnapshotted', payload: { schema_version: 1, goalId, goalVersionNo, contentHash } });
+      return mapSnapshot(db.prepare(`SELECT ${snapshotSelection} FROM planning_acceptance_criteria_snapshots WHERE project_id = ? AND id = ?`)
+        .get(projectId, id) as Record<string, unknown>);
+    });
+  }
+
+  getCriteriaSnapshot(projectId: string, goalId: string, goalVersionNo: number): AcceptanceCriteriaSnapshotRecord | null {
+    return this.core.read(db => {
+      const row = db.prepare(`SELECT ${snapshotSelection} FROM planning_acceptance_criteria_snapshots
+        WHERE project_id = ? AND goal_id = ? AND goal_version_no = ?`).get(projectId, goalId, goalVersionNo) as Record<string, unknown> | undefined;
+      return row ? mapSnapshot(row) : null;
+    });
+  }
+
+  createEvaluation(projectId: string, input: AcceptanceEvaluationInput, event: DomainEventContext): AcceptanceEvaluationRecord {
+    text(projectId, 'Project ID', 100); text(event.actor?.id, 'Evaluator', 200); text(event.correlationId, 'Correlation ID', 200);
+    const normalized = normalizeEvaluationInput(input);
+    const requestHash = hash({ projectId, commandType: 'evaluation', actorId: event.actor.id,
+      goalId: normalized.goalId, goalVersionNo: normalized.goalVersionNo,
+      criteriaSnapshotId: normalized.criteriaSnapshotId, method: normalized.method, summary: normalized.summary,
+      evaluatedAt: normalized.evaluatedAt, results: normalized.results });
+    return this.core.transaction(db => {
+      const duplicate = db.prepare(`SELECT id, request_hash AS requestHash FROM planning_acceptance_evaluations
+        WHERE project_id = ? AND idempotency_key = ?`).get(projectId, normalized.idempotencyKey) as
+        { id: string; requestHash: string } | undefined;
+      if (duplicate) {
+        if (duplicate.requestHash !== requestHash) throw new Error('Idempotency key reused with different request');
+        return this.getEvaluation(projectId, duplicate.id, db)!;
+      }
+      const snapshotRow = db.prepare(`SELECT ${snapshotSelection} FROM planning_acceptance_criteria_snapshots
+        WHERE project_id = ? AND id = ? AND goal_id = ? AND goal_version_no = ?`)
+        .get(projectId, normalized.criteriaSnapshotId, normalized.goalId, normalized.goalVersionNo) as Record<string, unknown> | undefined;
+      if (!snapshotRow) throw new Error('Acceptance Criteria Snapshot not found for Goal Version');
+      const snapshot = mapSnapshot(snapshotRow);
+      if (snapshot.criteria.length === 0) throw new Error('Acceptance Evaluation requires at least one criterion');
+      if (normalized.results.length !== snapshot.criteria.length ||
+        normalized.results.some((result, index) => result.criterionId !== [...snapshot.criteria].sort((a,b)=>a.id < b.id ? -1 : a.id > b.id ? 1 : 0)[index]?.id)) {
+        throw new Error('Acceptance Evaluation must include exactly one result for every criterion');
+      }
+      const criteriaById = new Map(snapshot.criteria.map(criterion => [criterion.id, criterion]));
+      let hasNotSatisfied = false; let allSatisfied = true;
+      for (const result of normalized.results) {
+        if (result.outcome === 'not_satisfied') hasNotSatisfied = true;
+        if (result.outcome === 'unknown') allSatisfied = false;
+        if (result.outcome === 'not_applicable' && !result.rationale.trim()) throw new Error('Not Applicable requires an approval reason');
+        const statuses = result.evidence.map(reference => {
+          const row = db.prepare(`SELECT verification_status AS verificationStatus FROM planning_evidence_versions
+            WHERE project_id = ? AND evidence_id = ? AND version_no = ?`).get(projectId, reference.evidenceId, reference.versionNo) as
+            { verificationStatus: string } | undefined;
+          if (!row) throw new Error('Acceptance Evidence Version not found in Project');
+          return row.verificationStatus;
+        });
+        if (result.outcome === 'satisfied' && !statuses.includes('verified')) {
+          throw new Error('Satisfied criterion requires at least one verified Evidence Version');
+        }
+        if (result.outcome !== 'satisfied' && result.evidence.length > 0 && statuses.length !== result.evidence.length) {
+          throw new Error('Acceptance Evidence links are invalid');
+        }
+        if (!['satisfied', 'not_applicable'].includes(result.outcome)) allSatisfied = false;
+        if (!criteriaById.has(result.criterionId)) throw new Error('Acceptance Evaluation includes an unknown criterion');
+      }
+      const outcome: AcceptanceEvaluationOutcome = hasNotSatisfied ? 'not_satisfied' : allSatisfied ? 'satisfied' : 'inconclusive';
+      const id = randomUUID(); const commandId = randomUUID(); const createdAt = new Date().toISOString();
+      db.prepare(`INSERT INTO planning_acceptance_command_ids (command_id, project_id, command_type, created_at)
+        VALUES (?, ?, 'evaluation', ?)`).run(commandId, projectId, createdAt);
+      db.prepare(`INSERT INTO planning_acceptance_evaluations
+        (id, project_id, goal_id, goal_version_no, criteria_snapshot_id, command_id, idempotency_key, request_hash,
+         evaluator_id, method, summary, outcome, evaluated_at, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(id, projectId, normalized.goalId, normalized.goalVersionNo,
+        normalized.criteriaSnapshotId, commandId, normalized.idempotencyKey, requestHash, event.actor.id.trim(),
+        normalized.method, normalized.summary, outcome, normalized.evaluatedAt, createdAt);
+      const addResult = db.prepare(`INSERT INTO planning_acceptance_criterion_results
+        (project_id, evaluation_id, criterion_id, criterion_text, outcome, rationale, not_applicable_approved_by_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?)`);
+      const addEvidence = db.prepare(`INSERT INTO planning_acceptance_evidence_links
+        (project_id, evaluation_id, criterion_id, evidence_id, evidence_version_no) VALUES (?, ?, ?, ?, ?)`);
+      for (const result of normalized.results) {
+        const criterion = criteriaById.get(result.criterionId)!;
+        addResult.run(projectId, id, result.criterionId, criterion.text, result.outcome, result.rationale,
+          result.outcome === 'not_applicable' ? event.actor.id.trim() : null);
+        for (const evidence of result.evidence) addEvidence.run(projectId, id, result.criterionId, evidence.evidenceId, evidence.versionNo);
+      }
+      appendDomainEvent(db, { ...event, projectId, causationId: commandId, aggregateType: 'AcceptanceEvaluation',
+        aggregateId: id, aggregateVersion: 1, eventType: 'AcceptanceEvaluated',
+        payload: { schema_version: 1, commandId, goalId: normalized.goalId, goalVersionNo: normalized.goalVersionNo,
+          criteriaSnapshotId: normalized.criteriaSnapshotId, outcome, requestHash } });
+      return this.getEvaluation(projectId, id, db)!;
+    });
+  }
+
+  getEvaluation(projectId: string, evaluationId: string, database?: Database.Database): AcceptanceEvaluationRecord | null {
+    const read = (db: Database.Database): AcceptanceEvaluationRecord | null => {
+      const row = db.prepare(`SELECT ${evaluationSelection} FROM planning_acceptance_evaluations WHERE project_id = ? AND id = ?`)
+        .get(projectId, evaluationId) as Record<string, unknown> | undefined;
+      if (!row) return null;
+      const results = db.prepare(`SELECT criterion_id AS criterionId, criterion_text AS criterionText, outcome, rationale,
+        not_applicable_approved_by_id AS notApplicableApprovedById FROM planning_acceptance_criterion_results
+        WHERE project_id = ? AND evaluation_id = ? ORDER BY criterion_id`).all(projectId, evaluationId) as Array<Record<string, unknown>>;
+      return { id: String(row.id), projectId: String(row.projectId), goalId: String(row.goalId), goalVersionNo: Number(row.goalVersionNo),
+        criteriaSnapshotId: String(row.criteriaSnapshotId), commandId: String(row.commandId), idempotencyKey: String(row.idempotencyKey),
+        requestHash: String(row.requestHash), evaluatorId: String(row.evaluatorId), method: String(row.method), summary: String(row.summary),
+        outcome: String(row.outcome) as AcceptanceEvaluationOutcome, evaluatedAt: String(row.evaluatedAt), createdAt: String(row.createdAt),
+        results: results.map(result => {
+          const evidence = db.prepare(`SELECT l.evidence_id AS evidenceId, l.evidence_version_no AS versionNo,
+            v.verification_status AS verificationStatus FROM planning_acceptance_evidence_links l
+            JOIN planning_evidence_versions v ON v.project_id = l.project_id AND v.evidence_id = l.evidence_id
+              AND v.version_no = l.evidence_version_no
+            WHERE l.project_id = ? AND l.evaluation_id = ? AND l.criterion_id = ? ORDER BY l.evidence_id, l.evidence_version_no`)
+            .all(projectId, evaluationId, String(result.criterionId)) as Array<Record<string, unknown>>;
+          return { criterionId: String(result.criterionId), criterionText: String(result.criterionText),
+            outcome: String(result.outcome) as AcceptanceCriterionOutcome, rationale: String(result.rationale),
+            notApplicableApprovedById: result.notApplicableApprovedById === null ? null : String(result.notApplicableApprovedById),
+            evidence: evidence.map(item => ({ evidenceId: String(item.evidenceId), versionNo: Number(item.versionNo),
+              verificationStatus: String(item.verificationStatus) as AcceptanceEvidenceLinkRecord['verificationStatus'] })) };
+        }) };
+    };
+    return database ? read(database) : this.core.read(read);
+  }
+
+  listEvaluations(projectId: string, goalId: string, goalVersionNo: number, offset = 0, limit = 50): AcceptanceEvaluationPage {
+    validatePage(offset, limit, 'Acceptance Evaluation');
+    positiveInteger(goalVersionNo, 'Goal Version');
+    return this.core.read(db => {
+      const total = Number((db.prepare(`SELECT count(*) AS count FROM planning_acceptance_evaluations
+        WHERE project_id = ? AND goal_id = ? AND goal_version_no = ?`).get(projectId, goalId, goalVersionNo) as { count: number }).count);
+      const rows = db.prepare(`SELECT id FROM planning_acceptance_evaluations WHERE project_id = ? AND goal_id = ? AND goal_version_no = ?
+        ORDER BY evaluated_at DESC, id DESC LIMIT ? OFFSET ?`).all(projectId, goalId, goalVersionNo, limit, offset) as Array<{ id: string }>;
+      return { evaluations: rows.map(row => this.getEvaluation(projectId, row.id, db)!), offset, limit, total,
+        nextOffset: offset + rows.length < total ? offset + rows.length : null };
+    });
+  }
+
+  createAcceptanceDecision(projectId: string, input: AcceptanceDecisionInput, event: DomainEventContext): AcceptanceDecisionRecord | null {
+    text(projectId, 'Project ID', 100); text(event.actor?.id, 'Acceptance decider', 200); text(event.correlationId, 'Correlation ID', 200);
+    const normalized = normalizeDecisionInput(input);
+    const requestHash = hash({ projectId, commandType: 'decision', actorId: event.actor.id,
+      expectedDecisionVersion: normalized.expectedDecisionVersion, goalId: normalized.goalId,
+      goalVersionNo: normalized.goalVersionNo, evaluationId: normalized.evaluationId,
+      outcome: normalized.outcome, reason: normalized.reason, decidedAt: normalized.decidedAt });
+    return this.core.transaction(db => {
+      const duplicate = db.prepare(`SELECT id, request_hash AS requestHash FROM planning_acceptance_records
+        WHERE project_id = ? AND idempotency_key = ?`).get(projectId, normalized.idempotencyKey) as
+        { id: string; requestHash: string } | undefined;
+      if (duplicate) {
+        if (duplicate.requestHash !== requestHash) throw new Error('Idempotency key reused with different request');
+        return this.getDecisionById(projectId, duplicate.id, db)!;
+      }
+      const evaluation = db.prepare(`SELECT outcome FROM planning_acceptance_evaluations
+        WHERE project_id = ? AND id = ? AND goal_id = ? AND goal_version_no = ?`).get(projectId, normalized.evaluationId,
+        normalized.goalId, normalized.goalVersionNo) as { outcome: AcceptanceEvaluationOutcome } | undefined;
+      if (!evaluation) throw new Error('Acceptance Evaluation not found for Goal Version');
+      if (normalized.outcome === 'accepted' && evaluation.outcome !== 'satisfied') {
+        throw new Error('Accepted decision requires a satisfied Evaluation');
+      }
+      const head = db.prepare(`SELECT decision_version AS decisionVersion FROM planning_acceptance_decision_heads
+        WHERE project_id = ? AND goal_id = ? AND goal_version_no = ?`).get(projectId, normalized.goalId, normalized.goalVersionNo) as
+        { decisionVersion: number } | undefined;
+      const currentVersion = head?.decisionVersion ?? 0;
+      if (currentVersion !== normalized.expectedDecisionVersion) return null;
+      const next = currentVersion + 1; const id = randomUUID(); const commandId = randomUUID(); const now = new Date().toISOString();
+      db.prepare(`INSERT INTO planning_acceptance_command_ids (command_id, project_id, command_type, created_at)
+        VALUES (?, ?, 'decision', ?)`).run(commandId, projectId, now);
+      db.prepare(`INSERT INTO planning_acceptance_records
+        (id, project_id, goal_id, goal_version_no, decision_version, evaluation_id, outcome, decider_id, reason,
+         decided_at, created_at, command_id, idempotency_key, request_hash)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(id, projectId, normalized.goalId, normalized.goalVersionNo,
+        next, normalized.evaluationId, normalized.outcome, event.actor.id.trim(), normalized.reason,
+        normalized.decidedAt, now, commandId, normalized.idempotencyKey, requestHash);
+      if (head) {
+        const changed = db.prepare(`UPDATE planning_acceptance_decision_heads SET decision_version = ?, current_record_id = ?, updated_at = ?
+          WHERE project_id = ? AND goal_id = ? AND goal_version_no = ? AND decision_version = ?`)
+          .run(next, id, now, projectId, normalized.goalId, normalized.goalVersionNo, currentVersion).changes;
+        if (changed !== 1) throw new Error('Acceptance decision version is stale');
+      } else {
+        db.prepare(`INSERT INTO planning_acceptance_decision_heads
+          (project_id, goal_id, goal_version_no, decision_version, current_record_id, updated_at) VALUES (?, ?, ?, ?, ?, ?)`)
+          .run(projectId, normalized.goalId, normalized.goalVersionNo, next, id, now);
+      }
+      appendDomainEvent(db, { ...event, projectId, causationId: commandId, aggregateType: 'AcceptanceDecision',
+        aggregateId: `${normalized.goalId}:${normalized.goalVersionNo}`, aggregateVersion: next,
+        eventType: normalized.outcome === 'accepted' ? 'AcceptanceRecorded' : 'AcceptanceRejected',
+        payload: { schema_version: 1, commandId, goalId: normalized.goalId, goalVersionNo: normalized.goalVersionNo,
+          evaluationId: normalized.evaluationId, decisionVersion: next, outcome: normalized.outcome, requestHash } });
+      return this.getDecisionById(projectId, id, db)!;
+    });
+  }
+
+  getCurrentAcceptanceDecision(projectId: string, goalId: string, goalVersionNo: number): AcceptanceDecisionCurrent | null {
+    positiveInteger(goalVersionNo, 'Goal Version');
+    return this.core.read(db => {
+      const row = db.prepare(`SELECT h.decision_version AS aggregateVersion, r.id FROM planning_acceptance_decision_heads h
+        JOIN planning_acceptance_records r ON r.project_id = h.project_id AND r.goal_id = h.goal_id
+          AND r.goal_version_no = h.goal_version_no AND r.id = h.current_record_id
+        WHERE h.project_id = ? AND h.goal_id = ? AND h.goal_version_no = ?`).get(projectId, goalId, goalVersionNo) as
+        { aggregateVersion: number; id: string } | undefined;
+      if (!row) return null;
+      const current = this.getDecisionById(projectId, row.id, db)!;
+      return { projectId, goalId, goalVersionNo, aggregateVersion: Number(row.aggregateVersion), current };
+    });
+  }
+
+  listAcceptanceDecisions(projectId: string, goalId: string, goalVersionNo: number, offset = 0, limit = 50): AcceptanceDecisionPage {
+    validatePage(offset, limit, 'Acceptance Decision'); positiveInteger(goalVersionNo, 'Goal Version');
+    return this.core.read(db => {
+      const total = Number((db.prepare(`SELECT count(*) AS count FROM planning_acceptance_records
+        WHERE project_id = ? AND goal_id = ? AND goal_version_no = ?`).get(projectId, goalId, goalVersionNo) as { count: number }).count);
+      const rows = db.prepare(`SELECT id FROM planning_acceptance_records WHERE project_id = ? AND goal_id = ? AND goal_version_no = ?
+        ORDER BY decision_version DESC LIMIT ? OFFSET ?`).all(projectId, goalId, goalVersionNo, limit, offset) as Array<{ id: string }>;
+      return { decisions: rows.map(row => this.getDecisionById(projectId, row.id, db)!), offset, limit, total,
+        nextOffset: offset + rows.length < total ? offset + rows.length : null };
+    });
+  }
+
+  private getDecisionById(projectId: string, id: string, database: Database.Database): AcceptanceDecisionRecord | null {
+    const row = database.prepare(`SELECT ${decisionSelection} FROM planning_acceptance_records WHERE project_id = ? AND id = ?`)
+      .get(projectId, id) as Record<string, unknown> | undefined;
+    return row ? mapDecision(row) : null;
+  }
+}
+
+function validatePage(offset: number, limit: number, label: string): void {
+  if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100_000 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
+    throw new Error(`${label} pagination is invalid`);
+  }
+}
