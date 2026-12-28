@@ -360,6 +360,9 @@ test('Run details show the project-scoped immutable ExecutionPlan snapshot',asyn
  await page.goto('/projects/beta');await page.getByRole('button',{name:/Task \/ Run/}).click();
  await page.getByRole('button',{name:/Run run-plan-1/}).click();
  await expect(page.getByRole('heading',{name:'固定执行计划'})).toBeVisible();
+ await expect(page.getByText('当前 Task 标题（可能晚于 Run 固定版本）')).toBeVisible();
+ await expect(page.getByRole('heading',{name:'固定版 Acceptance Criteria'})).toBeVisible();
+ await expect(page.locator('.detail pre').filter({hasText:'review'})).toBeVisible();
  await expect(page.getByText('Task Version 7 · task-version-7')).toBeVisible();
  await expect(page.getByText(plan.taskVersionHash)).toBeVisible();await expect(page.getByText(plan.contentHash)).toBeVisible();
  await expect(page.getByText('provider-codex',{exact:false})).toBeVisible();await expect(page.getByText('read-repo',{exact:false})).toBeVisible();
