@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP1-TASK-BLOCKER-SUMMARY",
+  "revision": 1,
+  "task": {
+    "title": "Show Task blockers from unsatisfied dependencies and recorded events",
+    "change_ids": [
+      "CHG-MVP1-TASK-MANAGEMENT"
+    ],
+    "dependencies": [],
+    "allowed_paths": [
+      "src/TaskRunBoard.tsx",
+      "tests/isolation.spec.ts",
+      "docs/architecture/AECC-MVP1-GOAL-TASK-TREE-UI.md",
+      "docs/development/evidence/**",
+      "quality/tests/management/**",
+      ".maef/progress/**"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-task-blocker-summary-20261228",
+    "stage": "IN_PROGRESS",
+    "implementation_commit": null,
+    "required_tests": [],
+    "verification_inputs": [
+      "src/TaskRunBoard.tsx",
+      "tests/isolation.spec.ts",
+      "docs/architecture/AECC-MVP1-GOAL-TASK-TREE-UI.md",
+      "server/planning-repository.ts",
+      "server/domain-events.ts",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json",
+      "playwright.config.ts"
+    ],
+    "verification_revision": 0
+  }
+}

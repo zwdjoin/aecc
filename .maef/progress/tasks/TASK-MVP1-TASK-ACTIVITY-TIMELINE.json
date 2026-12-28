@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-TASK-ACTIVITY-TIMELINE",
-  "revision": 4,
+  "revision": 5,
   "task": {
     "title": "Show project-scoped Task lifecycle event history in Task details",
     "change_ids": [
@@ -20,12 +20,13 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-task-activity-timeline-20261228",
-    "stage": "VERIFYING",
+    "stage": "DONE",
     "implementation_commit": "fe371203681da07d30f4a17502235232f927fa8c",
     "required_tests": [
       "TEST-MVP1-TASK-ACTIVITY-TIMELINE-CHECK-FE37120",
       "TEST-MVP1-TASK-ACTIVITY-TIMELINE-BUILD-FE37120",
-      "TEST-MVP1-TASK-ACTIVITY-TIMELINE-E2E-FE37120"
+      "TEST-MVP1-TASK-ACTIVITY-TIMELINE-E2E-FE37120",
+      "TEST-MVP1-TASK-ACTIVITY-TIMELINE-CLOSEOUT-FE37120"
     ],
     "verification_inputs": [
       "src/TaskRunBoard.tsx",

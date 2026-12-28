@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 92,
+  "revision": 93,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -112,9 +112,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-task-version-history-20261228",
-    "head_commit": "11def15ff09dee0e2d8eb4056ccbd5727911bf46",
-    "current_task": "TASK-MVP1-TASK-ACTIVITY-TIMELINE",
-    "next_action": "PR #57 merged at 11def15ff09dee0e2d8eb4056ccbd5727911bf46; PR CI and main CI 52308776362 passed. TASK-MVP1-TASK-VERSION-HISTORY is engineering DONE with current CHECK/BUILD/E2E and independent review. Implement the next read-only Task detail slice using the existing project-scoped aggregate event API: show lifecycle and dependency activity distinctly from immutable definition snapshots; reject wrong project/aggregate identity and stale responses. Keep formal acceptance NOT_ASSESSED and MVP-G0 OPEN.",
+    "head_commit": "5d7db98bc498f3c805889645ce48a532cdc49ec4",
+    "current_task": "TASK-MVP1-TASK-BLOCKER-SUMMARY",
+    "next_action": "PR #58 merged at 5d7db98bc498f3c805889645ce48a532cdc49ec4; PR CI and main CI 52312500564 passed. TASK-MVP1-TASK-ACTIVITY-TIMELINE is engineering DONE with current CHECK/BUILD/E2E and independent review. Implement a Task detail blocker summary from unsatisfied project-scoped dependency records and recorded TaskStatusChanged event reasons; explicitly show when no blocker reason is recorded and never infer completion. Preserve the distinction from Goal acceptance. Keep formal acceptance NOT_ASSESSED and MVP-G0 OPEN.",
     "blockers": []
   },
   "migration_backup_sha256": null,

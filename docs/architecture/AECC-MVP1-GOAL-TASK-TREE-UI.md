@@ -26,6 +26,8 @@ Task detail reads the existing project-scoped `GET /api/v1/projects/:projectId/t
 
 Task detail also reads the existing `GET /api/v1/projects/:projectId/aggregates/Task/:taskId/events` endpoint under `event:read`. The activity timeline shows recorded Task lifecycle and dependency events, actor, aggregate version, occurrence time, and event payload. It validates the selected Project and Task aggregate identity and discards stale responses. It is distinct from immutable definition snapshots and does not imply Goal acceptance or provider execution.
 
+The Task Blockers summary derives prerequisite blockers only from dependency records whose `satisfied` field is false. For a `blocked` Task, it shows a reason only when the most recent `TaskStatusChanged` event also records `blocked` and includes a reason; an older blocked reason is not reused after a newer event. Otherwise it explicitly reports that no reason was recorded. The UI does not infer blocker causes or mark a Task complete.
+
 ## Verification plan
 
-Exercise nested Goal rendering, Goal-linked and unlinked Tasks, API failure versus empty results, project-scope rejection, stale refresh handling, immutable Task definition versions, and Task activity-event scope validation. Run the repository check, build, and Playwright E2E suite. This UI slice does not claim production identity integration or formal MVP acceptance.
+Exercise nested Goal rendering, Goal-linked and unlinked Tasks, API failure versus empty results, project-scope rejection, stale refresh handling, immutable Task definition versions, Task activity-event scope validation, and blocker summaries backed by dependency and current status-event evidence. Run the repository check, build, and Playwright E2E suite. This UI slice does not claim production identity integration or formal MVP acceptance.
