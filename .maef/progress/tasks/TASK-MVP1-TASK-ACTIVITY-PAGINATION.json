@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-TASK-ACTIVITY-PAGINATION",
-  "revision": 1,
+  "revision": 3,
   "task": {
     "title": "Load older Task activity events in Task details",
     "change_ids": [
@@ -20,9 +20,13 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-task-activity-pagination-20261228",
-    "stage": "IN_PROGRESS",
-    "implementation_commit": null,
-    "required_tests": [],
+    "stage": "VERIFYING",
+    "implementation_commit": "302d5b23a01d2ccd35963144115f2e91059a89fd",
+    "required_tests": [
+      "TEST-MVP1-TASK-ACTIVITY-PAGINATION-CHECK-302D5B2",
+      "TEST-MVP1-TASK-ACTIVITY-PAGINATION-BUILD-302D5B2",
+      "TEST-MVP1-TASK-ACTIVITY-PAGINATION-E2E-302D5B2"
+    ],
     "verification_inputs": [
       "src/TaskRunBoard.tsx",
       "tests/isolation.spec.ts",
@@ -34,6 +38,6 @@
       "tsconfig.json",
       "playwright.config.ts"
     ],
-    "verification_revision": 0
+    "verification_revision": 1
   }
 }
