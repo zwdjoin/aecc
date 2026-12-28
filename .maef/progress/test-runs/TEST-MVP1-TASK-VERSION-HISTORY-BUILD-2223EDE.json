@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-TASK-VERSION-HISTORY-BUILD-2223EDE",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-TASK-VERSION-HISTORY"
+    ],
+    "commit": "2223edeb83dfd2197eb77226597cf6b40f6acd08",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-TASK-VERSION-HISTORY-BUILD.log",
+      "sha256": "4680c175d6503ae617f63e5d8fa540ee2251eba590e26ab29a809bfe2393a10e"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "2223edeb83dfd2197eb77226597cf6b40f6acd08",
+      "tasks": {
+        "TASK-MVP1-TASK-VERSION-HISTORY": {
+          "verification_revision": 1,
+          "implementation_commit": "2223edeb83dfd2197eb77226597cf6b40f6acd08",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "src/TaskRunBoard.tsx",
+            "tests/isolation.spec.ts",
+            "docs/architecture/AECC-MVP1-GOAL-TASK-TREE-UI.md",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "playwright.config.ts"
+          ],
+          "verification_inputs_sha256": "4768e99f005919adef4b550cdb4713337fbc7ce26acc386ee1b2043bc7c23006",
+          "verification_basis": {
+            "title": "Show immutable Task definition versions in Task details",
+            "change_ids": [
+              "CHG-MVP1-TASK-MANAGEMENT"
+            ],
+            "dependencies": [],
+            "implementation_commit": "2223edeb83dfd2197eb77226597cf6b40f6acd08",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "src/TaskRunBoard.tsx",
+              "tests/isolation.spec.ts",
+              "docs/architecture/AECC-MVP1-GOAL-TASK-TREE-UI.md",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "playwright.config.ts"
+            ]
+          },
+          "verification_basis_sha256": "1ecb2d33ea8a744e50d24903fe8a78ccfcbe51a1c50492df84c69fa1ad69b746",
+          "task_revision": {
+            "kind": "task",
+            "revision": 2,
+            "task_sha256": "3939f4ee7d9d43d69641db34fe4bf4fb10853ed7b2c99b9e74eb3a0df4ce73d5"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}
