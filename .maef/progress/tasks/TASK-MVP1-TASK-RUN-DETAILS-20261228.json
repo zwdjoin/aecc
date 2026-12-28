@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-TASK-RUN-DETAILS-20261228",
-  "revision": 3,
+  "revision": 4,
   "task": {
     "title": "Add project-scoped Task details, dependency and Run history views",
     "change_ids": [
@@ -25,7 +25,13 @@
       "TEST-MVP1-TASK-RUN-DETAILS-BUILD-CBDD2C7",
       "TEST-MVP1-TASK-RUN-DETAILS-E2E-CBDD2C7"
     ],
-    "pull_requests": [],
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 40,
+        "base_branch": "main"
+      }
+    ],
     "verification_inputs": [
       "src/TaskRunBoard.tsx",
       "src/main.tsx",
