@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP3-WORKSPACE-STATUS-UI",
-  "revision": 2,
+  "revision": 4,
   "task": {
     "title": "Expose registered Workspace identity and Git status in a read-only project view",
     "change_ids": [
@@ -20,8 +20,11 @@
     "owner": "primary-agent",
     "run_id": "aecc-mvp3-workspace-status-ui-cloud-202612",
     "stage": "VERIFYING",
-    "implementation_commit": "d73eea965b4ac9b39d90982b5623bc3a889a968f",
-    "required_tests": [],
+    "implementation_commit": "f4b3b618f24047847069c58702ec5d0d81d4810e",
+    "required_tests": [
+      "CHECK-MVP3-WORKSPACE-STATUS-F4B3B61",
+      "BUILD-MVP3-WORKSPACE-STATUS-F4B3B61"
+    ],
     "verification_inputs": [
       "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
       "docs/MVP-DETAILED-PLAN.md",
@@ -34,6 +37,6 @@
       "package-lock.json",
       "tsconfig.json"
     ],
-    "verification_revision": 1
+    "verification_revision": 2
   }
 }
