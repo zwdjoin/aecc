@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "CHECK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT-1862D06",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT"
+    ],
+    "commit": "1862d0608dbeeec6cbd2591c27d5e85935e53599",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "result": "FAIL",
+    "exit_code": 1,
+    "artifact": {
+      "path": "quality/tests/management/MVP1-PROVIDER-CAPABILITY-SNAPSHOT-CHECK.log",
+      "sha256": "beebba2663f608d3987d5939053451933c9e75b67114f3d7e3c422faa2cc4bae"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "1862d0608dbeeec6cbd2591c27d5e85935e53599",
+      "tasks": {
+        "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT": {
+          "verification_revision": 2,
+          "implementation_commit": "1862d0608dbeeec6cbd2591c27d5e85935e53599",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
+            "docs/AECC-FIRST-USABLE-VERSION-BACKLOG.md",
+            "docs/AECC-FIRST-USABLE-VERSION-PLAN.md",
+            "docs/development/evidence/MVP1-CODEX-0172-APP-SERVER-PROBE.md",
+            "server/app.ts",
+            "server/codex-adapter.ts",
+            "server/codex-cli.ts",
+            "server/resources-api.test.ts",
+            "src/main.tsx",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "src/style.css",
+            "server/provider-capabilities.ts",
+            "server/provider-capabilities.test.ts",
+            "docs/architecture/AECC-PROVIDER-CAPABILITY-SNAPSHOT.md"
+          ],
+          "verification_inputs_sha256": "e40024bb18b3b0b49e45ec7b0d27283e82e93c67d8a4b4e348638eaa658d583a",
+          "verification_basis": {
+            "title": "Expose version-specific Provider capabilities in the workbench",
+            "change_ids": [
+              "CHG-MVP1-PROVIDER-CAPABILITY-SNAPSHOT"
+            ],
+            "dependencies": [],
+            "implementation_commit": "1862d0608dbeeec6cbd2591c27d5e85935e53599",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
+              "docs/AECC-FIRST-USABLE-VERSION-BACKLOG.md",
+              "docs/AECC-FIRST-USABLE-VERSION-PLAN.md",
+              "docs/development/evidence/MVP1-CODEX-0172-APP-SERVER-PROBE.md",
+              "server/app.ts",
+              "server/codex-adapter.ts",
+              "server/codex-cli.ts",
+              "server/resources-api.test.ts",
+              "src/main.tsx",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "src/style.css",
+              "server/provider-capabilities.ts",
+              "server/provider-capabilities.test.ts",
+              "docs/architecture/AECC-PROVIDER-CAPABILITY-SNAPSHOT.md"
+            ]
+          },
+          "verification_basis_sha256": "a271e1850ebaa4a8a7a1b5f728e591e9533816d926e026ba83b4f83eb6484a9b",
+          "task_revision": {
+            "kind": "task",
+            "revision": 3,
+            "task_sha256": "472e23f564bdab74fdddbca372ea45b445b7063ad6ee4b9c062201a78f09a1a8"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}
