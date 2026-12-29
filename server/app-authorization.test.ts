@@ -109,6 +109,30 @@ test('unauthorized and nonexistent project paths return the same response', asyn
   }
 });
 
+test('missing Agent and Delegation IDs use the same opaque not-found response', async () => {
+  const identity: AppAuthorizationIdentity = {
+    resolvePrincipal: () => principal,
+    authorize: () => false,
+    authorizeMany: () => [],
+    authorizeProjects: () => []
+  };
+  const f = await listeningApp(identity);
+  try {
+    const agent = await fetch(f.base + '/api/agents/missing-agent', { method: 'PUT',
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify({}) });
+    const delegation = await fetch(f.base + '/api/delegations/missing-delegation/confirm', { method: 'POST',
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify({}) });
+    const unknownProject = await fetch(f.base + '/api/projects/not-a-project/snapshot');
+    assert.equal(agent.status, 404);
+    assert.equal(delegation.status, 404);
+    assert.deepEqual(await agent.json(), await unknownProject.clone().json());
+    assert.deepEqual(await delegation.json(), await unknownProject.json());
+  } finally {
+    await new Promise<void>(resolve => f.server.close(() => resolve()));
+    await rm(f.directory, { recursive: true, force: true });
+  }
+});
+
 test('system authorization cannot create a Project before trusted Owner provisioning exists', async () => {
   const identity: AppAuthorizationIdentity = {
     resolvePrincipal: () => principal,

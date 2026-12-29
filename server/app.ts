@@ -141,7 +141,7 @@ export function createApp(options:{registry?:Registry;github?:GitHub;dist?:strin
     }
    }else if(policy.scope==='agent-projects'){
     const id=decodeURIComponent(fullPath.split('/')[3]??'');const existing=(await agents.list()).find(agent=>agent.id===id);
-    if(!existing){res.status(404).json({error:'Agent 不存在'});return;}
+    if(!existing){res.status(404).json({error:'项目不存在'});return;}
     const requested=req.body?.bindings;
     if(requested!==undefined&&(!Array.isArray(requested)||requested.some((binding:unknown)=>!binding||typeof binding!=='object'||typeof (binding as any).projectId!=='string'))){res.status(400).json({error:'Agent 项目范围无效'});return;}
     const newIds=Array.isArray(requested)?requested.map((binding:any)=>binding.projectId):existing.bindings.map(binding=>binding.projectId);
@@ -149,7 +149,7 @@ export function createApp(options:{registry?:Registry;github?:GitHub;dist?:strin
     for(const newId of newIds)if(!existing.bindings.some(binding=>binding.projectId===newId))extraByProject.set(newId,['agent:delegate']);
    }else{
     const id=decodeURIComponent(fullPath.split('/')[3]??'');const run=(await delegation.list()).find(item=>item.id===id);
-    if(!run){res.status(404).json({error:'委派记录不存在'});return;}projectIds=[run.projectId];
+    if(!run){res.status(404).json({error:'项目不存在'});return;}projectIds=[run.projectId];
    }
    for(const id of projectIds)if(!projects.some(project=>project.id===id)){res.status(404).json({error:'项目不存在'});return;}
    for(const id of projectIds){const permissions=[...policy.permissions,...(extraByProject.get(id)??[])];if(!await projectDecision(principal,id,permissions)){res.status(404).json({error:'项目不存在'});return;}}
