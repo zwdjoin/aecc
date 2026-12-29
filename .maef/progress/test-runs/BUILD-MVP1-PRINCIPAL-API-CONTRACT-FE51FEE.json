@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "BUILD-MVP1-PRINCIPAL-API-CONTRACT-FE51FEE",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-PRINCIPAL-API-CONTRACT"
+    ],
+    "commit": "fe51feef5e1f82c6f3f45089602c399b7eebd32e",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "quality/tests/management/MVP1-PLANNING-AUTHZ-DEDUP-BUILD.log",
+      "sha256": "c99cb52fbfe1194ab4f073d04ab6d4a0b61f73360bf22678ae7cc043f45ae01d"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "fe51feef5e1f82c6f3f45089602c399b7eebd32e",
+      "tasks": {
+        "TASK-MVP1-PRINCIPAL-API-CONTRACT": {
+          "verification_revision": 3,
+          "implementation_commit": "fe51feef5e1f82c6f3f45089602c399b7eebd32e",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "docs/architecture/ADR-0001-runtime-principal-and-authorization-context.md",
+            "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+            "server/principal-contract.ts",
+            "server/principal-contract.test.ts",
+            "server/planning-api.ts",
+            "server/planning-api.test.ts",
+            "server/planning-application.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "3aaf3c8ced0443e1350b70bcd2bc07061810df6a9fa26bd6e1232c35a4a1d46d",
+          "verification_basis": {
+            "title": "Add provider-neutral Principal contract to the injectable Planning API",
+            "change_ids": [
+              "CHG-MVP1-RUNTIME-IDENTITY-DESIGN"
+            ],
+            "dependencies": [],
+            "implementation_commit": "fe51feef5e1f82c6f3f45089602c399b7eebd32e",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "docs/architecture/ADR-0001-runtime-principal-and-authorization-context.md",
+              "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+              "server/principal-contract.ts",
+              "server/principal-contract.test.ts",
+              "server/planning-api.ts",
+              "server/planning-api.test.ts",
+              "server/planning-application.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "027731dff10f0cd51573bec712034130ad63ae5492bf7d2311e7eef6de49b0b6",
+          "task_revision": {
+            "kind": "task",
+            "revision": 8,
+            "task_sha256": "a86c569a51fc435c1c1794c5751aa225923f6265fe3134d9d4d7e9187e3a651d"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}
