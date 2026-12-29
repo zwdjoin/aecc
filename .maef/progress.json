@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 105,
+  "revision": 106,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -117,11 +117,13 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-first-usable-core-bootstrap-20261229",
-    "head_commit": "23438b446f35d619a4aae082b367230db924dbd5",
+    "head_commit": "ca5d009424d387bc8f9f5f4ebe7819b86ed6cd0a",
     "current_task": "TASK-MVP1-CORE-BOOTSTRAP",
-    "next_action": "PR #67 is open from codex/feature/first-usable-core-bootstrap. Wait for final-head review and required CI, fix findings, then integrate under the authorized merge gate. Keep production identity fail-closed until a trusted resolver and policy are approved. AECC-PRB-1.0 remains frozen; formal acceptance is NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED; macOS/Tauri verification remains deferred.",
+    "next_action": "TASK-MVP1-CORE-BOOTSTRAP is DONE in MAEF with immutable CHECK/BUILD/fail-closed evidence, independent review at final PR head ca5d009424d387bc8f9f5f4ebe7819b86ed6cd0a, and passing PR CI #450. PR #67 is open; wait for explicit merge authorization before integration. After merge, continue the Project Registry / Core SQLite single-source migration, required before enabling trusted production identity. AECC-PRB-1.0 remains frozen; formal acceptance is NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED; macOS/Tauri verification remains deferred.",
     "blockers": [
-      "TASK-CONTROLLED-DELEGATION required verification is stale; expected read-only audit service 127.0.0.1:3016 is unavailable"
+      "TASK-CONTROLLED-DELEGATION required verification is stale; expected read-only audit service 127.0.0.1:3016 is unavailable",
+      "PR #67 merge requires explicit user authorization.",
+      "Legacy JSON Registry and SQLite ProjectRepository remain separate; unify or migrate before enabling trusted production identity."
     ]
   },
   "migration_backup_sha256": null,

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-CORE-BOOTSTRAP",
-  "revision": 3,
+  "revision": 6,
   "task": {
     "title": "Bootstrap persistent Core in the default server path with Planning API fail-closed",
     "change_ids": [
@@ -13,16 +13,18 @@
       "server/**",
       "docs/architecture/**",
       "docs/development/evidence/**",
-      ".maef/progress/**"
+      ".maef/progress/**",
+      "quality/tests/management/**"
     ],
     "owner": "primary-agent",
     "run_id": "aecc-first-usable-core-bootstrap-20261229",
-    "stage": "VERIFYING",
+    "stage": "DONE",
     "implementation_commit": "573bc4f461e325c54c891a2bd75fcd0b4165f68b",
     "required_tests": [
       "CHECK-MVP1-CORE-BOOTSTRAP-573BC4F",
       "BUILD-MVP1-CORE-BOOTSTRAP-573BC4F",
-      "TEST-MVP1-CORE-BOOTSTRAP-FAIL-CLOSED-573BC4F"
+      "TEST-MVP1-CORE-BOOTSTRAP-FAIL-CLOSED-573BC4F",
+      "TEST-MVP1-CORE-BOOTSTRAP-MAEF-FINISH-573BC4F"
     ],
     "verification_inputs": [
       "server/core-database.ts",
@@ -35,6 +37,13 @@
       "tsconfig.json",
       "docs/architecture/ADR-0001-runtime-identity-authorization.md"
     ],
-    "verification_revision": 1
+    "verification_revision": 1,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 67,
+        "base_branch": "main"
+      }
+    ]
   }
 }
