@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP1-PROVIDER-CAPABILITY-API-ASSERTION",
+  "revision": 2,
+  "task": {
+    "title": "Assert the 0.172 alpha capability snapshot through the agents API",
+    "change_ids": [
+      "CHG-MVP1-PROVIDER-CAPABILITY-SNAPSHOT"
+    ],
+    "dependencies": [
+      "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT"
+    ],
+    "allowed_paths": [
+      "server/resources-api.test.ts",
+      "quality/tests/management/**",
+      ".maef/progress/**"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-provider-capability-api-assertion-20261229",
+    "stage": "IN_PROGRESS",
+    "implementation_commit": null,
+    "required_tests": [],
+    "verification_inputs": [
+      "server/resources-api.test.ts",
+      "server/app.ts",
+      "server/provider-capabilities.ts",
+      "docs/architecture/AECC-PROVIDER-CAPABILITY-SNAPSHOT.md",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json"
+    ],
+    "verification_revision": 0
+  }
+}
