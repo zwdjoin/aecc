@@ -4,7 +4,7 @@ import { mkdir,readFile,writeFile,rename,realpath,lstat,open,constants,unlink } 
 import { isAbsolute,join,dirname } from 'node:path';
 import { execFile,spawn,type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { promisify } from 'node:util';
-import { InputError,type Registry } from './registry.js';
+import { InputError,type ProjectRegistry } from './registry.js';
 import type { AgentRegistry } from './agent-registry.js';
 import type { MaefAdapter } from './maef/adapter.js';
 import { projectCliEvent,closeCliStream,type CliSnapshot } from './codex-cli.js';
@@ -16,7 +16,7 @@ export interface DelegationRecord {
  id:string;projectId:string;repository:string;agentId:string;state:string;sessionId:string|null;createdAt:string;authorizedAt:string|null;startedAt:string|null;endedAt:string|null;exitCode:number|null;diagnostic:string|null;targetType:'new'|'maef';targetId:string|null;targetDigest:string;goalDigest:string;promptDigest:string;plannedTokenBudget:number|null;permission:'read-only';budgetEnforced:false;workspace:string;executor:string;policyDigest:string;bindingDigest:string;
 }
 interface Options {
- dataDir:string;executor?:string;workspaces:Record<string,{root:string;repository:string}>;registry:Registry;agents:AgentRegistry;maef?:MaefAdapter;codexHome?:string;proxyUrl?:string;timeoutMs?:number;
+ dataDir:string;executor?:string;workspaces:Record<string,{root:string;repository:string}>;registry:ProjectRegistry;agents:AgentRegistry;maef?:MaefAdapter;codexHome?:string;proxyUrl?:string;timeoutMs?:number;
  containmentCheck?:(workspace:string)=>Promise<boolean>;
  onSnapshot?:(record:DelegationRecord,snapshot:CliSnapshot)=>Promise<void>;
  /** Injection is for isolated execution adapters or tests; production default stays blocked until containment is verified. */

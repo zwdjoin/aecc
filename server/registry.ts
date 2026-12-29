@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
 import { realpath, stat } from 'node:fs/promises';
 export interface Project { id: string; name: string; repository: string; statusLabels: Record<string,string>; priorityLabels: Record<string,string> }
+export interface ProjectRegistry { list(): Promise<Project[]>; save(input:unknown,id?:string): Promise<Project> }
 export const defaults: Project[] = [['maef','MAEF'],['imu-analyzer','IMU Analyzer'],['uim','UIM'],['aecc','AECC']].map(([id,name])=>({id,name,repository:`zwdjoin/${id}`,statusLabels:{},priorityLabels:{}}));
 export class InputError extends Error {}
 const mapping = (v:unknown):Record<string,string> => {
@@ -15,7 +16,7 @@ export function validate(input:any,id:string):Project {
  if(!input || typeof input.name!=='string' || !input.name.trim() || input.name.length>100 || typeof input.repository!=='string' || !/^[a-zA-Z0-9][a-zA-Z0-9-]*\/[a-zA-Z0-9_.-]+$/.test(input.repository) || input.repository.length>200) throw new InputError('请提供有效名称及 owner/repository');
  return {id,name:input.name.trim(),repository:input.repository,statusLabels:mapping(input.statusLabels),priorityLabels:mapping(input.priorityLabels)};
 }
-export class Registry {
+export class Registry implements ProjectRegistry {
  private queue:Promise<unknown> = Promise.resolve();
  constructor(private path:string){}
  async list():Promise<Project[]> { try { const data=JSON.parse(await readFile(this.path,'utf8')); if(!Array.isArray(data)) throw new Error('Invalid registry'); return data.map(p=>validate(p,p.id)); } catch(e:any) { if(e.code==='ENOENT') return structuredClone(defaults); throw e; } }
