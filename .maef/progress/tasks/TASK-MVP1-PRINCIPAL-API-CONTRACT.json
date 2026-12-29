@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP1-PRINCIPAL-API-CONTRACT",
+  "revision": 2,
+  "task": {
+    "title": "Add provider-neutral Principal contract to the injectable Planning API",
+    "change_ids": [
+      "CHG-MVP1-RUNTIME-IDENTITY-DESIGN"
+    ],
+    "dependencies": [
+      "TASK-MVP1-RUNTIME-IDENTITY-DESIGN"
+    ],
+    "allowed_paths": [
+      "server/principal-contract.ts",
+      "server/principal-contract.test.ts",
+      "server/planning-api.ts",
+      "server/planning-api.test.ts",
+      "quality/tests/management/**",
+      ".maef/progress/**"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-principal-api-contract-20261229",
+    "stage": "IN_PROGRESS",
+    "implementation_commit": null,
+    "required_tests": [],
+    "verification_inputs": [
+      "docs/architecture/ADR-0001-runtime-principal-and-authorization-context.md",
+      "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+      "server/principal-contract.ts",
+      "server/principal-contract.test.ts",
+      "server/planning-api.ts",
+      "server/planning-api.test.ts",
+      "server/planning-application.ts",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json"
+    ],
+    "verification_revision": 0
+  }
+}

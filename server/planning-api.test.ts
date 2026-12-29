@@ -18,13 +18,15 @@ const version = { title: 'API Goal', description: 'API description',
   assumptions: { schema_version: 1 }, entryCriteria: { schema_version: 1 },
   exitCriteria: { schema_version: 1 }, plannedWindow: { schema_version: 1, scheduled: false } };
 
-async function start(withPlanning = true, deniedPermissions: string[] = [], runAttemptObservationVerifier?: RunAttemptObservationVerifier) {
+async function start(withPlanning = true, deniedPermissions: string[] = [], runAttemptObservationVerifier?: RunAttemptObservationVerifier,
+  resolvedPrincipal: unknown = { id: 'server-test-actor', kind: 'human_user', issuer: 'aecc.test' }) {
   const directory = await mkdtemp(join(tmpdir(), 'aecc-planning-api-'));
   const db = new CoreDatabase(join(directory, 'api.sqlite'));
   const projects = new ProjectRepository(db);
   projects.create('API project', 'project-api');
   projects.create('Other project', 'project-other');
   const planning = new PlanningRepository(db);
+  const authorizedPrincipals: Array<{ id: string; kind: string; issuer: string }> = [];
   const app = createApp(withPlanning ? { planningApi: {
     projects,
     planning,
@@ -34,14 +36,17 @@ async function start(withPlanning = true, deniedPermissions: string[] = [], runA
     executionRuns: new ExecutionRunRepository(db),
     runAttemptObservationVerifier,
     identity: {
-      resolvePrincipal: request => request.get('x-test-auth') === 'ok' ? { id: 'server-test-actor' } : null,
-      authorize: (_principal, projectId, permission) => projectId === 'project-api' && !deniedPermissions.includes(permission)
+      resolvePrincipal: request => request.get('x-test-auth') === 'ok' ? resolvedPrincipal : null,
+      authorize: (principal, projectId, permission) => {
+        authorizedPrincipals.push(principal);
+        return projectId === 'project-api' && !deniedPermissions.includes(permission);
+      }
     }
   } } : {});
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-  return { directory, db, server, base };
+  return { directory, db, server, base, authorizedPrincipals };
 }
 
 test('injectable Planning HTTP API uses server context, scopes resources, and returns request IDs', async () => {
@@ -73,6 +78,8 @@ test('injectable Planning HTTP API uses server context, scopes resources, and re
     assert.equal(visionEvent.actor.id, 'server-test-actor');
     assert.equal(visionEvent.correlationId, createdVision.headers.get('x-request-id'));
     assert.equal(visionEvent.projectId, 'project-api');
+    assert.ok(f.authorizedPrincipals.length > 0);
+    assert.ok(f.authorizedPrincipals.every(principal => principal.kind === 'human_user' && principal.issuer === 'aecc.test'));
     const aggregateEvents = await fetch(`${f.base}/api/v1/projects/project-api/aggregates/Vision/${vision.id}/events`, { headers: { 'x-test-auth': 'ok' } });
     assert.equal((await aggregateEvents.json() as any).total, 1);
     const unauthorizedEvents = await fetch(`${f.base}/api/v1/projects/project-api/events`);
@@ -158,6 +165,20 @@ test('injectable Planning HTTP API uses server context, scopes resources, and re
     const wrongProject = await fetch(`${f.base}/api/v1/projects/project-api/goals/does-not-exist`);
     assert.equal(wrongProject.status, 401);
   } finally { await new Promise<void>(resolve => f.server.close(() => resolve())); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('Planning API rejects malformed resolver principals before project authorization', async () => {
+  const f = await start(true, [], undefined, { id: 'spoofed', kind: 'human_user', issuer: 'aecc.test', role: 'admin' });
+  try {
+    const response = await fetch(`${f.base}/api/v1/projects/project-api/visions`, { headers: { 'x-test-auth': 'ok' } });
+    assert.equal(response.status, 401);
+    assert.equal((await response.json() as any).error.code, 'UNAUTHENTICATED');
+    assert.equal(f.authorizedPrincipals.length, 0);
+  } finally {
+    await new Promise<void>(resolve => f.server.close(() => resolve()));
+    f.db.close();
+    await rm(f.directory, { recursive: true, force: true });
+  }
 });
 
 test('default production app does not mount an unconfigured planning identity adapter', async () => {
