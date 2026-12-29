@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-CORE-DATABASE-RECOVERY-CLI-F251AEB",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-CORE-DATABASE-RECOVERY"
+    ],
+    "commit": "f251aeb042708716d31c91a24ca454b61adefd49",
+    "command": [
+      "npm",
+      "run",
+      "core:db",
+      "--",
+      "--help"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "quality/tests/management/MVP1-CORE-DATABASE-RECOVERY-CLI.log",
+      "sha256": "2c9cd72addaa9b1d70198ae1061eebf4e466f49c218af0c836d179fe9541e936"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "f251aeb042708716d31c91a24ca454b61adefd49",
+      "tasks": {
+        "TASK-MVP1-CORE-DATABASE-RECOVERY": {
+          "verification_revision": 1,
+          "implementation_commit": "f251aeb042708716d31c91a24ca454b61adefd49",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "server/core-database.ts",
+            "server/core-database-restore.ts",
+            "server/core-database-cli.ts",
+            "server/core-database-maintenance.test.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "docs/architecture/AECC-CORE-DATABASE-RECOVERY.md"
+          ],
+          "verification_inputs_sha256": "3c57678c1212001a1c85f6e0a9856aee7455e027163d6dfbb7d9fc9a3c7c585c",
+          "verification_basis": {
+            "title": "Add safe Core database backup verification and restore to a new path",
+            "change_ids": [
+              "CHG-MVP1-CORE-DATABASE-RECOVERY"
+            ],
+            "dependencies": [],
+            "implementation_commit": "f251aeb042708716d31c91a24ca454b61adefd49",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "server/core-database.ts",
+              "server/core-database-restore.ts",
+              "server/core-database-cli.ts",
+              "server/core-database-maintenance.test.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "docs/architecture/AECC-CORE-DATABASE-RECOVERY.md"
+            ]
+          },
+          "verification_basis_sha256": "d853834f2eec7ea7823b7ea836e4cf97f681c2578e7f21dea97f9323c4cf9c3c",
+          "task_revision": {
+            "kind": "task",
+            "revision": 3,
+            "task_sha256": "4587d2ebee4c572a8e61e5a36f599c0294570407decce4cdb0ca2a2fa2aa261c"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}
