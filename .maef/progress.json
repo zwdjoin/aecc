@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 113,
+  "revision": 114,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -122,14 +122,14 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-first-verifiable-release-20261229",
-    "head_commit": "8988b5a4ccdf60f57c160b3d95cdb3546f39fe47",
-    "current_task": "TASK-MVP1-PROVIDER-CAPABILITY-API-ASSERTION",
-    "next_action": "Continue P1-02 Local Runtime Registry only after confirming existing Principal/Authorization prerequisites and avoiding duplicate AgentRegistry behavior. PR #70 and PR #69 remain open; no merge has occurred.",
+    "head_commit": "27b653e8e2ae20a21fcb0e5d2fc2683cd4b68bd9",
+    "current_task": "TASK-CONTROLLED-DELEGATION",
+    "next_action": "Continue independent Cloud work. The local check and UI E2E revalidations pass; a genuine Codex turn remains NOT_RUN until the user reauthenticates. Do not claim that the historical metadata replay executed a model.",
     "blockers": [
-      "PR #70 is open and stacked on PR #69; neither PR has been merged.",
-      "Production Runtime lifecycle mutations require the existing Local Principal and Authorization Context prerequisites; the macOS IPC trust boundary remains an explicit unresolved design item.",
-      "Formal release acceptance is NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED.",
-      "Codex CLI 0.172.0-alpha.2 real turn probe remains unverified because token refresh failed and the user deferred reauthentication."
+      "The real Provider turn test is NOT_RUN because Codex CLI token refresh failed and the user deferred reauthentication.",
+      "PR #70 is open and stacked on open PR #69; neither PR is merged.",
+      "The production Local Runtime mutation path depends on a trusted Principal/Authorization implementation; ADR-0001 remains Proposed and macOS IPC trust validation is deferred.",
+      "Formal release acceptance is NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED."
     ]
   },
   "migration_backup_sha256": null,
