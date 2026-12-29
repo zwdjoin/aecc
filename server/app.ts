@@ -12,9 +12,46 @@ import { verifyContainment } from './execution-policy.js';
 import { ResourceStore } from './resources.js';
 import { CodexAdapter } from './codex-adapter.js';
 import { codexCapabilitySnapshot, type ProviderTransport } from './provider-capabilities.js';
-import { createPlanningApi, type PlanningApiDependencies } from './planning-api.js';
+import { createPlanningApi, type PlanningApiDependencies, type PlanningApiIdentity, type PlanningSystemAuthorization } from './planning-api.js';
+import { parseAuthenticatedPrincipal, type AuthenticatedPrincipal } from './principal-contract.js';
+import type { PlanningPermission } from './planning-application.js';
 import { inspectGitWorktree } from './git-worktree-identity.js';
-export function createApp(options:{registry?:Registry;github?:GitHub;dist?:string;allowedHosts?:string[];allowedOrigins?:string[];bindings?:WorkspaceBindings;maef?:MaefAdapter;codex?:CodexAdapter;codexCli?:CodexCliAdapter;delegation?:DelegationManager;planningApi?:PlanningApiDependencies}={}){
+
+export type AppAuthorizationIdentity = PlanningApiIdentity & {
+ authorizeProjects(principal: AuthenticatedPrincipal, projectIds: readonly string[], permissions: readonly PlanningPermission[]): readonly string[];
+} & Partial<PlanningSystemAuthorization>;
+export interface AppAuthorizationRoute {
+ method: 'GET' | 'POST' | 'PUT';
+ path: string;
+ permissions: readonly PlanningPermission[];
+ decision: 'project-membership+exact-grant' | 'system-policy';
+ scope: 'each-project' | 'path-project' | 'query-project' | 'body-projects' | 'agent-projects' | 'delegation-project' | 'system';
+}
+
+/** Every non-Planning /api route is listed here and passed through the guard below. */
+export const APP_AUTHORIZATION_ROUTES: readonly AppAuthorizationRoute[] = Object.freeze([
+ { method: 'GET', path: '/api/projects', decision: 'project-membership+exact-grant', permissions: ['project:read'], scope: 'each-project' },
+ { method: 'POST', path: '/api/projects', decision: 'system-policy', permissions: ['project:create'], scope: 'system' },
+ { method: 'PUT', path: '/api/projects/:id', decision: 'project-membership+exact-grant', permissions: ['project:write'], scope: 'path-project' },
+ { method: 'GET', path: '/api/projects/:id/workspace-status', decision: 'project-membership+exact-grant', permissions: ['workspace:read'], scope: 'path-project' },
+ { method: 'GET', path: '/api/projects/:id/maef-recovery', decision: 'project-membership+exact-grant', permissions: ['maef:read'], scope: 'path-project' },
+ { method: 'GET', path: '/api/projects/:id/maef-tasks', decision: 'project-membership+exact-grant', permissions: ['maef:read'], scope: 'path-project' },
+ { method: 'GET', path: '/api/projects/:id/snapshot', decision: 'project-membership+exact-grant', permissions: ['project:read'], scope: 'path-project' },
+ { method: 'GET', path: '/api/agents', decision: 'project-membership+exact-grant', permissions: ['agent:read'], scope: 'each-project' },
+ { method: 'POST', path: '/api/agents', decision: 'project-membership+exact-grant', permissions: ['agent:create', 'agent:delegate'], scope: 'body-projects' },
+ { method: 'PUT', path: '/api/agents/:id', decision: 'project-membership+exact-grant', permissions: ['agent:write'], scope: 'agent-projects' },
+ { method: 'GET', path: '/api/delegations', decision: 'project-membership+exact-grant', permissions: ['delegation:read'], scope: 'query-project' },
+ { method: 'POST', path: '/api/delegations/preview', decision: 'project-membership+exact-grant', permissions: ['delegation:create'], scope: 'body-projects' },
+ { method: 'POST', path: '/api/delegations/:id/confirm', decision: 'project-membership+exact-grant', permissions: ['delegation:execute'], scope: 'delegation-project' },
+ { method: 'GET', path: '/api/resources', decision: 'project-membership+exact-grant', permissions: ['resource:read'], scope: 'query-project' }
+]);
+
+function routePathMatches(template: string, path: string): boolean {
+ const expression = template.split('/').map(part => part.startsWith(':') ? '[^/]+' : part.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')).join('/');
+ return new RegExp(`^${expression}$`).test(path);
+}
+
+export function createApp(options:{registry?:Registry;github?:GitHub;dist?:string;allowedHosts?:string[];allowedOrigins?:string[];bindings?:WorkspaceBindings;maef?:MaefAdapter;codex?:CodexAdapter;codexCli?:CodexCliAdapter;delegation?:DelegationManager;planningApi?:PlanningApiDependencies;authorizationIdentity?:AppAuthorizationIdentity}={}){
  const app=express(); const dataDir=resolve(process.env.AECC_DATA_DIR??'.data');const registry=options.registry??new Registry(resolve(dataDir,'projects.json'));const agents=new AgentRegistry(resolve(dataDir,'agents.json'));const bindings=options.bindings??new WorkspaceBindings(resolve(dataDir,'workspaces.json'));const github=options.github??new GitHub();const maef=options.maef??new MaefAdapter();
  const codex=options.codex??new CodexAdapter({url:process.env.AECC_CODEX_URL,sessionIds:(process.env.AECC_CODEX_SESSION_IDS??'').split(',').filter(Boolean)});app.locals.codex=codex;
  const cliFiles=JSON.parse(process.env.AECC_CODEX_CLI_FILES??'{}');if(!cliFiles||Array.isArray(cliFiles)||typeof cliFiles!=='object'||Object.values(cliFiles).some(p=>typeof p!=='string'))throw Error('Invalid CLI snapshot configuration');const codexCli=options.codexCli??new CodexCliAdapter(cliFiles,(process.env.AECC_CODEX_SESSION_IDS??'').split(',').filter(Boolean));
@@ -46,13 +83,79 @@ export function createApp(options:{registry?:Registry;github?:GitHub;dist?:strin
  });
  app.use('/api/v1',(_req,res,next)=>{const requestId=randomUUID();res.locals.requestId=requestId;res.setHeader('X-Request-Id',requestId);next();});
  app.use(express.json({limit:'32kb'}));
+ const apiIdentity:AppAuthorizationIdentity|undefined=options.authorizationIdentity??options.planningApi?.identity as AppAuthorizationIdentity|undefined;
+ async function requestPrincipal(req:express.Request,res:express.Response):Promise<AuthenticatedPrincipal|null>{
+  if(!apiIdentity){res.status(401).json({error:'需要可信用户身份'});return null;}
+  const principal=parseAuthenticatedPrincipal(await apiIdentity.resolvePrincipal(req));
+  if(!principal){res.status(401).json({error:'需要可信用户身份'});return null;}
+  res.locals.authenticatedPrincipal=principal;return principal;
+ }
+ async function projectDecision(principal:AuthenticatedPrincipal,projectId:string,permissions:readonly PlanningPermission[]):Promise<boolean>{
+  if(!apiIdentity?.authorizeMany)return false;
+  const allowed=new Set(await apiIdentity.authorizeMany(principal,projectId,permissions));
+  return permissions.every(permission=>allowed.has(permission));
+ }
+ async function projectSetDecision(principal:AuthenticatedPrincipal,projectIds:readonly string[],permissions:readonly PlanningPermission[]):Promise<readonly string[]>{
+  if(!apiIdentity?.authorizeProjects)return [];
+  const known=new Set(projectIds);
+  return [...new Set(await apiIdentity.authorizeProjects(principal,projectIds,permissions))].filter(projectId=>known.has(projectId));
+ }
+ app.use('/api',async(req,res,next)=>{
+  if(req.path.startsWith('/v1/')){next();return;}
+  const fullPath=`/api${req.path}`;
+  const policy=APP_AUTHORIZATION_ROUTES.find(item=>item.method===req.method&&routePathMatches(item.path,fullPath));
+  if(!policy){next();return;}
+  try{
+   const principal=await requestPrincipal(req,res);if(!principal)return;
+   if(policy.scope==='system'){
+    if(!apiIdentity?.authorizeSystem||!await apiIdentity.authorizeSystem(principal,policy.permissions[0])){res.status(403).json({error:'系统级授权拒绝'});return;}
+    res.locals.authorizationSnapshot={principal,permissions:policy.permissions};next();return;
+   }
+   const projects=await registry.list();
+   if(policy.scope==='each-project'){
+    const allowed=[...await projectSetDecision(principal,projects.map(project=>project.id),policy.permissions)];
+    const requested=typeof req.query.project_id==='string'?req.query.project_id:undefined;
+    if(requested&&!projects.some(project=>project.id===requested)){res.status(404).json({error:'项目不存在'});return;}
+    if(requested&&!allowed.includes(requested)){res.status(403).json({error:'项目权限不足'});return;}
+    res.locals.authorizedProjectIds=allowed;res.locals.authorizationSnapshot={principal,projectIds:allowed,permissions:policy.permissions};next();return;
+   }
+   let projectIds:string[]=[];let extraByProject=new Map<string,PlanningPermission[]>();
+   if(policy.scope==='path-project'){
+    const id=decodeURIComponent(fullPath.split('/')[3]??'');projectIds=[id];
+    const project=projects.find(item=>item.id===id);if(!project){res.status(404).json({error:'项目不存在'});return;}
+    if(req.method==='PUT'&&req.body&&typeof req.body==='object'&&req.body.repository!==undefined&&req.body.repository!==project.repository){extraByProject.set(id,['project:repository:bind']);}
+   }else if(policy.scope==='query-project'){
+    const id=req.query.project_id;if(typeof id!=='string'||!id){res.status(400).json({error:'必须指定 project_id'});return;}projectIds=[id];
+   }else if(policy.scope==='body-projects'){
+    if(fullPath==='/api/delegations/preview'){
+     const id=req.body?.projectId??req.body?.project_id;if(typeof id!=='string'||!id){res.status(400).json({error:'委派项目范围无效'});return;}projectIds=[id];
+    }else{
+     const bindings=req.body?.bindings;if(!Array.isArray(bindings)||!bindings.length||bindings.some((binding:unknown)=>!binding||typeof binding!=='object'||typeof (binding as any).projectId!=='string')){res.status(400).json({error:'Agent 必须绑定至少一个项目'});return;}
+     projectIds=[...new Set<string>(bindings.map((binding:any)=>binding.projectId))];
+    }
+   }else if(policy.scope==='agent-projects'){
+    const id=decodeURIComponent(fullPath.split('/')[3]??'');const existing=(await agents.list()).find(agent=>agent.id===id);
+    if(!existing){res.status(404).json({error:'Agent 不存在'});return;}
+    const requested=req.body?.bindings;
+    if(requested!==undefined&&(!Array.isArray(requested)||requested.some((binding:unknown)=>!binding||typeof binding!=='object'||typeof (binding as any).projectId!=='string'))){res.status(400).json({error:'Agent 项目范围无效'});return;}
+    const newIds=Array.isArray(requested)?requested.map((binding:any)=>binding.projectId):existing.bindings.map(binding=>binding.projectId);
+    projectIds=[...new Set([...existing.bindings.map(binding=>binding.projectId),...newIds])];
+    for(const newId of newIds)if(!existing.bindings.some(binding=>binding.projectId===newId))extraByProject.set(newId,['agent:delegate']);
+   }else{
+    const id=decodeURIComponent(fullPath.split('/')[3]??'');const run=(await delegation.list()).find(item=>item.id===id);
+    if(!run){res.status(404).json({error:'委派记录不存在'});return;}projectIds=[run.projectId];
+   }
+   for(const id of projectIds)if(!projects.some(project=>project.id===id)){res.status(404).json({error:'项目不存在'});return;}
+   for(const id of projectIds){const permissions=[...policy.permissions,...(extraByProject.get(id)??[])];if(!await projectDecision(principal,id,permissions)){res.status(403).json({error:'项目权限不足'});return;}}
+   res.locals.authorizedProjectIds=projectIds;res.locals.authorizationSnapshot={principal,projectIds,permissions:policy.permissions};next();
+  }catch(error){next(error);}
+ });
  if(options.planningApi)app.use('/api/v1/projects',createPlanningApi(options.planningApi));
- app.get('/api/projects',async(_req,res,next)=>{try{res.json(await registry.list());}catch(e){next(e);}});
+ app.get('/api/projects',async(_req,res,next)=>{try{const allowed=new Set<string>(res.locals.authorizedProjectIds??[]);res.json((await registry.list()).filter(project=>allowed.has(project.id)));}catch(e){next(e);}});
  app.get('/api/agents',async(req,res,next)=>{try{
-  const projects=await registry.list();const filter=typeof req.query.project_id==='string'?req.query.project_id:undefined;
-  if(filter&&!projects.some(project=>project.id===filter)){res.status(404).json({error:'项目不存在'});return;}
+  const allowed=new Set<string>(res.locals.authorizedProjectIds??[]);const filter=typeof req.query.project_id==='string'?req.query.project_id:undefined;
   const records=await executionRecords();codex.sync(records);
-  const agents=await Promise.all(records.filter(agent=>!filter||agent.bindings.some(binding=>binding.projectId===filter)).map(async agent=>({...agent,bindings:agent.bindings.filter(binding=>!filter||binding.projectId===filter),runtime:await runtimeFor(agent)})));
+  const agents=await Promise.all(records.filter(agent=>agent.bindings.some(binding=>allowed.has(binding.projectId))&&(!filter||agent.bindings.some(binding=>binding.projectId===filter))).map(async agent=>({...agent,bindings:agent.bindings.filter(binding=>allowed.has(binding.projectId)&&(!filter||binding.projectId===filter)),runtime:await runtimeFor(agent)})));
   const snapshotsFor=(transport:ProviderTransport,configured:boolean)=>{
    const versions=[...new Set(agents.filter(agent=>agent.platform==='codex'&&agent.runtime?.source===transport).map(agent=>agent.runtime?.protocolVersion).filter((version):version is string=>typeof version==='string'&&version.length>0))];
    return (versions.length?versions:[null]).map(protocolVersion=>codexCapabilitySnapshot({transport,configured,protocolVersion}));
@@ -72,7 +175,7 @@ export function createApp(options:{registry?:Registry;github?:GitHub;dist?:strin
  app.get('/api/resources',async(req,res,next)=>{try{const filters:Record<string,string|undefined>={};for(const k of ['project_id','agent_id','session_id','source','data_kind','from','to']){const v=req.query[k];if(v!==undefined&&(typeof v!=='string'||v.length>200))throw new InputError('资源筛选参数无效');filters[k]=v as string|undefined;}if(Object.keys(req.query).some(k=>!Object.hasOwn(filters,k)))throw new InputError('资源筛选参数无效');if(filters.project_id&&!(await registry.list()).some(p=>p.id===filters.project_id)){res.status(404).json({error:'项目不存在'});return;}try{await app.locals.collectResources();}catch{}const result=await resources.query(filters);if(app.locals.resourceCollectionDiagnostic){result.diagnostics.push(app.locals.resourceCollectionDiagnostic);result.summary.coverage='partial';}res.json(result);}catch(e){next(e);}});
  app.post('/api/agents',async(req,res,next)=>{try{res.status(201).json(await agents.save(req.body,await registry.list()));}catch(e){next(e);}});
  app.put('/api/agents/:id',async(req,res,next)=>{try{const scope=typeof req.query.project_id==='string'?req.query.project_id:undefined;const saved=await agents.save(req.body,await registry.list(),req.params.id,scope);res.json({...saved,bindings:saved.bindings.filter(b=>!scope||b.projectId===scope)});}catch(e){next(e);}});
- app.post('/api/projects',async(req,res,next)=>{try{res.status(201).json(await registry.save(req.body));}catch(e){next(e);}});
+ app.post('/api/projects',async(_req,res)=>{res.status(501).json({error:'创建项目需要完成可信首位 Owner 初始化'});});
  app.put('/api/projects/:id',async(req,res,next)=>{try{res.json(await registry.save(req.body,req.params.id));}catch(e){next(e);}});
  app.get('/api/projects/:id/workspace-status',async(req,res,next)=>{try{const p=(await registry.list()).find(x=>x.id===req.params.id);if(!p){res.status(404).json({error:'项目不存在'});return;}const binding=await bindings.get(p.id);const fetchedAt=new Date().toISOString();if(!binding){res.json({status:'not_configured',projectId:p.id,repository:p.repository,workspace:null,fetchedAt,identity:null,diagnostic:'尚未配置带有仓库身份的 Workspace 绑定'});return;}if(binding.repository.toLowerCase()!==p.repository.toLowerCase()){res.json({status:'binding_mismatch',projectId:p.id,repository:p.repository,boundRepository:binding.repository,workspace:binding.root,fetchedAt,identity:null,diagnostic:'Workspace 绑定的仓库身份与当前项目配置不匹配'});return;}try{const identity=await inspectGitWorktree({path:binding.root,allowedRoot:binding.root,...(binding.expectedCommonDirectory?{expectedCommonDirectory:binding.expectedCommonDirectory}:{})});if(identity.originRepository!==p.repository.toLowerCase()){res.json({status:'repository_mismatch',projectId:p.id,repository:p.repository,workspace:identity.worktreePath,fetchedAt,identity:null,diagnostic:'Workspace 的 GitHub origin 与当前项目仓库不匹配或不可验证'});return;}res.json({status:'available',projectId:p.id,repository:p.repository,workspace:identity.worktreePath,fetchedAt,identity});}catch{res.json({status:'unavailable',projectId:p.id,repository:p.repository,workspace:binding.root,fetchedAt,identity:null,diagnostic:'无法验证已登记 Workspace 的 Git 身份或目录状态'});}}catch(e){next(e);}});
  app.get('/api/projects/:id/maef-recovery',async(req,res,next)=>{try{const p=(await registry.list()).find(x=>x.id===req.params.id);if(!p){res.status(404).json({error:'项目不存在'});return;}const binding=await bindings.get(p.id);if(!binding){res.json({adapterStatus:'not_configured',projectId:p.id,repository:p.repository,workspace:null,fetchedAt:new Date().toISOString(),maefVersion:null,nativeExitCode:null,native:null,diagnostics:['尚未配置带有仓库身份的 MAEF 工作目录绑定']});return;}if(binding.repository.toLowerCase()!==p.repository.toLowerCase()){res.json({adapterStatus:'binding_mismatch',projectId:p.id,repository:p.repository,boundRepository:binding.repository,workspace:binding.root,fetchedAt:new Date().toISOString(),maefVersion:null,nativeExitCode:null,native:null,diagnostics:['MAEF 工作目录绑定的仓库身份与当前项目配置不匹配']});return;}res.json({...await maef.recover(p.id,binding.root),repository:p.repository});}catch(e){next(e);}});

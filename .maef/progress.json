@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 138,
+  "revision": 139,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -146,6 +146,11 @@
     "CHG-MVP1-MEMBERSHIP-ADMIN-API": {
       "title": "Manage project member visibility and revocation through an explicitly authorized API with atomic Domain Event audit",
       "source_ref": "User request: AECC First Verifiable Version — Security Execution Closure, Project Membership, Production API Authorization, and Evidence closure requirements.",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-PRODUCTION-API-AUTHORIZATION": {
+      "title": "Apply trusted project authentication and authorization to production application APIs with route coverage",
+      "source_ref": "User request: AECC First Usable Release — MAEF Evidence Recovery & Production Authorization, sections 3–7.",
       "status": "AUTHORIZED"
     }
   },

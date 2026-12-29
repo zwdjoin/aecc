@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP1-PRODUCTION-API-AUTHORIZATION-COVERAGE",
+  "revision": 3,
+  "task": {
+    "title": "Apply project authentication and authorization coverage to production app routes",
+    "change_ids": [
+      "CHG-MVP1-PRODUCTION-API-AUTHORIZATION"
+    ],
+    "dependencies": [
+      "TASK-MVP1-MEMBERSHIP-ADMIN-API"
+    ],
+    "allowed_paths": [
+      "server/app.ts",
+      "server/planning-application.ts",
+      "server/planning-api.ts",
+      "server/project-memberships.ts",
+      "server/authorization-grants.ts",
+      "server/app-authorization.test.ts",
+      "server/backend.test.ts",
+      "server/delegation.test.ts",
+      "server/resources-api.test.ts",
+      "server/project-memberships.test.ts",
+      "server/authorization-grants.test.ts",
+      "docs/architecture/AECC-PRODUCTION-API-AUTHORIZATION.md",
+      ".maef/progress/**",
+      "server/maef/app.test.ts",
+      "server/test-authorization.ts"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-production-api-auth-20261229",
+    "stage": "IN_PROGRESS",
+    "implementation_commit": "8c577d74a4da2a4f515995e5d331f06f9df45019",
+    "required_tests": [],
+    "verification_inputs": [
+      "server/app.ts",
+      "server/planning-application.ts",
+      "server/planning-api.ts",
+      "server/project-memberships.ts",
+      "server/authorization-grants.ts",
+      "server/app-authorization.test.ts",
+      "server/backend.test.ts",
+      "server/delegation.test.ts",
+      "server/resources-api.test.ts",
+      "server/project-memberships.test.ts",
+      "server/authorization-grants.test.ts",
+      "docs/architecture/AECC-PRODUCTION-API-AUTHORIZATION.md",
+      "server/maef/app.test.ts",
+      "server/test-authorization.ts"
+    ],
+    "verification_revision": 2
+  }
+}

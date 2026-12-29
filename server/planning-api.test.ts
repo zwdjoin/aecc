@@ -13,6 +13,7 @@ import { HumanInterventionRepository } from './human-interventions.js';
 import { ExecutionRunRepository } from './execution-runs.js';
 import type { RunAttemptObservationVerifier } from './planning-api.js';
 import { MembershipPlanningIdentity, ProjectMembershipRepository } from './project-memberships.js';
+import { AuthorizationGrantRepository } from './authorization-grants.js';
 import type { PlanningPermission } from './planning-application.js';
 
 const version = { title: 'API Goal', description: 'API description',
@@ -34,6 +35,16 @@ async function start(withPlanning = true, deniedPermissions: string[] = [], runA
   const memberships = new ProjectMembershipRepository(db);
   if (membershipAuthorization) memberships.add('project-api', resolvedPrincipal, 'operator', resolvedPrincipal,
     { correlationId: 'membership-api-fixture' });
+  const grants = new AuthorizationGrantRepository(db, () => new Date('2026-12-29T08:00:00.000Z'), {
+    canCreate: input => input.credential === 'test-grant-credential' ? resolvedPrincipal as any : null,
+    canRevoke: input => input.credential === 'test-grant-credential' ? resolvedPrincipal as any : null
+  });
+  if (membershipAuthorization) for (const permission of new Set(membershipPermissions)) {
+    grants.create('project-api', { principal: resolvedPrincipal as any, permission,
+      resourceScope: { schema_version: 1, resourceType: 'project', resourceId: 'project-api' },
+      expiresAt: '2027-01-01T00:00:00.000Z', idempotencyKey: `planning-api-${permission.replaceAll(':', '-')}` },
+      { correlationId: `planning-api-grant-${permission}` }, 'test-grant-credential');
+  }
   const authorizedPrincipals: Array<{ id: string; kind: string; issuer: string }> = [];
   const app = createApp(withPlanning ? { planningApi: {
     projects,
@@ -46,7 +57,7 @@ async function start(withPlanning = true, deniedPermissions: string[] = [], runA
     runAttemptObservationVerifier,
     identity: membershipAuthorization ? new MembershipPlanningIdentity({
       resolvePrincipal: request => request.get('x-test-auth') === 'ok' ? resolvedPrincipal : null
-    }, memberships, { operator: membershipPermissions }) : {
+    }, memberships, { operator: membershipPermissions }, grants) : {
       resolvePrincipal: request => request.get('x-test-auth') === 'ok' ? resolvedPrincipal : null,
       authorize: (principal, projectId, permission) => {
         authorizedPrincipals.push(principal);
@@ -54,7 +65,7 @@ async function start(withPlanning = true, deniedPermissions: string[] = [], runA
         return projectId === 'project-api' && !deniedPermissions.includes(permission);
       }
     }
-  } } : {});
+    } } : {});
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
