@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-LOCAL-RUNTIME-A62D69F",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-LOCAL-RUNTIME-IDENTITY"
+    ],
+    "commit": "a62d69f2ad2e46eb5032d180ebc7dbb7a21ff837",
+    "command": [
+      "npx",
+      "tsx",
+      "--test",
+      "server/local-runtime-identity.test.ts",
+      "server/authorization-grants.test.ts",
+      "server/core-database.test.ts"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/local-runtime-identity/TEST-LOCAL-RUNTIME-FINAL.log",
+      "sha256": "1e9855902297e3a212ab2c0713f184eb87733238c24ae6f9b4aeabffa901b00d"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "a62d69f2ad2e46eb5032d180ebc7dbb7a21ff837",
+      "tasks": {
+        "TASK-MVP1-LOCAL-RUNTIME-IDENTITY": {
+          "verification_revision": 1,
+          "implementation_commit": "a62d69f2ad2e46eb5032d180ebc7dbb7a21ff837",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+            "docs/architecture/ADR-0001-runtime-principal-and-authorization-context.md",
+            "server/principal-contract.ts",
+            "server/local-identity.ts",
+            "server/core-database.ts",
+            "server/core-database.test.ts",
+            "server/migrations/0014_local_identity_credentials.sql",
+            "server/migrations/0015_authorization_grants.sql",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "3b928ed94ed44f897c610489fbd5b0b1265acda82baad9fce048c094dcb77ae4",
+          "verification_basis": {
+            "title": "Enroll and resolve LocalRuntime identity bound to a trusted host process attestation",
+            "change_ids": [
+              "CHG-MVP1-LOCAL-RUNTIME-IDENTITY"
+            ],
+            "dependencies": [],
+            "implementation_commit": "a62d69f2ad2e46eb5032d180ebc7dbb7a21ff837",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+              "docs/architecture/ADR-0001-runtime-principal-and-authorization-context.md",
+              "server/principal-contract.ts",
+              "server/local-identity.ts",
+              "server/core-database.ts",
+              "server/core-database.test.ts",
+              "server/migrations/0014_local_identity_credentials.sql",
+              "server/migrations/0015_authorization_grants.sql",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "1af1d452f7dcbf47b3abd670b52b798a648bc62b2ce8b6f98acf63bf8d0cb93d",
+          "task_revision": {
+            "kind": "task",
+            "revision": 2,
+            "task_sha256": "9aca21e95b56d8a05479dc6149fa381c3a5006fdbdb8074ee1fc679c5dba2d99"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}

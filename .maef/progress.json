@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 127,
+  "revision": 130,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -128,6 +128,11 @@
       "source_ref": "User request: AECC First Verifiable Release — Identity & Runtime continuous development, Authorization Grant Lifecycle, Scope, Expiration, Revocation and Permission Audit.",
       "status": "AUTHORIZED"
     },
+    "CHG-MVP1-LOCAL-RUNTIME-IDENTITY": {
+      "title": "Register and resolve LocalRuntime identity bound to trusted host process attestation",
+      "source_ref": "User request: AECC First Verifiable Release — Identity & Runtime, LocalRuntime registration and Process Identity association, authentication, expiry and revocation.",
+      "status": "AUTHORIZED"
+    },
     "CHG-MVP1-AGENT-DELEGATION-CEILING": {
       "title": "Persist project-scoped Agent bindings with delegated permission ceilings",
       "source_ref": "User request: AECC First Verifiable Release — Identity & Runtime; implement Agent Principal and ensure inherited permissions never exceed the delegator.",
@@ -137,12 +142,13 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-first-verifiable-release-agent-delegation-20261229",
-    "head_commit": "a62d69f2ad2e46eb5032d180ebc7dbb7a21ff837",
-    "current_task": null,
-    "next_action": "Implement project-scoped Agent binding and effective permission ceiling, with default-deny trusted delegation policy and runtime-scoped resolution.",
+    "head_commit": "21feca92ea277042a13975bcd1f173819044bbdb",
+    "current_task": "TASK-MVP1-AGENT-DELEGATION-CEILING",
+    "next_action": "Agent binding and non-escalating permission ceiling implementation are committed locally; finish final independent review and verification, then open a stacked PR based on PR #74.",
     "blockers": [
       "PRs #72, #73 and #74 remain open/unmerged.",
-      "Production HumanUser/Runtime trust adapters and project membership are unimplemented.",
+      "Production HumanUser/Runtime trust adapters, project membership, Agent transport credentials and default API wiring remain unimplemented.",
+      "macOS IPC and Keychain validation remain deferred.",
       "Real Codex Provider turn remains NOT_RUN until login is available.",
       "MVP-G0 remains OPEN / NOT YET PASSED."
     ]
