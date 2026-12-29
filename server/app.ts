@@ -1,7 +1,7 @@
 import express from 'express';
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
-import { Registry, InputError } from './registry.js';
+import { Registry, InputError, type ProjectRegistry } from './registry.js';
 import { GitHub } from './github.js';
 import { WorkspaceBindings } from './registry.js';
 import { MaefAdapter } from './maef/adapter.js';
@@ -13,7 +13,7 @@ import { ResourceStore } from './resources.js';
 import { CodexAdapter } from './codex-adapter.js';
 import { createPlanningApi, type PlanningApiDependencies } from './planning-api.js';
 import { inspectGitWorktree } from './git-worktree-identity.js';
-export function createApp(options:{registry?:Registry;github?:GitHub;dist?:string;allowedHosts?:string[];allowedOrigins?:string[];bindings?:WorkspaceBindings;maef?:MaefAdapter;codex?:CodexAdapter;codexCli?:CodexCliAdapter;delegation?:DelegationManager;planningApi?:PlanningApiDependencies}={}){
+export function createApp(options:{registry?:ProjectRegistry;github?:GitHub;dist?:string;allowedHosts?:string[];allowedOrigins?:string[];bindings?:WorkspaceBindings;maef?:MaefAdapter;codex?:CodexAdapter;codexCli?:CodexCliAdapter;delegation?:DelegationManager;planningApi?:PlanningApiDependencies}={}){
  const app=express(); const dataDir=resolve(process.env.AECC_DATA_DIR??'.data');const registry=options.registry??new Registry(resolve(dataDir,'projects.json'));const agents=new AgentRegistry(resolve(dataDir,'agents.json'));const bindings=options.bindings??new WorkspaceBindings(resolve(dataDir,'workspaces.json'));const github=options.github??new GitHub();const maef=options.maef??new MaefAdapter();
  const codex=options.codex??new CodexAdapter({url:process.env.AECC_CODEX_URL,sessionIds:(process.env.AECC_CODEX_SESSION_IDS??'').split(',').filter(Boolean)});app.locals.codex=codex;
  const cliFiles=JSON.parse(process.env.AECC_CODEX_CLI_FILES??'{}');if(!cliFiles||Array.isArray(cliFiles)||typeof cliFiles!=='object'||Object.values(cliFiles).some(p=>typeof p!=='string'))throw Error('Invalid CLI snapshot configuration');const codexCli=options.codexCli??new CodexCliAdapter(cliFiles,(process.env.AECC_CODEX_SESSION_IDS??'').split(',').filter(Boolean));
