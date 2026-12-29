@@ -72,6 +72,19 @@ async function start(withPlanning = true, deniedPermissions: string[] = [], runA
   return { directory, db, server, base, authorizedPrincipals, memberships };
 }
 
+test('Planning-only identity is not accepted as root application authorization', async () => {
+  const f = await start();
+  try {
+    const response = await fetch(`${f.base}/api/projects`, { headers: { 'x-test-auth': 'ok' } });
+    assert.equal(response.status, 401);
+  } finally {
+    f.server.close();
+    await once(f.server, 'close');
+    f.db.close();
+    await rm(f.directory, { recursive: true, force: true });
+  }
+});
+
 test('membership-backed Planning API uses one live project authorization snapshot and revocation blocks the next request', async () => {
   const principal = { id: 'membership-user', kind: 'human_user' as const, issuer: 'aecc-local' };
   const f = await start(true, [], undefined, principal, undefined, true);

@@ -20,6 +20,10 @@ import { inspectGitWorktree } from './git-worktree-identity.js';
 export type AppAuthorizationIdentity = PlanningApiIdentity & {
  authorizeProjects(principal: AuthenticatedPrincipal, projectIds: readonly string[], permissions: readonly PlanningPermission[]): readonly string[];
 } & Partial<PlanningSystemAuthorization>;
+
+function hasBatchProjectAuthorization(identity: PlanningApiIdentity | undefined): identity is AppAuthorizationIdentity {
+ return !!identity && typeof (identity as Partial<AppAuthorizationIdentity>).authorizeProjects === 'function';
+}
 export interface AppAuthorizationRoute {
  method: 'GET' | 'POST' | 'PUT';
  path: string;
@@ -83,7 +87,9 @@ export function createApp(options:{registry?:Registry;github?:GitHub;dist?:strin
  });
  app.use('/api/v1',(_req,res,next)=>{const requestId=randomUUID();res.locals.requestId=requestId;res.setHeader('X-Request-Id',requestId);next();});
  app.use(express.json({limit:'32kb'}));
- const apiIdentity:AppAuthorizationIdentity|undefined=options.authorizationIdentity??options.planningApi?.identity as AppAuthorizationIdentity|undefined;
+ const planningIdentity=options.planningApi?.identity;
+ const apiIdentity:AppAuthorizationIdentity|undefined=options.authorizationIdentity??
+  (hasBatchProjectAuthorization(planningIdentity)?planningIdentity:undefined);
  async function requestPrincipal(req:express.Request,res:express.Response):Promise<AuthenticatedPrincipal|null>{
   if(!apiIdentity){res.status(401).json({error:'需要可信用户身份'});return null;}
   const principal=parseAuthenticatedPrincipal(await apiIdentity.resolvePrincipal(req));
@@ -146,7 +152,7 @@ export function createApp(options:{registry?:Registry;github?:GitHub;dist?:strin
     if(!run){res.status(404).json({error:'委派记录不存在'});return;}projectIds=[run.projectId];
    }
    for(const id of projectIds)if(!projects.some(project=>project.id===id)){res.status(404).json({error:'项目不存在'});return;}
-   for(const id of projectIds){const permissions=[...policy.permissions,...(extraByProject.get(id)??[])];if(!await projectDecision(principal,id,permissions)){res.status(403).json({error:'项目权限不足'});return;}}
+   for(const id of projectIds){const permissions=[...policy.permissions,...(extraByProject.get(id)??[])];if(!await projectDecision(principal,id,permissions)){res.status(404).json({error:'项目不存在'});return;}}
    res.locals.authorizedProjectIds=projectIds;res.locals.authorizationSnapshot={principal,projectIds,permissions:policy.permissions};next();
   }catch(error){next(error);}
  });

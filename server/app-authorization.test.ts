@@ -89,6 +89,26 @@ test('project lists are identity-filtered and repository changes require one mul
   }
 });
 
+test('unauthorized and nonexistent project paths return the same response', async () => {
+  const identity: AppAuthorizationIdentity = {
+    resolvePrincipal: () => principal,
+    authorize: () => false,
+    authorizeMany: () => [],
+    authorizeProjects: () => []
+  };
+  const f = await listeningApp(identity);
+  try {
+    const existing = await fetch(f.base + '/api/projects/maef/snapshot');
+    const missing = await fetch(f.base + '/api/projects/not-a-project/snapshot');
+    assert.equal(existing.status, 404);
+    assert.equal(missing.status, 404);
+    assert.deepEqual(await existing.json(), await missing.json());
+  } finally {
+    await new Promise<void>(resolve => f.server.close(() => resolve()));
+    await rm(f.directory, { recursive: true, force: true });
+  }
+});
+
 test('system authorization cannot create a Project before trusted Owner provisioning exists', async () => {
   const identity: AppAuthorizationIdentity = {
     resolvePrincipal: () => principal,
