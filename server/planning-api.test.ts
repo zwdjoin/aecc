@@ -19,7 +19,8 @@ const version = { title: 'API Goal', description: 'API description',
   exitCriteria: { schema_version: 1 }, plannedWindow: { schema_version: 1, scheduled: false } };
 
 async function start(withPlanning = true, deniedPermissions: string[] = [], runAttemptObservationVerifier?: RunAttemptObservationVerifier,
-  resolvedPrincipal: unknown = { id: 'server-test-actor', kind: 'human_user', issuer: 'aecc.test' }) {
+  resolvedPrincipal: unknown = { id: 'server-test-actor', kind: 'human_user', issuer: 'aecc.test' },
+  authorizationDecision?: (principal: { id: string; kind: string; issuer: string }, projectId: string, permission: string) => boolean) {
   const directory = await mkdtemp(join(tmpdir(), 'aecc-planning-api-'));
   const db = new CoreDatabase(join(directory, 'api.sqlite'));
   const projects = new ProjectRepository(db);
@@ -39,6 +40,7 @@ async function start(withPlanning = true, deniedPermissions: string[] = [], runA
       resolvePrincipal: request => request.get('x-test-auth') === 'ok' ? resolvedPrincipal : null,
       authorize: (principal, projectId, permission) => {
         authorizedPrincipals.push(principal);
+        if (authorizationDecision) return authorizationDecision(principal, projectId, permission);
         return projectId === 'project-api' && !deniedPermissions.includes(permission);
       }
     }
@@ -174,6 +176,24 @@ test('Planning API rejects malformed resolver principals before project authoriz
     assert.equal(response.status, 401);
     assert.equal((await response.json() as any).error.code, 'UNAUTHENTICATED');
     assert.equal(f.authorizedPrincipals.length, 0);
+  } finally {
+    await new Promise<void>(resolve => f.server.close(() => resolve()));
+    f.db.close();
+    await rm(f.directory, { recursive: true, force: true });
+  }
+});
+
+test('Planning API evaluates the route permission once and carries that decision into services', async () => {
+  let visionReadChecks = 0;
+  const f = await start(true, [], undefined, undefined, (_principal, projectId, permission) => {
+    if (projectId !== 'project-api') return false;
+    if (permission === 'vision:read') return ++visionReadChecks === 1;
+    return false;
+  });
+  try {
+    const response = await fetch(`${f.base}/api/v1/projects/project-api/visions`, { headers: { 'x-test-auth': 'ok' } });
+    assert.equal(response.status, 200);
+    assert.equal(visionReadChecks, 1);
   } finally {
     await new Promise<void>(resolve => f.server.close(() => resolve()));
     f.db.close();

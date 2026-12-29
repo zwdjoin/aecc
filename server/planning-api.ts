@@ -189,15 +189,16 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
     const projectId = param(req, 'projectId');
     const allowed = await dependencies.identity.authorize(principal, projectId, permission);
     if (!allowed) throw new PlanningError('FORBIDDEN', 403, 'Project permission denied');
-    const permissions = new Set<PlanningPermission>();
-    if (await dependencies.identity.authorize(principal, projectId, permission)) permissions.add(permission);
+    const permissions = new Set<PlanningPermission>([permission]);
     // Services can verify scoped related resources with their own read permission.
     for (const other of ['vision:read','vision:write','goal:read','goal:write','requirement:read','requirement:write','event:read','task:read','task:write',
       'evidence:read','evidence:write','evidence:verify','intervention:read','intervention:write','run:read','run:write','run:observe'] as PlanningPermission[]) {
+      if (other === permission) continue;
       const result = await dependencies.identity.authorize(principal, projectId, other);
       if (result === true) permissions.add(other);
     }
     for (const other of ['acceptance:read','acceptance:evaluate','acceptance:decide'] as PlanningPermission[]) {
+      if (other === permission) continue;
       const result = await dependencies.identity.authorize(principal, projectId, other);
       if (result === true) permissions.add(other);
     }
