@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 102,
+  "revision": 103,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -117,9 +117,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-first-verifiable-release-20261229",
-    "head_commit": "93822c8e50c327f96f8c1c7c1cd8cb5e7d29bff9",
+    "head_commit": "f251aeb042708716d31c91a24ca454b61adefd49",
     "current_task": "TASK-MVP1-CORE-DATABASE-RECOVERY",
-    "next_action": "Implement safe offline Core database backup verification and restore to a new path; do not mutate or replace active databases.",
+    "next_action": "Independent review the final Core database recovery commit, push the branch, open a PR, and wait for required CI; do not merge without explicit authorization.",
     "blockers": [
       "PR #67 and PR #68 remain open/unmerged and are not dependencies for this main-based task.",
       "Formal release acceptance is NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED."
