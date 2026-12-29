@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "BUILD-MVP1-PROVIDER-CAPABILITY-API-ASSERTION-757113C",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-PROVIDER-CAPABILITY-API-ASSERTION"
+    ],
+    "commit": "757113cad478a8a1b37a169430f93a78d7f316b9",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "quality/tests/management/MVP1-PROVIDER-CAPABILITY-SNAPSHOT-BUILD-R2.log",
+      "sha256": "cfc4ee7f7ff450febc0b0325586df4fdafc18890af904787bf7fbc4148243f7c"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "757113cad478a8a1b37a169430f93a78d7f316b9",
+      "tasks": {
+        "TASK-MVP1-PROVIDER-CAPABILITY-API-ASSERTION": {
+          "verification_revision": 1,
+          "implementation_commit": "757113cad478a8a1b37a169430f93a78d7f316b9",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "server/resources-api.test.ts",
+            "server/app.ts",
+            "server/provider-capabilities.ts",
+            "docs/architecture/AECC-PROVIDER-CAPABILITY-SNAPSHOT.md",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "043d693bd31c55f8ef30cdcf6719349f325b14d73e45860c5939edc2f4633e96",
+          "verification_basis": {
+            "title": "Assert the 0.172 alpha capability snapshot through the agents API",
+            "change_ids": [
+              "CHG-MVP1-PROVIDER-CAPABILITY-SNAPSHOT"
+            ],
+            "dependencies": [
+              "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT"
+            ],
+            "implementation_commit": "757113cad478a8a1b37a169430f93a78d7f316b9",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "server/resources-api.test.ts",
+              "server/app.ts",
+              "server/provider-capabilities.ts",
+              "docs/architecture/AECC-PROVIDER-CAPABILITY-SNAPSHOT.md",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "b11b4e2e236bfd757bd8d86bc752226519092186c1a977b4140415c159d0a4c4",
+          "task_revision": {
+            "kind": "task",
+            "revision": 3,
+            "task_sha256": "3be151868cdac4b979b73c763d3e7bedd807040f0e3b6a52041473c1d876082c"
+          },
+          "dependencies": {
+            "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 8,
+                "task_sha256": "2d44ee10ddc3dfac299ded9fc3fcdb32e9dfd10d4b286b901c8b9ee712409b4d"
+              },
+              "verification_revision": 2,
+              "implementation_commit": "1862d0608dbeeec6cbd2591c27d5e85935e53599",
+              "task_sha256": "2d44ee10ddc3dfac299ded9fc3fcdb32e9dfd10d4b286b901c8b9ee712409b4d",
+              "verification_basis_sha256": "a271e1850ebaa4a8a7a1b5f728e591e9533816d926e026ba83b4f83eb6484a9b",
+              "dependencies": []
+            }
+          }
+        }
+      }
+    }
+  }
+}
