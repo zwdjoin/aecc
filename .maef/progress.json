@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 118,
+  "revision": 119,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -123,15 +123,13 @@
     "coordinator": "primary-agent",
     "run_id": "aecc-first-verifiable-release-20261229",
     "head_commit": "fe51feef5e1f82c6f3f45089602c399b7eebd32e",
-    "current_task": "TASK-MVP1-PLANNING-AUTHZ-DEDUP",
-    "next_action": "Push the authorization revalidation slice to PR #71, wait for all required CI on the new head, and re-review before leaving the PR open for stack integration.",
+    "current_task": null,
+    "next_action": "Continue the next authorized Cloud product slice that does not require Provider reauthentication or macOS; PRs #69-#71 remain open with CI passing and await their existing merge gates.",
     "blockers": [
-      "The real Provider turn test is NOT_RUN because Codex CLI token refresh failed and the user deferred reauthentication.",
-      "PR #70 is open and stacked on open PR #69; neither PR is merged.",
-      "The production Local Runtime mutation path depends on a trusted Principal/Authorization implementation; ADR-0001 remains Proposed and macOS IPC trust validation is deferred.",
-      "Formal release acceptance is NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED.",
-      "PR #71 is open and stacked on PR #70; not merged.",
-      "The local authorization deduplication fix is not yet pushed; PR #71 checks currently cover its previous head."
+      "The real Provider turn test remains NOT_RUN because Codex CLI token refresh failed and the user deferred reauthentication.",
+      "PR #69, PR #70, and PR #71 are open stacked PRs; none has been merged.",
+      "Production Local Runtime authentication depends on unresolved account/credential and macOS IPC decisions; ADR-0001 remains Proposed.",
+      "Formal release acceptance is NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED."
     ]
   },
   "migration_backup_sha256": null,
