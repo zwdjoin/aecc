@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 124,
+  "revision": 125,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -122,17 +122,23 @@
       "title": "Implement provider-neutral Local HumanUser credential resolution and revocation",
       "source_ref": "User request: AECC First Verifiable Release — Identity & Runtime continuous development, Local Identity Adapter and security-test requirements; AECC-PRB-1.0 remains frozen.",
       "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-AUTHORIZATION-GRANT-LIFECYCLE": {
+      "title": "Persist project-scoped Authorization Grant lifecycle and immutable audit events",
+      "source_ref": "User request: AECC First Verifiable Release — Identity & Runtime continuous development, Authorization Grant Lifecycle, Scope, Expiration, Revocation and Permission Audit.",
+      "status": "AUTHORIZED"
     }
   },
   "checkpoint": {
     "coordinator": "primary-agent",
-    "run_id": "aecc-first-verifiable-release-local-identity-20261229",
-    "head_commit": "bba3a7931c120d610b92b6f6719d5ebccef7e1b4",
-    "current_task": "TASK-MVP1-LOCAL-IDENTITY-ADAPTER",
-    "next_action": "PR #72 is open against main. Re-review its current final Head and verify required GitHub CI; leave it unmerged without explicit merge authorization.",
+    "run_id": "aecc-first-verifiable-release-grant-lifecycle-20261229",
+    "head_commit": "c226917323a46d37d7b47538901c49bb26f21276",
+    "current_task": "TASK-MVP1-AUTHORIZATION-GRANT-LIFECYCLE",
+    "next_action": "Implement generic project-scoped Grant persistence, expiration, revocation and audit; leave operation risk mapping and production policy wiring unconfigured. PR #72 review and CI passed but remains open/unmerged.",
     "blockers": [
-      "The real Provider turn test remains NOT_RUN because the user deferred Codex reauthentication.",
-      "Trusted host identity provider and secure credential vault implementations remain unselected/unimplemented; no production route wiring or macOS authentication acceptance.",
+      "Local host identity provider/secure vault and macOS IPC remain unimplemented; no default production identity wiring.",
+      "High-risk action mapping and approval policy remain unresolved; no permission matrix is being selected.",
+      "Real Codex Provider turn remains NOT_RUN while login is deferred.",
       "Formal release acceptance remains NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED."
     ]
   },
