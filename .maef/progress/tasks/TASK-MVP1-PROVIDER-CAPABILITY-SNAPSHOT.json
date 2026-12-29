@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT",
-  "revision": 8,
+  "revision": 10,
   "task": {
     "title": "Expose version-specific Provider capabilities in the workbench",
     "change_ids": [
@@ -23,10 +23,10 @@
     "owner": "primary-agent",
     "run_id": "aecc-provider-capability-snapshot-20261229",
     "stage": "DONE",
-    "implementation_commit": "1862d0608dbeeec6cbd2591c27d5e85935e53599",
+    "implementation_commit": "757113cad478a8a1b37a169430f93a78d7f316b9",
     "required_tests": [
-      "BUILD-MVP1-PROVIDER-CAPABILITY-SNAPSHOT-R1-1862D06",
-      "CHECK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT-R1-1862D06"
+      "BUILD-MVP1-PROVIDER-CAPABILITY-REVALIDATE-757113C",
+      "CHECK-MVP1-PROVIDER-CAPABILITY-REVALIDATE-757113C"
     ],
     "verification_inputs": [
       "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
@@ -46,7 +46,7 @@
       "server/provider-capabilities.test.ts",
       "docs/architecture/AECC-PROVIDER-CAPABILITY-SNAPSHOT.md"
     ],
-    "verification_revision": 2,
+    "verification_revision": 3,
     "pull_requests": [
       {
         "repository": "zwdjoin/aecc",

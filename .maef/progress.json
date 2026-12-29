@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 111,
+  "revision": 112,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -122,9 +122,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-first-verifiable-release-20261229",
-    "head_commit": "36977b792a170d6da0bd5d676bdb1ec83871c677",
+    "head_commit": "757113cad478a8a1b37a169430f93a78d7f316b9",
     "current_task": "TASK-MVP1-PROVIDER-CAPABILITY-API-ASSERTION",
-    "next_action": "Finish and verify the direct 0.172 alpha API capability snapshot assertion, then update PR #70 and wait for CI.",
+    "next_action": "Push and re-review the direct alpha API assertion, then wait for final-head PR #70 CI. Keep PR #70 and PR #69 unmerged.",
     "blockers": [
       "PR #70 is open and stacked on PR #69; neither is merged.",
       "Formal release acceptance is NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED.",
