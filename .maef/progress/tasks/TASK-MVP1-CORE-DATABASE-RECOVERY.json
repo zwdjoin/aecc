@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-CORE-DATABASE-RECOVERY",
-  "revision": 4,
+  "revision": 5,
   "task": {
     "title": "Add safe Core database backup verification and restore to a new path",
     "change_ids": [
@@ -37,6 +37,13 @@
       "tsconfig.json",
       "docs/architecture/AECC-CORE-DATABASE-RECOVERY.md"
     ],
-    "verification_revision": 1
+    "verification_revision": 1,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 69,
+        "base_branch": "main"
+      }
+    ]
   }
 }
