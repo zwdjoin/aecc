@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-PRODUCTION-PROJECT-AUTH",
-  "revision": 4,
+  "revision": 5,
   "task": {
     "title": "Persist HumanUser Project Membership and apply project authorization from one request snapshot",
     "change_ids": [
@@ -24,7 +24,7 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-first-verifiable-release-membership-auth-20261229",
-    "stage": "VERIFYING",
+    "stage": "DONE",
     "implementation_commit": "991ee85ace04dc5cc5a92c850617e361dc675310",
     "required_tests": [
       "TEST-MVP1-PROJECT-MEMBERSHIP-991EE85",
