@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import type { CoreDatabase } from './core-database.js';
-import type { PlanningPermission } from './planning-application.js';
+import type { CoreDatabase, ProjectRepository } from './core-database.js';
+import { PlanningError, type PlanningAuthorization, type PlanningPermission, type ProjectContext } from './planning-application.js';
+import { appendDomainEvent, type DomainEventContext } from './domain-events.js';
 import type { PlanningApiIdentity } from './planning-api.js';
 import type { Request } from 'express';
 import { parseAuthenticatedPrincipal, type AuthenticatedPrincipal } from './principal-contract.js';
@@ -38,17 +39,27 @@ const select = `SELECT id, project_id, principal_id, principal_kind, issuer, rol
 export class ProjectMembershipRepository {
   constructor(private readonly database: CoreDatabase, private readonly now: () => Date = () => new Date()) {}
 
-  add(projectIdValue: string, principalValue: unknown, roleValue: string): ProjectMembership {
+  add(projectIdValue: string, principalValue: unknown, roleValue: string,
+    actorValue: unknown, eventContext: Omit<DomainEventContext, 'actor'>): ProjectMembership {
     const projectId = text(projectIdValue, 'Project id', 200);
     const principal = parseAuthenticatedPrincipal(principalValue);
     if (!principal || principal.kind !== 'human_user') throw new Error('Project membership requires an authenticated HumanUser principal');
+    const actor = parseAuthenticatedPrincipal(actorValue);
+    if (!actor || actor.kind !== 'human_user') throw new Error('Membership changes require a trusted HumanUser actor');
     const role = text(roleValue, 'Project role', 100);
     const at = this.now().toISOString();
-    this.database.transaction(db => db.prepare(`INSERT INTO core_project_memberships
-      (id, project_id, principal_id, principal_kind, issuer, role, status, version, created_at, updated_at, revoked_at)
-      VALUES (?, ?, ?, ?, ?, ?, 'active', 1, ?, ?, NULL)`)
-      .run(randomUUID(), projectId, principal.id, principal.kind, principal.issuer, role, at, at));
-    return this.get(projectId, principal)!;
+    const id = randomUUID();
+    this.database.transaction(db => {
+      db.prepare(`INSERT INTO core_project_memberships
+        (id, project_id, principal_id, principal_kind, issuer, role, status, version, created_at, updated_at, revoked_at)
+        VALUES (?, ?, ?, ?, ?, ?, 'active', 1, ?, ?, NULL)`)
+        .run(id, projectId, principal.id, principal.kind, principal.issuer, role, at, at);
+      appendDomainEvent(db, { ...eventContext, actor: { type: 'principal', id: actor.id }, projectId,
+        aggregateType: 'ProjectMembership', aggregateId: id, aggregateVersion: 1, eventType: 'ProjectMembershipCreated',
+        payload: { schema_version: 1, principalId: principal.id, principalKind: principal.kind, issuer: principal.issuer,
+          role, status: 'active', membershipVersion: 1 } });
+    });
+    return this.getById(projectId, id)!;
   }
 
   get(projectIdValue: string, principalValue: unknown): ProjectMembership | null {
@@ -66,20 +77,39 @@ export class ProjectMembershipRepository {
       .all(projectId) as MembershipRow[]).map(map));
   }
 
-  setStatus(projectIdValue: string, principalValue: unknown, expectedVersion: number,
-    status: ProjectMembershipStatus, roleValue?: string): ProjectMembership | null {
+  getById(projectIdValue: string, idValue: string): ProjectMembership | null {
     const projectId = text(projectIdValue, 'Project id', 200);
-    const principal = parseAuthenticatedPrincipal(principalValue);
-    if (!principal || !Number.isSafeInteger(expectedVersion) || expectedVersion < 1 || !['active', 'suspended', 'revoked'].includes(status)) {
+    const id = text(idValue, 'Membership id', 200);
+    const row = this.database.read(db => db.prepare(`${select} WHERE project_id = ? AND id = ?`).get(projectId, id) as MembershipRow | undefined);
+    return row ? map(row) : null;
+  }
+
+  transitionStatus(projectIdValue: string, idValue: string, expectedVersion: number, status: ProjectMembershipStatus,
+    actorIdValue: string, eventContext: Omit<DomainEventContext, 'actor'>, reasonValue: string): ProjectMembership | null {
+    const projectId = text(projectIdValue, 'Project id', 200);
+    const id = text(idValue, 'Membership id', 200);
+    const actorId = text(actorIdValue, 'Membership actor id', 200);
+    if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1 || !['active', 'suspended', 'revoked'].includes(status)) {
       throw new Error('Project membership update is invalid');
     }
-    const role = roleValue === undefined ? null : text(roleValue, 'Project role', 100);
+    const reason = text(reasonValue, 'Membership change reason', 2000);
     const at = this.now().toISOString();
-    const changed = this.database.transaction(db => db.prepare(`UPDATE core_project_memberships
-      SET status = ?, role = COALESCE(?, role), version = version + 1, updated_at = ?, revoked_at = ?
-      WHERE project_id = ? AND principal_id = ? AND principal_kind = ? AND issuer = ? AND version = ?`)
-      .run(status, role, at, status === 'revoked' ? at : null, projectId, principal.id, principal.kind, principal.issuer, expectedVersion).changes);
-    return changed === 1 ? this.get(projectId, principal) : null;
+    const changed = this.database.transaction(db => {
+      const current = db.prepare(`${select} WHERE project_id = ? AND id = ?`).get(projectId, id) as MembershipRow | undefined;
+      if (!current || current.version !== expectedVersion) return false;
+      if (current.status === status) return true;
+      if (current.status === 'revoked') throw new Error('Revoked membership cannot be reactivated or changed');
+      db.prepare(`UPDATE core_project_memberships SET status = ?, version = version + 1, updated_at = ?, revoked_at = ?
+        WHERE project_id = ? AND id = ? AND version = ?`)
+        .run(status, at, status === 'revoked' ? at : null, projectId, id, expectedVersion);
+      appendDomainEvent(db, { ...eventContext, actor: { type: 'principal', id: actorId }, projectId,
+        aggregateType: 'ProjectMembership', aggregateId: id, aggregateVersion: expectedVersion + 1,
+        eventType: 'ProjectMembershipStatusChanged', payload: { schema_version: 1, principalId: current.principal_id,
+          principalKind: current.principal_kind, issuer: current.issuer, role: current.role,
+          previousStatus: current.status, status, membershipVersion: expectedVersion + 1, reason } });
+      return true;
+    });
+    return changed ? this.getById(projectId, id) : null;
   }
 
   isActive(projectId: string, principal: AuthenticatedPrincipal): boolean {
@@ -94,6 +124,33 @@ export class ProjectMembershipRepository {
       WHERE project_id = ? AND principal_id = ? AND principal_kind = ? AND issuer = ? AND status = 'active'`)
       .get(projectId, principal.id, principal.kind, principal.issuer) as { role: string } | undefined);
     return row?.role ?? null;
+  }
+}
+
+export class ProjectMembershipAdministrationService {
+  constructor(private readonly projects: ProjectRepository, private readonly memberships: ProjectMembershipRepository,
+    private readonly authorization: PlanningAuthorization) {}
+
+  list(context: ProjectContext): ProjectMembership[] {
+    this.authorization.assertAllowed(context, 'membership:read');
+    if (!this.projects.get(context.projectId)) throw new PlanningError('NOT_FOUND', 404, 'Project not found');
+    return this.memberships.list(context.projectId);
+  }
+
+  transition(context: ProjectContext, membershipId: string, expectedVersion: number,
+    status: 'suspended' | 'revoked', reason: string): ProjectMembership {
+    this.authorization.assertAllowed(context, 'membership:manage');
+    if (!this.projects.get(context.projectId)) throw new PlanningError('NOT_FOUND', 404, 'Project not found');
+    const current = this.memberships.getById(context.projectId, membershipId);
+    if (!current) throw new PlanningError('NOT_FOUND', 404, 'Project membership not found');
+    if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) throw new PlanningError('INVALID_INPUT', 400, 'Membership version is invalid');
+    if (!['suspended', 'revoked'].includes(status)) throw new PlanningError('INVALID_INPUT', 400, 'Membership status is invalid');
+    if (typeof reason !== 'string' || !reason.trim() || reason.trim().length > 2000) throw new PlanningError('INVALID_INPUT', 400, 'Membership change reason is invalid');
+    const updated = this.memberships.transitionStatus(context.projectId, current.id, expectedVersion, status,
+      context.principalId,
+      { correlationId: context.correlationId ?? randomUUID(), causationId: context.causationId ?? null }, reason);
+    if (!updated) throw new PlanningError('CONFLICT', 409, 'Project membership version changed');
+    return updated;
   }
 }
 

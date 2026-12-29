@@ -12,6 +12,7 @@ import { PlanningRepository } from './planning-repository.js';
 import { HumanInterventionRepository } from './human-interventions.js';
 import { ExecutionRunRepository } from './execution-runs.js';
 import { parseAuthenticatedPrincipal, type AuthenticatedPrincipal } from './principal-contract.js';
+import { ProjectMembershipAdministrationService, type ProjectMembershipRepository } from './project-memberships.js';
 
 export interface PlanningPrincipalResolver {
   resolvePrincipal(request: Request): Promise<unknown> | unknown;
@@ -37,6 +38,7 @@ export interface PlanningApiDependencies {
   acceptance: AcceptanceEngineRepository;
   interventions: HumanInterventionRepository;
   executionRuns: ExecutionRunRepository;
+  memberships: ProjectMembershipRepository;
   identity: PlanningApiIdentity;
   runAttemptObservationVerifier?: RunAttemptObservationVerifier;
   observationProvider?: RequirementObservationProvider;
@@ -176,6 +178,7 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
   type Services = { visions: VisionService; goals: GoalService; dependencies: GoalDependencyService; events: DomainEventService;
     evidence: EvidenceRegistryService;
     acceptance: AcceptanceEngineService;
+    memberships: ProjectMembershipAdministrationService;
     tree: GoalTreeService; requirements: RequirementService; tasks: TaskService; interventions: HumanInterventionRepository;
     executionRuns: ExecutionRunRepository };
 
@@ -193,7 +196,8 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
     const requestedPermissions: PlanningPermission[] = [permission];
     // Services can verify scoped related resources with their own read permission.
     for (const other of ['vision:read','vision:write','goal:read','goal:write','requirement:read','requirement:write','event:read','task:read','task:write',
-      'evidence:read','evidence:write','evidence:verify','intervention:read','intervention:write','run:read','run:write','run:observe'] as PlanningPermission[]) {
+      'evidence:read','evidence:write','evidence:verify','intervention:read','intervention:write','membership:read','membership:manage',
+      'run:read','run:write','run:observe'] as PlanningPermission[]) {
       if (other !== permission) requestedPermissions.push(other);
     }
     for (const other of ['acceptance:read','acceptance:evaluate','acceptance:decide'] as PlanningPermission[]) {
@@ -226,6 +230,7 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
       events: new DomainEventService(dependencies.projects, dependencies.planning, authorization),
       evidence: new EvidenceRegistryService(dependencies.projects, dependencies.planning, authorization, dependencies.evidence),
       acceptance: new AcceptanceEngineService(dependencies.projects, dependencies.planning, authorization, dependencies.acceptance),
+      memberships: new ProjectMembershipAdministrationService(dependencies.projects, dependencies.memberships, authorization),
       tree: new GoalTreeService(dependencies.projects, dependencies.planning, authorization),
       requirements: new RequirementService(dependencies.projects, dependencies.planning, authorization,
         dependencies.observationProvider, dependencies.observationPolicy),
@@ -233,6 +238,7 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
       interventions: dependencies.interventions,
       executionRuns: dependencies.executionRuns
     };
+
     return work({ principalId: principal.id, projectId, correlationId: String(res.locals.requestId) }, services);
   }
 
@@ -242,6 +248,16 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
       void withContext(req, res, permission, (context, services) => handler(req, res, Object.assign(context, services)))
         .catch(error => failResponse(res, error)).then(() => undefined, next);
     };
+
+  router.get('/:projectId/memberships', route('membership:read', (_req, res, context) =>
+    res.json({ memberships: context.memberships.list(context) })));
+  router.patch('/:projectId/memberships/:membershipId', route('membership:manage', (req, res, context) => {
+    const body = bodyObject(req.body);
+    const status = stringField(body, 'status');
+    if (status !== 'suspended' && status !== 'revoked') throw new PlanningError('INVALID_INPUT', 400, 'status is invalid');
+    res.json(context.memberships.transition(context, param(req, 'membershipId'), intField(body, 'expectedVersion'),
+      status, stringField(body, 'reason')));
+  }));
 
   router.get('/:projectId/visions', route('vision:read', (_req, res, context) => res.json({ visions: context.visions.list(context) })));
   router.post('/:projectId/visions', route('vision:write', (req, res, context) => {
