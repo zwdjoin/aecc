@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 125,
+  "revision": 126,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -132,12 +132,13 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-first-verifiable-release-grant-lifecycle-20261229",
-    "head_commit": "c226917323a46d37d7b47538901c49bb26f21276",
+    "head_commit": "0f07eca899d2aff8a7be370f2d310ed9b1aec459",
     "current_task": "TASK-MVP1-AUTHORIZATION-GRANT-LIFECYCLE",
-    "next_action": "Implement generic project-scoped Grant persistence, expiration, revocation and audit; leave operation risk mapping and production policy wiring unconfigured. PR #72 review and CI passed but remains open/unmerged.",
+    "next_action": "PR #73 is open and stacked on PR #72; required checks passed for Head 0f07eca. Keep both PRs unmerged without explicit merge authorization. Continue independent LocalRuntime/Provider contract work; real Codex turn remains NOT_RUN.",
     "blockers": [
-      "Local host identity provider/secure vault and macOS IPC remain unimplemented; no default production identity wiring.",
-      "High-risk action mapping and approval policy remain unresolved; no permission matrix is being selected.",
+      "PR #72 is open/unmerged; PR #73 depends on its migration 0014.",
+      "Local host identity provider, secure vault, project membership, production API authorization and macOS IPC remain unimplemented.",
+      "High-risk action mapping and approval policy remain unresolved.",
       "Real Codex Provider turn remains NOT_RUN while login is deferred.",
       "Formal release acceptance remains NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED."
     ]
