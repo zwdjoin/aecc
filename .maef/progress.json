@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 114,
+  "revision": 115,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -122,9 +122,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-first-verifiable-release-20261229",
-    "head_commit": "27b653e8e2ae20a21fcb0e5d2fc2683cd4b68bd9",
+    "head_commit": "5d69bf4d5b1e78fe9d848a12caa0c0a1c06f2da1",
     "current_task": "TASK-CONTROLLED-DELEGATION",
-    "next_action": "Continue independent Cloud work. The local check and UI E2E revalidations pass; a genuine Codex turn remains NOT_RUN until the user reauthenticates. Do not claim that the historical metadata replay executed a model.",
+    "next_action": "Continue independent Cloud product tasks. Revalidate the genuine Codex turn only after reauthentication is available; do not promote the historical metadata replay to real execution.",
     "blockers": [
       "The real Provider turn test is NOT_RUN because Codex CLI token refresh failed and the user deferred reauthentication.",
       "PR #70 is open and stacked on open PR #69; neither PR is merged.",
