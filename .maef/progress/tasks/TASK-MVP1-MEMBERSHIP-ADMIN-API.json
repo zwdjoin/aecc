@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-MEMBERSHIP-ADMIN-API",
-  "revision": 3,
+  "revision": 6,
   "task": {
     "title": "Add authorized Project Membership administration and lifecycle audit API",
     "change_ids": [
@@ -23,12 +23,13 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-first-verifiable-release-membership-admin-20261229",
-    "stage": "VERIFYING",
-    "implementation_commit": "ce8d436b1658c31894664e976aab12bb8575b46e",
+    "stage": "DONE",
+    "implementation_commit": "3e3ee02024347061b87ff1eb3c3a1aca2c723db2",
     "required_tests": [
-      "TEST-MVP1-MEMBERSHIP-ADMIN-CE8D436",
-      "CHECK-MVP1-MEMBERSHIP-ADMIN-CE8D436",
-      "BUILD-MVP1-MEMBERSHIP-ADMIN-CE8D436"
+      "TEST-MVP1-MEMBERSHIP-ADMIN-SHARED-DESC7FB",
+      "CHECK-MVP1-MEMBERSHIP-ADMIN-SHARED-DESC7FB",
+      "BUILD-MVP1-MEMBERSHIP-ADMIN-SHARED-DESC7FB",
+      "MAEF-CHECK-MVP1-MEMBERSHIP-ADMIN-SHARED-DESC7FB"
     ],
     "verification_inputs": [
       "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
@@ -50,6 +51,6 @@
         "base_branch": "codex/feature/project-membership-authorization"
       }
     ],
-    "verification_revision": 0
+    "verification_revision": 1
   }
 }
