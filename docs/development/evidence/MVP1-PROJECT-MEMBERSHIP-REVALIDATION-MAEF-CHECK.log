@@ -1,0 +1,102 @@
+{
+  "status": "VALID_WITH_HISTORICAL_WARNINGS",
+  "exit_code": 0,
+  "schema_version": 3,
+  "revision": 134,
+  "issues": [],
+  "historical_evidence_warnings": [
+    {
+      "record": "E2E-V0-3",
+      "kind": "ARTIFACT_DIGEST_MISMATCH",
+      "path": "docs/development/STATUS.md",
+      "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
+      "actual_sha256": "b85681bd84a802fca90e3a52b5996a29007e98306f79cbdeb904cec6f64a4d34",
+      "message": "E2E-V0-3: artifact digest mismatch"
+    },
+    {
+      "record": "CHECK-V0-3",
+      "kind": "ARTIFACT_DIGEST_MISMATCH",
+      "path": "docs/development/STATUS.md",
+      "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
+      "actual_sha256": "b85681bd84a802fca90e3a52b5996a29007e98306f79cbdeb904cec6f64a4d34",
+      "message": "CHECK-V0-3: artifact digest mismatch"
+    },
+    {
+      "record": "BUILD-V0-3",
+      "kind": "ARTIFACT_DIGEST_MISMATCH",
+      "path": "docs/development/STATUS.md",
+      "expected_sha256": "0f8c6e075c2e343730c7da90cdf0a8c912fb4529db1aedcf028135b53482cc38",
+      "actual_sha256": "b85681bd84a802fca90e3a52b5996a29007e98306f79cbdeb904cec6f64a4d34",
+      "message": "BUILD-V0-3: artifact digest mismatch"
+    }
+  ],
+  "counts": {
+    "changes": 28,
+    "tasks": 47,
+    "tests": 259
+  },
+  "task_revisions": {
+    "TASK-MODEL-RESOURCE-CENTER": 7,
+    "TASK-MVP1-HUMAN-INTERVENTION-UI-20261228": 6,
+    "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT": 10,
+    "TASK-MVP1-AGENT-DELEGATION-CEILING": 4,
+    "TASK-MVP1-TASK-RUN-PAGINATION": 15,
+    "TASK-MVP1-GOAL-DEPENDENCY": 6,
+    "TASK-PROJECT-TASK-VIEW": 16,
+    "TASK-MVP3-WORKTREE-IDENTITY-MAINLINE-REVALIDATION": 2,
+    "TASK-MVP1-AUTHORIZATION-GRANT-LIFECYCLE": 5,
+    "TASK-MVP1-PLANNING-AUTHZ-DEDUP": 5,
+    "TASK-MVP1-INTERVENTION-DECISION-UI": 5,
+    "TASK-MVP1-TASK-VERSION-HISTORY": 6,
+    "TASK-MVP1-EVIDENCE-CENTER-UI-20261228": 12,
+    "TASK-MVP1-HUMAN-INTERVENTION": 10,
+    "TASK-MVP1-PRODUCTION-PROJECT-AUTH": 5,
+    "TASK-MVP1-TASK-STATUS-FILTER": 6,
+    "TASK-MVP1-RUN-ATTEMPT-UI": 7,
+    "TASK-MVP1-LOCAL-IDENTITY-ADAPTER": 9,
+    "TASK-MVP1-TASK-DEPENDENCY": 8,
+    "TASK-MVP1-GOAL-PROGRESS-SUMMARY": 19,
+    "TASK-MVP1-RUN-MANAGEMENT": 11,
+    "TASK-MVP3-WORKSPACE-STATUS-ASYNC-RACE": 9,
+    "TASK-MVP1-TASK-RUN-DETAILS-20261228": 7,
+    "TASK-MVP3-WORKTREE-IDENTITY": 9,
+    "TASK-MVP1-RUNTIME-IDENTITY-DESIGN": 7,
+    "TASK-MVP1-GOAL-TASK-TREE-UI-20261228": 6,
+    "TASK-MVP1-PRINCIPAL-API-CONTRACT": 9,
+    "TASK-MVP1-RUN-ATTEMPT-LIFECYCLE": 8,
+    "TASK-CONTROLLED-DELEGATION": 10,
+    "TASK-MVP1-CORE-DATABASE-RECOVERY": 6,
+    "TASK-MVP1-GOAL-REQUIREMENT": 10,
+    "TASK-MVP1-TASK-ACTIVITY-PAGINATION": 5,
+    "TASK-AGENT-RUN-MONITORING": 12,
+    "TASK-MVP1-EVIDENCE-REGISTRY": 7,
+    "TASK-MVP1-APPLICATION-SERVICES-API": 8,
+    "TASK-MVP1-TASK-MANAGEMENT": 10,
+    "TASK-MVP1-PROVIDER-CAPABILITY-API-ASSERTION": 6,
+    "TASK-MVP1-RUN-PLAN-DETAILS": 12,
+    "TASK-MVP1-LOCAL-RUNTIME-IDENTITY": 4,
+    "TASK-MVP1-ACCEPTANCE-ENGINE": 7,
+    "TASK-MVP3-WORKSPACE-STATUS-UI": 6,
+    "TASK-MVP1-MAEF-0514-COMPAT-20261228": 11,
+    "TASK-MVP1-TASK-BLOCKER-SUMMARY": 5,
+    "TASK-MVP1-DOMAIN-EVENT-AUDIT": 10,
+    "TASK-MVP1-CI-TEST-STABILITY": 9,
+    "TASK-MVP1-TASK-ACTIVITY-TIMELINE": 5,
+    "TASK-MVP3-WORKSPACE-LIFECYCLE-FENCING": 8
+  },
+  "execution": {
+    "status": "INCOMPLETE",
+    "incomplete_tasks": [
+      "TASK-MVP1-AGENT-DELEGATION-CEILING",
+      "TASK-MVP1-AUTHORIZATION-GRANT-LIFECYCLE",
+      "TASK-MVP1-LOCAL-IDENTITY-ADAPTER",
+      "TASK-CONTROLLED-DELEGATION",
+      "TASK-MVP1-LOCAL-RUNTIME-IDENTITY"
+    ]
+  },
+  "acceptance": {
+    "status": "NOT_ASSESSED",
+    "reason": "进度检查只验证记录一致性，不代表产品验收"
+  },
+  "notice": "Coordination records only; no authenticated approval, test execution, task lease or formal acceptance."
+}
