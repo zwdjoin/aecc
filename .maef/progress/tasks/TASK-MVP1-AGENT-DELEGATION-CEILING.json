@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-AGENT-DELEGATION-CEILING",
-  "revision": 3,
+  "revision": 4,
   "task": {
     "title": "Persist Agent Principal binding with non-escalating delegated permission ceiling",
     "change_ids": [
@@ -40,6 +40,13 @@
       "package-lock.json",
       "tsconfig.json"
     ],
-    "verification_revision": 1
+    "verification_revision": 1,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 75,
+        "base_branch": "codex/feature/local-runtime-identity"
+      }
+    ]
   }
 }
