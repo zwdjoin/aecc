@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-AGENT-DELEGATION-CEILING",
-  "revision": 1,
+  "revision": 3,
   "task": {
     "title": "Persist Agent Principal binding with non-escalating delegated permission ceiling",
     "change_ids": [
@@ -20,9 +20,13 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-first-verifiable-release-agent-delegation-20261229",
-    "stage": "IN_PROGRESS",
-    "implementation_commit": "a62d69f2ad2e46eb5032d180ebc7dbb7a21ff837",
-    "required_tests": [],
+    "stage": "VERIFYING",
+    "implementation_commit": "21feca92ea277042a13975bcd1f173819044bbdb",
+    "required_tests": [
+      "TEST-AGENT-DELEGATION-21FECA9",
+      "CHECK-AGENT-DELEGATION-21FECA9",
+      "BUILD-AGENT-DELEGATION-21FECA9"
+    ],
     "verification_inputs": [
       "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
       "server/principal-contract.ts",
@@ -36,6 +40,6 @@
       "package-lock.json",
       "tsconfig.json"
     ],
-    "verification_revision": 0
+    "verification_revision": 1
   }
 }
