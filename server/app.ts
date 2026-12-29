@@ -143,8 +143,8 @@ export function createApp(options:{registry?:Registry;github?:GitHub;dist?:strin
     const id=decodeURIComponent(fullPath.split('/')[3]??'');const existing=(await agents.list()).find(agent=>agent.id===id);
     if(!existing){res.status(404).json({error:'项目不存在'});return;}
     const requested=req.body?.bindings;
-    if(requested!==undefined&&(!Array.isArray(requested)||requested.some((binding:unknown)=>!binding||typeof binding!=='object'||typeof (binding as any).projectId!=='string'))){res.status(400).json({error:'Agent 项目范围无效'});return;}
-    const newIds=Array.isArray(requested)?requested.map((binding:any)=>binding.projectId):existing.bindings.map(binding=>binding.projectId);
+    const malformedRequested=requested!==undefined&&(!Array.isArray(requested)||requested.some((binding:unknown)=>!binding||typeof binding!=='object'||typeof (binding as any).projectId!=='string'));
+    const newIds=malformedRequested?[]:Array.isArray(requested)?requested.map((binding:any)=>binding.projectId):existing.bindings.map(binding=>binding.projectId);
     projectIds=[...new Set([...existing.bindings.map(binding=>binding.projectId),...newIds])];
     for(const newId of newIds)if(!existing.bindings.some(binding=>binding.projectId===newId))extraByProject.set(newId,['agent:delegate']);
    }else{
@@ -153,6 +153,7 @@ export function createApp(options:{registry?:Registry;github?:GitHub;dist?:strin
    }
    for(const id of projectIds)if(!projects.some(project=>project.id===id)){res.status(404).json({error:'项目不存在'});return;}
    for(const id of projectIds){const permissions=[...policy.permissions,...(extraByProject.get(id)??[])];if(!await projectDecision(principal,id,permissions)){res.status(404).json({error:'项目不存在'});return;}}
+   if(policy.scope==='agent-projects'&&req.body?.bindings!==undefined&&(!Array.isArray(req.body.bindings)||req.body.bindings.some((binding:unknown)=>!binding||typeof binding!=='object'||typeof (binding as any).projectId!=='string'))){res.status(400).json({error:'Agent 项目范围无效'});return;}
    res.locals.authorizedProjectIds=projectIds;res.locals.authorizationSnapshot={principal,projectIds,permissions:policy.permissions};next();
   }catch(error){next(error);}
  });

@@ -6,17 +6,25 @@ import { join } from 'node:path';
 import { once } from 'node:events';
 import { createApp, APP_AUTHORIZATION_ROUTES } from './app.js';
 import { Registry } from './registry.js';
+import { AgentRegistry } from './agent-registry.js';
 import type { AppAuthorizationIdentity } from './app.js';
 
 const principal = Object.freeze({ id: 'test-human', kind: 'human_user' as const, issuer: 'test-host' });
 
-async function listeningApp(identity?: AppAuthorizationIdentity) {
+async function listeningApp(identity?: AppAuthorizationIdentity, seedAgent = false) {
   const directory = await mkdtemp(join(tmpdir(), 'aecc-app-auth-'));
-  const app = createApp({ registry: new Registry(join(directory, 'projects.json')),
-    ...(identity ? { authorizationIdentity: identity } : {}) });
+  const registry = new Registry(join(directory, 'projects.json'));
+  const priorDataDir = process.env.AECC_DATA_DIR;
+  process.env.AECC_DATA_DIR = directory;
+  const existingAgent = seedAgent ? await new AgentRegistry(join(directory, 'agents.json')).save({ name: 'Hidden agent',
+    platform: 'other', capabilities: [], bindings: [{ projectId: 'aecc', maefTaskIds: [] }] }, await registry.list()) : undefined;
+  const app = createApp({ registry, ...(identity ? { authorizationIdentity: identity } : {}) });
+  if (priorDataDir === undefined) delete process.env.AECC_DATA_DIR;
+  else process.env.AECC_DATA_DIR = priorDataDir;
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
-  return { directory, server, base: `http://127.0.0.1:${(server.address() as { port: number }).port}` };
+  return { directory, server, base: `http://127.0.0.1:${(server.address() as { port: number }).port}`,
+    existingAgentId: existingAgent?.id };
 }
 
 function routePath(path: string): string {
@@ -39,6 +47,28 @@ test('root application route manifest exactly covers registered non-Planning API
   const projectRoutes = planningSource.split('\n').filter(line => /\brouter\.(get|post|put|patch|delete)\(/.test(line));
   assert.ok(projectRoutes.length > 20);
   assert.ok(projectRoutes.every(line => /\broute\(/.test(line)), 'every Planning route must declare an authorization permission');
+});
+
+test('malformed Agent update cannot distinguish an unauthorized existing Agent', async () => {
+  const identity: AppAuthorizationIdentity = {
+    resolvePrincipal: () => principal,
+    authorize: () => false,
+    authorizeMany: () => [],
+    authorizeProjects: () => []
+  };
+  const f = await listeningApp(identity, true);
+  try {
+    const request = (id: string) => fetch(f.base + `/api/agents/${id}`, { method: 'PUT',
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ bindings: 'malformed' }) });
+    const existing = await request(f.existingAgentId!);
+    const missing = await request('missing-agent');
+    assert.equal(existing.status, 404);
+    assert.equal(missing.status, 404);
+    assert.deepEqual(await existing.json(), await missing.json());
+  } finally {
+    await new Promise<void>(resolve => f.server.close(() => resolve()));
+    await rm(f.directory, { recursive: true, force: true });
+  }
 });
 
 test('every production app route denies an unauthenticated request by default', async () => {
