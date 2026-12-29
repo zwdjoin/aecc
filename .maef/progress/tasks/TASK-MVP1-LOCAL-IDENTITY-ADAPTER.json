@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-LOCAL-IDENTITY-ADAPTER",
-  "revision": 8,
+  "revision": 9,
   "task": {
     "title": "Implement provider-neutral Local HumanUser credential resolution and lifecycle ports",
     "change_ids": [
@@ -42,6 +42,13 @@
       "tsconfig.json"
     ],
     "implementation_commit": "bba3a7931c120d610b92b6f6719d5ebccef7e1b4",
-    "verification_revision": 4
+    "verification_revision": 4,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 72,
+        "base_branch": "main"
+      }
+    ]
   }
 }
