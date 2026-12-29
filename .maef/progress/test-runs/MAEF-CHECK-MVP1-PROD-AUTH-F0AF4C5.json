@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "MAEF-CHECK-MVP1-PROD-AUTH-F0AF4C5",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-PRODUCTION-API-AUTHORIZATION-COVERAGE"
+    ],
+    "commit": "f0af4c56b651be8f79aef21b16b79be21fd0bf03",
+    "command": [
+      "maef",
+      "progress",
+      "check",
+      "--project",
+      "."
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": ".maef/progress/evidence/MAEF-CHECK-MVP1-PROD-AUTH-F0AF4C5.log",
+      "sha256": "a2c330bdfb830ce4687bbc2d5b0a326d56219fd59cc0f4d82fa67ba4a65196e3"
+    },
+    "test_contract_version": 2,
+    "evidence_snapshot": {
+      "schema_version": 2,
+      "source_commit": "f0af4c56b651be8f79aef21b16b79be21fd0bf03",
+      "tasks": {
+        "TASK-MVP1-PRODUCTION-API-AUTHORIZATION-COVERAGE": {
+          "verification_revision": 5,
+          "implementation_commit": "f0af4c56b651be8f79aef21b16b79be21fd0bf03",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "server/app.ts",
+            "server/planning-application.ts",
+            "server/planning-api.ts",
+            "server/project-memberships.ts",
+            "server/authorization-grants.ts",
+            "server/app-authorization.test.ts",
+            "server/backend.test.ts",
+            "server/delegation.test.ts",
+            "server/resources-api.test.ts",
+            "server/project-memberships.test.ts",
+            "server/authorization-grants.test.ts",
+            "docs/architecture/AECC-PRODUCTION-API-AUTHORIZATION.md",
+            "server/maef/app.test.ts",
+            "server/test-authorization.ts"
+          ],
+          "verification_inputs_sha256": "ea244f77bb44170321bc20575c9338f721d95d711eb4390b2e89fad64b04af8d",
+          "verification_basis": {
+            "title": "Apply project authentication and authorization coverage to production app routes",
+            "change_ids": [
+              "CHG-MVP1-PRODUCTION-API-AUTHORIZATION"
+            ],
+            "dependencies": [
+              "TASK-MVP1-MEMBERSHIP-ADMIN-API"
+            ],
+            "implementation_commit": "f0af4c56b651be8f79aef21b16b79be21fd0bf03",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "server/app.ts",
+              "server/planning-application.ts",
+              "server/planning-api.ts",
+              "server/project-memberships.ts",
+              "server/authorization-grants.ts",
+              "server/app-authorization.test.ts",
+              "server/backend.test.ts",
+              "server/delegation.test.ts",
+              "server/resources-api.test.ts",
+              "server/project-memberships.test.ts",
+              "server/authorization-grants.test.ts",
+              "docs/architecture/AECC-PRODUCTION-API-AUTHORIZATION.md",
+              "server/maef/app.test.ts",
+              "server/test-authorization.ts"
+            ]
+          },
+          "verification_basis_sha256": "3717adcd9c87ea39dffac1c342bbcda08b0d8c41b401c80f9a7beb79bacddd20",
+          "task_revision": {
+            "kind": "task",
+            "revision": 9,
+            "task_sha256": "34aaed689439bd89f47d20e6742c55e3decf4f74156532f267e5d142d04fbbd6"
+          },
+          "dependencies": {
+            "TASK-MVP1-PRODUCTION-PROJECT-AUTH": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 10,
+                "task_sha256": "1d2e05382769683f7547e2a992c780d56a00fb9145817275c60b374b06b20895"
+              },
+              "verification_revision": 0,
+              "implementation_commit": "991ee85ace04dc5cc5a92c850617e361dc675310",
+              "task_sha256": "1d2e05382769683f7547e2a992c780d56a00fb9145817275c60b374b06b20895",
+              "verification_basis_sha256": "c549d32d33a6c76bb0d9d35ad6d340e8dd623cadfe5da339446d4d90c27bf0d3",
+              "dependencies": []
+            },
+            "TASK-MVP1-MEMBERSHIP-ADMIN-API": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 8,
+                "task_sha256": "185cc63d82fbb144b2a537f5d9379b9d699ffd971af9ed0ec570023f86523069"
+              },
+              "verification_revision": 1,
+              "implementation_commit": "3e3ee02024347061b87ff1eb3c3a1aca2c723db2",
+              "task_sha256": "185cc63d82fbb144b2a537f5d9379b9d699ffd971af9ed0ec570023f86523069",
+              "verification_basis_sha256": "e03e155a67484cc72e2dfd1b55edb8cbdce44504a0ca9b7bafb4c96b48da8fe3",
+              "dependencies": [
+                "TASK-MVP1-PRODUCTION-PROJECT-AUTH"
+              ]
+            }
+          }
+        }
+      },
+      "test_id": "MAEF-CHECK-MVP1-PROD-AUTH-F0AF4C5",
+      "test_definition": {
+        "task_ids": [
+          "TASK-MVP1-PRODUCTION-API-AUTHORIZATION-COVERAGE"
+        ],
+        "command": [
+          "maef",
+          "progress",
+          "check",
+          "--project",
+          "."
+        ]
+      },
+      "test_definition_sha256": "5003472dfa5ca587b2e1f403d119806d75d8d85ab4e9dd9961d877c034c76fb0",
+      "environment_state": "NOT_DECLARED",
+      "environment_fingerprint": null,
+      "environment_sha256": "117679c64862e780c90c954320308ea5e88cdc974c175c47175e30df13ee29c2"
+    }
+  }
+}
