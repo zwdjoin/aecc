@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-PRODUCTION-API-AUTHORIZATION-COVERAGE",
-  "revision": 3,
+  "revision": 6,
   "task": {
     "title": "Apply project authentication and authorization coverage to production app routes",
     "change_ids": [
@@ -30,9 +30,13 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-production-api-auth-20261229",
-    "stage": "IN_PROGRESS",
-    "implementation_commit": "8c577d74a4da2a4f515995e5d331f06f9df45019",
-    "required_tests": [],
+    "stage": "VERIFYING",
+    "implementation_commit": "62a0615caaa14c30357dafc03d86368117a668c4",
+    "required_tests": [
+      "TEST-MVP1-PROD-API-AUTH-CHECK",
+      "TEST-MVP1-PROD-API-AUTH-BUILD",
+      "MAEF-CHECK-MVP1-AUTH-DESC62A"
+    ],
     "verification_inputs": [
       "server/app.ts",
       "server/planning-application.ts",
@@ -49,6 +53,6 @@
       "server/maef/app.test.ts",
       "server/test-authorization.ts"
     ],
-    "verification_revision": 2
+    "verification_revision": 3
   }
 }

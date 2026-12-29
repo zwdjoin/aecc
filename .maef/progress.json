@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 139,
+  "revision": 140,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -157,16 +157,14 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-first-usable-release-auth-integration-20261229",
-    "head_commit": "74fe4d301852a5bcfbd155eacaa9fac50c9b82fc",
-    "current_task": "TASK-MVP1-MEMBERSHIP-ADMIN-API",
-    "next_action": "PR #76 task evidence was revalidated on its exact implementation branch: Task revision 6, fresh test/build/MAEF records REQUIRED_CURRENT, CI and independent review passed. PR #77 was rebased onto that parent and its current CI/review passed. In the descendant branch, MAEF marks the parent evidence stale again because PR #77 changed declared verification-input files; child Task remains blocked by DEPENDENCY_EVIDENCE_UNRESOLVED. Do not remove the dependency, alter source SHAs, or claim DONE. Resume only with a MAEF-supported dependency revalidation path or explicit resolution of this evidence-model blocker; do not merge PRs #72–#77.",
+    "head_commit": "62a0615caaa14c30357dafc03d86368117a668c4",
+    "current_task": "TASK-MVP1-PRODUCTION-API-AUTHORIZATION-COVERAGE",
+    "next_action": "Production API authorization slice is implemented at 62a0615. Full npm run check and npm run build passed; MAEF native records bind the new checks to this descendant. PR #76 and #77 remain open/unmerged with their current required CI green. Complete the independent review of this exact implementation, push and open a stacked authorization PR against #77, verify its final-head CI, and continue trusted local identity/first-owner provisioning. Do not merge #76 or #77, do not claim trusted host identity or formal acceptance, and keep MVP-G0 OPEN / NOT YET PASSED.",
     "blockers": [
-      "PRs #72–#77 remain open and unmerged; #77 is stacked on #76.",
-      "TASK-MVP1-MEMBERSHIP-ADMIN-API remains VERIFYING because its parent evidence is stale in the descendant workspace after declared input paths changed.",
-      "Production /api routes and Grant enforcement remain unimplemented; this is not evidence of full production authorization.",
-      "Trusted macOS Host Identity, Keychain/IPC and secure membership provisioning remain unverified.",
-      "Real Codex Provider turn remains NOT_RUN; no login attempt is authorized or needed.",
-      "MVP-G0 remains OPEN / NOT YET PASSED."
+      "PR #76 and #77 remain open and unmerged; preserve their current heads and dependency.",
+      "Trusted local host identity, credential vault and first Project Owner initialization are not implemented; production default remains fail-closed.",
+      "Real Codex Provider execution remains NOT_RUN; no login attempt is authorized or needed.",
+      "macOS Keychain/IPC verification and MVP-G0 acceptance remain outstanding."
     ]
   },
   "migration_backup_sha256": null,

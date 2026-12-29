@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-PROD-API-AUTH-CHECK",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-PRODUCTION-API-AUTHORIZATION-COVERAGE"
+    ],
+    "commit": "62a0615caaa14c30357dafc03d86368117a668c4",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": ".maef/progress/evidence/TEST-MVP1-PROD-API-AUTH-CHECK-62A0615.log",
+      "sha256": "7a36f684dd02919e1dbf58ee0634d4c7c8c95920eb7cb8272021998bf6948f82"
+    },
+    "test_contract_version": 2,
+    "evidence_snapshot": {
+      "schema_version": 2,
+      "source_commit": "62a0615caaa14c30357dafc03d86368117a668c4",
+      "tasks": {
+        "TASK-MVP1-PRODUCTION-API-AUTHORIZATION-COVERAGE": {
+          "verification_revision": 3,
+          "implementation_commit": "62a0615caaa14c30357dafc03d86368117a668c4",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "server/app.ts",
+            "server/planning-application.ts",
+            "server/planning-api.ts",
+            "server/project-memberships.ts",
+            "server/authorization-grants.ts",
+            "server/app-authorization.test.ts",
+            "server/backend.test.ts",
+            "server/delegation.test.ts",
+            "server/resources-api.test.ts",
+            "server/project-memberships.test.ts",
+            "server/authorization-grants.test.ts",
+            "docs/architecture/AECC-PRODUCTION-API-AUTHORIZATION.md",
+            "server/maef/app.test.ts",
+            "server/test-authorization.ts"
+          ],
+          "verification_inputs_sha256": "ea244f77bb44170321bc20575c9338f721d95d711eb4390b2e89fad64b04af8d",
+          "verification_basis": {
+            "title": "Apply project authentication and authorization coverage to production app routes",
+            "change_ids": [
+              "CHG-MVP1-PRODUCTION-API-AUTHORIZATION"
+            ],
+            "dependencies": [
+              "TASK-MVP1-MEMBERSHIP-ADMIN-API"
+            ],
+            "implementation_commit": "62a0615caaa14c30357dafc03d86368117a668c4",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "server/app.ts",
+              "server/planning-application.ts",
+              "server/planning-api.ts",
+              "server/project-memberships.ts",
+              "server/authorization-grants.ts",
+              "server/app-authorization.test.ts",
+              "server/backend.test.ts",
+              "server/delegation.test.ts",
+              "server/resources-api.test.ts",
+              "server/project-memberships.test.ts",
+              "server/authorization-grants.test.ts",
+              "docs/architecture/AECC-PRODUCTION-API-AUTHORIZATION.md",
+              "server/maef/app.test.ts",
+              "server/test-authorization.ts"
+            ]
+          },
+          "verification_basis_sha256": "342b3b4196bc1e7dcfc3642949da7df7e52a195d14e2e09f6e65a6e1b85f90f1",
+          "task_revision": {
+            "kind": "task",
+            "revision": 4,
+            "task_sha256": "208758703273c14e626575db45e77a8de23ac62971945d76f35b25d6fed0bb4c"
+          },
+          "dependencies": {
+            "TASK-MVP1-PRODUCTION-PROJECT-AUTH": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 8,
+                "task_sha256": "c56f00d5f44cca6dc017174e271b0981b68b7888b6167393628705d0ac8677cb"
+              },
+              "verification_revision": 0,
+              "implementation_commit": "991ee85ace04dc5cc5a92c850617e361dc675310",
+              "task_sha256": "c56f00d5f44cca6dc017174e271b0981b68b7888b6167393628705d0ac8677cb",
+              "verification_basis_sha256": "c549d32d33a6c76bb0d9d35ad6d340e8dd623cadfe5da339446d4d90c27bf0d3",
+              "dependencies": []
+            },
+            "TASK-MVP1-MEMBERSHIP-ADMIN-API": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 6,
+                "task_sha256": "b9d32cb2f157032e3b4b564a45c78a0634185af1e7b16ab1e8d153c98ae9196a"
+              },
+              "verification_revision": 1,
+              "implementation_commit": "3e3ee02024347061b87ff1eb3c3a1aca2c723db2",
+              "task_sha256": "b9d32cb2f157032e3b4b564a45c78a0634185af1e7b16ab1e8d153c98ae9196a",
+              "verification_basis_sha256": "e03e155a67484cc72e2dfd1b55edb8cbdce44504a0ca9b7bafb4c96b48da8fe3",
+              "dependencies": [
+                "TASK-MVP1-PRODUCTION-PROJECT-AUTH"
+              ]
+            }
+          }
+        }
+      },
+      "test_id": "TEST-MVP1-PROD-API-AUTH-CHECK",
+      "test_definition": {
+        "task_ids": [
+          "TASK-MVP1-PRODUCTION-API-AUTHORIZATION-COVERAGE"
+        ],
+        "command": [
+          "npm",
+          "run",
+          "check"
+        ]
+      },
+      "test_definition_sha256": "9060fa3bb38f4191504a0bb1c3bc5a410cfe929ec6877348137f6f523618d1c0",
+      "environment_state": "NOT_DECLARED",
+      "environment_fingerprint": null,
+      "environment_sha256": "117679c64862e780c90c954320308ea5e88cdc974c175c47175e30df13ee29c2"
+    }
+  }
+}
