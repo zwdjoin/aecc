@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "BUILD-GRANT-LIFECYCLE-57D9312",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-AUTHORIZATION-GRANT-LIFECYCLE"
+    ],
+    "commit": "57d93126f3aad0be5b48c2989cebf1114a3a9e79",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/authorization-grants/BUILD-GRANT-FINAL.log",
+      "sha256": "6990b261670cc13914ca5276546380041478196e8433a1ee99d431d2e7dc77aa"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "57d93126f3aad0be5b48c2989cebf1114a3a9e79",
+      "tasks": {
+        "TASK-MVP1-AUTHORIZATION-GRANT-LIFECYCLE": {
+          "verification_revision": 2,
+          "implementation_commit": "57d93126f3aad0be5b48c2989cebf1114a3a9e79",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+            "docs/architecture/AECC-CORE-PERSISTENCE-AND-SQLITE-DESIGN.md",
+            "server/principal-contract.ts",
+            "server/domain-events.ts",
+            "server/core-database.ts",
+            "server/migrations/0014_local_identity_credentials.sql",
+            "server/authorization-grants.ts",
+            "server/authorization-grants.test.ts",
+            "server/migrations/0015_authorization_grants.sql",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "e2408d0852d6ae5a52b600d93262fcf178b63731bbf89eaeb579c40c8578c9e4",
+          "verification_basis": {
+            "title": "Persist scoped Authorization Grants with expiration, revocation, and immutable audit events",
+            "change_ids": [
+              "CHG-MVP1-AUTHORIZATION-GRANT-LIFECYCLE"
+            ],
+            "dependencies": [],
+            "implementation_commit": "57d93126f3aad0be5b48c2989cebf1114a3a9e79",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+              "docs/architecture/AECC-CORE-PERSISTENCE-AND-SQLITE-DESIGN.md",
+              "server/principal-contract.ts",
+              "server/domain-events.ts",
+              "server/core-database.ts",
+              "server/migrations/0014_local_identity_credentials.sql",
+              "server/authorization-grants.ts",
+              "server/authorization-grants.test.ts",
+              "server/migrations/0015_authorization_grants.sql",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "80106035fcec51d141c8345bb5344feeb1c4a65162a9d6438f5ad72d09b6e327",
+          "task_revision": {
+            "kind": "task",
+            "revision": 3,
+            "task_sha256": "1273bc2e12ec4f386a8b89285e5cd97010dbcf3e5efb8451d61527acfe3e7e30"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}
