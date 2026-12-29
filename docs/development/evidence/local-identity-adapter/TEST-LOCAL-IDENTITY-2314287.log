@@ -1,0 +1,32 @@
+$ npx tsx --test server/local-identity.test.ts server/core-database.test.ts
+✔ Core SQLite applies immutable migrations and enforces project/repository relations (128.227868ms)
+✔ Core SQLite concurrent first-open serializes schema migration across processes (1905.492435ms)
+✔ Acceptance migration upgrades populated Core v6 data without rewriting existing Domain Events (74.43808ms)
+✔ Human Intervention migration upgrades populated v8 data and rolls back atomically on invalid SQL (73.310583ms)
+✔ Run Management migration upgrades populated v9 Task data and rolls back atomically on invalid SQL (82.856443ms)
+✔ Task Dependency migration upgrades v10 data and rolls back on invalid SQL (70.017975ms)
+✔ Workspace lifecycle migration upgrades populated v11 data and rolls back atomically on invalid SQL (51.499791ms)
+✔ Run Attempt migration upgrades populated v12 data and rolls back atomically on invalid SQL (58.560407ms)
+✔ Core SQLite transaction rolls back all writes after an exception (29.544356ms)
+✔ Core SQLite migration checksum drift is rejected without replacing historical migration state (19.571756ms)
+✔ Core SQLite rolls back a partially executed migration as one unit (34.968958ms)
+✔ Core SQLite upgrades a populated database through an ordered immutable migration (17.827071ms)
+✔ Core SQLite online backup restores committed state and passes integrity checks (66.252407ms)
+✔ Core SQLite backup refuses an existing symlink destination without modifying it (46.66034ms)
+✔ Core SQLite backup rejects source aliases and sidecars, then preserves committed WAL data (50.864412ms)
+✔ Core SQLite backup never overwrites another active database or a valid backup (85.560532ms)
+✔ local credentials resolve only server-issued opaque bearer tokens and never persist the secret (41.863453ms)
+✔ local enrollment rejects forged, non-human, and foreign-issuer principal data (101.83416ms)
+✔ expiration is validated and an expired credential is rejected at request time (30.675179ms)
+✔ revocation takes effect on the next resolve and cannot revoke another principal credential (28.461615ms)
+✔ vault failure leaves the credential revoked and removes any partial vault entry (22.805752ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3731.342892
+
+exit_code=0

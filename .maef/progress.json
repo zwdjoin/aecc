@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 122,
+  "revision": 123,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -127,9 +127,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-first-verifiable-release-local-identity-20261229",
-    "head_commit": "b279e26f633d452954d6ccb81b7e90351be447c5",
+    "head_commit": "bba3a7931c120d610b92b6f6719d5ebccef7e1b4",
     "current_task": "TASK-MVP1-LOCAL-IDENTITY-ADAPTER",
-    "next_action": "Complete and review the provider-neutral local HumanUser credential resolver slice; keep host IPC/vault, policy grants, Runtime/Agent identities and real Provider turn independently tracked.",
+    "next_action": "Push this isolated branch, open a PR, and complete final-head CI plus independent review. Keep the PR unmerged unless an explicit merge authorization applies.",
     "blockers": [
       "The real Provider turn test remains NOT_RUN because the user deferred Codex reauthentication.",
       "Trusted host identity provider and secure credential vault implementations remain unselected/unimplemented; no production route wiring or macOS authentication acceptance.",

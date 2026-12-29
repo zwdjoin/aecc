@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "BUILD-LOCAL-IDENTITY-2314287",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-LOCAL-IDENTITY-ADAPTER"
+    ],
+    "commit": "2314287a06843c13ab29174757398f63aab1b1a5",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/local-identity-adapter/BUILD-LOCAL-IDENTITY-2314287.log",
+      "sha256": "29337f27fb2b9bcafea77aeaacaabf4201a42dc9c55d25da14322f370e136ac1"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "2314287a06843c13ab29174757398f63aab1b1a5",
+      "tasks": {
+        "TASK-MVP1-LOCAL-IDENTITY-ADAPTER": {
+          "verification_revision": 2,
+          "implementation_commit": "2314287a06843c13ab29174757398f63aab1b1a5",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "docs/architecture/ADR-0001-runtime-principal-and-authorization-context.md",
+            "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+            "server/principal-contract.ts",
+            "server/planning-api.ts",
+            "server/local-identity.ts",
+            "server/local-identity.test.ts",
+            "server/migrations/0014_local_identity_credentials.sql",
+            "server/core-database.ts",
+            "server/core-database.test.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "b9462deb7fe3949ec9102d514c9de6dc64d527c362476e0d1b9ea19e9b02aa0e",
+          "verification_basis": {
+            "title": "Implement provider-neutral Local HumanUser credential resolution and lifecycle ports",
+            "change_ids": [
+              "CHG-MVP1-LOCAL-IDENTITY-CREDENTIALS"
+            ],
+            "dependencies": [
+              "TASK-MVP1-PRINCIPAL-API-CONTRACT",
+              "TASK-MVP1-RUNTIME-IDENTITY-DESIGN"
+            ],
+            "implementation_commit": "2314287a06843c13ab29174757398f63aab1b1a5",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "docs/architecture/ADR-0001-runtime-principal-and-authorization-context.md",
+              "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+              "server/principal-contract.ts",
+              "server/planning-api.ts",
+              "server/local-identity.ts",
+              "server/local-identity.test.ts",
+              "server/migrations/0014_local_identity_credentials.sql",
+              "server/core-database.ts",
+              "server/core-database.test.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "c916428e6e943492b10d3ffc4ac0cc2632f65fcf616d255fad640a47ececa2e3",
+          "task_revision": {
+            "kind": "task",
+            "revision": 3,
+            "task_sha256": "a5d3919d88017d75f1c013c5834e7b89756325ff4ea2ef2666340011a289f204"
+          },
+          "dependencies": {
+            "TASK-MVP1-PRINCIPAL-API-CONTRACT": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 9,
+                "task_sha256": "404ca18e69d936fc3dcb15da58337a6c0e1f4532095b7239b991b228c7c9f5e2"
+              },
+              "verification_revision": 3,
+              "implementation_commit": "fe51feef5e1f82c6f3f45089602c399b7eebd32e",
+              "task_sha256": "404ca18e69d936fc3dcb15da58337a6c0e1f4532095b7239b991b228c7c9f5e2",
+              "verification_basis_sha256": "027731dff10f0cd51573bec712034130ad63ae5492bf7d2311e7eef6de49b0b6",
+              "dependencies": []
+            },
+            "TASK-MVP1-RUNTIME-IDENTITY-DESIGN": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 7,
+                "task_sha256": "48fa21845d6359fda8df717f6fd9a8869ff57979305e710ab1840da7147c24c2"
+              },
+              "verification_revision": 4,
+              "implementation_commit": "d91112897a1b3a165e2c8186da0e7cac7b45cf04",
+              "task_sha256": "48fa21845d6359fda8df717f6fd9a8869ff57979305e710ab1840da7147c24c2",
+              "verification_basis_sha256": "072ff7fad78d104ff681133268ed3e9cee11c7730100a1491e4df1f883d0ab42",
+              "dependencies": []
+            }
+          }
+        }
+      }
+    }
+  }
+}
