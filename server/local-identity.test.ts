@@ -97,6 +97,7 @@ test('revocation takes effect on the next resolve and cannot revoke another prin
     const otherAdapter = new LocalIdentityAdapter(f.repository, { authenticateEnrollment: () => other }, f.vault);
     const otherCredential = await otherAdapter.issueCredential(request(), '2026-12-30T07:00:00.000Z');
     const otherToken = f.stored.get(otherCredential.id)!;
+    assert.equal(await f.adapter.retrieveCredential(request(), otherCredential.id), null);
     assert.equal(await f.adapter.revokeCredential(request(`Bearer ${otherToken}`), issued.id), false);
     assert.deepEqual(f.adapter.resolvePrincipal(request(`Bearer ${token}`)), human);
     assert.equal(await f.adapter.revokeCredential(request(`Bearer ${token}`), issued.id), true);
