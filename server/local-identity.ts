@@ -13,6 +13,8 @@ export interface LocalHumanIdentityProvider {
 export interface LocalCredentialVault {
   /** Implementations must store the opaque secret in a host-approved secure store. */
   storeCredential(input: { credentialId: string; principalId: string; token: string }): Promise<void>;
+  /** Retrieval is limited to the trusted host adapter path; never expose it as an unauthenticated HTTP operation. */
+  getCredential(credentialId: string): Promise<string | null>;
   removeCredential(credentialId: string): Promise<void>;
 }
 
@@ -74,6 +76,13 @@ export class LocalIdentityCredentialRepository {
     return row ? record(row) : null;
   }
 
+  findActiveById(id: string, principalId: string, now: string): LocalIdentityCredential | null {
+    const row = this.database.read(db => db.prepare(`SELECT id, principal_id, issuer, token_sha256, expires_at, revoked_at, created_at, version
+      FROM local_identity_credentials WHERE id = ? AND principal_id = ? AND revoked_at IS NULL AND expires_at > ?`)
+      .get(id, principalId, now) as CredentialRow | undefined);
+    return row ? record(row) : null;
+  }
+
   revoke(id: string, principalId: string, now: string): LocalIdentityCredential | null {
     this.database.transaction(db => db.prepare(`UPDATE local_identity_credentials
       SET revoked_at = ?, version = version + 1 WHERE id = ? AND principal_id = ? AND revoked_at IS NULL`)
@@ -117,6 +126,14 @@ export class LocalIdentityAdapter {
     return created;
   }
 
+  /** Return the initial secret only through the trusted host identity boundary. */
+  async retrieveCredential(request: Request, credentialId: string): Promise<string | null> {
+    const principal = parseAuthenticatedPrincipal(await this.humanIdentity.authenticateEnrollment(request));
+    if (!principal || principal.kind !== 'human_user' || principal.issuer !== localIdentityIssuer) return null;
+    const credential = this.credentials.findActiveById(credentialId, principal.id, this.now().toISOString());
+    return credential ? this.vault.getCredential(credential.id) : null;
+  }
+
   resolvePrincipal(request: Request): AuthenticatedPrincipal | null {
     const authorization = request.get('authorization');
     if (!authorization || !/^Bearer aec1\.[A-Za-z0-9_-]{43}$/.test(authorization)) return null;
@@ -125,8 +142,9 @@ export class LocalIdentityAdapter {
     return parseAuthenticatedPrincipal({ id: credential.principalId, kind: 'human_user', issuer: credential.issuer });
   }
 
-  async revokeCredential(principal: AuthenticatedPrincipal, credentialId: string): Promise<boolean> {
-    if (principal.kind !== 'human_user' || principal.issuer !== localIdentityIssuer) return false;
+  async revokeCredential(request: Request, credentialId: string): Promise<boolean> {
+    const principal = this.resolvePrincipal(request);
+    if (!principal || principal.kind !== 'human_user' || principal.issuer !== localIdentityIssuer) return false;
     const credential = this.credentials.revoke(credentialId, principal.id, this.now().toISOString());
     if (!credential) return false;
     await this.vault.removeCredential(credential.id);

@@ -5,7 +5,7 @@
 
 ### Implementation note (2026-12-29)
 
-The provider-neutral Local HumanUser credential adapter now has a Core persistence and resolver slice in `server/local-identity.ts`. It accepts enrollment only through an injected trusted host identity provider, stores only a SHA-256 digest of a high-entropy credential in Core, and delegates secret storage to an injected host credential vault. Expiration and revocation are checked during each resolution. This does not implement the host identity provider, secure-vault implementation, Local IPC handshake, project membership, AuthorizationPolicy, Grant model, or default production route wiring. The default app remains unconfigured and fail-closed; these Cloud tests are adapter tests, not macOS or production authentication acceptance.
+The provider-neutral Local HumanUser credential adapter now has a Core persistence and resolver slice in `server/local-identity.ts`. It accepts enrollment and credential retrieval only through an injected trusted host identity provider, stores only a SHA-256 digest of a high-entropy credential in Core, and delegates secret storage to an injected host credential vault. Revocation is authorized by resolving the caller's current credential; expiration and revocation are checked during each resolution. This does not implement the host identity provider, secure-vault implementation, Local IPC handshake, project membership, AuthorizationPolicy, Grant model, or default production route wiring. The default app remains unconfigured and fail-closed; these Cloud tests are adapter tests, not macOS or production authentication acceptance.
 
 ## 1. Purpose and boundary
 

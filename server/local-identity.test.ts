@@ -25,12 +25,13 @@ function fixture(options: { enrollment?: unknown; failStore?: boolean } = {}) {
       if (options.failStore) throw new Error('vault unavailable');
       stored.set(input.credentialId, input.token);
     },
+    async getCredential(id) { return stored.get(id) ?? null; },
     async removeCredential(id) { removed.push(id); stored.delete(id); }
   };
   const adapter = new LocalIdentityAdapter(repository, {
     authenticateEnrollment: () => Object.hasOwn(options, 'enrollment') ? options.enrollment : human
   }, vault, () => new Date('2026-12-29T07:00:00.000Z'));
-  return { directory, database, repository, adapter, stored, removed };
+  return { directory, database, repository, adapter, stored, removed, vault };
 }
 
 test('local credentials resolve only server-issued opaque bearer tokens and never persist the secret', async () => {
@@ -40,7 +41,10 @@ test('local credentials resolve only server-issued opaque bearer tokens and neve
     assert.equal(f.adapter.resolvePrincipal(request('Bearer aec1.not-a-token')), null);
     assert.equal(f.adapter.resolvePrincipal(request('Bearer aec1.' + 'A'.repeat(43))), null);
     const issued = await f.adapter.issueCredential(request(), '2026-12-30T07:00:00.000Z');
-    const [token] = [...f.stored.values()];
+    assert.equal(f.stored.size, 1);
+    assert.equal(JSON.stringify(issued).includes('token'), false);
+    const token = await f.adapter.retrieveCredential(request(), issued.id);
+    assert.ok(token);
     assert.match(token, /^aec1\.[A-Za-z0-9_-]{43}$/);
     assert.deepEqual(f.adapter.resolvePrincipal(request(`Bearer ${token}`)), human);
     assert.equal(JSON.stringify(f.repository.get(issued.id)).includes(token), false);
@@ -75,7 +79,7 @@ test('expiration is validated and an expired credential is rejected at request t
     const token = f.stored.get(issued.id)!;
     assert.deepEqual(f.adapter.resolvePrincipal(request(`Bearer ${token}`)), human);
     const expired = new LocalIdentityAdapter(f.repository, { authenticateEnrollment: () => human }, {
-      storeCredential: async () => undefined, removeCredential: async () => undefined
+      storeCredential: async () => undefined, getCredential: async () => null, removeCredential: async () => undefined
     }, () => new Date(expiresAt));
     assert.equal(expired.resolvePrincipal(request(`Bearer ${token}`)), null);
   } finally {
@@ -90,9 +94,12 @@ test('revocation takes effect on the next resolve and cannot revoke another prin
     const issued = await f.adapter.issueCredential(request(), '2026-12-30T07:00:00.000Z');
     const token = f.stored.get(issued.id)!;
     const other: AuthenticatedPrincipal = Object.freeze({ id: 'human-18', kind: 'human_user', issuer: localIdentityIssuer });
-    assert.equal(await f.adapter.revokeCredential(other, issued.id), false);
+    const otherAdapter = new LocalIdentityAdapter(f.repository, { authenticateEnrollment: () => other }, f.vault);
+    const otherCredential = await otherAdapter.issueCredential(request(), '2026-12-30T07:00:00.000Z');
+    const otherToken = f.stored.get(otherCredential.id)!;
+    assert.equal(await f.adapter.revokeCredential(request(`Bearer ${otherToken}`), issued.id), false);
     assert.deepEqual(f.adapter.resolvePrincipal(request(`Bearer ${token}`)), human);
-    assert.equal(await f.adapter.revokeCredential(human, issued.id), true);
+    assert.equal(await f.adapter.revokeCredential(request(`Bearer ${token}`), issued.id), true);
     assert.equal(f.adapter.resolvePrincipal(request(`Bearer ${token}`)), null);
     assert.equal(f.removed.includes(issued.id), true);
     assert.equal(f.repository.get(issued.id)?.version, 2);
