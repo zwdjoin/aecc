@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type Database from 'better-sqlite3';
 import { CoreDatabase } from './core-database.js';
-import { defaults, InputError, validate, type Project, type ProjectRegistry } from './registry.js';
+import { InputError, validate, type Project, type ProjectRegistry } from './registry.js';
 
 interface ProjectRow {
   id: string;
@@ -41,8 +41,10 @@ export function importLegacyProjectRegistry(database: CoreDatabase, legacyPath: 
     if (!Array.isArray(parsed)) throw new Error('Legacy Project registry must contain an array');
     projects = parsed.map(item => validate(item, (item as { id?: string } | null)?.id as string));
   } else {
-    projects = defaults.map(project => structuredClone(project));
-    sourceBytes = Buffer.from(JSON.stringify(projects));
+    // Do not import demo/default Projects into a fresh Core database. A new
+    // installation must create its first Project together with its first Owner.
+    projects = [];
+    sourceBytes = Buffer.from('[]');
   }
   if (new Set(projects.map(project => project.id)).size !== projects.length) {
     throw new Error('Legacy Project registry contains duplicate Project IDs');

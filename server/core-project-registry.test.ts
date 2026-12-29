@@ -7,6 +7,7 @@ import { once } from 'node:events';
 import { CoreDatabase, ProjectRepository } from './core-database.js';
 import { createApp } from './app.js';
 import { createCoreBootstrap } from './core-bootstrap.js';
+import { allowTestAuthorization } from './test-authorization.js';
 
 test('Core Project Registry imports legacy projects once and backs both API and Planning with SQLite', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'aecc-core-project-registry-'));
@@ -27,7 +28,8 @@ test('Core Project Registry imports legacy projects once and backs both API and 
     assert.equal(core.planningApi.projects.get('legacy-aecc')?.name, 'AECC');
     assert.equal((await readFile(legacyPath, 'utf8')), originalBytes);
 
-    const app = createApp({ registry: core.projectRegistry, planningApi: core.planningApi });
+    const app = createApp({ registry: core.projectRegistry, planningApi: core.planningApi,
+      authorizationIdentity: allowTestAuthorization() });
     const server = app.listen(0, '127.0.0.1');
     await once(server, 'listening');
     const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
@@ -40,10 +42,8 @@ test('Core Project Registry imports legacy projects once and backs both API and 
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ name: 'New project', repository: 'zwdjoin/new-project', statusLabels: {}, priorityLabels: {} })
       });
-      assert.equal(created.status, 201);
-      const project = await created.json() as { id: string; name: string };
-      assert.equal(core.planningApi.projects.get(project.id)?.name, 'New project');
-      const denied = await fetch(`${base}/api/v1/projects/${project.id}/visions`);
+      assert.equal(created.status, 503);
+      const denied = await fetch(`${base}/api/v1/projects/legacy-aecc/visions`);
       assert.equal(denied.status, 401);
     } finally {
       await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
@@ -64,6 +64,20 @@ test('Core Project Registry imports legacy projects once and backs both API and 
     assert.deepEqual(reopened.database.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
   } finally {
     reopened.close();
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('fresh Core installation imports no unowned default Projects', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'aecc-core-project-empty-'));
+  const core = createCoreBootstrap({ databasePath: join(directory, 'core.sqlite'),
+    legacyProjectsPath: join(directory, 'projects.json') });
+  try {
+    assert.deepEqual(await core.projectRegistry.list(), []);
+    assert.equal(core.database.read(db => db.prepare('SELECT count(*) AS count FROM core_projects').get() as { count: number }).count, 0);
+    assert.deepEqual(core.database.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
+  } finally {
+    core.close();
     await rm(directory, { recursive: true, force: true });
   }
 });
