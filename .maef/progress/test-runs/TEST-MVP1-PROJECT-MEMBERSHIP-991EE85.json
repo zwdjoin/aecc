@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "TEST-MVP1-PROJECT-MEMBERSHIP-991EE85",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-PRODUCTION-PROJECT-AUTH"
+    ],
+    "commit": "991ee85ace04dc5cc5a92c850617e361dc675310",
+    "command": [
+      "./node_modules/.bin/tsx",
+      "--test",
+      "server/project-memberships.test.ts",
+      "server/planning-api.test.ts"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-PROJECT-MEMBERSHIP-TEST.log",
+      "sha256": "0068492862bde0dd4303f91e8200cdb33d4bff0fd759cd50f10bf16b7ba4068d"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "991ee85ace04dc5cc5a92c850617e361dc675310",
+      "tasks": {
+        "TASK-MVP1-PRODUCTION-PROJECT-AUTH": {
+          "verification_revision": 0,
+          "implementation_commit": "991ee85ace04dc5cc5a92c850617e361dc675310",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
+            "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+            "docs/architecture/AECC-PROJECT-MEMBERSHIP-AUTHORIZATION.md",
+            "server/principal-contract.ts",
+            "server/local-identity.ts",
+            "server/authorization-grants.ts",
+            "server/planning-api.ts",
+            "server/migrations/0018_project_memberships.sql",
+            "server/project-memberships.ts",
+            "server/project-memberships.test.ts",
+            "server/planning-api.test.ts",
+            "server/core-database.test.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "ec06a7e20903fa531da7b7ab5eda540e3307ae38966a33ad1fe5dfbc4ed15d62",
+          "verification_basis": {
+            "title": "Persist HumanUser Project Membership and apply project authorization from one request snapshot",
+            "change_ids": [
+              "CHG-MVP1-PRODUCTION-PROJECT-AUTH"
+            ],
+            "dependencies": [],
+            "implementation_commit": "991ee85ace04dc5cc5a92c850617e361dc675310",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
+              "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+              "docs/architecture/AECC-PROJECT-MEMBERSHIP-AUTHORIZATION.md",
+              "server/principal-contract.ts",
+              "server/local-identity.ts",
+              "server/authorization-grants.ts",
+              "server/planning-api.ts",
+              "server/migrations/0018_project_memberships.sql",
+              "server/project-memberships.ts",
+              "server/project-memberships.test.ts",
+              "server/planning-api.test.ts",
+              "server/core-database.test.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "c549d32d33a6c76bb0d9d35ad6d340e8dd623cadfe5da339446d4d90c27bf0d3",
+          "task_revision": {
+            "kind": "task",
+            "revision": 1,
+            "task_sha256": "5c2cf0ff47ef34ae48f0a1dd17f0a4c7a2c3243e318170395df9b54cc490f02f"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}
