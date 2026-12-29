@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "CHECK-MVP1-CORE-BOOTSTRAP-REVALIDATION-F09B235",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-CORE-BOOTSTRAP"
+    ],
+    "commit": "f09b23548adbc51163b530e284059065996f0ef3",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "quality/tests/management/MVP1-CORE-BOOTSTRAP-REVALIDATION-CHECK-F09B235.log",
+      "sha256": "19024e4a27878619f95502e13d752eb86d9ad76cfd5b10db4c6101f14934a2b0"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "f09b23548adbc51163b530e284059065996f0ef3",
+      "tasks": {
+        "TASK-MVP1-CORE-BOOTSTRAP": {
+          "verification_revision": 2,
+          "implementation_commit": "f09b23548adbc51163b530e284059065996f0ef3",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "server/core-database.ts",
+            "server/core-bootstrap.ts",
+            "server/core-database.test.ts",
+            "server/app.ts",
+            "server/index.ts",
+            "server/planning-api.ts",
+            "server/planning-api.test.ts",
+            "server/core-project-registry.ts",
+            "server/core-project-registry.test.ts",
+            "server/migrations/0014_core_project_registry.sql",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "docs/architecture/AECC-CORE-DEFAULT-BOOTSTRAP.md",
+            "docs/architecture/AECC-CORE-PROJECT-STORE.md"
+          ],
+          "verification_inputs_sha256": "17691b4ddc650df870248c5e33d942487ca666d43443eedda4b06c3a1a82ffbc",
+          "verification_basis": {
+            "title": "Bootstrap persistent Core in the default server path with Planning API fail-closed",
+            "change_ids": [
+              "CHG-MVP1-CORE-PRODUCTION-BOOTSTRAP"
+            ],
+            "dependencies": [],
+            "implementation_commit": "f09b23548adbc51163b530e284059065996f0ef3",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "server/core-database.ts",
+              "server/core-bootstrap.ts",
+              "server/core-database.test.ts",
+              "server/app.ts",
+              "server/index.ts",
+              "server/planning-api.ts",
+              "server/planning-api.test.ts",
+              "server/core-project-registry.ts",
+              "server/core-project-registry.test.ts",
+              "server/migrations/0014_core_project_registry.sql",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "docs/architecture/AECC-CORE-DEFAULT-BOOTSTRAP.md",
+              "docs/architecture/AECC-CORE-PROJECT-STORE.md"
+            ]
+          },
+          "verification_basis_sha256": "d7d677d296b98834bc4e908667875b2f3f76eddd61bfc30bc2b20229594d1156",
+          "task_revision": {
+            "kind": "task",
+            "revision": 7,
+            "task_sha256": "a26bddab1871c4a814d2cb81cfa5689534e77e4d2303fa6c2dc203831d882e24"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}

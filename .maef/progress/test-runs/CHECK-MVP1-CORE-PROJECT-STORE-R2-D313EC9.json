@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "CHECK-MVP1-CORE-PROJECT-STORE-R2-D313EC9",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-CORE-PROJECT-STORE"
+    ],
+    "commit": "d313ec91c77e4f550a309cf7531d56d71b6b63f6",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "quality/tests/management/MVP1-CORE-PROJECT-STORE-CHECK-R2-D313EC9.log",
+      "sha256": "4d5c7c18c61aabf56b80021337769718f0c34b8be7dee1da9b35d14bf6fb7652"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "d313ec91c77e4f550a309cf7531d56d71b6b63f6",
+      "tasks": {
+        "TASK-MVP1-CORE-PROJECT-STORE": {
+          "verification_revision": 2,
+          "implementation_commit": "d313ec91c77e4f550a309cf7531d56d71b6b63f6",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "server/registry.ts",
+            "server/core-database.ts",
+            "server/core-bootstrap.ts",
+            "server/core-project-registry.ts",
+            "server/core-project-registry.test.ts",
+            "server/app.ts",
+            "server/planning-api.ts",
+            "server/delegation.ts",
+            "server/agent-registry.ts",
+            "server/migrations/0014_core_project_registry.sql",
+            "server/core-database.test.ts",
+            "server/backend.test.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "docs/architecture/AECC-CORE-PROJECT-STORE.md"
+          ],
+          "verification_inputs_sha256": "2e2a6c023bb0c1cb645bb360e2a6d08b8833197a38c1adc0e7eb4b42c13641c1",
+          "verification_basis": {
+            "title": "Unify Project registry and Core SQLite storage with safe legacy import",
+            "change_ids": [
+              "CHG-MVP1-CORE-PROJECT-STORE"
+            ],
+            "dependencies": [
+              "TASK-MVP1-CORE-BOOTSTRAP"
+            ],
+            "implementation_commit": "d313ec91c77e4f550a309cf7531d56d71b6b63f6",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "server/registry.ts",
+              "server/core-database.ts",
+              "server/core-bootstrap.ts",
+              "server/core-project-registry.ts",
+              "server/core-project-registry.test.ts",
+              "server/app.ts",
+              "server/planning-api.ts",
+              "server/delegation.ts",
+              "server/agent-registry.ts",
+              "server/migrations/0014_core_project_registry.sql",
+              "server/core-database.test.ts",
+              "server/backend.test.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "docs/architecture/AECC-CORE-PROJECT-STORE.md"
+            ]
+          },
+          "verification_basis_sha256": "b69d59771e431a8bda17642aa6eb194148c86bffd45bf98b0315073e504c983d",
+          "task_revision": {
+            "kind": "task",
+            "revision": 7,
+            "task_sha256": "93136bbd97af3595defde00e3f22713be14204bf0afb75895fb1fceaf864437a"
+          },
+          "dependencies": {
+            "TASK-MVP1-CORE-BOOTSTRAP": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 8,
+                "task_sha256": "c3e9710e639ed4bcd8516493b90f9ec74145f583274da171509abbef41e224e3"
+              },
+              "verification_revision": 2,
+              "implementation_commit": "f09b23548adbc51163b530e284059065996f0ef3",
+              "task_sha256": "c3e9710e639ed4bcd8516493b90f9ec74145f583274da171509abbef41e224e3",
+              "verification_basis_sha256": "d7d677d296b98834bc4e908667875b2f3f76eddd61bfc30bc2b20229594d1156",
+              "dependencies": []
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 108,
+  "revision": 109,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -122,13 +122,14 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-first-usable-core-bootstrap-20261229",
-    "head_commit": "50dc9dc9d7c84262ccbcd8d91f519338f99e84f2",
-    "current_task": "TASK-MVP1-CORE-PROJECT-STORE",
-    "next_action": "Unify existing Project JSON Registry routes and Planning Core SQLite on one persistent project model. Preserve project IDs, repositories and label maps; import legacy data idempotently and leave source files intact. Keep Planning fail-closed until identity integration is separately authorized.",
+    "head_commit": "d313ec91c77e4f550a309cf7531d56d71b6b63f6",
+    "current_task": null,
+    "next_action": "PR #67 is open with required CI green. After explicit merge authorization is confirmed and #67 is integrated, retarget stacked PR #68 to main, rerun required CI and review the resulting final head. Then continue the next independent MVP-1 product slice; keep Planning identity deny-all until trusted identity and authorization are implemented and accepted.",
     "blockers": [
-      "TASK-CONTROLLED-DELEGATION required verification is stale; expected read-only audit service 127.0.0.1:3016 is unavailable",
-      "PR #67 merge requires explicit user authorization.",
-      "Legacy JSON Registry and SQLite ProjectRepository remain separate; unify or migrate before enabling trusted production identity."
+      "PR #67 merge requires explicit user authorization; no merge has occurred.",
+      "PR #68 is stacked on PR #67 and cannot integrate to main until #67 is integrated.",
+      "TASK-CONTROLLED-DELEGATION historical required tests are stale and its expected local audit service is unavailable; separate from this completed Project/Core store task.",
+      "Formal product acceptance is NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED; macOS/Tauri acceptance remains deferred."
     ]
   },
   "migration_backup_sha256": null,
