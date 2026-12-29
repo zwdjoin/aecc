@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 102,
+  "revision": 104,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -117,9 +117,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-first-usable-core-bootstrap-20261229",
-    "head_commit": "93822c8e50c327f96f8c1c7c1cd8cb5e7d29bff9",
+    "head_commit": "f7fbdb2bf0765373e587d465ed20764a044f3f39",
     "current_task": "TASK-MVP1-CORE-BOOTSTRAP",
-    "next_action": "Initialize persistent Core in the default Node server composition root and verify migrations plus fail-closed Planning API behavior; keep production identity disabled until trusted local resolver and policy are approved.",
+    "next_action": "Complete final review of implementation 573bc4f461e325c54c891a2bd75fcd0b4165f68b and evidence commit; then push and open the authorized PR. Keep production identity fail-closed until trusted resolver and policy are approved.",
     "blockers": [
       "TASK-CONTROLLED-DELEGATION required verification is stale; expected read-only audit service 127.0.0.1:3016 is unavailable"
     ]
