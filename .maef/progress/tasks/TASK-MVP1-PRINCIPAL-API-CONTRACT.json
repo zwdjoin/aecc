@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-PRINCIPAL-API-CONTRACT",
-  "revision": 6,
+  "revision": 7,
   "task": {
     "title": "Add provider-neutral Principal contract to the injectable Planning API",
     "change_ids": [
@@ -37,6 +37,13 @@
       "package-lock.json",
       "tsconfig.json"
     ],
-    "verification_revision": 2
+    "verification_revision": 2,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 71,
+        "base_branch": "codex/feature/provider-capability-contract"
+      }
+    ]
   }
 }

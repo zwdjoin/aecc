@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 116,
+  "revision": 117,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -122,14 +122,15 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-first-verifiable-release-20261229",
-    "head_commit": "7ddf555259989de634af2137288115520bf69d2f",
+    "head_commit": "c588e4ad427c8daf8104e46aa1e0265e02b7eade",
     "current_task": "TASK-MVP1-PRINCIPAL-API-CONTRACT",
-    "next_action": "Implement and test provider-neutral Principal resolution in the injectable Planning API; keep production auth, persistence, IPC, and default route wiring disabled.",
+    "next_action": "Await PR #71 required CI and final-head review; keep the PR open pending stack integration authorization.",
     "blockers": [
       "The real Provider turn test is NOT_RUN because Codex CLI token refresh failed and the user deferred reauthentication.",
       "PR #70 is open and stacked on open PR #69; neither PR is merged.",
       "The production Local Runtime mutation path depends on a trusted Principal/Authorization implementation; ADR-0001 remains Proposed and macOS IPC trust validation is deferred.",
-      "Formal release acceptance is NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED."
+      "Formal release acceptance is NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED.",
+      "PR #71 is open and stacked on PR #70; not merged."
     ]
   },
   "migration_backup_sha256": null,
