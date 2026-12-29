@@ -50,8 +50,11 @@ test('the last active Project Owner cannot be suspended or revoked', () => {
     assert.equal(f.memberships.get('project-1', user)?.status, 'active');
     f.memberships.add('project-1', { id: 'owner-2', kind: 'human_user', issuer: 'aecc-local' }, 'owner', user,
       { correlationId: 'second-owner-create' });
-    assert.equal(f.memberships.transitionStatus('project-1', owner.id, 1, 'suspended', user.id,
-      { correlationId: 'owner-suspend-with-successor' }, 'handoff')?.status, 'suspended');
+    const suspended = f.memberships.transitionStatus('project-1', owner.id, 1, 'suspended', user.id,
+      { correlationId: 'owner-suspend-with-successor' }, 'handoff');
+    assert.equal(suspended?.status, 'suspended');
+    assert.equal(f.memberships.transitionStatus('project-1', owner.id, 2, 'revoked', user.id,
+      { correlationId: 'owner-revoke-after-suspension' }, 'handoff complete')?.status, 'revoked');
   } finally { f.db.close(); rmSync(f.root, { recursive: true, force: true }); }
 });
 
