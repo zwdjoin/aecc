@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-CORE-PROJECT-STORE",
-  "revision": 3,
+  "revision": 6,
   "task": {
     "title": "Unify Project registry and Core SQLite storage with safe legacy import",
     "change_ids": [
@@ -21,8 +21,11 @@
     "owner": "primary-agent",
     "run_id": "aecc-core-project-store-20261229",
     "stage": "IN_PROGRESS",
-    "implementation_commit": null,
-    "required_tests": [],
+    "implementation_commit": "f09b23548adbc51163b530e284059065996f0ef3",
+    "required_tests": [
+      "CHECK-MVP1-CORE-PROJECT-STORE-F09B235",
+      "BUILD-MVP1-CORE-PROJECT-STORE-F09B235"
+    ],
     "verification_inputs": [
       "server/registry.ts",
       "server/core-database.ts",
@@ -41,6 +44,13 @@
       "tsconfig.json",
       "docs/architecture/AECC-CORE-PROJECT-STORE.md"
     ],
-    "verification_revision": 1
+    "verification_revision": 1,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 68,
+        "base_branch": "codex/feature/first-usable-core-bootstrap"
+      }
+    ]
   }
 }
