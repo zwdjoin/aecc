@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP1-AGENT-DELEGATION-CEILING",
+  "revision": 1,
+  "task": {
+    "title": "Persist Agent Principal binding with non-escalating delegated permission ceiling",
+    "change_ids": [
+      "CHG-MVP1-AGENT-DELEGATION-CEILING"
+    ],
+    "dependencies": [],
+    "allowed_paths": [
+      "server/agent-bindings.ts",
+      "server/agent-bindings.test.ts",
+      "server/migrations/0017_agent_bindings.sql",
+      "server/core-database.test.ts",
+      "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+      "docs/development/evidence/agent-delegation/**",
+      ".maef/progress/**"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-first-verifiable-release-agent-delegation-20261229",
+    "stage": "IN_PROGRESS",
+    "implementation_commit": "a62d69f2ad2e46eb5032d180ebc7dbb7a21ff837",
+    "required_tests": [],
+    "verification_inputs": [
+      "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+      "server/principal-contract.ts",
+      "server/local-runtime-identity.ts",
+      "server/authorization-grants.ts",
+      "server/core-database.ts",
+      "server/core-database.test.ts",
+      "server/migrations/0015_authorization_grants.sql",
+      "server/migrations/0016_local_runtime_identity.sql",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json"
+    ],
+    "verification_revision": 0
+  }
+}

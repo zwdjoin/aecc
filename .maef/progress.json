@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 126,
+  "revision": 127,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -127,20 +127,24 @@
       "title": "Persist project-scoped Authorization Grant lifecycle and immutable audit events",
       "source_ref": "User request: AECC First Verifiable Release — Identity & Runtime continuous development, Authorization Grant Lifecycle, Scope, Expiration, Revocation and Permission Audit.",
       "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-AGENT-DELEGATION-CEILING": {
+      "title": "Persist project-scoped Agent bindings with delegated permission ceilings",
+      "source_ref": "User request: AECC First Verifiable Release — Identity & Runtime; implement Agent Principal and ensure inherited permissions never exceed the delegator.",
+      "status": "AUTHORIZED"
     }
   },
   "checkpoint": {
     "coordinator": "primary-agent",
-    "run_id": "aecc-first-verifiable-release-grant-lifecycle-20261229",
-    "head_commit": "0f07eca899d2aff8a7be370f2d310ed9b1aec459",
-    "current_task": "TASK-MVP1-AUTHORIZATION-GRANT-LIFECYCLE",
-    "next_action": "PR #73 is open and stacked on PR #72; required checks passed for Head 0f07eca. Keep both PRs unmerged without explicit merge authorization. Continue independent LocalRuntime/Provider contract work; real Codex turn remains NOT_RUN.",
+    "run_id": "aecc-first-verifiable-release-agent-delegation-20261229",
+    "head_commit": "a62d69f2ad2e46eb5032d180ebc7dbb7a21ff837",
+    "current_task": null,
+    "next_action": "Implement project-scoped Agent binding and effective permission ceiling, with default-deny trusted delegation policy and runtime-scoped resolution.",
     "blockers": [
-      "PR #72 is open/unmerged; PR #73 depends on its migration 0014.",
-      "Local host identity provider, secure vault, project membership, production API authorization and macOS IPC remain unimplemented.",
-      "High-risk action mapping and approval policy remain unresolved.",
-      "Real Codex Provider turn remains NOT_RUN while login is deferred.",
-      "Formal release acceptance remains NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED."
+      "PRs #72, #73 and #74 remain open/unmerged.",
+      "Production HumanUser/Runtime trust adapters and project membership are unimplemented.",
+      "Real Codex Provider turn remains NOT_RUN until login is available.",
+      "MVP-G0 remains OPEN / NOT YET PASSED."
     ]
   },
   "migration_backup_sha256": null,
