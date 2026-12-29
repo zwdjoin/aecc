@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP1-LOCAL-RUNTIME-IDENTITY",
+  "revision": 3,
+  "task": {
+    "title": "Enroll and resolve LocalRuntime identity bound to a trusted host process attestation",
+    "change_ids": [
+      "CHG-MVP1-LOCAL-RUNTIME-IDENTITY"
+    ],
+    "dependencies": [],
+    "allowed_paths": [
+      "server/local-runtime-identity.ts",
+      "server/local-runtime-identity.test.ts",
+      "server/migrations/0016_local_runtime_identity.sql",
+      "server/core-database.test.ts",
+      "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+      "docs/development/evidence/local-runtime-identity/**",
+      ".maef/progress/**"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-first-verifiable-release-local-runtime-20261229",
+    "stage": "VERIFYING",
+    "implementation_commit": "a62d69f2ad2e46eb5032d180ebc7dbb7a21ff837",
+    "required_tests": [
+      "TEST-LOCAL-RUNTIME-A62D69F",
+      "CHECK-LOCAL-RUNTIME-A62D69F",
+      "BUILD-LOCAL-RUNTIME-A62D69F"
+    ],
+    "verification_inputs": [
+      "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+      "docs/architecture/ADR-0001-runtime-principal-and-authorization-context.md",
+      "server/principal-contract.ts",
+      "server/local-identity.ts",
+      "server/core-database.ts",
+      "server/core-database.test.ts",
+      "server/migrations/0014_local_identity_credentials.sql",
+      "server/migrations/0015_authorization_grants.sql",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json"
+    ],
+    "verification_revision": 1
+  }
+}

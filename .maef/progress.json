@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 126,
+  "revision": 128,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -127,20 +127,25 @@
       "title": "Persist project-scoped Authorization Grant lifecycle and immutable audit events",
       "source_ref": "User request: AECC First Verifiable Release — Identity & Runtime continuous development, Authorization Grant Lifecycle, Scope, Expiration, Revocation and Permission Audit.",
       "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-LOCAL-RUNTIME-IDENTITY": {
+      "title": "Register and resolve LocalRuntime identity bound to trusted host process attestation",
+      "source_ref": "User request: AECC First Verifiable Release — Identity & Runtime, LocalRuntime registration and Process Identity association, authentication, expiry and revocation.",
+      "status": "AUTHORIZED"
     }
   },
   "checkpoint": {
     "coordinator": "primary-agent",
-    "run_id": "aecc-first-verifiable-release-grant-lifecycle-20261229",
-    "head_commit": "0f07eca899d2aff8a7be370f2d310ed9b1aec459",
-    "current_task": "TASK-MVP1-AUTHORIZATION-GRANT-LIFECYCLE",
-    "next_action": "PR #73 is open and stacked on PR #72; required checks passed for Head 0f07eca. Keep both PRs unmerged without explicit merge authorization. Continue independent LocalRuntime/Provider contract work; real Codex turn remains NOT_RUN.",
+    "run_id": "aecc-first-verifiable-release-local-runtime-20261229",
+    "head_commit": "a62d69f2ad2e46eb5032d180ebc7dbb7a21ff837",
+    "current_task": "TASK-MVP1-LOCAL-RUNTIME-IDENTITY",
+    "next_action": "LocalRuntime adapter implementation and MAEF evidence committed locally; finish independent review, then push stacked PR based on PR 73. Do not merge without authorization.",
     "blockers": [
-      "PR #72 is open/unmerged; PR #73 depends on its migration 0014.",
-      "Local host identity provider, secure vault, project membership, production API authorization and macOS IPC remain unimplemented.",
-      "High-risk action mapping and approval policy remain unresolved.",
+      "PR #72 and PR #73 remain open/unmerged; this LocalRuntime branch is based on PR #73.",
+      "Trusted host process attestor, secure vault, project membership and default production wiring remain unimplemented.",
+      "macOS IPC and Keychain validation remain deferred.",
       "Real Codex Provider turn remains NOT_RUN while login is deferred.",
-      "Formal release acceptance remains NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED."
+      "MVP-G0 remains OPEN / NOT YET PASSED."
     ]
   },
   "migration_backup_sha256": null,
