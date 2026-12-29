@@ -51,6 +51,18 @@ test('root application route manifest exactly covers registered non-Planning API
   assert.ok(projectRoutes.every(line => /\broute\(/.test(line)), 'every Planning route must declare an authorization permission');
 });
 
+test('bootstrap status is safe for first-launch display and does not reveal project identity', async () => {
+  const f = await listeningApp();
+  try {
+    const response = await fetch(f.base + '/api/bootstrap/status');
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { initialized: false, providerAvailable: false });
+  } finally {
+    await new Promise<void>(resolve => f.server.close(() => resolve()));
+    await rm(f.directory, { recursive: true, force: true });
+  }
+});
+
 test('malformed Agent update cannot distinguish an unauthorized existing Agent', async () => {
   const identity: AppAuthorizationIdentity = {
     resolvePrincipal: () => principal,

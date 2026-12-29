@@ -157,7 +157,7 @@ export function createApp(options:{registry?:ProjectRegistry;github?:GitHub;dist
    res.locals.authorizedProjectIds=projectIds;res.locals.authorizationSnapshot={principal,projectIds,permissions:policy.permissions};next();
   }catch(error){next(error);}
  });
- app.get('/api/bootstrap/status',(_req,res)=>{res.json(options.localBootstrap?.status()??{initialized:false,providerAvailable:false,projectId:null});});
+ app.get('/api/bootstrap/status',(_req,res)=>{const status=options.localBootstrap?.status()??{initialized:false,providerAvailable:false,projectId:null};res.json({initialized:status.initialized,providerAvailable:status.providerAvailable});});
  app.post('/api/bootstrap/initialize',async(req,res)=>{
   if(!options.localBootstrap){res.status(503).json({error:'可信宿主身份服务未配置'});return;}
   if(options.localBootstrap.status().initialized){res.status(409).json({error:'AECC 已初始化'});return;}
