@@ -1,0 +1,5 @@
+
+> aecc@0.1.0 core:db
+> tsx server/core-database-cli.ts --help
+
+{"usage":"Usage: npm run core:db -- <backup|verify|restore> --database <path> [--destination <new-path>] | restore --backup <path> --destination <new-path>"}

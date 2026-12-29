@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP1-CORE-DATABASE-RECOVERY",
+  "revision": 2,
+  "task": {
+    "title": "Add safe Core database backup verification and restore to a new path",
+    "change_ids": [
+      "CHG-MVP1-CORE-DATABASE-RECOVERY"
+    ],
+    "dependencies": [],
+    "allowed_paths": [
+      "server/core-database-restore.ts",
+      "server/core-database-cli.ts",
+      "server/core-database-maintenance.test.ts",
+      "package.json",
+      "docs/architecture/AECC-CORE-DATABASE-RECOVERY.md",
+      "quality/tests/management/**",
+      ".maef/progress/**"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-core-db-recovery-20261229",
+    "stage": "IN_PROGRESS",
+    "implementation_commit": null,
+    "required_tests": [],
+    "verification_inputs": [
+      "server/core-database.ts",
+      "server/core-database-restore.ts",
+      "server/core-database-cli.ts",
+      "server/core-database-maintenance.test.ts",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json",
+      "docs/architecture/AECC-CORE-DATABASE-RECOVERY.md"
+    ],
+    "verification_revision": 0
+  }
+}

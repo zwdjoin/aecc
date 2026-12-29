@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 100,
+  "revision": 102,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -107,16 +107,22 @@
       "title": "Support the authorized Cloud MAEF 0.5.14 CLI contract in the read-only Task / Recovery adapter",
       "source_ref": "User request: AECC MVP-1 Task / Run Management & Runtime Identity Foundation, §§2 and 8; current Cloud MAEF 0.5.14 must be validated and not hidden behind the legacy 0.3.28 version gate.",
       "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-CORE-DATABASE-RECOVERY": {
+      "title": "Provide safe offline Core database backup verification and restore to a new path",
+      "source_ref": "User task AECC First Verifiable Release, §§4 and 11; frozen baseline MVP-FR-004 (SQLite backup and recovery)",
+      "status": "AUTHORIZED"
     }
   },
   "checkpoint": {
     "coordinator": "primary-agent",
-    "run_id": "aecc-task-version-history-20261228",
-    "head_commit": "59ed1dd490c55bccef1311718d658938abdfd609",
-    "current_task": "TASK-CONTROLLED-DELEGATION",
-    "next_action": "PR #65 Human Intervention decision UI is merged at 59ed1dd490c55bccef1311718d658938abdfd609; PR CI 52341071290 and main CI 52341385219 passed. TASK-MVP1-INTERVENTION-DECISION-UI is DONE in MAEF revision 5 with final-head check/build/E2E, focused project-switch E2E, review and PR evidence. The only non-DONE recorded task is TASK-CONTROLLED-DELEGATION; its required tests are stale after later src/** and tests/** commits. Its read-only audit needs the explicit local fixture API at 127.0.0.1:3016, which is currently unavailable. Preserve old evidence; do not relabel it current or launch a real Provider/model. Continue only after recovering that authorized audit fixture or selecting another dependency-ready MVP-1 task. AECC-PRB-1.0 remains frozen; formal acceptance NOT_ASSESSED, MVP-G0 OPEN / NOT YET PASSED, and macOS/Tauri acceptance remains deferred.",
+    "run_id": "aecc-first-verifiable-release-20261229",
+    "head_commit": "93822c8e50c327f96f8c1c7c1cd8cb5e7d29bff9",
+    "current_task": "TASK-MVP1-CORE-DATABASE-RECOVERY",
+    "next_action": "Implement safe offline Core database backup verification and restore to a new path; do not mutate or replace active databases.",
     "blockers": [
-      "TASK-CONTROLLED-DELEGATION required verification is stale; expected read-only audit service 127.0.0.1:3016 is unavailable"
+      "PR #67 and PR #68 remain open/unmerged and are not dependencies for this main-based task.",
+      "Formal release acceptance is NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED."
     ]
   },
   "migration_backup_sha256": null,
