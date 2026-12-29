@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 128,
+  "revision": 129,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -137,9 +137,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-first-verifiable-release-local-runtime-20261229",
-    "head_commit": "a62d69f2ad2e46eb5032d180ebc7dbb7a21ff837",
+    "head_commit": "b78aa331d415c65d8d8fb982297ebfcecf92d3eb",
     "current_task": "TASK-MVP1-LOCAL-RUNTIME-IDENTITY",
-    "next_action": "LocalRuntime adapter implementation and MAEF evidence committed locally; finish independent review, then push stacked PR based on PR 73. Do not merge without authorization.",
+    "next_action": "PR #74 is open and stacked on #73/#72. Wait for final Head CI and leave all three PRs unmerged without explicit merge authorization. Next independent work: Agent Principal and delegated authorization ceiling; preserve real Provider turn as NOT_RUN until login is available.",
     "blockers": [
       "PR #72 and PR #73 remain open/unmerged; this LocalRuntime branch is based on PR #73.",
       "Trusted host process attestor, secure vault, project membership and default production wiring remain unimplemented.",
