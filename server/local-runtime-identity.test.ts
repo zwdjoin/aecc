@@ -43,6 +43,8 @@ test('LocalRuntime credentials resolve only for the attested process and are nev
       .get(enrolled.runtimeId) as { token_sha256: string; process_binding_sha256: string });
     assert.notEqual(row.token_sha256, token);
     assert.notEqual(row.process_binding_sha256, 'trusted-process-binding-1');
+    assert.throws(() => f.database.transaction(db => db.prepare('UPDATE local_runtime_credentials SET process_binding_sha256 = ? WHERE runtime_id = ?')
+      .run('c'.repeat(64), enrolled.runtimeId)), /immutable except for one revocation/);
     f.setBinding('different-process-binding');
     assert.equal(await f.adapter.resolvePrincipal(request(`Bearer ${token}`)), null);
     assert.equal(await f.adapter.retrieveCredential(request(), enrolled.runtimeId), null);
