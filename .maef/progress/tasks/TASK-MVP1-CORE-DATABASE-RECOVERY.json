@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-CORE-DATABASE-RECOVERY",
-  "revision": 5,
+  "revision": 6,
   "task": {
     "title": "Add safe Core database backup verification and restore to a new path",
     "change_ids": [
@@ -20,7 +20,7 @@
     ],
     "owner": "primary-agent",
     "run_id": "aecc-core-db-recovery-20261229",
-    "stage": "IN_PROGRESS",
+    "stage": "DONE",
     "implementation_commit": "f251aeb042708716d31c91a24ca454b61adefd49",
     "required_tests": [
       "TEST-MVP1-CORE-DATABASE-RECOVERY-CHECK-F251AEB",

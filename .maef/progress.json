@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 104,
+  "revision": 105,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -117,9 +117,9 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-first-verifiable-release-20261229",
-    "head_commit": "1ad9a004f406d1437e8d6ae1ac6d1e1d7123c150",
+    "head_commit": "c6e3786b539f30f3748d32a681bde725adbe6b11",
     "current_task": "TASK-MVP1-CORE-DATABASE-RECOVERY",
-    "next_action": "Wait for PR #69 required CI, verify the final head and close the engineering task; do not merge without explicit authorization.",
+    "next_action": "Continue the next unblocked first-release task: verify the real Codex provider compatibility path; do not treat mock coverage as real-provider evidence. PR #69 is CI-green but remains open and unmerged.",
     "blockers": [
       "PR #67 and PR #68 remain open/unmerged and are not dependencies for this main-based task.",
       "Formal release acceptance is NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED."
