@@ -7,7 +7,7 @@
 
 ## Context
 
-AECC separates Projects, Tasks, Runs, Providers, Sessions, Runtime nodes, and Workspaces. Existing planning APIs accept an injected identity adapter for tests, while the default production app does not mount routes without configured identity. Production authentication and account choices are not yet approved. Local Desktop must support an authenticated local execution path, while future Remote Runtime and Web/Mobile clients remain possible.
+AECC separates Projects, Tasks, Runs, Providers, Sessions, Runtime nodes, and Workspaces. Existing planning APIs accept an injected identity adapter for tests. The default Node entry point mounts the API with a deny-all adapter: no caller can resolve a principal or pass authorization until a trusted production adapter is configured. Production authentication and account choices are not yet approved. Local Desktop must support an authenticated local execution path, while future Remote Runtime and Web/Mobile clients remain possible.
 
 Using provider sessions or client-supplied project/role fields as identity would combine authentication and authorization, permit scope spoofing, and make the Domain depend on a specific credential vendor. Making the test adapter a default would also expose untrusted identities to production paths.
 
@@ -20,7 +20,7 @@ Using provider sessions or client-supplied project/role fields as identity would
 5. Establish Agent and Runtime identities only through trusted server-side registration/enrollment; an Agent cannot self-assign permissions or project membership.
 6. Keep Session identity opaque and scoped; Session IDs do not authenticate or authorize.
 7. Require Task, Run, and Workspace mutations to validate ownership and current grants/leases. Pass a server-issued expected fencing vector (policy epoch, membership version, Agent binding version, Runtime enrollment generation, Grant version, Workspace lease generation as applicable) to the command. Linearize mutation and dispatch-intent creation with version-CAS against AECC-owned authorization state in the same transaction as local revocation; consume a single-use, purpose-bound permit for external dispatch. A revocation after the permit commit blocks future commands and invokes explicit cancellation/reconciliation for already accepted work.
-8. Keep production APIs disabled unless an explicitly configured trusted resolver and policy are present; keep test adapters test-only.
+8. Keep production API operations unavailable unless an explicitly configured trusted resolver and policy are present. The default entry point may mount routes only with a deny-all adapter; keep test adapters test-only.
 9. Do not select a production authentication vendor, account lifecycle, macOS IPC credential mechanism, or Remote Runtime enrollment protocol in this ADR.
 10. Do not claim atomic or immediate revocation against an external identity/policy authority. Require a bounded-lifetime, verifiable assertion and locally materialized authorization epoch; external refresh/introspection failure or expiry denies access. A stronger guarantee needs a separately selected synchronization/fencing protocol.
 
