@@ -3,6 +3,10 @@
 > Status: Proposed architecture for review. This document does not select a production authentication provider or account system and does not enable production identity in the default API path.
 > Baseline: AECC-PRB-1.0 (frozen); Core Domain Model and MVP-1 injectable API contract.
 
+### Implementation note (2026-12-29)
+
+The provider-neutral Local HumanUser credential adapter now has a Core persistence and resolver slice in `server/local-identity.ts`. It accepts enrollment only through an injected trusted host identity provider, stores only a SHA-256 digest of a high-entropy credential in Core, and delegates secret storage to an injected host credential vault. Expiration and revocation are checked during each resolution. This does not implement the host identity provider, secure-vault implementation, Local IPC handshake, project membership, AuthorizationPolicy, Grant model, or default production route wiring. The default app remains unconfigured and fail-closed; these Cloud tests are adapter tests, not macOS or production authentication acceptance.
+
 ## 1. Purpose and boundary
 
 AECC needs to distinguish the person or agent making a request from the runtime that carries it, the project being accessed, and the local workspace that may be changed. Authentication establishes a trusted principal. Authorization decides whether that principal may perform a specific action on a resource in a project. Neither a request field nor a provider session identifier is an authorization grant.

@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 120,
+  "revision": 122,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -117,19 +117,23 @@
       "title": "Expose version-specific Provider capability verification states in the workbench",
       "source_ref": "User request AECC First Verifiable Release, §§5 and 14; AECC-PRB-1.0 MVP-FR-016 and PRD-007; scope is truthful per-transport capability reporting, with no claim of real turn compatibility where evidence is missing.",
       "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-LOCAL-IDENTITY-CREDENTIALS": {
+      "title": "Implement provider-neutral Local HumanUser credential resolution and revocation",
+      "source_ref": "User request: AECC First Verifiable Release — Identity & Runtime continuous development, Local Identity Adapter and security-test requirements; AECC-PRB-1.0 remains frozen.",
+      "status": "AUTHORIZED"
     }
   },
   "checkpoint": {
     "coordinator": "primary-agent",
-    "run_id": "aecc-first-verifiable-release-20261229",
-    "head_commit": "190935aeb9658f23f75abde012d8a8017a2f83be",
-    "current_task": null,
-    "next_action": "Integrate PR #71 into main after final-head CI and review; then verify merge commit and mainline CI. Keep the real Provider turn NOT_RUN until the user provides an authenticated environment.",
+    "run_id": "aecc-first-verifiable-release-local-identity-20261229",
+    "head_commit": "b279e26f633d452954d6ccb81b7e90351be447c5",
+    "current_task": "TASK-MVP1-LOCAL-IDENTITY-ADAPTER",
+    "next_action": "Complete and review the provider-neutral local HumanUser credential resolver slice; keep host IPC/vault, policy grants, Runtime/Agent identities and real Provider turn independently tracked.",
     "blockers": [
       "The real Provider turn test remains NOT_RUN because the user deferred Codex reauthentication.",
-      "PR #69 and PR #70 are merged; PR #71 is open and awaits its final merge gate.",
-      "Production Local Runtime authentication still depends on unresolved account/credential and macOS IPC decisions; ADR-0001 remains Proposed.",
-      "Formal release acceptance is NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED."
+      "Trusted host identity provider and secure credential vault implementations remain unselected/unimplemented; no production route wiring or macOS authentication acceptance.",
+      "Formal release acceptance remains NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED."
     ]
   },
   "migration_backup_sha256": null,
