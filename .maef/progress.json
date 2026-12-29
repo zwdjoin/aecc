@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 135,
+  "revision": 136,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -152,12 +152,12 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-first-verifiable-release-membership-admin-20261229",
-    "head_commit": "dbed76f5c7ad7a933003b48d5e45fdd239d49688",
-    "current_task": null,
-    "next_action": "Implement the next MAEF-scoped membership administration slice: authorized listing and version-fenced suspend/revoke with atomic audit; do not create membership from client-declared identity claims. PR #76 remains open and unmerged.",
+    "head_commit": "ce8d436b1658c31894664e976aab12bb8575b46e",
+    "current_task": "TASK-MVP1-MEMBERSHIP-ADMIN-API",
+    "next_action": "Finish current test/build records and independent review for membership administration, push stacked PR #77 on PR #76, wait for final-Head CI, then continue an independent Runtime/Provider or trusted-host integration slice. Do not merge PRs #72–#77 without explicit authorization.",
     "blockers": [
-      "Trusted macOS host enrollment, Keychain/IPC and membership provisioning remain pending.",
-      "PR #76 final Head CI is running; it is stacked on open PR #75.",
+      "PRs #72–#76 remain open and unmerged; #77 is stacked on #76.",
+      "Trusted macOS host enrollment, Keychain/IPC and secure new-member provisioning remain pending.",
       "Real Codex Provider turn remains NOT_RUN; no login attempt is authorized or needed.",
       "MVP-G0 remains OPEN / NOT YET PASSED."
     ]

@@ -1,0 +1,30 @@
+✔ membership-backed Planning API uses one live project authorization snapshot and revocation blocks the next request (246.542755ms)
+✔ membership API lists and revokes only under explicit permissions and records immutable Domain Events (389.858314ms)
+✔ membership API denies a project member without the membership management permission (64.214453ms)
+✔ injectable Planning HTTP API uses server context, scopes resources, and returns request IDs (253.490574ms)
+✔ Planning API rejects malformed resolver principals before project authorization (62.890114ms)
+✔ Planning API evaluates the route permission once and carries that decision into services (90.749633ms)
+✔ default production app does not mount an unconfigured planning identity adapter (58.191152ms)
+✔ Run Attempt API returns paginated immutable history and requires trusted run:observe context (257.271624ms)
+✔ Run Attempt observations fail closed without a verifier or when the source is untrusted (167.304908ms)
+✔ Goal progress API requires Task read permission as well as Goal tree access (64.960672ms)
+✔ Task list filters by project-scoped status before pagination and validates the query (107.974477ms)
+✔ Evidence Registry API records trusted verification and preserves separate registered, read and verified states (112.342819ms)
+✔ Acceptance API pins verified Evidence versions, is idempotent, and keeps formal decision separate from Goal status (146.705241ms)
+✔ not_applicable Acceptance Evaluation requires separate decision permission (81.121144ms)
+✔ Task HTTP API persists versioned project-scoped work and enforces distinct permissions (226.193098ms)
+✔ Human Intervention API uses separate project permissions and idempotent explicit decisions (148.748201ms)
+✔ Run API persists immutable plans, pre-dispatch preparation, and distinct read/write permissions (432.137132ms)
+✔ Task Dependency API scopes, persists and authorizes dependency edges (149.075522ms)
+✔ membership persistence is project scoped, versioned, and revocation is immediate (80.624578ms)
+✔ membership authorization denies missing membership, unknown roles, and unlisted permissions (59.296157ms)
+✔ membership rejects malformed principals and unknown project foreign keys (44.077998ms)
+✔ membership state and Domain Event append roll back atomically on audit failure (42.55465ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4333.858178

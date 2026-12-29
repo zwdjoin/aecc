@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP1-MEMBERSHIP-ADMIN-API",
+  "revision": 3,
+  "task": {
+    "title": "Add authorized Project Membership administration and lifecycle audit API",
+    "change_ids": [
+      "CHG-MVP1-MEMBERSHIP-ADMIN-API"
+    ],
+    "dependencies": [
+      "TASK-MVP1-PRODUCTION-PROJECT-AUTH"
+    ],
+    "allowed_paths": [
+      "server/project-memberships.ts",
+      "server/project-memberships.test.ts",
+      "server/planning-application.ts",
+      "server/planning-api.ts",
+      "server/planning-api.test.ts",
+      "docs/architecture/AECC-PROJECT-MEMBERSHIP-ADMIN-API.md",
+      "docs/development/evidence/MVP1-MEMBERSHIP-ADMIN-API-*.log",
+      ".maef/progress/**"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-first-verifiable-release-membership-admin-20261229",
+    "stage": "VERIFYING",
+    "implementation_commit": "ce8d436b1658c31894664e976aab12bb8575b46e",
+    "required_tests": [
+      "TEST-MVP1-MEMBERSHIP-ADMIN-CE8D436",
+      "CHECK-MVP1-MEMBERSHIP-ADMIN-CE8D436",
+      "BUILD-MVP1-MEMBERSHIP-ADMIN-CE8D436"
+    ],
+    "verification_inputs": [
+      "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
+      "docs/architecture/AECC-PROJECT-MEMBERSHIP-AUTHORIZATION.md",
+      "docs/architecture/AECC-PROJECT-MEMBERSHIP-ADMIN-API.md",
+      "server/project-memberships.ts",
+      "server/project-memberships.test.ts",
+      "server/planning-application.ts",
+      "server/planning-api.ts",
+      "server/planning-api.test.ts",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json"
+    ],
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 77,
+        "base_branch": "codex/feature/project-membership-authorization"
+      }
+    ],
+    "verification_revision": 0
+  }
+}
