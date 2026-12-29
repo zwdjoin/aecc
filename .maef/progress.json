@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 105,
+  "revision": 115,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -112,16 +112,23 @@
       "title": "Provide safe offline Core database backup verification and restore to a new path",
       "source_ref": "User task AECC First Verifiable Release, §§4 and 11; frozen baseline MVP-FR-004 (SQLite backup and recovery)",
       "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-PROVIDER-CAPABILITY-SNAPSHOT": {
+      "title": "Expose version-specific Provider capability verification states in the workbench",
+      "source_ref": "User request AECC First Verifiable Release, §§5 and 14; AECC-PRB-1.0 MVP-FR-016 and PRD-007; scope is truthful per-transport capability reporting, with no claim of real turn compatibility where evidence is missing.",
+      "status": "AUTHORIZED"
     }
   },
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-first-verifiable-release-20261229",
-    "head_commit": "c6e3786b539f30f3748d32a681bde725adbe6b11",
-    "current_task": "TASK-MVP1-CORE-DATABASE-RECOVERY",
-    "next_action": "Continue the next unblocked first-release task: verify the real Codex provider compatibility path; do not treat mock coverage as real-provider evidence. PR #69 is CI-green but remains open and unmerged.",
+    "head_commit": "5d69bf4d5b1e78fe9d848a12caa0c0a1c06f2da1",
+    "current_task": "TASK-CONTROLLED-DELEGATION",
+    "next_action": "Continue independent Cloud product tasks. Revalidate the genuine Codex turn only after reauthentication is available; do not promote the historical metadata replay to real execution.",
     "blockers": [
-      "PR #67 and PR #68 remain open/unmerged and are not dependencies for this main-based task.",
+      "The real Provider turn test is NOT_RUN because Codex CLI token refresh failed and the user deferred reauthentication.",
+      "PR #70 is open and stacked on open PR #69; neither PR is merged.",
+      "The production Local Runtime mutation path depends on a trusted Principal/Authorization implementation; ADR-0001 remains Proposed and macOS IPC trust validation is deferred.",
       "Formal release acceptance is NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED."
     ]
   },

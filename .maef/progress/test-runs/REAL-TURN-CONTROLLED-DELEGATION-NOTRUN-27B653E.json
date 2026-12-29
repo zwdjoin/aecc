@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "REAL-TURN-CONTROLLED-DELEGATION-NOTRUN-27B653E",
+  "test": {
+    "task_ids": [
+      "TASK-CONTROLLED-DELEGATION"
+    ],
+    "commit": null,
+    "command": [
+      "codex",
+      "exec",
+      "--ephemeral",
+      "--json"
+    ],
+    "result": "NOT_RUN",
+    "exit_code": null,
+    "artifact": null
+  }
+}
