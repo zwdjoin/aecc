@@ -1,0 +1,7 @@
+
+> aecc@0.1.0 build
+> tsc --noEmit && vite build
+
+server/app.ts(57,78): error TS18047: 'agent.runtime' is possibly 'null'.
+server/app.ts(57,112): error TS18047: 'agent.runtime' is possibly 'null'.
+server/app.ts(57,154): error TS18047: 'agent.runtime' is possibly 'null'.

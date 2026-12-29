@@ -11,6 +11,7 @@ import { DelegationManager } from './delegation.js';
 import { verifyContainment } from './execution-policy.js';
 import { ResourceStore } from './resources.js';
 import { CodexAdapter } from './codex-adapter.js';
+import { codexCapabilitySnapshot, type ProviderTransport } from './provider-capabilities.js';
 import { createPlanningApi, type PlanningApiDependencies } from './planning-api.js';
 import { inspectGitWorktree } from './git-worktree-identity.js';
 export function createApp(options:{registry?:Registry;github?:GitHub;dist?:string;allowedHosts?:string[];allowedOrigins?:string[];bindings?:WorkspaceBindings;maef?:MaefAdapter;codex?:CodexAdapter;codexCli?:CodexCliAdapter;delegation?:DelegationManager;planningApi?:PlanningApiDependencies}={}){
@@ -47,7 +48,23 @@ export function createApp(options:{registry?:Registry;github?:GitHub;dist?:strin
  app.use(express.json({limit:'32kb'}));
  if(options.planningApi)app.use('/api/v1/projects',createPlanningApi(options.planningApi));
  app.get('/api/projects',async(_req,res,next)=>{try{res.json(await registry.list());}catch(e){next(e);}});
- app.get('/api/agents',async(req,res,next)=>{try{const projects=await registry.list();const filter=typeof req.query.project_id==='string'?req.query.project_id:undefined;if(filter&&!projects.some(project=>project.id===filter)){res.status(404).json({error:'项目不存在'});return;}const records=await executionRecords();codex.sync(records);res.json({agents:await Promise.all(records.filter(agent=>!filter||agent.bindings.some(binding=>binding.projectId===filter)).map(async agent=>({...agent,bindings:agent.bindings.filter(binding=>!filter||binding.projectId===filter),runtime:await runtimeFor(agent)}))),queriedAt:new Date().toISOString(),platforms:[{id:'codex',label:'Codex App Server / CLI JSON',status:process.env.AECC_CODEX_URL||Object.keys(cliFiles).length?'configured':'not_configured',runtimeStatus:'allowlisted_only',details:'仅使用运维配置的本机 WebSocket 或白名单 CLI 元数据文件；Session 必须同时列入服务端白名单和 Agent 注册，且绑定项目。0.166.0 为首批基线，其他版本保持未验证。'},{id:'claude-code',label:'Claude Code',status:'not_verified',runtimeStatus:'unavailable',details:'未发现并验证可由此 AECC 服务调用的只读运行状态接口。'},{id:'self-hosted',label:'自托管 Agent',status:'not_configured',runtimeStatus:'unavailable',details:'没有配置经授权的本地只读监控源。'},{id:'other',label:'其他平台',status:'not_configured',runtimeStatus:'unavailable',details:'未配置并验证平台接口。'}]});}catch(e){next(e);}});
+ app.get('/api/agents',async(req,res,next)=>{try{
+  const projects=await registry.list();const filter=typeof req.query.project_id==='string'?req.query.project_id:undefined;
+  if(filter&&!projects.some(project=>project.id===filter)){res.status(404).json({error:'项目不存在'});return;}
+  const records=await executionRecords();codex.sync(records);
+  const agents=await Promise.all(records.filter(agent=>!filter||agent.bindings.some(binding=>binding.projectId===filter)).map(async agent=>({...agent,bindings:agent.bindings.filter(binding=>!filter||binding.projectId===filter),runtime:await runtimeFor(agent)})));
+  const snapshotsFor=(transport:ProviderTransport,configured:boolean)=>{
+   const versions=[...new Set(agents.filter(agent=>agent.platform==='codex'&&agent.runtime?.source===transport).map(agent=>agent.runtime?.protocolVersion).filter((version):version is string=>typeof version==='string'&&version.length>0))];
+   return (versions.length?versions:[null]).map(protocolVersion=>codexCapabilitySnapshot({transport,configured,protocolVersion}));
+  };
+  const appServerConfigured=!!process.env.AECC_CODEX_URL,cliConfigured=Object.keys(cliFiles).length>0;
+  res.json({agents,queriedAt:new Date().toISOString(),platforms:[
+   {id:'codex',label:'Codex',status:appServerConfigured||cliConfigured?'configured':'not_configured',runtimeStatus:'allowlisted_only',details:'能力按传输方式和精确版本报告；未配置、未支持和未知分别显示，不将历史或模拟结果推广到未验证版本。',capabilitySnapshots:[...snapshotsFor('codex-app-server',appServerConfigured),...snapshotsFor('codex-cli-json',cliConfigured)]},
+   {id:'claude-code',label:'Claude Code',status:'not_verified',runtimeStatus:'unavailable',details:'未发现并验证可由此 AECC 服务调用的只读运行状态接口。'},
+   {id:'self-hosted',label:'自托管 Agent',status:'not_configured',runtimeStatus:'unavailable',details:'没有配置经授权的本地只读监控源。'},
+   {id:'other',label:'其他平台',status:'not_configured',runtimeStatus:'unavailable',details:'未配置并验证平台接口。'}
+  ]});
+ }catch(e){next(e);}});
  app.use('/api/delegations',(req,res,next)=>{const peer=req.socket.remoteAddress;if(!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(peer??'')||req.headers.origin&&req.headers.origin!==`${req.protocol}://${req.get('host')}`){res.status(403).json({error:'委派仅允许可信本机同源访问'});return;}next();});
  app.get('/api/delegations',async(req,res,next)=>{try{const scope=req.query.project_id;if(scope!==undefined&&typeof scope!=='string')throw new InputError('项目筛选无效');const projects=await registry.list();if(scope&&!projects.some(p=>p.id===scope)){res.status(404).json({error:'项目不存在'});return;}res.json({runs:await delegation.list(scope as string|undefined),configuration:delegation.configuration(),projects:projects.filter(p=>!scope||p.id===scope),agents:(await agents.list()).filter(a=>!scope||a.bindings.some(b=>b.projectId===scope)).map(a=>({...a,bindings:a.bindings.filter(b=>!scope||b.projectId===scope)}))});}catch(e){next(e);}});
  app.post('/api/delegations/preview',async(req,res,next)=>{try{res.status(201).json(await delegation.preview(req.body));}catch(e){next(e);}});

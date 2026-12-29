@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 105,
+  "revision": 107,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -112,14 +112,19 @@
       "title": "Provide safe offline Core database backup verification and restore to a new path",
       "source_ref": "User task AECC First Verifiable Release, §§4 and 11; frozen baseline MVP-FR-004 (SQLite backup and recovery)",
       "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-PROVIDER-CAPABILITY-SNAPSHOT": {
+      "title": "Expose version-specific Provider capability verification states in the workbench",
+      "source_ref": "User request AECC First Verifiable Release, §§5 and 14; AECC-PRB-1.0 MVP-FR-016 and PRD-007; scope is truthful per-transport capability reporting, with no claim of real turn compatibility where evidence is missing.",
+      "status": "AUTHORIZED"
     }
   },
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-first-verifiable-release-20261229",
-    "head_commit": "c6e3786b539f30f3748d32a681bde725adbe6b11",
-    "current_task": "TASK-MVP1-CORE-DATABASE-RECOVERY",
-    "next_action": "Continue the next unblocked first-release task: verify the real Codex provider compatibility path; do not treat mock coverage as real-provider evidence. PR #69 is CI-green but remains open and unmerged.",
+    "head_commit": "6ca986493d2f2af86c3a14b1bca93eede8e967b3",
+    "current_task": "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT",
+    "next_action": "Implement version-specific provider capability snapshots in the API and workbench; preserve Unknown for unverified operations and do not claim real 0.172 alpha turn support.",
     "blockers": [
       "PR #67 and PR #68 remain open/unmerged and are not dependencies for this main-based task.",
       "Formal release acceptance is NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED."
