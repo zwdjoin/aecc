@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT",
-  "revision": 4,
+  "revision": 5,
   "task": {
     "title": "Expose version-specific Provider capabilities in the workbench",
     "change_ids": [
@@ -48,6 +48,13 @@
       "server/provider-capabilities.test.ts",
       "docs/architecture/AECC-PROVIDER-CAPABILITY-SNAPSHOT.md"
     ],
-    "verification_revision": 2
+    "verification_revision": 2,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 70,
+        "base_branch": "codex/feature/core-database-recovery"
+      }
+    ]
   }
 }

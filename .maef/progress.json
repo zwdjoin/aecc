@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 107,
+  "revision": 108,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -122,12 +122,13 @@
   "checkpoint": {
     "coordinator": "primary-agent",
     "run_id": "aecc-first-verifiable-release-20261229",
-    "head_commit": "6ca986493d2f2af86c3a14b1bca93eede8e967b3",
+    "head_commit": "01f9a1c699a378971e035c1c380abacf317cf3c7",
     "current_task": "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT",
-    "next_action": "Implement version-specific provider capability snapshots in the API and workbench; preserve Unknown for unverified operations and do not claim real 0.172 alpha turn support.",
+    "next_action": "Wait for PR #70 CI; address any failures, then revalidate PR #69 dependency and continue independent MVP-1 work. Do not merge without applicable authorization.",
     "blockers": [
-      "PR #67 and PR #68 remain open/unmerged and are not dependencies for this main-based task.",
-      "Formal release acceptance is NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED."
+      "PR #70 is stacked on open PR #69 and its required CI is pending.",
+      "Formal release acceptance is NOT_ASSESSED; MVP-G0 remains OPEN / NOT YET PASSED.",
+      "Codex CLI 0.172.0-alpha.2 real turn probe is blocked by token refresh; user chose not to sign in now."
     ]
   },
   "migration_backup_sha256": null,
