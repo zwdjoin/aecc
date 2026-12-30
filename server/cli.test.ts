@@ -170,3 +170,26 @@ test('planning commands accept the project ID as the third positional argument',
   assert.equal(code, 0);
   assert.deepEqual(calls, ['http://127.0.0.1:3000/api/v1/projects/project-42/goal-tree']);
 });
+
+
+test('repository add accepts the global --project option without a duplicate positional project ID', async () => {
+  const calls: Array<{ path: string; method: string; body?: unknown }> = [];
+  const result = output();
+  const code = await runCli(['repository', 'add', '--project', 'p1', 'new/repo', '--json'], {
+    credentialProvider: { getBearerToken: async () => 'credential' },
+    fetcher: (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const path = new URL(String(input)).pathname;
+      calls.push({ path, method: init?.method ?? 'GET', ...(init?.body ? { body: JSON.parse(String(init.body)) } : {}) });
+      const value = path === '/api/projects'
+        ? [{ id: 'p1', name: 'One', repository: 'old/repo', statusLabels: {}, priorityLabels: {} }]
+        : { id: 'p1', repository: 'new/repo' };
+      return new Response(JSON.stringify(value), { status: 200 });
+    }) as typeof fetch,
+    ...result
+  });
+  assert.equal(code, 0);
+  assert.deepEqual(calls.map(call => [call.path, call.method]), [
+    ['/api/projects', 'GET'], ['/api/projects', 'GET'], ['/api/projects/p1', 'PUT']
+  ]);
+  assert.deepEqual(calls.at(-1)?.body, { id: 'p1', name: 'One', repository: 'new/repo', statusLabels: {}, priorityLabels: {} });
+});
