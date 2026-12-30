@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { closeSync, constants, fstatSync, openSync, readSync } from 'node:fs';
 
 export const CLI_VERSION = '0.1.0';
 
@@ -32,6 +33,7 @@ interface ParsedArgs {
   json: boolean;
   verbose: boolean;
   project: string | null;
+  input: string | null;
   output: 'human' | 'json';
 }
 
@@ -46,16 +48,21 @@ Commands:
   auth status|bootstrap
   project list|create|show
   repository add
-  goal tree
-  task list
+  vision create|list|show
+  goal create|list|show|tree
+  requirement create|list|show
+  task create|list|show|status|revise
+  plan create|list|show
   run list|show
   evidence list
   intervention list
 
+Creation, task status and task revision accept --input <regular-json-file> (maximum 128 KiB). Resource show/status/revise commands require --project.
+
 Default commands use the private, persistent local Core as the current OS user. AECC_DATA_DIR selects its private directory. Set AECC_API_URL for explicit API mode; protected API requests still require a trusted identity.`;
 
 function parse(args: string[]): ParsedArgs {
-  const result: ParsedArgs = { positionals: [], json: false, verbose: false, project: null, output: 'human' };
+  const result: ParsedArgs = { positionals: [], json: false, verbose: false, project: null, input: null, output: 'human' };
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
     if (arg === '--json') { result.json = true; result.output = 'json'; }
@@ -64,6 +71,10 @@ function parse(args: string[]): ParsedArgs {
       const value = args[++i];
       if (!value || value.startsWith('--')) throw new CliError('USAGE', '--project requires a project ID');
       result.project = value;
+    } else if (arg === '--input') {
+      const value = args[++i];
+      if (!value || value.startsWith('--') || result.input !== null) throw new CliError('USAGE', '--input requires one JSON file path');
+      result.input = value;
     } else if (arg === '--output') {
       const value = args[++i];
       if (value !== 'human' && value !== 'json') throw new CliError('USAGE', '--output must be human or json');
@@ -76,6 +87,34 @@ function parse(args: string[]): ParsedArgs {
 }
 
 function encoded(value: string): string { return encodeURIComponent(value); }
+
+function inputObject(args: ParsedArgs): Record<string, unknown> {
+  if (!args.input) throw new CliError('USAGE', 'This command requires --input <json-file>.');
+  let descriptor: number | undefined;
+  try {
+    descriptor = openSync(args.input, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    const stat = fstatSync(descriptor);
+    const maximum = 128 * 1024;
+    if (!stat.isFile() || stat.size > maximum) throw new Error('Not a bounded regular file');
+    const bytes = Buffer.alloc(maximum + 1);
+    let length = 0;
+    while (length < bytes.length) {
+      const count = readSync(descriptor, bytes, length, bytes.length - length, null);
+      if (count === 0) break;
+      length += count;
+    }
+    if (length > maximum) throw new Error('Input is too large');
+    const body: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(0, length)));
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('Input must be an object');
+    if (['projectId', 'principal', 'principalId', 'issuer', 'actor', 'actorId', 'authorization', 'role'].some(field => Object.hasOwn(body, field))) {
+      throw new CliError('USAGE', 'Input cannot declare project scope, identity, role, or authorization context.');
+    }
+    return body as Record<string, unknown>;
+  } catch (error) {
+    if (error instanceof CliError) throw error;
+    throw new CliError('USAGE', '--input must be a readable non-symlink regular file containing a JSON object, at most 128 KiB.');
+  } finally { if (descriptor !== undefined) closeSync(descriptor); }
+}
 
 async function request(path: string, options: { method?: string; body?: unknown } = {}, dependencies: CliDependencies = {}): Promise<unknown> {
   if (dependencies.localRequest) return dependencies.localRequest(path, options);
@@ -196,10 +235,23 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
     if (!current || typeof current !== 'object') throw new CliError('NOT_FOUND', `Project not found: ${projectId}`, 404);
     return request(`/api/projects/${encoded(projectId)}`, { method: 'PUT', body: { ...current, repository } }, dependencies);
   }
+  const collections: Record<string, string> = { vision: 'visions', goal: 'goals', requirement: 'requirements', task: 'tasks', plan: 'execution-plans' };
+  if (first && Object.hasOwn(collections, first) && ['create', 'list', 'show', 'status', 'revise'].includes(second ?? '')) {
+    if (['show', 'status', 'revise'].includes(second!) && !args.project) throw new CliError('USAGE', 'Resource commands require --project <id>.');
+    const projectId = getProject(args);
+    const collection = `/api/v1/projects/${encoded(projectId)}/${collections[first]}`;
+    if (second === 'create') return request(collection, { method: 'POST', body: inputObject(args) }, dependencies);
+    if (second === 'list') return request(collection, {}, dependencies);
+    const resourceId = args.positionals[2];
+    if (!resourceId) throw new CliError('USAGE', 'A resource ID is required.');
+    if (second === 'show') return request(`${collection}/${encoded(resourceId)}`, {}, dependencies);
+    if (first === 'task' && second === 'status') return request(`${collection}/${encoded(resourceId)}/status`, { method: 'POST', body: inputObject(args) }, dependencies);
+    if (first === 'task' && second === 'revise') return request(`${collection}/${encoded(resourceId)}`, { method: 'PATCH', body: inputObject(args) }, dependencies);
+    throw new CliError('USAGE', 'Status/revise is supported only for Task.');
+  }
   const projectId = getProject(args);
   const root = `/api/v1/projects/${encoded(projectId)}`;
   if (first === 'goal' && second === 'tree') return request(`${root}/goal-tree`, {}, dependencies);
-  if (first === 'task' && second === 'list') return request(`${root}/tasks`, {}, dependencies);
   if (first === 'run' && second === 'list') return request(`${root}/runs`, {}, dependencies);
   if (first === 'run' && second === 'show') {
     const id = args.positionals[2];

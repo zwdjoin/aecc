@@ -185,3 +185,20 @@ AECC_CODEX_CLI_FILES='{"<session-id>":"/absolute/path/to/.data/my-run.json"}' np
 执行产生的Session通过明确授权记录自动关联项目/Agent；原生MAEF目标才记task ID，新目标不伪造MAEF任务。复用运行/资源页面和累计去重，不保存raw JSONL、stderr、prompt或回复。CLI正常退出、turn.completed、研发成果、测试、PR合并、正式验收分别判断；不自动修改MAEF任务阶段。只支持单实例可信本机服务，非多用户/公网执行平台；重启后的Agent锁及未知任务须由可信操作者核对，不能自动删除锁或重试。
 
 本轮真实隔离测试已在用户单独确认后启动一次，经页面确认、固定CLI、Session关联与资源展示完成；实际35343 Token超过25000计划预算，说明计划值非强制。后续真实项目任务必须取得对应执行授权，不由本轮开发授权自动代办。验证脚本 `delegation-browser-smoke.ts` 通过stdin取得明确授权与任务输入，会真实启动任务，禁止在CI自动运行；普通回归使用模拟执行器。
+
+
+### CLI 规划写入
+
+规划数据通过 `--input FILE` 输入 JSON 对象（普通文件、最大 128 KiB，拒绝最终符号链接/FIFO）；项目由 `--project` 指定，输入不能声明 Principal、角色或项目覆盖。
+
+```sh
+printf '%s\n' '{"content":{"schema_version":1,"statement":"Deliver a tested change"}}' > vision.json
+node bin/aecc.js vision create --project <project-id> --input vision.json --json
+node bin/aecc.js vision list --project <project-id> --json
+node bin/aecc.js task show <task-id> --project <project-id> --json
+node bin/aecc.js plan create --project <project-id> --input plan.json --json
+```
+
+Vision、Goal、Requirement、Task、plan 均支持 create/list/show。Goal 输入采用现有 `CreateGoalInput`（kind、version 及可选 visionId/parentGoalId）；Requirement 输入为 sourceSystem/externalId/metadata，属于引用登记而非外部来源验证；Task 为 title/description/workType/priority/scope/definitionOfDone/acceptanceCriteria 及可选 goalLinks/requirementLinks，各 JSON 内容对象带 schema_version:1。
+
+`task status <id> --project ID --input FILE` 接受 expectedVersion/status/reason；`task revise` 接受 expectedVersion 加完整 Task 版本字段。均复用已有状态机、乐观版本检查和审计，不将 Task 完成等同 Goal 验收。plan 输入含 taskId/taskVersionId、permissions/budget/context（版本化 JSON 对象）、idempotencyKey，及可选 sourceBaseSha/providerRef/profileRef/runtimeRef/workspaceRef；创建结果固定 Task 版本快照。Plan 中的权限是拟定执行参数，不是执行授权，不会启动 Provider 或产生成功 Run。
