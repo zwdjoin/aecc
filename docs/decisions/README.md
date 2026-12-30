@@ -1,14 +1,19 @@
 # AECC 项目决策登记
 
-本目录是 AECC 项目级重要决策的权威索引。项目愿景、冻结需求基线、已批准 ADR、决策状态和变更历史均由 AECC 自身维护。AECC 必须能够独立发现、加载和执行这些决策，不依赖 MAEF、特定 Agent、Skill、CLI 或外部服务。MAEF 可以作为可选工程增强读取本目录，但不拥有决策、不维护权威副本，也不是 AECC 的运行或研发前置条件。
+本文件是 AECC 项目级决策的唯一导航索引；各 ADR 正文是对应决策的权威来源。项目愿景、冻结需求基线、决策和变更历史由 AECC 自身维护。根目录 `AGENTS.md` 仅保存简明全局约束与加载入口。AECC 原生加载不依赖 MAEF、特定 Agent、Skill、CLI 或外部服务。
 
-## 当前入口
+## 决策索引
 
-| 资料 | 用途 | 状态 |
-|---|---|---|
-| [ADR-0001 Runtime Principal 与 Authorization Context](../architecture/ADR-0001-runtime-principal-and-authorization-context.md) | Provider-neutral 身份/授权架构提案 | PROPOSED；不是首发身份方案批准 |
-| [ADR-0002 首个可用版本：单用户、本地优先](ADR-0002-first-usable-version-single-user-local-first.md) | 首发产品范围、明确非目标和 Golden Path | APPROVED |
-| [ADR-0003 AECC 独立决策加载与 MAEF 可选集成](ADR-0003-aecc-independent-decision-loading-and-optional-maef.md) | AECC 自有 ADR 加载入口、独立性和可选集成边界 | APPROVED |
+| 决策 | 状态 | 适用范围 | 摘要 |
+|---|---|---|---|
+| [ADR-0001 Runtime Principal 与 Authorization Context](../architecture/ADR-0001-runtime-principal-and-authorization-context.md) | PROPOSED | 专题：身份与授权 | Provider-neutral 身份/授权架构提案，尚非批准方案 |
+| [ADR-0002 首个可用版本：单用户、本地优先](ADR-0002-first-usable-version-single-user-local-first.md) | APPROVED | 首发：产品范围、规划、实现与验收 | 单用户、本地优先，首发 Golden Path 及非目标 |
+| [ADR-0003 AECC 独立决策加载与 MAEF 可选集成](ADR-0003-aecc-independent-decision-loading-and-optional-maef.md) | APPROVED | 全局：所有 AECC 任务 | AECC 独立决策加载、核心能力与可选集成边界 |
+
+- **全局**：所有新会话和新 Task 必须加载有效正文。
+- **首发/专题**：任务涉及该范围时必须加载有效正文；涉及多个范围时合并加载。
+- **PROPOSED / REJECTED / SUPERSEDED**：不是当前有效约束；仅为评审、追溯或理解替代关系时按需读取。
+- 索引摘要用于选取资料，不替代 ADR 正文；状态与正文不一致时按冲突处理规则处理。
 
 ## 信息类型
 
@@ -37,22 +42,21 @@
 
 如果某计划与有效决策冲突，停止受影响的计划项，列出决策 ID、冲突、影响和需要的决策；无依赖且已授权的其他工作可以继续。不得为了让计划通过而改写决策、冻结基线或授权边界。
 
-## AECC 原生加载机制
+## AECC 原生加载机制与读取时机
 
-- 根目录 `AGENTS.md` 是进入 AECC 仓库的引导入口，必须指向本索引。
-- 本 README 是唯一导航入口；ADR 正文统一存放在本目录，采用 `ADR-NNNN-*.md` 命名。
-- 新会话/新 Task 先读 `AGENTS.md` 与本索引，再按任务范围读取有效 ADR；恢复、压缩或切换工作区后重新核对决策状态和当前 Git 版本。
-- 规划、架构、需求范围、安全边界、公共契约和验收标准变更必须读取所有相关 ADR；普通局部编码只加载相关决策，避免无意义地重复读取全部历史。
-- 索引链接缺失、编号冲突、状态不一致或决策文件不可读时，必须报告并停止受影响的工作，不得静默跳过。
-- 加载机制由 AECC 仓库结构和通用 Agent 仓库指引实现；不依赖 MAEF、MAEF Skill/CLI、外部数据库或运行时服务。
+根目录 `AGENTS.md` → 本索引 → 有效全局 ADR + 任务相关 ADR 正文。
 
-## 何时读取
+| 时机 | 读取要求 |
+|---|---|
+| 新会话、新 Task、首次进入工作区 | 核对 Git 基线，读取根入口、索引、全部 APPROVED 全局 ADR 和任务相关 APPROVED ADR |
+| 上下文压缩、会话恢复、工作区切换 | 重新核对根入口、索引、当前 Git 版本及相关 ADR；重新加载已变化、遗漏或上下文不再保留的正文 |
+| 规划或调整产品范围、架构、安全边界、公共契约、数据模型、验收 | 加载所有新增涉及范围的有效 ADR，并核对冻结基线 |
+| 同一任务的普通连续工作 | 复用仍有效的已加载正文；仅在范围或版本改变时补充读取，不必每条消息重复加载 |
 
-- 每个新会话/新 Task 接手时：先读根目录 AGENTS.md、本索引和当前任务相关的 ADR。
-- 上下文压缩、Session 恢复或工作区切换后：重新核对本索引、相关决策状态和 Git 当前事实。
-- 生成/大幅调整首发计划、ExecutionPlan 或架构方案时：读取所有与当前目标相关的有效决策。
-- 修改产品范围、公共契约、数据模型、安全边界或验收条件时：检查相关 ADR 与冻结基线。
-- 普通局部编码不必每条消息重复读取全部 ADR；引用任务相关决策即可。
+- 若宿主不会自动发现根 `AGENTS.md`，Agent 接手任务时须主动读取。仓库指引本身不是已实现的运行时强制拦截。
+- 新增 ADR 统一存放于 `docs/decisions/ADR-NNNN-*.md`。既有 ADR-0001 保留原 `docs/architecture/` 位置，由本索引链接，避免破坏历史引用。
+- 索引链接缺失、编号冲突、状态不一致或决策文件不可读时，报告并停止受影响的工作，不得静默跳过。
+- 加载依据是 AECC 仓库内文件、适用范围及当前 Git 版本，无需 MAEF 或外部服务；MAEF 仅可选地只读消费权威决策。
 
 ## 新增与维护规则
 
