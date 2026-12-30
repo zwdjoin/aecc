@@ -39,8 +39,28 @@ export class LocalProjectBootstrap {
     });
   }
 
-  authorizeProjects(principal: AuthenticatedPrincipal, projectIds: readonly string[], permissions: readonly PlanningPermission[]): readonly string[] {
-    return projectIds.filter(id => permissions.every(permission => this.authorizeMany(principal, id, [permission]).includes(permission)));
+  authorizeProjects(principalValue: AuthenticatedPrincipal, projectIds: readonly string[], permissions: readonly PlanningPermission[]): readonly string[] {
+    const principal = parseAuthenticatedPrincipal(principalValue);
+    if (!principal || principal.kind !== 'human_user' || !Array.isArray(projectIds) ||
+        projectIds.some(id => typeof id !== 'string' || id.length < 1 || id.length > 200 || id.trim() !== id) ||
+        !Array.isArray(permissions) || permissions.length === 0) return [];
+    const ids = [...new Set(projectIds)];
+    const now = this.now().toISOString();
+    // All membership and Grant decisions for a list request share one SQLite
+    // read snapshot, so a concurrent revoke cannot produce a mixed-version list.
+    return this.database.readSnapshot(db => {
+      const membership = db.prepare(`SELECT 1 FROM core_project_memberships
+        WHERE project_id=? AND principal_id=? AND principal_kind=? AND issuer=? AND status='active'`);
+      const grant = db.prepare(`SELECT 1 FROM policy_grants
+        WHERE project_id=? AND principal_id=? AND principal_kind=? AND issuer=? AND permission=?
+          AND resource_scope_json=? AND status='active' AND valid_from<=? AND expires_at>? LIMIT 1`);
+      return ids.filter(projectId => {
+        if (!membership.get(projectId, principal.id, principal.kind, principal.issuer)) return false;
+        const scope = JSON.stringify({ schema_version: 1, resourceType: 'project', resourceId: projectId });
+        return permissions.every(permission => !!grant.get(projectId, principal.id, principal.kind, principal.issuer,
+          permission, scope, now, now));
+      });
+    });
   }
 
   authorizeSystem(principal: AuthenticatedPrincipal, permission: PlanningPermission): boolean {
