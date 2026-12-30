@@ -233,3 +233,8 @@ PR #84 原分支通过 merge main 集成 PR #86–#88 的 CLI/Core 与确定性�
 复用已实现的 EvidenceRegistryService 和 AcceptanceEngineService，接通证据创建/版本/明确人工验证，以及固定 GoalVersion 的 criteria snapshot、逐项评估、显式决定与历史查询。所有证据引用固定 evidenceId + versionNo；验证和决定要求 --confirm，not_applicable 需要明确确认及决定权限。人工声明与真实 Provider 验证分开，不产生虚构 Run/测试证据，不自动改变 Goal/Task 状态。无新领域、迁移或 MAEF 依赖。
 
 真实 subprocess 验证采用明确标记的 manual fixture，不构成真实研发 Golden Path；最终测试/Review/CI 见该增量 PR。下一步仍为可信执行授权、物理 Workspace 与 Provider 接线，环境 sandbox 限制和首版未验收状态继续保留。
+
+
+### CLI Run 记录增量（基于 PR #89）
+
+接通既有不可变 Plan → created Run、显式确认的派发前取消及 Run/Attempt/事件只读查询，复用项目权限、事务快照、CAS、幂等和审计。无 Provider 启动、Attempt 伪造、prepare、observe、resume 或成功状态写入口。实际 subprocess 验证属于记录生命周期，unknown 边界使用明确的数据库测试夹具，不冒充真实外部执行。主机保持不变，真实 Provider/物理隔离及完整 Golden Path 继续未验证；下一项仍需可信物理派发条件。最终检查和独立评审/CI 见本增量 PR。

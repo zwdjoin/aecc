@@ -58,7 +58,8 @@ Commands:
   requirement create|list|show
   task create|list|show|status|revise
   plan create|list|show
-  run list|show
+  run create|list|show|cancel|transitions|attempts
+  attempt show|events <run-id> <attempt-id> --project ID
   evidence create|list|show|versions|verify
   acceptance snapshot|evaluate|decide|show|history|evaluations
   intervention list
@@ -243,6 +244,18 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
     if (!current || typeof current !== 'object') throw new CliError('NOT_FOUND', `Project not found: ${projectId}`, 404);
     return request(`/api/projects/${encoded(projectId)}`, { method: 'PUT', body: { ...current, repository } }, dependencies);
   }
+  if (first === 'attempt' && ['show', 'events'].includes(second ?? '')) {
+    const runId = args.positionals[2], attemptId = args.positionals[3];
+    if (!args.project || !runId || !attemptId) throw new CliError('USAGE', 'Attempt query requires Run ID, Attempt ID and --project.');
+    return request(`/api/v1/projects/${encoded(args.project)}/runs/${encoded(runId)}/attempts/${encoded(attemptId)}${second === 'events' ? '/events' : ''}`, {}, dependencies);
+  }
+  if (first === 'run' && ['cancel', 'transitions', 'attempts'].includes(second ?? '')) {
+    if (!args.project || !args.positionals[2]) throw new CliError('USAGE', 'Run operation requires Run ID and --project.');
+    const root = `/api/v1/projects/${encoded(args.project)}/runs/${encoded(args.positionals[2])}`;
+    if (second !== 'cancel') return request(`${root}/${second}`, {}, dependencies);
+    if (!args.confirm) throw new CliError('USAGE', 'Run cancellation requires explicit --confirm.');
+    return request(`${root}/cancel`, { method: 'POST', body: inputObject(args) }, dependencies);
+  }
   if (first === 'acceptance') {
     if (!args.project) throw new CliError('USAGE', 'Acceptance requires --project <id>.');
     const goal = args.positionals[2], version = args.positionals[3];
@@ -270,7 +283,7 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
     if (!args.confirm) throw new CliError('USAGE', 'Human evidence attestation requires explicit --confirm.');
     return request(`${root}/verification`, { method: 'POST', body: inputObject(args) }, dependencies);
   }
-  const collections: Record<string, string> = { vision: 'visions', goal: 'goals', requirement: 'requirements', task: 'tasks', plan: 'execution-plans', evidence: 'evidence' };
+  const collections: Record<string, string> = { vision: 'visions', goal: 'goals', requirement: 'requirements', task: 'tasks', plan: 'execution-plans', evidence: 'evidence', run: 'runs' };
   if (first && Object.hasOwn(collections, first) && ['create', 'list', 'show', 'status', 'revise'].includes(second ?? '')) {
     if (['show', 'status', 'revise'].includes(second!) && !args.project) throw new CliError('USAGE', 'Resource commands require --project <id>.');
     const projectId = getProject(args);

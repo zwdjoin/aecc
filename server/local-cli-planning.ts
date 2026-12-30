@@ -45,6 +45,28 @@ export function localPlanningRequest(core: CoreBootstrap, principal: Authenticat
     const tasks = new TaskService(projects, planning, authorization);
     const evidence = new EvidenceRegistryService(projects, planning, authorization, core.planningApi.evidence);
     const acceptance = new AcceptanceEngineService(projects, planning, authorization, core.planningApi.acceptance);
+    if (resource === 'runs' && parts.length === 1 && method === 'POST') {
+      assertAllowed('run:write');
+      const input = body(options.body, ['planId', 'idempotencyKey']);
+      return executionRuns.createRun(projectId, input.planId as string, input.idempotencyKey as string,
+        { actor: { type: 'principal', id: principal.id }, correlationId: context.correlationId });
+    }
+    if (resource === 'runs' && parts.length === 3 && action === 'cancel' && method === 'POST') {
+      assertAllowed('run:write');
+      const input = body(options.body, ['expectedVersion', 'reason', 'idempotencyKey']);
+      return executionRuns.cancelRun(projectId, id!, input.expectedVersion as number, input.reason as string, input.idempotencyKey as string,
+        { actor: { type: 'principal', id: principal.id }, correlationId: context.correlationId });
+    }
+    if (resource === 'runs' && method === 'GET' && parts.length >= 3) {
+      assertAllowed('run:read');
+      let record: unknown = null;
+      if (parts.length === 3 && action === 'transitions') record = executionRuns.listRunTransitions(projectId, id!);
+      if (parts.length === 3 && action === 'attempts') record = executionRuns.listAttempts(projectId, id!);
+      if (parts.length === 4 && action === 'attempts') record = executionRuns.getAttempt(projectId, id!, parts[3]!);
+      if (parts.length === 5 && action === 'attempts' && parts[4] === 'events') record = executionRuns.listAttemptEvents(projectId, id!, parts[3]!);
+      if (!record) throw new CliError('NOT_FOUND', 'Run or Attempt record not found.');
+      return record;
+    }
     if (resource === 'evidence') {
       if (parts.length === 1 && method === 'POST') return evidence.create(context, body(options.body, ['claim', 'sources', 'subjects', 'artifacts', 'producedAt', 'observedAt']) as unknown as EvidenceVersionInput);
       if (parts.length === 2 && method === 'GET') return evidence.get(context, id!);
