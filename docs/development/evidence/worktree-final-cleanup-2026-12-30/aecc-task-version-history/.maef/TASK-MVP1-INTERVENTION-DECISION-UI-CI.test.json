@@ -1,0 +1,11 @@
+{
+  "task_ids": ["TASK-MVP1-INTERVENTION-DECISION-UI"],
+  "commit": "b1116a8242c4c4ea904414233a098f038c419c01",
+  "command": ["GitHub Actions", "verify", "run 52341071290"],
+  "result": "PASS",
+  "exit_code": 0,
+  "artifact": {
+    "path": "docs/development/evidence/MVP1-INTERVENTION-DECISION-UI-CI-PR65-B1116A8.md",
+    "sha256": "11942ecfc6412cd54086dd393487c5f657667d4178f1164e27eb562ea2e99a68"
+  }
+}

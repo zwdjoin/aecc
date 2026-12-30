@@ -1,0 +1,40 @@
+{
+  "title": "Persist fenced Run Attempt lifecycle and results",
+  "change_ids": ["CHG-MVP1-RUN-MANAGEMENT"],
+  "dependencies": [],
+  "allowed_paths": [
+    "server/**",
+    "docs/architecture/AECC-MVP1-RUN-MANAGEMENT-DESIGN.md",
+    "docs/development/evidence/**",
+    "quality/tests/management/**",
+    ".maef/progress/**"
+  ],
+  "owner": "primary-agent",
+  "run_id": "aecc-mvp1-run-attempt-lifecycle-20261228",
+  "stage": "VERIFYING",
+  "implementation_commit": "473050fa4d05689bc33c0d6936e9fe4599533fbb",
+  "required_tests": [
+    "TEST-MVP1-RUN-ATTEMPT-CHECK-R2-473050F",
+    "TEST-MVP1-RUN-ATTEMPT-BUILD-R2-473050F",
+    "TEST-MVP1-RUN-ATTEMPT-E2E-R2-473050F"
+  ],
+  "verification_inputs": [
+    "server/migrations/0010_run_management.sql",
+    "server/execution-runs.ts",
+    "server/execution-runs.test.ts",
+    "server/core-database.ts",
+    "server/domain-events.ts",
+    "docs/architecture/AECC-MVP1-RUN-MANAGEMENT-DESIGN.md",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json"
+  ],
+  "verification_revision": 1,
+  "pull_requests": [
+    {
+      "repository": "zwdjoin/aecc",
+      "number": 62,
+      "base_branch": "main"
+    }
+  ]
+}

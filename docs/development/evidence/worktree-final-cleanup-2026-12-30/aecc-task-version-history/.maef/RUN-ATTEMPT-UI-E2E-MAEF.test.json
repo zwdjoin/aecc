@@ -1,0 +1,11 @@
+{
+  "task_ids": ["TASK-MVP1-RUN-ATTEMPT-UI"],
+  "commit": "4c2ba5b964f10005b4664ba87bcdf2895410bab9",
+  "command": ["npm", "run", "test:e2e"],
+  "result": "PASS",
+  "exit_code": 0,
+  "artifact": {
+    "path": "quality/tests/management/MVP1-RUN-ATTEMPT-UI-E2E-4C2BA5B.log",
+    "sha256": "81e373401a9e283a7308477c00789ec299fb38db3b946df3f029834e2e062391"
+  }
+}

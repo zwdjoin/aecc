@@ -1,0 +1,735 @@
+{
+  "schema_version": 1,
+  "note": "Exact copies of unique or conflicting non-runtime files preserved before worktree removal. Archived .maef snapshots are not canonical MAEF state and are not automatically re-imported.",
+  "files": [
+    {
+      "worktree": "aecc-agent-delegation",
+      "head": "8c577d74a4da2a4f515995e5d331f06f9df45019",
+      "source_path": ".maef/progress/evidence/TEST-MVP1-PROJECT-MEMBERSHIP-DESC7FB-full-setup-failed.log",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-agent-delegation/.maef/progress/evidence/TEST-MVP1-PROJECT-MEMBERSHIP-DESC7FB-full-setup-failed.log",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 31113,
+      "sha256": "f66053742a348904b7d28725108ccb0585593e71a02d7ca552695ebdaad39ca3"
+    },
+    {
+      "worktree": "aecc-agent-delegation",
+      "head": "8c577d74a4da2a4f515995e5d331f06f9df45019",
+      "source_path": ".maef/progress/evidence/TEST-MVP1-PROJECT-MEMBERSHIP-DESC7FB-runtime-deps-failed.log",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-agent-delegation/.maef/progress/evidence/TEST-MVP1-PROJECT-MEMBERSHIP-DESC7FB-runtime-deps-failed.log",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 35463,
+      "sha256": "89c07b38d28cbe6455c49cdd4c0f43f77394e01a4a189581cc2477bf7d94ba09"
+    },
+    {
+      "worktree": "aecc-agent-delegation",
+      "head": "8c577d74a4da2a4f515995e5d331f06f9df45019",
+      "source_path": ".maef/progress/evidence/TEST-MVP1-PROJECT-MEMBERSHIP-DESC7FB-setup-failed.log",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-agent-delegation/.maef/progress/evidence/TEST-MVP1-PROJECT-MEMBERSHIP-DESC7FB-setup-failed.log",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 157,
+      "sha256": "00402f97e6abfbe4c0e850e9f97cdc2bd60d6cdf9847e5fc7700ce79dfe95100"
+    },
+    {
+      "worktree": "aecc-event-audit",
+      "head": "83f81c8abee6f22d6dd3fe45268e90d4eceb4c23",
+      "source_path": ".maef/progress/tasks/TASK-MVP1-DOMAIN-EVENT-AUDIT.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-event-audit/.maef/progress/tasks/TASK-MVP1-DOMAIN-EVENT-AUDIT.json",
+      "kind": "tracked-local-diff-snapshot",
+      "size_bytes": 1467,
+      "sha256": "2717b2d9bac9e7e15c390057c167d83f3f3560d8f5ba58e1ca84af65adcf806f"
+    },
+    {
+      "worktree": "aecc-evidence-registry",
+      "head": "96b2f30ea66ca7c4125287aa58520ae51a732e3e",
+      "source_path": ".maef/progress/tasks/TASK-MVP1-EVIDENCE-REGISTRY.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-evidence-registry/.maef/progress/tasks/TASK-MVP1-EVIDENCE-REGISTRY.json",
+      "kind": "tracked-local-diff-snapshot",
+      "size_bytes": 1362,
+      "sha256": "0ce4cebe682c17f0f976193e0e0a0ea4802fd88f369da00336712029c9beccfd"
+    },
+    {
+      "worktree": "aecc-evidence-registry",
+      "head": "96b2f30ea66ca7c4125287aa58520ae51a732e3e",
+      "source_path": ".maef/progress/test-index/BUILD-MVP1-EVIDENCE-REGISTRY-96B2F30.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-evidence-registry/.maef/progress/test-index/BUILD-MVP1-EVIDENCE-REGISTRY-96B2F30.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 199,
+      "sha256": "7cc68c09df0bab290e83d94d0621cf10e71f6a33f16f616de44fb8948fc1dc6e"
+    },
+    {
+      "worktree": "aecc-evidence-registry",
+      "head": "96b2f30ea66ca7c4125287aa58520ae51a732e3e",
+      "source_path": ".maef/progress/test-index/CHECK-MVP1-EVIDENCE-REGISTRY-96B2F30.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-evidence-registry/.maef/progress/test-index/CHECK-MVP1-EVIDENCE-REGISTRY-96B2F30.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 199,
+      "sha256": "eaf5ad49b397341b9640a2659957529804ad670af7ca798d65942a2f8ce0d78b"
+    },
+    {
+      "worktree": "aecc-evidence-registry",
+      "head": "96b2f30ea66ca7c4125287aa58520ae51a732e3e",
+      "source_path": ".maef/progress/test-runs/BUILD-MVP1-EVIDENCE-REGISTRY-96B2F30.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-evidence-registry/.maef/progress/test-runs/BUILD-MVP1-EVIDENCE-REGISTRY-96B2F30.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 4449,
+      "sha256": "d3ce9badb2c02fb47b85babfec7c4711f3cb72c0152abe9391cd6a2fb7a70887"
+    },
+    {
+      "worktree": "aecc-evidence-registry",
+      "head": "96b2f30ea66ca7c4125287aa58520ae51a732e3e",
+      "source_path": ".maef/progress/test-runs/CHECK-MVP1-EVIDENCE-REGISTRY-96B2F30.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-evidence-registry/.maef/progress/test-runs/CHECK-MVP1-EVIDENCE-REGISTRY-96B2F30.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 4449,
+      "sha256": "821906edcfa4d6f39e3f8a7d90379f1811f2046ed74327698b5c8c00fbd165b4"
+    },
+    {
+      "worktree": "aecc-goal-progress-summary",
+      "head": "95515dd04e36500b616b5c406d785184592bb524",
+      "source_path": ".maef/progress/tasks/TASK-MVP1-GOAL-PROGRESS-SUMMARY.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-goal-progress-summary/.maef/progress/tasks/TASK-MVP1-GOAL-PROGRESS-SUMMARY.json",
+      "kind": "tracked-local-diff-snapshot",
+      "size_bytes": 1574,
+      "sha256": "481e563f707b724c4e1208469d6c670de88d8a436b5457e8505860689eef953c"
+    },
+    {
+      "worktree": "aecc-local-identity-adapter",
+      "head": "c226917323a46d37d7b47538901c49bb26f21276",
+      "source_path": ".maef/progress/test-index/CHECK-LOCAL-IDENTITY-FINAL-BBA3A79.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-local-identity-adapter/.maef/progress/test-index/CHECK-LOCAL-IDENTITY-FINAL-BBA3A79.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 197,
+      "sha256": "54f00e6f317cf820e8fdbf5347df480d9d8961de3fd7bb668b965136a3ead0a9"
+    },
+    {
+      "worktree": "aecc-local-identity-adapter",
+      "head": "c226917323a46d37d7b47538901c49bb26f21276",
+      "source_path": ".maef/progress/test-runs/CHECK-LOCAL-IDENTITY-FINAL-BBA3A79.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-local-identity-adapter/.maef/progress/test-runs/CHECK-LOCAL-IDENTITY-FINAL-BBA3A79.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 3060,
+      "sha256": "2094e28854d8647ed0e40d8de78d6193ee7bf27b338d972eecad03c5193a1eff"
+    },
+    {
+      "worktree": "aecc-local-identity-adapter",
+      "head": "c226917323a46d37d7b47538901c49bb26f21276",
+      "source_path": "quality/tests/management/LOCAL-IDENTITY-CHECK-BBA3A79.log",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-local-identity-adapter/quality/tests/management/LOCAL-IDENTITY-CHECK-BBA3A79.log",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 19566,
+      "sha256": "a7eab2c8771f3b4ec24eff99f8136bcaa5bddecb68f51faf72bc6bb02133428d"
+    },
+    {
+      "worktree": "aecc-run-plan-details",
+      "head": "1650cd82e63eab91108ed9fec89a15bc9aed7327",
+      "source_path": ".maef/PR-55-independent-review.md",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-run-plan-details/.maef/PR-55-independent-review.md",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 513,
+      "sha256": "f63ba263b4a9161f879df3187556cea66285e737e7033ed834e5ea54e10c0472"
+    },
+    {
+      "worktree": "aecc-run-plan-details",
+      "head": "1650cd82e63eab91108ed9fec89a15bc9aed7327",
+      "source_path": ".maef/TASK-MVP1-RUN-PLAN-DETAILS.done.input.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-run-plan-details/.maef/TASK-MVP1-RUN-PLAN-DETAILS.done.input.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 1041,
+      "sha256": "c44c59fd67742f62fb7f5ae26a8fa3c415e3e0dc91a7e8c86602a65fa5ea3f85"
+    },
+    {
+      "worktree": "aecc-run-plan-details",
+      "head": "1650cd82e63eab91108ed9fec89a15bc9aed7327",
+      "source_path": ".maef/progress/tasks/TASK-MVP1-RUN-PLAN-DETAILS.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-run-plan-details/.maef/progress/tasks/TASK-MVP1-RUN-PLAN-DETAILS.json",
+      "kind": "tracked-local-diff-snapshot",
+      "size_bytes": 1249,
+      "sha256": "a546ef5e9d68b787c68af340c914d0872d251e55f068c7c8b698d2242718631a"
+    },
+    {
+      "worktree": "aecc-task-dependency",
+      "head": "965c4829abd50dfdfc39cdd15a17396010ecbe33",
+      "source_path": ".maef/progress.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-dependency/.maef/progress.json",
+      "kind": "tracked-local-diff-snapshot",
+      "size_bytes": 5563,
+      "sha256": "ccda90982e4dfee549ec3c8934e42fd4665e239b69108cbc3aca5d20242377d7"
+    },
+    {
+      "worktree": "aecc-task-status-filter",
+      "head": "0c5e6205041a78cacd880fdb2e226480bbb5d197",
+      "source_path": "docs/development/evidence/MVP1-TASK-STATUS-FILTER-MAEF-RECOVER-PR56.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-status-filter/docs/development/evidence/MVP1-TASK-STATUS-FILTER-MAEF-RECOVER-PR56.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 864766,
+      "sha256": "8dd186bdd3baf04f89449886731151d7ca2218dd825343be5f368f7c305338ad"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/RUN-ATTEMPT-BUILD-R3.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/RUN-ATTEMPT-BUILD-R3.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 364,
+      "sha256": "d249adcbfa367b7ddbb5b2760a30fe86b502f7707a5551a54a5796527093d47c"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/RUN-ATTEMPT-BUILD.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/RUN-ATTEMPT-BUILD.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 364,
+      "sha256": "9a2f1145c06fa70534c91c031a72d266d7461832f5fbdd769428571aee192843"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/RUN-ATTEMPT-CHECK-R3.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/RUN-ATTEMPT-CHECK-R3.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 363,
+      "sha256": "0bee9ab13ed94352ed0938aef95e81c457d91a4b290149c25d2085c2e3ffcdd1"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/RUN-ATTEMPT-CHECK.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/RUN-ATTEMPT-CHECK.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 363,
+      "sha256": "8ebe727951600b94e228eaf75bc0961d82ba4ab5bd43829caaa35ce73ecab62a"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/RUN-ATTEMPT-CLOSEOUT-CHECKPOINT.input.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/RUN-ATTEMPT-CLOSEOUT-CHECKPOINT.input.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 7573,
+      "sha256": "c45357964731c13da1af796b5ab0d5e2126b0089bffc392c0e2ee62268d5b40d"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/RUN-ATTEMPT-E2E-R3.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/RUN-ATTEMPT-E2E-R3.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 365,
+      "sha256": "222e47feee604c5cddd29f217ac422a77658009f9ec83130c584c2d9559f641e"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/RUN-ATTEMPT-E2E.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/RUN-ATTEMPT-E2E.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 365,
+      "sha256": "2b35dc43bcd0e4d8f4b5b0ccdcccc1725164e3c59a47404a70c0d2fbc93de296"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/RUN-ATTEMPT-UI-BUILD.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/RUN-ATTEMPT-UI-BUILD.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 360,
+      "sha256": "daf63b73e5c6b8c794dda6421546db0b02e07b76689332d150f37ce980883e3c"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/RUN-ATTEMPT-UI-CHECK.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/RUN-ATTEMPT-UI-CHECK.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 360,
+      "sha256": "637ab33c702f00bedc0f1f91c78ead472c428b709b3b1b96a76942c7627f7162"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/RUN-ATTEMPT-UI-CI.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/RUN-ATTEMPT-UI-CI.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 358,
+      "sha256": "935a7a83bfb8b78768e864eba329760f18b645aaa85a5d2529968ec113977c7b"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/RUN-ATTEMPT-UI-E2E-MAEF.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/RUN-ATTEMPT-UI-E2E-MAEF.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 360,
+      "sha256": "3cad278b44a8cb08104dee599b53c294089697f9f36ddb996221323d4c84ad00"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/RUN-ATTEMPT-UI-E2E.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/RUN-ATTEMPT-UI-E2E.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 361,
+      "sha256": "88149d97a44481e842afa5a566038cad94b6d948704e610b74357c8865fbc6b3"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-ACTIVITY-PAGINATION-BUILD.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-ACTIVITY-PAGINATION-BUILD.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 378,
+      "sha256": "bf50e8b00ccdffec30a3301afdd1dcab54f3bf7d0f119fb6951e1c97b74cfdbc"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-ACTIVITY-PAGINATION-CHECK.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-ACTIVITY-PAGINATION-CHECK.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 378,
+      "sha256": "df0fae53c92d8df395e1936b4ae5a44c2b0ca4cb2c1d208e034caab64441bc24"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-ACTIVITY-PAGINATION-CLOSEOUT.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-ACTIVITY-PAGINATION-CLOSEOUT.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 379,
+      "sha256": "d2669957a918e30920d9a09b5089dc05e75423ab5da421bd1bc8d751ee7fd002"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-ACTIVITY-PAGINATION-E2E.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-ACTIVITY-PAGINATION-E2E.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 379,
+      "sha256": "bf5d119bfa6f5debbe1d125b03243ab0098174ea277eb2fd860831ab1f0c3009"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-ACTIVITY-TIMELINE-BUILD.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-ACTIVITY-TIMELINE-BUILD.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 368,
+      "sha256": "cbbbef6a3abd7c536e775854ffaf13d5591df0954027dc095362e23813fe1849"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-ACTIVITY-TIMELINE-CHECK.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-ACTIVITY-TIMELINE-CHECK.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 368,
+      "sha256": "faf8a40a312e782e7f1add43d9860ca19033bf5951ab2f7ceb286f60d523bfc3"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-ACTIVITY-TIMELINE-CLOSEOUT.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-ACTIVITY-TIMELINE-CLOSEOUT.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 375,
+      "sha256": "7bbc6064a374bd9e2fb74425233efe0cee6f8904154a9ac6e5569ee0ecc76876"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-ACTIVITY-TIMELINE-E2E.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-ACTIVITY-TIMELINE-E2E.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 375,
+      "sha256": "5f0a4342f182d6de8f277e885365a7d6b4314c06c846f949d642e8abd100e92e"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-BLOCKER-SUMMARY-BUILD.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-BLOCKER-SUMMARY-BUILD.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 364,
+      "sha256": "bd69cd492f3bb356151bb12d71145fc101e53ce49794f8675db24be9855f0d2e"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-BLOCKER-SUMMARY-CHECK.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-BLOCKER-SUMMARY-CHECK.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 364,
+      "sha256": "b4030384528489f5d9be1f2a730b794835053c6378aa11132a058bc143babe4b"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-BLOCKER-SUMMARY-CLOSEOUT.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-BLOCKER-SUMMARY-CLOSEOUT.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 371,
+      "sha256": "ecc6f36d79d85f1d75c19b3567f5140ad8277c0343a333f7dc47d1219de7e7e5"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-BLOCKER-SUMMARY-E2E.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-BLOCKER-SUMMARY-E2E.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 371,
+      "sha256": "592332564ebe5f03a280f33f3fe5b14c2c10e747af4487b303a242bc9015d8b6"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-INTERVENTION-DECISION-UI-BUILD-B1116A8.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-INTERVENTION-DECISION-UI-BUILD-B1116A8.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 368,
+      "sha256": "19555d322fe4ac20f83b716cf97791108104d478d62ffaaa56967a5f35b8e901"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-INTERVENTION-DECISION-UI-BUILD.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-INTERVENTION-DECISION-UI-BUILD.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 375,
+      "sha256": "aa96312b0a1025a7c886f885f9fef90fc9fb35843f92e9bd0c11b5a9bb395831"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-INTERVENTION-DECISION-UI-CHECK-B1116A8.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-INTERVENTION-DECISION-UI-CHECK-B1116A8.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 368,
+      "sha256": "6c0eaafa04127a398eaee567dd1abbc51e4db757b6764d79c32b634c70c1326d"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-INTERVENTION-DECISION-UI-CHECK.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-INTERVENTION-DECISION-UI-CHECK.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 375,
+      "sha256": "10310b3f725cb5d120eb1ae22cca84662c28bd43bac8b0202fe640b59bf17f26"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-INTERVENTION-DECISION-UI-CI.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-INTERVENTION-DECISION-UI-CI.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 405,
+      "sha256": "f5e63adb90c2337ca31d68cf3d01abdd9130e6cdffa4b11707fe923e4ca13c49"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-INTERVENTION-DECISION-UI-DONE.input.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-INTERVENTION-DECISION-UI-DONE.input.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 1429,
+      "sha256": "f5f14b465d88d830584cdc5688641d8dcb9491918c867191f0df8ebb68fe4794"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-INTERVENTION-DECISION-UI-E2E-B1116A8.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-INTERVENTION-DECISION-UI-E2E-B1116A8.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 369,
+      "sha256": "fa2377feb844e0aeeb2f7cb54cb289c044b647a4c1a43609bb6ec8f376ef9e5b"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-INTERVENTION-DECISION-UI-E2E-MAEF.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-INTERVENTION-DECISION-UI-E2E-MAEF.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 368,
+      "sha256": "e127c844d761e8c8b182fd72c840a92e14cd31e2282fc901cc983803dc2b1c35"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-INTERVENTION-DECISION-UI-E2E.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-INTERVENTION-DECISION-UI-E2E.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 376,
+      "sha256": "647d78257370b7bf0fb418e857e613ce6a83d6ec3eeb9e7a57860cac1ea710fe"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-INTERVENTION-DECISION-UI-IMPLEMENTED.input.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-INTERVENTION-DECISION-UI-IMPLEMENTED.input.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 978,
+      "sha256": "1ebfae3517656b783bba1551eec107984c161744f4ab1d298e3d987a0bdf33b3"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-INTERVENTION-DECISION-UI-MAIN-CI.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-INTERVENTION-DECISION-UI-MAIN-CI.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 370,
+      "sha256": "5582d091243909a43eeab1c381cc729fc7de7c4868994a3973399fa21725d797"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-INTERVENTION-DECISION-UI-PROJECT-CHECKPOINT.input.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-INTERVENTION-DECISION-UI-PROJECT-CHECKPOINT.input.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 7994,
+      "sha256": "48f262ac70b996e52c41b9f0039e648cbd699c5c6b7debb447474d23feb9032f"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-INTERVENTION-DECISION-UI-PROJECT-SWITCH.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-INTERVENTION-DECISION-UI-PROJECT-SWITCH.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 512,
+      "sha256": "08bc1f9a850615e2413204f99d8d1a6c881c210711453a8937344a230053d433"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-INTERVENTION-DECISION-UI-VERIFYING.input.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-INTERVENTION-DECISION-UI-VERIFYING.input.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 1402,
+      "sha256": "0d3fe92c559602b3f4a3d4d9270e0e761c7f80f9b9cf297055611caabc9b313b"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-INTERVENTION-DECISION-UI.input.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-INTERVENTION-DECISION-UI.input.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 918,
+      "sha256": "ef9a7e721542e205a7c35ced5f08fe65ee7e65be1c4da7138b5b85a3af4115ca"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-RUN-ATTEMPT-LIFECYCLE-R3.input.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-RUN-ATTEMPT-LIFECYCLE-R3.input.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 1233,
+      "sha256": "455b0f9126486ec040260affacdc47c7c62c3303536c7877dc444856dcad0bfd"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-RUN-ATTEMPT-LIFECYCLE.input.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-RUN-ATTEMPT-LIFECYCLE.input.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 1161,
+      "sha256": "221d9d83dc94bbf63c274c8f8653c94eeaabdcaa1a02eb1d8dd7f757d5f15e9a"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-RUN-ATTEMPT-UI-CHECKPOINT.input.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-RUN-ATTEMPT-UI-CHECKPOINT.input.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 7849,
+      "sha256": "327c490b92deb3c14762541ae0d09a5015e2ce7065d74f7ac6c9ec35dc9d8b3f"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-RUN-ATTEMPT-UI.input.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-RUN-ATTEMPT-UI.input.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 1230,
+      "sha256": "9a9df0c3dd175269134c5e25442fb10b09ec3f7483af6a868a83a87f37dbb431"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-TASK-ACTIVITY-PAGINATION.input.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-TASK-ACTIVITY-PAGINATION.input.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 1276,
+      "sha256": "2605783d26923064ece1f8c6ed9e3c94dabdcd3a31f188e1453fcafd9abf545e"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-TASK-ACTIVITY-TIMELINE.input.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-TASK-ACTIVITY-TIMELINE.input.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 1283,
+      "sha256": "80a8c3cffe60f9a608248b7cbea88beb118e34025f927cfb79c772151031145a"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-TASK-BLOCKER-SUMMARY.input.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-TASK-BLOCKER-SUMMARY.input.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 1253,
+      "sha256": "9a77a1dc8321f5de049a3f36dec7ea2c455032a1d75b5a8f7c8acd9850a595e9"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-TASK-STATUS-FILTER.done.input.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-TASK-STATUS-FILTER.done.input.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 1351,
+      "sha256": "1ae0f246945dddba78134923e8344111c40c745892ac960e9b8ebd16d9b2de76"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-MVP1-TASK-VERSION-HISTORY.input.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-MVP1-TASK-VERSION-HISTORY.input.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 1172,
+      "sha256": "a10b1ab149c408f056fc3e014ea8168574f165d464d6c017be7fe2dff22a8957"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-VERSION-HISTORY-BUILD.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-VERSION-HISTORY-BUILD.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 364,
+      "sha256": "dc54793066121651f53afd899f3ad788cb72b138bf8767db803aaaf97d3d184c"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-VERSION-HISTORY-CHECK.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-VERSION-HISTORY-CHECK.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 364,
+      "sha256": "cbcbbf5020ada9f0144da93203c336da13d9af0edce167f5aa3d6bde411d9a05"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-VERSION-HISTORY-CHECKPOINT.input.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-VERSION-HISTORY-CHECKPOINT.input.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 7420,
+      "sha256": "94830f5e90711b3c01457a7eb3376466f9491161af13904dbf0735c78ec03012"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-VERSION-HISTORY-CLOSEOUT.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-VERSION-HISTORY-CLOSEOUT.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 371,
+      "sha256": "105e706ff349302897daff974bbe755572b0310606997c950c08dd7020cae5b2"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/TASK-VERSION-HISTORY-E2E.test.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/TASK-VERSION-HISTORY-E2E.test.json",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 373,
+      "sha256": "a884d8e70fa0c429441bc71cecf7fde5ec9b5cd201736760726d62e292324e93"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/progress.json",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/progress.json",
+      "kind": "tracked-local-diff-snapshot",
+      "size_bytes": 8140,
+      "sha256": "a0e6d452097bbcff92e0097251bad79606a47b26676d794aba496791c60596ff"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/run-attempt-pr-body.md",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/run-attempt-pr-body.md",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 980,
+      "sha256": "d616b7d17c4c1e6bd5ad7cc774151c2b918eae746e634963e99598cc3c64d366"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": ".maef/run-attempt-ui-pr64-body.md",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/.maef/run-attempt-ui-pr64-body.md",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 724,
+      "sha256": "f5dfcc5628902d98544eb0401363f0cc32ad734972988b1708cee61989479a12"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": "docs/development/evidence/MVP1-INTERVENTION-DECISION-UI-BUILD-A7130C1.log",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/docs/development/evidence/MVP1-INTERVENTION-DECISION-UI-BUILD-A7130C1.log",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 402,
+      "sha256": "9f260e16f83b24674cef08087f5592c00ee67ac34cb5085e205b1aa769e5a976"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": "docs/development/evidence/MVP1-INTERVENTION-DECISION-UI-BUILD-R2.log",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/docs/development/evidence/MVP1-INTERVENTION-DECISION-UI-BUILD-R2.log",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 402,
+      "sha256": "2ded3a1738555d2048d4702e116d14ce42d9a3d850af03b8946098075fa5ab4e"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": "docs/development/evidence/MVP1-INTERVENTION-DECISION-UI-CHECK-A7130C1.log",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/docs/development/evidence/MVP1-INTERVENTION-DECISION-UI-CHECK-A7130C1.log",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 17320,
+      "sha256": "89d018ac503761ce51c5fcdffab42d4c093649257e5db1970c6da92b67ae94d4"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": "docs/development/evidence/MVP1-INTERVENTION-DECISION-UI-CHECK-R2.log",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/docs/development/evidence/MVP1-INTERVENTION-DECISION-UI-CHECK-R2.log",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 17325,
+      "sha256": "4e72d6db78311798538e25ad3e78d04f88b5418ee198a2dfefe9f4fb5ccca685"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": "docs/development/evidence/MVP1-INTERVENTION-DECISION-UI-E2E-A7130C1.log",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/docs/development/evidence/MVP1-INTERVENTION-DECISION-UI-E2E-A7130C1.log",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 12544,
+      "sha256": "03ff3e37d32e630aabd0d964b598512ff96de25120b43d50e149939cf7afd3a1"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": "docs/development/evidence/MVP1-INTERVENTION-DECISION-UI-E2E-R2.log",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/docs/development/evidence/MVP1-INTERVENTION-DECISION-UI-E2E-R2.log",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 12792,
+      "sha256": "718eea0d6d6a23f2f1508a23a0b19d5e8b28cdcc79f12866c9d7f97cd639f4b2"
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "head": "b1116a8242c4c4ea904414233a098f038c419c01",
+      "source_path": "docs/development/evidence/MVP1-RUN-ATTEMPT-UI-CHECK-760A603.log",
+      "archive_path": "docs/development/evidence/worktree-final-cleanup-2026-12-30/aecc-task-version-history/docs/development/evidence/MVP1-RUN-ATTEMPT-UI-CHECK-760A603.log",
+      "kind": "unique-untracked-or-conflicting-snapshot",
+      "size_bytes": 17249,
+      "sha256": "91549d7bd013a24f7279cd795d3689d1f372893cfa4314771e09091acf675d54"
+    }
+  ]
+}

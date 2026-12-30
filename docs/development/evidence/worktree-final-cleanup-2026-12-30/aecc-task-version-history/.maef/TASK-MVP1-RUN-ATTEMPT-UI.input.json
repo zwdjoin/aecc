@@ -1,0 +1,42 @@
+{
+  "title": "Show Run Attempt status, outcome, and bounded event history in Task / Run details",
+  "change_ids": ["CHG-MVP1-RUN-MANAGEMENT"],
+  "dependencies": [],
+  "allowed_paths": [
+    "src/TaskRunBoard.tsx",
+    "tests/isolation.spec.ts",
+    "docs/architecture/AECC-MVP1-RUN-MANAGEMENT-DESIGN.md",
+    "docs/development/evidence/**",
+    "quality/tests/management/**",
+    ".maef/progress/**"
+  ],
+  "owner": "primary-agent",
+  "run_id": "aecc-mvp1-run-attempt-ui-20261228",
+  "stage": "DONE",
+  "implementation_commit": "4c2ba5b964f10005b4664ba87bcdf2895410bab9",
+  "required_tests": [
+    "TEST-MVP1-RUN-ATTEMPT-UI-CHECK-4C2BA5B",
+    "TEST-MVP1-RUN-ATTEMPT-UI-BUILD-4C2BA5B",
+    "TEST-MVP1-RUN-ATTEMPT-UI-E2E-4C2BA5B",
+    "TEST-MVP1-RUN-ATTEMPT-UI-CI-PR63-4C2BA5B",
+    "TEST-MVP1-RUN-ATTEMPT-UI-E2E-MAEF-4C2BA5B"
+  ],
+  "verification_inputs": [
+    "src/TaskRunBoard.tsx",
+    "tests/isolation.spec.ts",
+    "server/planning-api.ts",
+    "server/execution-runs.ts",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "playwright.config.ts"
+  ],
+  "verification_revision": 0,
+  "pull_requests": [
+    {
+      "repository": "zwdjoin/aecc",
+      "number": 63,
+      "base_branch": "main"
+    }
+  ]
+}
