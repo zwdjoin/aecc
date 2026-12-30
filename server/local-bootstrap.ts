@@ -4,7 +4,7 @@ import type { CoreDatabase } from './core-database.js';
 import type { CoreProjectRegistry } from './core-project-registry.js';
 import { LocalIdentityAdapter } from './local-identity.js';
 import { validate, type Project } from './registry.js';
-import type { AuthenticatedPrincipal } from './principal-contract.js';
+import { parseAuthenticatedPrincipal, type AuthenticatedPrincipal } from './principal-contract.js';
 import type { PlanningPermission } from './planning-application.js';
 
 export type BootstrapStatus = { initialized: boolean; providerAvailable: boolean; projectId: string | null };
