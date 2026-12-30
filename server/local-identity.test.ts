@@ -91,11 +91,12 @@ test('expiration is validated and an expired credential is rejected at request t
 test('revocation takes effect on the next resolve and cannot revoke another principal credential', async () => {
   const f = fixture();
   try {
-    const issued = await f.adapter.issueCredential(request(), '2026-12-30T07:00:00.000Z');
+    const expiresAt = new Date(Date.now() + 60_000).toISOString();
+    const issued = await f.adapter.issueCredential(request(), expiresAt);
     const token = f.stored.get(issued.id)!;
     const other: AuthenticatedPrincipal = Object.freeze({ id: 'human-18', kind: 'human_user', issuer: localIdentityIssuer });
     const otherAdapter = new LocalIdentityAdapter(f.repository, { authenticateEnrollment: () => other }, f.vault);
-    const otherCredential = await otherAdapter.issueCredential(request(), '2026-12-30T07:00:00.000Z');
+    const otherCredential = await otherAdapter.issueCredential(request(), expiresAt);
     const otherToken = f.stored.get(otherCredential.id)!;
     assert.equal(await f.adapter.retrieveCredential(request(), otherCredential.id), null);
     assert.equal(await f.adapter.revokeCredential(request(`Bearer ${otherToken}`), issued.id), false);
