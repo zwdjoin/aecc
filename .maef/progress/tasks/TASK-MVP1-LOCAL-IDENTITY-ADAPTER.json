@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP1-LOCAL-IDENTITY-ADAPTER",
+  "revision": 9,
+  "task": {
+    "title": "Implement provider-neutral Local HumanUser credential resolution and lifecycle ports",
+    "change_ids": [
+      "CHG-MVP1-LOCAL-IDENTITY-CREDENTIALS"
+    ],
+    "dependencies": [],
+    "allowed_paths": [
+      "server/local-identity.ts",
+      "server/local-identity.test.ts",
+      "server/migrations/0014_local_identity_credentials.sql",
+      "server/core-database.test.ts",
+      "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+      "docs/development/evidence/local-identity-adapter/**",
+      ".maef/progress/**",
+      "quality/tests/management/**"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-first-verifiable-release-local-identity-20261229",
+    "stage": "VERIFYING",
+    "required_tests": [
+      "TEST-LOCAL-IDENTITY-BBA3A79-R2",
+      "CHECK-LOCAL-IDENTITY-BBA3A79-R2",
+      "BUILD-LOCAL-IDENTITY-BBA3A79-R2"
+    ],
+    "verification_inputs": [
+      "docs/architecture/ADR-0001-runtime-principal-and-authorization-context.md",
+      "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+      "server/principal-contract.ts",
+      "server/planning-api.ts",
+      "server/local-identity.ts",
+      "server/local-identity.test.ts",
+      "server/migrations/0014_local_identity_credentials.sql",
+      "server/core-database.ts",
+      "server/core-database.test.ts",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json"
+    ],
+    "implementation_commit": "bba3a7931c120d610b92b6f6719d5ebccef7e1b4",
+    "verification_revision": 4,
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 72,
+        "base_branch": "main"
+      }
+    ]
+  }
+}
