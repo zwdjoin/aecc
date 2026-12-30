@@ -119,7 +119,7 @@ export async function executeCodex(repo: ExecutionRunRepository, config: CodexEx
       if (parent === dir) break;
       dir = parent;
     }
-    const versionOutput = await exec(config.executable, ['--version'], { env: { PATH: '/usr/bin:/bin' }, timeout: 5000, maxBuffer: 2048 });
+    const versionOutput = await exec(config.executable, ['--version'], { env: { PATH: dirname(process.execPath) + ':/usr/bin:/bin' }, timeout: 5000, maxBuffer: 2048 });
     const version = /^codex-cli (\d+\.\d+\.\d+)\s*$/.exec(versionOutput.stdout)?.[1];
     if (!version || !['0.166.0', '0.180.0'].includes(version)) throw Error('Unsupported Codex CLI version (expected 0.166.0 or 0.180.0).');
     if (!await verifyContainment(config.executable, path, 'write')) throw Error('Codex workspace-write containment could not be verified on this host.');
@@ -171,7 +171,7 @@ export async function executeCodex(repo: ExecutionRunRepository, config: CodexEx
         try { observe('failed', { failure: json({ code }) }); resolve(attempt); } catch (error) { reject(error); }
       };
       try {
-        const env: NodeJS.ProcessEnv = { PATH: '/usr/bin:/bin', HOME: process.env.HOME, LANG: 'en_US.UTF-8' };
+        const env: NodeJS.ProcessEnv = { PATH: dirname(process.execPath) + ':/usr/bin:/bin', HOME: process.env.HOME, LANG: 'en_US.UTF-8' };
         if (process.env.CODEX_HOME) env.CODEX_HOME = process.env.CODEX_HOME;
         child = spawn(config.executable, codexExecutionArgs(path), { cwd: path, env, detached: true, stdio: 'pipe', shell: false });
       } catch { cleanup(); fail('spawn_failed'); return; }

@@ -1,7 +1,7 @@
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {mkdtemp,writeFile,symlink,rm} from 'node:fs/promises';
-import {join} from 'node:path';
+import {join,dirname} from 'node:path';
 import {tmpdir} from 'node:os';
 import {randomUUID} from 'node:crypto';
 import {createServer} from 'node:http';
@@ -14,7 +14,7 @@ export async function verifyContainment(executable:string,workspace:string,mode:
  if(process.platform!=='darwin')return false;
  const inside=join(workspace,'.aecc-policy-'+randomUUID()),outside=await mkdtemp(join(tmpdir(),'aecc-policy-'));
  let hits=0;const server=createServer((_req,res)=>{hits++;res.end('canary')});server.listen(0,'127.0.0.1');await once(server,'listening');const port=(server.address() as any).port;
- const env:NodeJS.ProcessEnv={PATH:'/usr/bin:/bin',HOME:process.env.HOME,LANG:'en_US.UTF-8'}; if(mode==='write'&&process.env.CODEX_HOME)env.CODEX_HOME=process.env.CODEX_HOME;
+ const env:NodeJS.ProcessEnv={PATH:'/usr/bin:/bin',HOME:process.env.HOME,LANG:'en_US.UTF-8'}; if(mode==='write')env.PATH=dirname(process.execPath)+':/usr/bin:/bin'; if(mode==='write'&&process.env.CODEX_HOME)env.CODEX_HOME=process.env.CODEX_HOME;
  const run=async(args:string[],network=false)=>{try{const v=await exec(executable,['sandbox',...(mode==='write'?['--ignore-user-config',...writePolicyOverrides]:policyOverrides),...(network?['-c','permissions.aecc.network.enabled=true']:[]),'-P','aecc','-C',workspace,...args],{cwd:workspace,env,timeout:10000,maxBuffer:4096});return {code:0,stdout:v.stdout};}catch(e:any){return {code:typeof e.code==='number'?e.code:-1,stdout:''};}};
  try{await writeFile(inside,'inside',{flag:'wx',mode:0o600});await writeFile(join(outside,'outside'),'outside',{mode:0o600});await symlink(join(outside,'outside'),inside+'-link');
   const allowed=await run(['/bin/cat',inside]);if(allowed.code!==0||allowed.stdout!=='inside')return false;
