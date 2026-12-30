@@ -4,7 +4,7 @@
 
 ## 项目方向与决策（强制）
 
-- 首先阅读 [项目决策登记](docs/decisions/README.md)，再按当前任务读取相关 APPROVED ADR。
+- 首先阅读 [项目决策登记](docs/decisions/README.md)，再按当前任务读取相关 APPROVED ADR；这是 AECC 自身的原生入口，不依赖 MAEF 或其他 Skill/CLI。
 - AECC 首个可交付版本的权威范围决策见 [ADR-0002：单用户、本地优先](docs/decisions/ADR-0002-first-usable-version-single-user-local-first.md)。
 - 首发采用单用户、本地优先模式：不建设注册、独立登录、多用户邀请/成员管理或 Owner 创建向导；首次启动自动初始化并直接进入主界面。
 - 不得把现有 Principal、Membership、Grant 等领域模型的存在推导成首发必须建设完整身份平台。
@@ -24,7 +24,10 @@
 
 - AECC-PRB-1.0 是冻结需求基线，未经正式变更流程不得修改。
 - 首发计划与 Backlog 必须遵循有效 ADR；计划和 Backlog 不等于实施授权。
-- 复用现有 Project、Goal、Requirement、Task、Run、Evidence、Acceptance 和 MAEF 集成，不重复建设状态机。
+- 复用 AECC 自身现有 Project、Goal、Requirement、Task、Run、Evidence、Acceptance 能力，不重复建设状态机。
+- AECC 必须在 MAEF 未安装、未配置或不可用时独立规划、开发、测试和运行；MAEF 仅是可选的单 Task 工程增强，不是 AECC 的依赖。
+- AECC 项目决策的权威来源始终是本仓库的 docs/decisions；不得要求通过 MAEF 加载 ADR，不得将决策副本或批准权交给 MAEF。
+- MAEF 集成必须可选、可关闭、故障隔离；核心功能与核心测试不得以 MAEF 可用为前提。
 - 每个新 Task 先检查已有实现、测试、Issue 和有效决策，避免重复开发。
 - 重要决策写入 ADR；普通实现细节写入原 Task/PR，不为每次会话创建新文档。
 - 保留未提交成果、历史证据和其他 Agent 写集；所有研发在正式持久化工作区执行，不在临时会话/工作区进行代码开发。
