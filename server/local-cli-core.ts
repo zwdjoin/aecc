@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { lstatSync, mkdirSync, realpathSync } from 'node:fs';
 import { homedir, userInfo } from 'node:os';
 import { dirname, join, parse, resolve } from 'node:path';
@@ -100,6 +100,45 @@ async function dispatch(core: CoreBootstrap, principal: AuthenticatedPrincipal, 
       }
       return core.projectRegistry.saveSync(options.body, id);
     });
+  }
+  const executeRoute = /^\/api\/v1\/projects\/([^/]+)\/runs\/([^/]+)\/(execute|reconcile)$/.exec(path);
+  if (executeRoute && method === 'POST') {
+    const projectId = decodeURIComponent(executeRoute[1]!), runId = decodeURIComponent(executeRoute[2]!);
+    const input = options.body;
+    if (executeRoute[3] === 'reconcile') {
+      if (!input || typeof input !== 'object' || Array.isArray(input) ||
+          Object.keys(input).some(key => !['expectedVersion', 'processStopped'].includes(key))) throw new CliError('USAGE', 'Invalid reconciliation input.');
+      if (core.localBootstrap.authorizeMany(principal, projectId, ['run:write', 'project:read']).length !== 2) throw new CliError('FORBIDDEN', 'Run write Grant required.');
+      const project = (await core.projectRegistry.list()).find(p => p.id === projectId);
+      if (!project) throw new CliError('NOT_FOUND', 'Project not found.');
+      const { codexExecutionConfig, reconcileCodex } = await import('./codex-execution.js');
+      return reconcileCodex(core.planningApi.executionRuns, codexExecutionConfig(process.env), {
+        projectId, runId, ...input as { expectedVersion: number; processStopped: boolean }, repository: project.repository,
+        context: { actor: { type: 'principal', id: principal.id }, correlationId: randomUUID() }
+      });
+    }
+    if (!input || typeof input !== 'object' || Array.isArray(input) ||
+        Object.keys(input).some(key => !['expectedVersion', 'prompt', 'timeoutMs'].includes(key))) {
+      throw new CliError('USAGE', 'Execution requires expectedVersion, prompt and timeoutMs.');
+    }
+    if (core.localBootstrap.authorizeMany(principal, projectId, ['run:write', 'project:read', 'evidence:write']).length !== 3) {
+      throw new CliError('FORBIDDEN', 'Active project membership and run and evidence write Grants are required.');
+    }
+    const project = (await core.projectRegistry.list()).find(p => p.id === projectId);
+    if (!project) throw new CliError('NOT_FOUND', 'Project not found.');
+    const { codexExecutionConfig, executeCodex } = await import('./codex-execution.js');
+    const data = input as { expectedVersion: number; prompt: string; timeoutMs: number };
+    const attempt = await executeCodex(core.planningApi.executionRuns, codexExecutionConfig(process.env), {
+      projectId, runId, ...data, repository: project.repository,
+      context: { actor: { type: 'principal', id: principal.id }, correlationId: randomUUID() }
+    });
+    const run = core.planningApi.executionRuns.getRun(projectId, runId)!;
+    const evidence = core.planningApi.evidence.createEvidence(projectId, {
+      claim: `Codex execution recorded with Attempt status ${attempt.status}; this record does not attest tests or acceptance.`,
+      sources: [{ sourceKind: 'provider', sourceRef: `aecc:run:${runId}:attempt:${attempt.id}`, sourceVersion: String(attempt.aggregateVersion) }],
+      subjects: [{ subjectType: 'task', subjectId: run.taskId, relation: 'execution' }]
+    }, { actor: { type: 'principal', id: principal.id }, correlationId: randomUUID() });
+    return { attempt, evidenceId: evidence.id };
   }
   return localPlanningRequest(core, principal, path, options);
 }

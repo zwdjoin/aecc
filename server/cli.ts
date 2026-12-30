@@ -58,7 +58,7 @@ Commands:
   requirement create|list|show
   task create|list|show|status|revise
   plan create|list|show
-  run create|list|show|cancel|transitions|attempts
+  run create|list|show|execute|reconcile|cancel|transitions|attempts
   attempt show|events <run-id> <attempt-id> --project ID
   evidence create|list|show|versions|verify
   acceptance snapshot|evaluate|decide|show|history|evaluations
@@ -248,6 +248,11 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
     const runId = args.positionals[2], attemptId = args.positionals[3];
     if (!args.project || !runId || !attemptId) throw new CliError('USAGE', 'Attempt query requires Run ID, Attempt ID and --project.');
     return request(`/api/v1/projects/${encoded(args.project)}/runs/${encoded(runId)}/attempts/${encoded(attemptId)}${second === 'events' ? '/events' : ''}`, {}, dependencies);
+  }
+  if (first === 'run' && (second === 'execute' || second === 'reconcile')) {
+    if (!args.project || !args.positionals[2] || !args.confirm) throw new CliError('USAGE', 'Run execution or reconciliation requires Run ID, --project and explicit --confirm.');
+    return request(`/api/v1/projects/${encoded(args.project)}/runs/${encoded(args.positionals[2])}/${second}`,
+      { method: 'POST', body: inputObject(args) }, dependencies);
   }
   if (first === 'run' && ['cancel', 'transitions', 'attempts'].includes(second ?? '')) {
     if (!args.project || !args.positionals[2]) throw new CliError('USAGE', 'Run operation requires Run ID and --project.');
