@@ -6,12 +6,12 @@
 
 ## 使用规则
 
-1. 先检查当前 main、现有 MAEF Task 和测试，禁止重复创建已实现工作。
-2. 以下是能力切片，不要求一次性全部转成 MAEF Task。
+1. 先检查当前 main、AECC Task 和测试，禁止重复创建已实现工作；MAEF 信息仅在可选集成相关任务中检查。
+2. 以下是能力切片，不要求一次性全部转成执行 Task；任务由 AECC 管理，执行工具可按需选择。
 3. 每个正式 Task 必须有独立交付、范围、依赖、Definition of Done、Acceptance Criteria 和测试证据。
 4. 先创建 P0 任务，再按依赖逐步展开。
-5. AECC Task 管跨 Task；MAEF Task 管单个工程任务。
-6. 默认 Agent 数量不超过 4，优先单 Agent。
+5. AECC 自身管理项目、跨 Task 规划及 Task/Run/证据/验收；MAEF 可选增强单 Task 工程执行，不是任务管理前置。
+6. 默认 Agent 数量不超过 4，优先单 Agent；不要求安装或启用 MAEF。
 7. 本 Backlog 不改变冻结需求基线，不代表产品代码实施授权。
 8. 首发范围遵循 [ADR-0002](decisions/ADR-0002-first-usable-version-single-user-local-first.md)；事实、决策和提案不得混为一谈。
 
@@ -64,12 +64,20 @@
 | P3-01 | Task / Plan 操作闭环 | 创建、编辑、审查计划和执行前检查 | 复用现有领域模型 |
 | P3-02 | Run 过程视图 | 事件、状态、日志摘要、资源和错误 | 显示真实来源和 Unknown |
 | P3-03 | Run 控制 | 启动、取消、恢复和人工介入 | 授权、幂等和状态一致 |
-| P3-04 | 工程证据采集 | Diff、Commit、测试、Review、PR、CI、MAEF | 证据可回到原始来源 |
+| P3-04 | 工程证据采集 | Diff、Commit、测试、Review、PR、CI；MAEF 证据仅在启用集成时采集 | 核心证据不依赖 MAEF，所有证据可回到原始来源 |
 | P3-05 | Acceptance 集成 | 证据与 Goal Version 验收条件关联 | 不以 Run 成功替代验收 |
 | P3-06 | 多维 Goal Progress | 成熟度、实施、验证、验收 | 可下钻到 Task 和证据 |
 | P3-07 | 端到端产品验收 | 完成一次真实研发任务 | 从项目创建到验收全链路通过 |
 
-依赖：P1、P2 → P3-01～P3-04 → P3-05 / P3-06 → P3-07。
+依赖：P1、P2 → P3-01～P3-04 → P3-05 / P3-06 → P3-07。P3-08 与核心路径解耦，可独立启用或停用。
+
+## P3-08 — 可选 MAEF 工程增强集成（非核心依赖）
+
+| ID | 候选工作 | 主要交付 | 关键验收 |
+|---|---|---|---|
+| P3-08 | Optional MAEF Adapter | 能力探测、显式启停、只读读取 AECC ADR、可选工程证据关联 | MAEF 缺失/故障不影响 AECC 核心流程；无第二份决策权威副本 |
+
+该项是可选集成增强，不是首发 Golden Path 的前置依赖；只有在需要使用 MAEF 增强单 Task 工程执行时才启用。
 
 ## P4 — 动态规划与决策
 
