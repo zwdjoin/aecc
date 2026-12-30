@@ -37,6 +37,7 @@ interface ParsedArgs {
   verbose: boolean;
   project: string | null;
   input: string | null;
+  confirm: boolean;
   output: 'human' | 'json';
 }
 
@@ -58,7 +59,8 @@ Commands:
   task create|list|show|status|revise
   plan create|list|show
   run list|show
-  evidence list
+  evidence create|list|show|versions|verify
+  acceptance snapshot|evaluate|decide|show|history|evaluations
   intervention list
 
 Creation, task status and task revision accept --input <regular-json-file> (maximum 128 KiB). Resource show/status/revise commands require --project.
@@ -66,10 +68,11 @@ Creation, task status and task revision accept --input <regular-json-file> (maxi
 Default commands use the private, persistent local Core as the current OS user. AECC_DATA_DIR selects its private directory. Set AECC_API_URL for explicit API mode; protected API requests still require a trusted identity.`;
 
 function parse(args: string[]): ParsedArgs {
-  const result: ParsedArgs = { positionals: [], json: false, verbose: false, project: null, input: null, output: 'human' };
+  const result: ParsedArgs = { positionals: [], json: false, verbose: false, project: null, input: null, confirm: false, output: 'human' };
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
     if (arg === '--json') { result.json = true; result.output = 'json'; }
+    else if (arg === '--confirm') result.confirm = true;
     else if (arg === '--verbose' || arg === '-v') result.verbose = true;
     else if (arg === '--project') {
       const value = args[++i];
@@ -110,7 +113,7 @@ function inputObject(args: ParsedArgs): Record<string, unknown> {
     if (length > maximum) throw new Error('Input is too large');
     const body: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(0, length)));
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('Input must be an object');
-    if (['projectId', 'principal', 'principalId', 'issuer', 'actor', 'actorId', 'authorization', 'role'].some(field => Object.hasOwn(body, field))) {
+    if (['projectId', 'principal', 'principalId', 'issuer', 'actor', 'actorId', 'authorization', 'role', 'goalId', 'goalVersionNo'].some(field => Object.hasOwn(body, field))) {
       throw new CliError('USAGE', 'Input cannot declare project scope, identity, role, or authorization context.');
     }
     return body as Record<string, unknown>;
@@ -240,7 +243,34 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
     if (!current || typeof current !== 'object') throw new CliError('NOT_FOUND', `Project not found: ${projectId}`, 404);
     return request(`/api/projects/${encoded(projectId)}`, { method: 'PUT', body: { ...current, repository } }, dependencies);
   }
-  const collections: Record<string, string> = { vision: 'visions', goal: 'goals', requirement: 'requirements', task: 'tasks', plan: 'execution-plans' };
+  if (first === 'acceptance') {
+    if (!args.project) throw new CliError('USAGE', 'Acceptance requires --project <id>.');
+    const goal = args.positionals[2], version = args.positionals[3];
+    if (!goal || !version || !/^[1-9]\d*$/.test(version) || !Number.isSafeInteger(Number(version))) throw new CliError('USAGE', 'Usage: acceptance <action> <goal-id> <goal-version> --project ID');
+    const root = `/api/v1/projects/${encoded(args.project)}/goals/${encoded(goal)}/versions/${version}/acceptance`;
+    if (second === 'snapshot') return request(`${root}/snapshot`, { method: 'POST' }, dependencies);
+    if (second === 'show') return request(root, {}, dependencies);
+    if (second === 'history') return request(`${root}/records`, {}, dependencies);
+    if (second === 'evaluations') return request(`${root}/evaluations`, {}, dependencies);
+    if (second === 'evaluate') {
+      const input = inputObject(args);
+      if (Array.isArray(input.results) && input.results.some(item => item && typeof item === 'object' && item.outcome === 'not_applicable') && !args.confirm) throw new CliError('USAGE', 'Not-applicable criterion waiver requires explicit --confirm.');
+      return request(`${root}/evaluations`, { method: 'POST', body: input }, dependencies);
+    }
+    if (second === 'decide') {
+      if (!args.confirm) throw new CliError('USAGE', 'Human acceptance decision requires explicit --confirm.');
+      return request(`${root}/records`, { method: 'POST', body: inputObject(args) }, dependencies);
+    }
+    throw new CliError('USAGE', 'Unknown acceptance action.');
+  }
+  if (first === 'evidence' && ['versions', 'verify'].includes(second ?? '')) {
+    if (!args.project || !args.positionals[2]) throw new CliError('USAGE', 'Evidence operation requires evidence ID and --project.');
+    const root = `/api/v1/projects/${encoded(args.project)}/evidence/${encoded(args.positionals[2])}`;
+    if (second === 'versions') return request(`${root}/versions`, {}, dependencies);
+    if (!args.confirm) throw new CliError('USAGE', 'Human evidence attestation requires explicit --confirm.');
+    return request(`${root}/verification`, { method: 'POST', body: inputObject(args) }, dependencies);
+  }
+  const collections: Record<string, string> = { vision: 'visions', goal: 'goals', requirement: 'requirements', task: 'tasks', plan: 'execution-plans', evidence: 'evidence' };
   if (first && Object.hasOwn(collections, first) && ['create', 'list', 'show', 'status', 'revise'].includes(second ?? '')) {
     if (['show', 'status', 'revise'].includes(second!) && !args.project) throw new CliError('USAGE', 'Resource commands require --project <id>.');
     const projectId = getProject(args);

@@ -1,14 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import type { CoreBootstrap } from './core-bootstrap.js';
 import { CliError } from './cli.js';
-import { EvidenceRegistryService, GoalService, GoalTreeService, RequirementService, TaskService, VisionService,
+import { AcceptanceEngineService, EvidenceRegistryService, GoalService, GoalTreeService, RequirementService, TaskService, VisionService,
   type CreateGoalInput, type PlanningAuthorization, type PlanningPermission } from './planning-application.js';
 import type { JsonObject, TaskStatus, TaskVersionInput } from './planning-repository.js';
+import type { EvidenceVersionInput } from './evidence-registry.js';
+import type { AcceptanceEvaluationInput, AcceptanceDecisionInput } from './acceptance-engine.js';
 import type { ExecutionPlanInput } from './execution-runs.js';
 import type { AuthenticatedPrincipal } from './principal-contract.js';
 
 const permissions: readonly PlanningPermission[] = ['vision:read', 'vision:write', 'goal:read', 'goal:write',
-  'requirement:read', 'requirement:write', 'task:read', 'task:write', 'run:read', 'run:write', 'evidence:read', 'intervention:read'];
+  'requirement:read', 'requirement:write', 'task:read', 'task:write', 'run:read', 'run:write', 'evidence:read', 'evidence:write', 'evidence:verify', 'acceptance:read', 'acceptance:evaluate', 'acceptance:decide', 'intervention:read'];
 const taskFields = ['title', 'description', 'workType', 'priority', 'scope', 'definitionOfDone', 'acceptanceCriteria', 'goalLinks', 'requirementLinks'];
 
 function body(value: unknown, allowed: readonly string[]): Record<string, unknown> {
@@ -41,6 +43,39 @@ export function localPlanningRequest(core: CoreBootstrap, principal: Authenticat
     const goals = new GoalService(projects, planning, authorization);
     const requirements = new RequirementService(projects, planning, authorization);
     const tasks = new TaskService(projects, planning, authorization);
+    const evidence = new EvidenceRegistryService(projects, planning, authorization, core.planningApi.evidence);
+    const acceptance = new AcceptanceEngineService(projects, planning, authorization, core.planningApi.acceptance);
+    if (resource === 'evidence') {
+      if (parts.length === 1 && method === 'POST') return evidence.create(context, body(options.body, ['claim', 'sources', 'subjects', 'artifacts', 'producedAt', 'observedAt']) as unknown as EvidenceVersionInput);
+      if (parts.length === 2 && method === 'GET') return evidence.get(context, id!);
+      if (parts.length === 3 && action === 'versions' && method === 'GET') return evidence.versions(context, id!);
+      if (parts.length === 3 && action === 'verification' && method === 'POST') {
+        const input = body(options.body, ['expectedVersion', 'status', 'method', 'result', 'observedAt']);
+        return evidence.verify(context, id!, input.expectedVersion as number, input.status as 'verified' | 'rejected' | 'disputed' | 'expired', input.method as string, input.result as string, input.observedAt as string);
+      }
+    }
+    if (resource === 'goals' && action === 'versions' && parts[4] === 'acceptance') {
+      const goalVersionNo = Number(parts[3]);
+      const goalId = id!;
+      if (!/^[1-9]\d*$/.test(parts[3] ?? '') || !Number.isSafeInteger(goalVersionNo)) throw new CliError('USAGE', 'Goal version must be a positive integer.');
+      if (parts.length === 5 && method === 'GET') return acceptance.currentDecision(context, goalId, goalVersionNo);
+      if (parts.length === 6 && parts[5] === 'snapshot' && method === 'POST') return acceptance.ensureSnapshot(context, goalId, goalVersionNo);
+      if (parts.length === 6 && parts[5] === 'records') {
+        if (method === 'GET') return acceptance.decisions(context, goalId, goalVersionNo);
+        if (method === 'POST') {
+          const input = body(options.body, ['evaluationId', 'idempotencyKey', 'expectedDecisionVersion', 'outcome', 'reason', 'decidedAt']);
+          return acceptance.decide(context, {...input, goalId, goalVersionNo} as unknown as AcceptanceDecisionInput);
+        }
+      }
+      if (parts.length === 6 && parts[5] === 'evaluations') {
+        if (method === 'GET') return acceptance.evaluations(context, goalId, goalVersionNo);
+        if (method === 'POST') {
+          const input = body(options.body, ['criteriaSnapshotId', 'idempotencyKey', 'method', 'summary', 'evaluatedAt', 'results']);
+          if (!Array.isArray(input.results) || input.results.some(item => !item || typeof item !== 'object' || Array.isArray(item))) throw new CliError('USAGE', 'Evaluation results must be an array.');
+          return acceptance.evaluate(context, {...input, goalId, goalVersionNo} as unknown as AcceptanceEvaluationInput);
+        }
+      }
+    }
     if (parts.length === 1 && method === 'POST') {
       if (resource === 'visions') return visions.create(context, body(options.body, ['content', 'status', 'sourceRef']) as unknown as
         {content: JsonObject; status?: 'candidate' | 'approved_main'; sourceRef?: string | null});
