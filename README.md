@@ -216,3 +216,10 @@ Vision、Goal、Requirement、Task、plan 均支持 create/list/show。Goal 输�
 `acceptance snapshot GOAL VERSION --project ID` 固定现有 GoalVersion 的 criteria。`acceptance evaluate GOAL VERSION --project ID --input FILE` 输入 criteriaSnapshotId/idempotencyKey/method/summary/evaluatedAt/results，各结果带 criterionId/outcome/rationale/evidence，证据引用必须含 evidenceId/versionNo；not_applicable 豁免另须 --confirm 和 acceptance:decide 权限。
 
 `acceptance decide GOAL VERSION --project ID --input FILE --confirm` 输入 evaluationId/idempotencyKey/expectedDecisionVersion/outcome/reason/decidedAt，显式选择 accepted 或 rejected；`show/history/evaluations` 查询。评估不会创建决定，决定不会自动设置 Goal achieved、Task completed 或 Provider 成功。首次 expectedDecisionVersion 为 0，后续按实际版本 CAS；同一幂等键与相同内容重试复用结果。CLI 不为这些命令虚构执行或测试证据。
+
+
+### Run 记录（尚不派发执行）
+
+`run create --project ID --input FILE` 输入 planId/idempotencyKey，从固定版本 ExecutionPlan 建立 created 记录，重试复用同一结果；不启动 Provider，不创建 Attempt。`run cancel ID --project ID --input FILE --confirm` 输入 expectedVersion/reason/idempotencyKey，仅允许派发前取消，保留 CAS、历史和审计；未知、已派发或终态记录不可据此覆盖。
+
+`run list|show`、`run transitions ID --project ID`、`run attempts ID --project ID`，以及 `attempt show|events RUN_ID ATTEMPT_ID --project ID` 为只读查询，默认返回现有有界分页结构。当前不开放 prepare/start/observe/resume 或成功状态写入；记录创建、人工取消不构成执行授权、物理隔离或真实 Provider 验证。
