@@ -223,3 +223,10 @@ Vision、Goal、Requirement、Task、plan 均支持 create/list/show。Goal 输�
 `run create --project ID --input FILE` 输入 planId/idempotencyKey，从固定版本 ExecutionPlan 建立 created 记录，重试复用同一结果；不启动 Provider，不创建 Attempt。`run cancel ID --project ID --input FILE --confirm` 输入 expectedVersion/reason/idempotencyKey，仅允许派发前取消，保留 CAS、历史和审计；未知、已派发或终态记录不可据此覆盖。
 
 `run list|show`、`run transitions ID --project ID`、`run attempts ID --project ID`，以及 `attempt show|events RUN_ID ATTEMPT_ID --project ID` 为只读查询，默认返回现有有界分页结构。当前不开放 prepare/start/observe/resume 或成功状态写入；记录创建、人工取消不构成执行授权、物理隔离或真实 Provider 验证。
+
+
+### Task 依赖与就绪门禁
+
+`task dependencies TASK --project ID` 查询当前依赖及 prerequisiteStatus/satisfied。`task dependency-add TASK --project ID --input FILE` 输入 prerequisiteTaskId、condition（approved 或 ready）、expectedVersion、idempotencyKey。`task dependency-remove TASK DEPENDENCY --project ID --input FILE --confirm` 输入 expectedVersion/idempotencyKey。复用现有项目权限、DAG、防环、乐观版本及命令幂等，不新增状态模型。
+
+未满足的前置依赖会阻止 Task 进入 approved/ready 等执行准备状态；前置状态变化后重新查询。Task 依赖满足不代表执行授权、Provider 成功或 Goal 验收。删除必须明确确认，失败或撤销权限不会删除关联。

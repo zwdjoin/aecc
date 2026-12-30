@@ -56,7 +56,7 @@ Commands:
   vision create|list|show
   goal create|list|show|tree
   requirement create|list|show
-  task create|list|show|status|revise
+  task create|list|show|status|revise|dependencies|dependency-add|dependency-remove
   plan create|list|show
   run create|list|show|cancel|transitions|attempts
   attempt show|events <run-id> <attempt-id> --project ID
@@ -243,6 +243,16 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
     const current = projects.find(item => item && typeof item === 'object' && 'id' in item && item.id === projectId);
     if (!current || typeof current !== 'object') throw new CliError('NOT_FOUND', `Project not found: ${projectId}`, 404);
     return request(`/api/projects/${encoded(projectId)}`, { method: 'PUT', body: { ...current, repository } }, dependencies);
+  }
+  if (first === 'task' && ['dependencies','dependency-add','dependency-remove'].includes(second ?? '')) {
+    const taskId = args.positionals[2];
+    if (!args.project || !taskId) throw new CliError('USAGE', 'Task dependencies require Task ID and --project.');
+    const root = `/api/v1/projects/${encoded(args.project)}/tasks/${encoded(taskId)}/dependencies`;
+    if (second === 'dependencies') return request(root, {}, dependencies);
+    if (second === 'dependency-add') return request(root, {method: 'POST', body: inputObject(args)}, dependencies);
+    const dependencyId = args.positionals[3];
+    if (!dependencyId || !args.confirm) throw new CliError('USAGE', 'Dependency removal requires dependency ID and explicit --confirm.');
+    return request(`${root}/${encoded(dependencyId)}`, {method: 'DELETE', body: inputObject(args)}, dependencies);
   }
   if (first === 'attempt' && ['show', 'events'].includes(second ?? '')) {
     const runId = args.positionals[2], attemptId = args.positionals[3];
