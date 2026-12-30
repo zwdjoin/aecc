@@ -309,5 +309,5 @@ Git common directory 下盘点 41 个 worktree。清理前 23 dirty、18 clean�
 ### 本轮边界与后续
 
 - 本轮安全回收完成；26 个剩余工作树没有被批量清理。运行中的 `/workspace/aecc-evidence-center-ui` 服务继续保留。
-- 没有提交、推送或创建 PR；报告与 MVP-3 计划增补需要作为独立文档成果保存。没有任何 PR 合并或正式产品验收。MVP-G0 / macOS 状态不变。
+- 清点与回收阶段没有产品代码提交；本报告和 MVP-3 计划增补已作为独立文档提交 `4c1f13b`，推送分支 `codex/docs/worktree-lifecycle-third-round`，并创建 PR [#81](https://github.com/zwdjoin/aecc/pull/81)（OPEN，未合并）。PR 不代表正式产品验收。MVP-G0 / macOS 状态不变。
 - 下一步建议：将本报告和 MVP-3 计划更新通过独立文档 PR 持久化；随后分别处理本地 Acceptance Task 重复历史、#65 遗留测试 artifact 是否可按 MAEF 引用归档、以及 MAEF restore 的过期 checkpoint。任何历史记录均须保留原件。
