@@ -4,7 +4,7 @@ import type { CoreDatabase } from './core-database.js';
 import type { CoreProjectRegistry } from './core-project-registry.js';
 import { LocalIdentityAdapter } from './local-identity.js';
 import { validate, type Project } from './registry.js';
-import type { AuthenticatedPrincipal } from './principal-contract.js';
+import { parseAuthenticatedPrincipal, type AuthenticatedPrincipal } from './principal-contract.js';
 import type { PlanningPermission } from './planning-application.js';
 
 export type BootstrapStatus = { initialized: boolean; providerAvailable: boolean; projectId: string | null };
@@ -31,11 +31,12 @@ export class LocalProjectBootstrap {
   authorizeMany(principal: AuthenticatedPrincipal, projectId: string, permissions: readonly PlanningPermission[]): readonly PlanningPermission[] {
     if (principal.kind !== 'human_user' || !permissions.length) return [];
     return this.database.readSnapshot(db => {
+      const now = this.now().toISOString();
       const membership = db.prepare(`SELECT 1 FROM core_project_memberships WHERE project_id=? AND principal_id=? AND principal_kind=? AND issuer=? AND status='active'`).get(projectId, principal.id, principal.kind, principal.issuer);
       if (!membership) return [];
       const query = db.prepare(`SELECT 1 FROM policy_grants WHERE project_id=? AND principal_id=? AND principal_kind=? AND issuer=? AND permission=? AND resource_scope_json=? AND status='active' AND valid_from<=? AND expires_at>? LIMIT 1`);
       return permissions.filter(permission => !!query.get(projectId, principal.id, principal.kind, principal.issuer, permission,
-        JSON.stringify({ schema_version: 1, resourceType: 'project', resourceId: projectId }), this.now().toISOString(), this.now().toISOString()));
+        JSON.stringify({ schema_version: 1, resourceType: 'project', resourceId: projectId }), now, now));
     });
   }
 
@@ -65,7 +66,10 @@ export class LocalProjectBootstrap {
 
   authorizeSystem(principal: AuthenticatedPrincipal, permission: PlanningPermission): boolean {
     if (principal.kind !== 'human_user') return false;
-    return !!this.database.readSnapshot(db => db.prepare(`SELECT 1 FROM core_project_memberships m JOIN policy_grants g ON g.project_id=m.project_id AND g.principal_id=m.principal_id AND g.principal_kind=m.principal_kind AND g.issuer=m.issuer WHERE m.principal_id=? AND m.principal_kind=? AND m.issuer=? AND m.role='owner' AND m.status='active' AND g.status='active' AND g.permission=? AND g.resource_scope_json=json_object('schema_version',1,'resourceType','project','resourceId',m.project_id) AND g.valid_from<=? AND g.expires_at>? LIMIT 1`).get(principal.id, principal.kind, principal.issuer, permission, this.now().toISOString(), this.now().toISOString()));
+    return !!this.database.readSnapshot(db => {
+      const now = this.now().toISOString();
+      return db.prepare(`SELECT 1 FROM core_project_memberships m JOIN policy_grants g ON g.project_id=m.project_id AND g.principal_id=m.principal_id AND g.principal_kind=m.principal_kind AND g.issuer=m.issuer WHERE m.principal_id=? AND m.principal_kind=? AND m.issuer=? AND m.role='owner' AND m.status='active' AND g.status='active' AND g.permission=? AND g.resource_scope_json=json_object('schema_version',1,'resourceType','project','resourceId',m.project_id) AND g.valid_from<=? AND g.expires_at>? LIMIT 1`).get(principal.id, principal.kind, principal.issuer, permission, now, now);
+    });
   }
 
   async initialize(request: Request, input: unknown): Promise<{ project: Project; principal: AuthenticatedPrincipal; credential: string }> {
