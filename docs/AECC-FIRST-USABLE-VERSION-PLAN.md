@@ -214,3 +214,10 @@ CLI-first 门禁通过后，仍需完成 P6、macOS 安装/升级/重启/数据�
 - 下一项：将 Vision/Goal/Requirement/Task/ExecutionPlan 的已有 Application Services 接入 CLI 写入命令，然后复用 PR #84 的 Provider preflight，接通受授权的 Run 调度。
 - 当前物理 Provider 探针在正控制之前受环境限制：Codex sandbox 报 app-server socket directory 必须为当前用户所有且 0700；没有修改宿主、登录或模型配置。该结果不是 containment 验证通过，也不阻断独立 Core 工作；完整 Golden Path 仍未验收。
 - 恢复时核对当前分支/PR 的实际 Head、上述 ADR、CI 和测试；真实 Provider、Workspace physical fencing、中断恢复及正式 Acceptance 仍需独立真实证据。完整桌面首发及 MVP-G0 状态不因本切片变化。
+
+
+### CLI 规划服务增量（基于 PR #87 main@92245f11）
+
+已接通现有 Vision/Goal/Requirement/Task Application Services 的创建和查询、Task 修订和状态转换、ExecutionPlan 创建/查询；所有本地规划操作在单个 SQLite 事务内固定授权快照，写入保留 OS 主体审计。JSON 文件输入有界且不接受身份或项目覆盖。没有新增领域模型、迁移、UI 或 MAEF 依赖。Plan 是固定版本的提案快照，不能推导为执行授权或 Provider 执行通过。
+
+验证以对应 PR 的最终 Head 测试/Review/CI 为准；新增真实 subprocess 测试在 PATH 中不可发现 MAEF，覆盖跨进程持久化、跨项目拒绝、撤销、CAS、计划幂等与不可变快照和文件输入安全。下一步为执行授权、Workspace 和真实 Provider 接线；现有物理执行环境限制仍需独立处理。首个 CLI Golden Path 与正式产品验收保持未通过。

@@ -4,7 +4,8 @@ import { homedir, userInfo } from 'node:os';
 import { dirname, join, parse, resolve } from 'node:path';
 import { createCoreBootstrap, type CoreBootstrap } from './core-bootstrap.js';
 import { CliError } from './cli.js';
-import { EvidenceRegistryService, GoalTreeService, TaskService, PlanningError, type PlanningAuthorization, type PlanningPermission } from './planning-application.js';
+import { PlanningError } from './planning-application.js';
+import { localPlanningRequest } from './local-cli-planning.js';
 import type { AuthenticatedPrincipal } from './principal-contract.js';
 
 /** The CLI runs with the OS user's authority. No socket, bearer token or caller-supplied identity is involved. */
@@ -61,17 +62,10 @@ export function openLocalCliCore(): LocalCliCore {
   const principal = localProcessPrincipal();
   const directory = privateDirectory(process.env.AECC_DATA_DIR ?? join(homedir(), '.local', 'share', 'aecc'));
   const core = createCoreBootstrap({ databasePath: join(directory, 'core.sqlite'), legacyProjectsPath: join(directory, 'projects.json') });
-  const assertAllowed = (projectId: string, permission: PlanningPermission) => {
-    if (!core.localBootstrap.authorize(principal, projectId, permission)) throw new CliError('FORBIDDEN', 'Project membership or operation Grant is missing, expired, or revoked.');
-  };
-  const authorization: PlanningAuthorization = { assertAllowed(context, permission) {
-    if (context.principalId !== principal.id) throw new CliError('FORBIDDEN', 'Untrusted local principal.');
-    assertAllowed(context.projectId, permission);
-  } };
   return {
     close: () => core.close(),
     async request(path, options = {}) {
-      try { return await dispatch(core, principal, authorization, assertAllowed, path, options); }
+      try { return await dispatch(core, principal, path, options); }
       catch (error) {
         if (error instanceof CliError) throw error;
         if (error instanceof PlanningError) throw new CliError(error.status === 403 ? 'FORBIDDEN' : error.status === 404 ? 'NOT_FOUND' : 'REQUEST_FAILED', error.message, error.status);
@@ -81,8 +75,7 @@ export function openLocalCliCore(): LocalCliCore {
   };
 }
 
-async function dispatch(core: CoreBootstrap, principal: AuthenticatedPrincipal, authorization: PlanningAuthorization,
-  assertAllowed: (projectId: string, permission: PlanningPermission) => void, path: string,
+async function dispatch(core: CoreBootstrap, principal: AuthenticatedPrincipal, path: string,
   options: { method?: string; body?: unknown }): Promise<unknown> {
   const method = options.method ?? 'GET';
   if (path === '/api/bootstrap/status' && method === 'GET') return { ...core.localBootstrap.status(), providerAvailable: true, transport: 'local-process', coreReady: true };
@@ -108,22 +101,5 @@ async function dispatch(core: CoreBootstrap, principal: AuthenticatedPrincipal, 
       return core.projectRegistry.saveSync(options.body, id);
     });
   }
-  const route = /^\/api\/v1\/projects\/([^/]+)\/(.+)$/.exec(path);
-  if (!route || method !== 'GET') throw new CliError('USAGE', 'This operation is not supported by the local Core transport.');
-  const projectId = decodeURIComponent(route[1]!);
-  const context = { principalId: principal.id, projectId };
-  const dependencies = core.planningApi;
-  if (route[2] === 'goal-tree') return new GoalTreeService(dependencies.projects, dependencies.planning, authorization).tree(context);
-  if (route[2] === 'tasks') return new TaskService(dependencies.projects, dependencies.planning, authorization).list(context);
-  if (route[2] === 'evidence') return new EvidenceRegistryService(dependencies.projects, dependencies.planning, authorization, dependencies.evidence).list(context);
-  if (route[2] === 'runs') { assertAllowed(projectId, 'run:read'); return dependencies.executionRuns.listRuns(projectId); }
-  if (route[2] === 'interventions') { assertAllowed(projectId, 'intervention:read'); return dependencies.interventions.list(projectId); }
-  const run = /^runs\/([^/]+)$/.exec(route[2]!);
-  if (run) {
-    assertAllowed(projectId, 'run:read');
-    const record = dependencies.executionRuns.getRun(projectId, decodeURIComponent(run[1]!));
-    if (!record) throw new CliError('NOT_FOUND', 'Run not found.');
-    return record;
-  }
-  throw new CliError('USAGE', 'This operation is not supported by the local Core transport.');
+  return localPlanningRequest(core, principal, path, options);
 }
