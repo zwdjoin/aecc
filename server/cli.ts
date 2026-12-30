@@ -176,7 +176,7 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
   }
   if (first === 'project' && second === 'create') {
     const name = args.positionals[2];
-    const repository = args.positionals[3];
+    const repository = args.project ? args.positionals[2] : args.positionals[3];
     if (!name || !repository) throw new CliError('USAGE', 'Usage: aecc project create <name> <owner/repository>');
     return request('/api/projects', { method: 'POST', body: { name, repository, statusLabels: {}, priorityLabels: {} } }, dependencies);
   }
