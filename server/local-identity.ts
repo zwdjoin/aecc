@@ -143,9 +143,16 @@ export class LocalIdentityAdapter {
   }
 
   async revokeCredential(request: Request, credentialId: string): Promise<boolean> {
-    // Revocation is bound to the trusted host user, not to the credential being
-    // revoked. This also permits safe rollback when first-owner bootstrap fails
-    // before the newly issued Bearer token has ever been returned to the caller.
+    const principal = this.resolvePrincipal(request);
+    if (!principal || principal.kind !== 'human_user' || principal.issuer !== localIdentityIssuer) return false;
+    const credential = this.credentials.revoke(credentialId, principal.id, this.now().toISOString());
+    if (!credential) return false;
+    await this.vault.removeCredential(credential.id);
+    return true;
+  }
+
+  /** Roll back a newly issued credential before its Bearer token is returned. */
+  async revokeCredentialForTrustedHost(request: Request, credentialId: string): Promise<boolean> {
     const principal = parseAuthenticatedPrincipal(await this.humanIdentity.authenticateEnrollment(request));
     if (!principal || principal.kind !== 'human_user' || principal.issuer !== localIdentityIssuer) return false;
     const credential = this.credentials.revoke(credentialId, principal.id, this.now().toISOString());

@@ -96,7 +96,7 @@ export class LocalProjectBootstrap {
       });
       return { project, principal, credential };
     } catch (error) {
-      await this.identity.revokeCredential(request, credentialRecord.id).catch(() => false);
+      await this.identity.revokeCredentialForTrustedHost(request, credentialRecord.id).catch(() => false);
       throw error;
     }
   }
