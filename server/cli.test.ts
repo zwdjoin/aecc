@@ -17,6 +17,32 @@ test('CLI version and help are local, deterministic commands', async () => {
   const help = output();
   assert.equal(await runCli(['--help'], help), 0);
   assert.match(help.read().stdout, /project list/);
+  assert.match(help.read().stdout, /provider codex probe/);
+});
+
+test('Codex preflight is local and does not query the API or credentials', async () => {
+  let apiCalls = 0;
+  let credentialCalls = 0;
+  const result = output();
+  const code = await runCli(['provider', 'codex', 'probe', '--json'], {
+    fetcher: (async () => { apiCalls++; return new Response('{}'); }) as typeof fetch,
+    credentialProvider: { getBearerToken: async () => { credentialCalls++; return 'credential'; } },
+    codexProbe: async () => ({
+      installed: true, version: '0.172.0-alpha.2', failure: null, executionAttempted: false, authenticationUsed: false,
+      capabilities: {
+        provider: 'codex', transport: 'codex-cli-json', protocolVersion: '0.172.0-alpha.2', configured: true,
+        compatibility: 'unverified',
+        capabilities: Object.fromEntries(['probe', 'start', 'attach', 'events', 'cancel', 'result', 'reconcile', 'resume', 'tokenUsage']
+          .map(key => [key, { state: 'unknown', detail: 'no evidence', evidence: null }]))
+      } as never
+    }),
+    ...result
+  });
+  assert.equal(code, 0);
+  assert.equal(apiCalls, 0);
+  assert.equal(credentialCalls, 0);
+  assert.equal(JSON.parse(result.read().stdout).executionAttempted, false);
+  assert.equal(JSON.parse(result.read().stdout).capabilities.capabilities.start.state, 'unknown');
 });
 
 test('CLI project and planning commands call only production API routes', async () => {

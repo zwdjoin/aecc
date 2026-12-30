@@ -1,0 +1,26 @@
+✔ CLI version and help are local, deterministic commands (5.803435ms)
+✔ Codex preflight is local and does not query the API or credentials (0.756313ms)
+✔ CLI project and planning commands call only production API routes (40.132031ms)
+✔ CLI never invents identity and maps authorization failures to stable exit codes (1.061326ms)
+✔ bootstrap command reports unavailable trusted host setup without sending a privileged request (0.871443ms)
+✔ project create sends a normal production API request and rejects missing input (1.002908ms)
+✔ project list, show and repository add reuse protected production API routes (4.171928ms)
+✔ CLI refuses remote plaintext API endpoints and redacts credential echoes (1.339178ms)
+✔ remote API origin must match the explicit trust pin and redirects are disabled (1.243475ms)
+✔ API URL rejects userinfo, query strings and fragments without echoing them (0.630286ms)
+✔ successful API payloads redact credential echoes before output (1.467989ms)
+✔ planning commands reject a missing project ID instead of treating the subcommand as the ID (0.284011ms)
+✔ planning commands accept the project ID as the third positional argument (0.354436ms)
+✔ repository add accepts the global --project option without a duplicate positional project ID (0.663605ms)
+✔ Codex CLI version probe maps an exact historical CLI version to its evidence snapshot (2.204823ms)
+✔ unverified CLI alpha version stays unknown for CLI JSON capabilities (0.634181ms)
+✔ missing executable is reported without leaking process diagnostics (0.762592ms)
+✔ timeout, nonzero exit and malformed version are explicit failures without stderr exposure (1.102997ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 699.534854
