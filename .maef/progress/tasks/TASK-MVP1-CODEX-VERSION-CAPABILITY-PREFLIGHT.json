@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project_id": "zwdjoin/aecc",
   "task_id": "TASK-MVP1-CODEX-VERSION-CAPABILITY-PREFLIGHT",
-  "revision": 6,
+  "revision": 7,
   "task": {
     "title": "Add local Codex CLI version and capability preflight",
     "change_ids": [
@@ -42,6 +42,13 @@
       "package-lock.json",
       "tsconfig.json",
       "server/local-identity.test.ts"
+    ],
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 84,
+        "base_branch": "main"
+      }
     ],
     "verification_revision": 3
   }
