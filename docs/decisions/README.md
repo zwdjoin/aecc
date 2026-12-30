@@ -1,6 +1,6 @@
 # AECC 项目决策登记
 
-本目录是 AECC 项目级重要决策的权威索引。项目愿景、冻结需求基线、已批准 ADR 和决策变更均由 AECC 项目维护；MAEF 只负责在单 Task 执行和恢复时读取、遵循这些项目决策，不建立第二份决策库。
+本目录是 AECC 项目级重要决策的权威索引。项目愿景、冻结需求基线、已批准 ADR、决策状态和变更历史均由 AECC 自身维护。AECC 必须能够独立发现、加载和执行这些决策，不依赖 MAEF、特定 Agent、Skill、CLI 或外部服务。MAEF 可以作为可选工程增强读取本目录，但不拥有决策、不维护权威副本，也不是 AECC 的运行或研发前置条件。
 
 ## 当前入口
 
@@ -8,6 +8,7 @@
 |---|---|---|
 | [ADR-0001 Runtime Principal 与 Authorization Context](../architecture/ADR-0001-runtime-principal-and-authorization-context.md) | Provider-neutral 身份/授权架构提案 | PROPOSED；不是首发身份方案批准 |
 | [ADR-0002 首个可用版本：单用户、本地优先](ADR-0002-first-usable-version-single-user-local-first.md) | 首发产品范围、明确非目标和 Golden Path | APPROVED |
+| [ADR-0003 AECC 独立决策加载与 MAEF 可选集成](ADR-0003-aecc-independent-decision-loading-and-optional-maef.md) | AECC 自有 ADR 加载入口、独立性和可选集成边界 | APPROVED |
 
 ## 信息类型
 
@@ -36,6 +37,15 @@
 
 如果某计划与有效决策冲突，停止受影响的计划项，列出决策 ID、冲突、影响和需要的决策；无依赖且已授权的其他工作可以继续。不得为了让计划通过而改写决策、冻结基线或授权边界。
 
+## AECC 原生加载机制
+
+- 根目录 `AGENTS.md` 是进入 AECC 仓库的引导入口，必须指向本索引。
+- 本 README 是唯一导航入口；ADR 正文统一存放在本目录，采用 `ADR-NNNN-*.md` 命名。
+- 新会话/新 Task 先读 `AGENTS.md` 与本索引，再按任务范围读取有效 ADR；恢复、压缩或切换工作区后重新核对决策状态和当前 Git 版本。
+- 规划、架构、需求范围、安全边界、公共契约和验收标准变更必须读取所有相关 ADR；普通局部编码只加载相关决策，避免无意义地重复读取全部历史。
+- 索引链接缺失、编号冲突、状态不一致或决策文件不可读时，必须报告并停止受影响的工作，不得静默跳过。
+- 加载机制由 AECC 仓库结构和通用 Agent 仓库指引实现；不依赖 MAEF、MAEF Skill/CLI、外部数据库或运行时服务。
+
 ## 何时读取
 
 - 每个新会话/新 Task 接手时：先读根目录 AGENTS.md、本索引和当前任务相关的 ADR。
@@ -60,4 +70,4 @@
 - [首个可用版本研发计划](../AECC-FIRST-USABLE-VERSION-PLAN.md)：按当前有效决策维护的实施路线。
 - [首个可用版本 Backlog](../AECC-FIRST-USABLE-VERSION-BACKLOG.md)：候选能力与依赖，不是授权清单。
 - [AECC #85 项目决策登记与决策感知规划](https://github.com/zwdjoin/aecc/issues/85)：结构化产品能力的后续 Backlog。
-- [MAEF #170 项目决策遵循与跨会话恢复检查](https://github.com/zwdjoin/maef/issues/170)：单 Task 工程执行侧遵循机制。
+- [MAEF #170 项目决策遵循与跨会话恢复检查](https://github.com/zwdjoin/maef/issues/170)：可选的单 Task 工程增强；不构成 AECC 的依赖、决策加载入口或验收前置。
