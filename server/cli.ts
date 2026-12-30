@@ -176,13 +176,13 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
   }
   if (first === 'project' && second === 'create') {
     const name = args.positionals[2];
-    const repository = args.project ? args.positionals[2] : args.positionals[3];
+    const repository = args.positionals[3];
     if (!name || !repository) throw new CliError('USAGE', 'Usage: aecc project create <name> <owner/repository>');
     return request('/api/projects', { method: 'POST', body: { name, repository, statusLabels: {}, priorityLabels: {} } }, dependencies);
   }
   if (first === 'repository' && second === 'add') {
     const projectId = getProject(args);
-    const repository = args.positionals[3];
+    const repository = args.project ? args.positionals[2] : args.positionals[3];
     if (!repository) throw new CliError('USAGE', 'Usage: aecc repository add <project-id> <owner/repository>');
     const projects = await request('/api/projects', {}, dependencies);
     if (!Array.isArray(projects)) throw new CliError('REQUEST_FAILED', 'Project list response was not an array.');
