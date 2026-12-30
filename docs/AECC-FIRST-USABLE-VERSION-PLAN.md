@@ -1,9 +1,18 @@
 # AECC 首个可用版本研发计划
 
-- 日期：2026-12-29
-- 基于：`main@f9c6499fa6265d83a9e9f1ba5eb4e2985a9ee774`
+- 日期：2026-12-30
+- 基于：`main@350306f615dc11cb79da9f6bbfb1724e268af60d`
 - 目标：交付一个用户可以真实使用、可以持续完成受控研发任务的第一个版本。
-- 定位：Local-first、单用户优先、真实 Codex 闭环优先；不是仅供演示的管理界面，也不是完整的多租户云平台。
+- 定位：Local-first、单用户、CLI-first 真实 Codex 闭环优先；不是仅供演示的管理界面，也不是完整的多租户云平台。
+
+## 决策依据
+
+本计划遵循 [项目决策登记](decisions/README.md) 和 [ADR-0002：首个可用版本采用单用户、本地优先模式](decisions/ADR-0002-first-usable-version-single-user-local-first.md)。AECC-PRB-1.0 保持 Frozen，未修改其正文；本计划是首发范围和实施顺序，不是实施授权。若发现与冻结基线的实质冲突，必须走 Change Proposal。
+
+## 里程碑与冻结基线
+
+- **首个可验证版本（CLI-first）**：先复用现有 Core，通过 CLI 验证本地单用户的项目、Goal、Task、真实 Codex、Worktree、Run、证据和验收闭环。P0–P3 与该闭环实际需要的 P4/P5 最小能力是当前工作；不建设 UI/Tauri/桌面宿主，已有 UI 仅保留兼容。统一项目上下文管理（[AECC #85](https://github.com/zwdjoin/aecc/issues/85)）后续按需推进，不是当前前置。
+- **完整桌面首发（后续 P6）**：复用已验证 Core，完成冻结基线要求的 macOS Desktop、Progress Workbench、安装升级/恢复及其余适用 MVP 功能门禁。CLI 验证通过不代表桌面发布或冻结 MVP 验收通过。PRD-015、MVP-FR-001、MVP-G2 等继续有效，不因实施顺序澄清而豁免。
 
 ## 1. 产品目标
 
@@ -17,7 +26,7 @@
 6. 明确授权后，在隔离 Git Worktree 中启动真实 Codex。
 7. 观察真实执行状态、事件、日志摘要和可用 Token 用量。
 8. 暂停/取消任务，处理异常、断线和未知结果；在安全条件下恢复。
-9. 收集测试、Review、Git Diff、Commit、PR、CI 和 MAEF 工程证据。
+9. 收集测试、Review、Git Diff、Commit、PR、CI 等工程证据；启用 MAEF 时可额外关联其工程证据。
 10. 基于验收标准进行 Acceptance，更新 Goal 的实施和验证进度。
 11. 重启 AECC 后恢复项目、Task、Run、授权和证据状态，不重复派发已运行的任务。
 
@@ -25,17 +34,21 @@
 
 ## 2. 首发范围
 
-### P0 — Core 正式运行路径和本地身份
+### P0 — 单用户本地默认运行路径与必要安全边界
 
-- 建立生产 Core Bootstrap，将 SQLite、Migration、Repository、Application Services 和 Planning API 接入默认启动。
-- 明确正式数据目录、初始化、升级、备份、恢复和诊断。
-- 建立可信本地 HumanUser 身份；不能依赖测试注入身份。
-- 建立 LocalRuntime / Agent / Service Principal 解析和 Authorization Policy。
-- Grant 最小闭环：创建、范围约束、过期、撤销、执行前校验、审计。
-- 高风险操作需明确用户确认。
-- 保留旧 API 和旧 JSON 数据迁移兼容，不破坏已有资源统计和委派功能。
+当前 CLI-first 里程碑按单用户、本地优先交付；目标是 CLI 自动初始化 Core 后安全管理本地项目，不建设账号产品或新 UI。
 
-验收：干净环境可启动；身份伪造和越权请求被拒绝；迁移、重启、备份恢复通过；旧功能回归通过。
+- 将 SQLite、Migration、Repository、Application Services 和必要 API 接入默认启动路径。
+- 首次启动自动初始化正式数据目录、数据库、基础配置和必要默认数据；不要求注册、登录、创建 Owner 账号或完成 Owner Bootstrap 向导。
+- 复用当前操作系统登录会话及可信 CLI 进程边界；后续桌面宿主也须验证信任边界。本地 API 不得信任客户端自行声明的用户、Principal 或权限。
+- 为 CLI、Node Core 和 Local Runtime 选择满足实际威胁模型的最小可信本地调用机制；桌面阶段另行验证宿主通信，不预设必须建设独立 IPC 框架。
+- 保留已有 Principal、Membership、Grant 和 Authorization 领域实现作为可复用内部能力；只接通首发真实操作所需的最小项目/操作授权，不要求建设注册、登录、邀请、多用户成员管理或完整 Owner 生命周期产品流程。
+- 复用 Codex/GitHub 已有凭证机制。只有 AECC 自身确需长期保存敏感凭证时，才选择系统秘密存储；Keychain 不是独立的首发前置批次。
+- 按 MVP-FR-022 验证实际受保护操作的主体、动作、资源、用途、期限、限制、撤销、审计和父子权限约束，复用现有 Grant 实现，不缩减冻结基线要求。
+- 高风险、破坏性或不可逆操作保留明确的用户确认；这不要求注册或登录。
+- 完成正式数据目录、初始化、升级、备份、恢复和诊断；保留旧 API 与旧 JSON 兼容，避免破坏既有资源统计和委派功能。
+
+验收：干净环境 CLI 首次启动自动初始化并可进行受授权操作；无注册/登录/Owner 向导；伪造身份和未授权项目操作被拒绝；MVP-FR-022 权限生命周期与审计测试、本地数据重启、备份恢复和旧功能回归通过。
 
 ### P1 — Local Runtime、Provider Contract 和 Codex
 
@@ -63,13 +76,14 @@
 
 验收：并发冲突、过期 Lease、进程残留、路径逃逸、符号链接、未提交成果保护和崩溃恢复均有自动化测试与真实环境证据。
 
-### P3 — 真实研发闭环与最小用户工作台
+### P3 — CLI-first 真实研发闭环
 
-- 让 TaskRunBoard 从只读展示扩展为受控的 Task / Plan / Run 操作。
+- 通过 CLI 接通现有受控 Task / Plan / Run 操作，先不扩建 TaskRunBoard 或其他 UI；桌面阶段复用已验证的 Core。
 - 依赖检查、执行前检查和计划冻结。
 - 执行过程展示、取消、等待用户决策和恢复。
 - 真实测试、独立 Review、修复、回归、PR、CI 结果关联。
-- MAEF 只作为单 Task 工程流程与证据来源，不复制其状态机。
+- AECC 独立完成 Task 生命周期、执行管理、证据登记和 Acceptance；MAEF 是可选的单 Task 工程增强及证据来源，不得成为 AECC 核心流程的前置依赖。
+- AECC 的 ADR 与项目决策通过仓库自身 `AGENTS.md`、`docs/decisions/README.md` 和 ADR 文件加载；不通过 MAEF 加载，也不把权威决策副本存入 MAEF。
 - Evidence 与 Acceptance 关联到 Task、Run、Goal Version 和验收条件。
 - 进度拆分为目标成熟度、实施进度、验证进度和正式验收状态。
 - 明确显示 Blocked、Failed、Unknown、Awaiting Decision，不将未知状态当成功。
@@ -87,43 +101,47 @@
 
 验收：需求变化可以提出、分析、审批、实施和回溯，不静默改写已批准计划。
 
-### P5 — 最小 AI Workforce 与资源控制
+### P5 — 后续 AI Workforce 扩展（不作为首发门禁）
 
-- 先实现可复用 Role / Bot Profile / Team Template 的最小定义。
-- Team Instance 按 Task 按需创建，不常驻空闲 Agent。
-- 默认单 Agent；复杂任务按明确理由增加协作者。
-- 同时运行 Agent 默认不超过 4 个，遵循用户资源约束。
-- Planner、Implementer、Reviewer 职责分离；Reviewer 使用独立上下文。
-- 预算、并发、运行时长、取消和重试受 Grant 约束。
-- 首发不要求 Claude Provider；架构允许后续增加，不伪造跨 Provider 等价能力。
+- 首发默认采用单 Agent 完成一个 Task；复杂任务只有在实际收益明确时才增加协作者。
+- 首发需要独立 Review 时，可使用独立执行上下文或单独评审流程，不要求先建设通用 Bot/Team 产品。
+- Role / Bot Profile / Team Template / Team Instance 属于后续可选能力，先复用宿主原生 Agent 能力。
+- 并发 Agent 默认不超过 4，遵循用户资源约束。
+- 预算、运行时长、取消和重试沿用现有授权与运行边界；不为 Team 模板提前建设第二套调度器。
 
-验收：至少一个可复用 Team Template 能在授权范围内执行，并准确记录资源和运行结果。
+首发验收不要求 Team Template、常驻 Agent 团队或复杂多 Agent 自动编排。
 
-### P6 — 首发交付和可运维性
+### P6 — 后续完整桌面首发与可运维性
 
-- macOS 桌面宿主和 Node Sidecar 生命周期。
-- 应用数据目录、Keychain/Secret Store、日志脱敏与轮转。
-- 单实例、启动/关闭、崩溃回收、健康检查和诊断导出。
-- 安装、升级、迁移、回滚和用户数据保护。
+- 完成 macOS 桌面宿主和 Node Sidecar 生命周期。
+- 首次启动自动初始化并直接进入主界面，不增加注册、登录或 Owner 创建向导。
+- 明确应用数据目录、单实例、启动/关闭、崩溃回收、健康检查和诊断导出。
+- 保证本地通信和 API 具备与单用户桌面应用相匹配的可信边界；复用宿主原生能力，不要求独立 IPC 框架。
+- 复用 Codex/GitHub 现有凭证存储；仅当 AECC 自己持久化敏感凭证时，才引入 Keychain/系统秘密存储。凭证不得进入前端、日志或 Git。
+- 完成安装、升级、迁移、回滚和用户数据保护。
 - Web 开发路径可保留，但桌面运行不依赖当前 shell、CWD 或开发工具目录。
-- 形成用户入门流程、示例项目和故障恢复说明。
+- 提供简明的首次使用、示例项目和故障恢复说明。
 
-验收：干净 macOS 环境可安装、启动、执行真实 Codex Task、关闭重启并恢复数据。
+验收：干净 macOS 环境可安装、首次启动直达主界面、执行真实 Codex Task、关闭重启并恢复数据；安全和秘密存储机制以实际使用的凭证与威胁模型验证。
 
-## 3. 首发明确不做
+## 3. 当前 CLI-first 与完整首发非目标
+
+- 当前 CLI-first 不开发新 UI、Tauri Workbench 或桌面宿主，不以 macOS 安装包作为 CLI 验收前置；完整桌面首发仍需完成 P6。
 
 - 不新增重复 Work Item 聚合。
 - 不重建 Task / Run / Evidence / Acceptance。
 - 不要求 Claude 与 Codex 同时达到首发支持。
 - 不要求 Remote Runtime、云端多租户、移动端或公网 Web。
 - 不要求全自动多 Agent 团队常驻运行。
+- 不建设注册、独立登录、多用户邀请/成员管理或 Owner 创建向导。
+- 不将 Keychain 或独立 IPC 框架设为首发无条件前置；按实际凭证与威胁模型选择最小机制。
 - 不把自动合并 PR 作为默认行为；合并权限由用户单独授权。
 - 不在缺少真实执行证据时推断完成状态。
 - 不以新增数据库表或页面数量作为版本完成标准。
 
-## 4. 端到端首发验收场景
+## 4. CLI-first 端到端验收场景
 
-在一个隔离测试仓库中完成以下真实流程：
+在一个隔离测试仓库中，通过 CLI 且在未安装、未配置 MAEF 的环境中完成以下真实流程：
 
 1. 用户创建项目并绑定 Git 仓库。
 2. 创建一个 Vision、一个 Goal 和一个有验收标准的 Task。
@@ -141,33 +159,40 @@
 
 ## 5. 版本完成定义
 
-首个可用版本只有同时满足以下条件才能发布：
+### CLI-first 首个可验证版本门禁
 
-- 默认产品启动路径真正使用生产 Core。
-- 身份、授权、撤销和审计闭环通过安全测试。
+必须满足以下条件才能确认 CLI-first 里程碑通过（不代表完整产品发布）：
+
+- CLI 默认启动路径真正使用生产 Core，首次启动自动初始化并可进行受授权操作。
+- 单用户默认启动与本地调用信任边界通过安全测试；MVP-FR-022 的适用操作授权、期限、限制、撤销、审计和父子权限约束通过验证，不要求完整多用户账号生命周期。
 - 至少一个真实 Codex Provider 完成端到端执行。
 - Workspace 物理隔离和未提交成果保护通过。
 - Run 事件、取消、异常、恢复和对账通过。
 - Evidence / Acceptance 与真实结果关联。
 - Goal 进度可追溯到 Task、验收条件和证据。
-- macOS 安装、升级、重启和数据恢复通过。
+- 无 MAEF 安装或配置时，AECC 核心构建、测试及真实 CLI Golden Path 均通过；可选 MAEF 集成独立验证，故障不阻断核心路径，不能因集成未启用而判核心失败。
 - 现有功能回归通过，关键数据迁移可回滚。
 - 用户能够按入门说明独立完成一次真实研发任务。
 
+### 完整桌面首发发布门禁（后续）
+
+CLI-first 门禁通过后，仍需完成 P6、macOS 安装/升级/重启/数据恢复、桌面 UI 与可信本地通信验收，并满足冻结基线全部适用 MVP 功能和验收 Gate（含 MVP-G2）；桌面核心路径同样不得依赖 MAEF。只有独立提供真实证据才可判定完整产品首发通过。
+
 ## 6. 实施原则
 
-- 按依赖增量实施，先 P0，再 P1/P2，再 P3；P4/P5 可在基础稳定后并行，P6 贯穿准备但最终统一验收。
+- 按依赖增量实施，先 P0，再 P1/P2，再 P3；P4/P5 仅按 CLI 闭环实际需要先做最小范围，其余后续推进；P6 在 CLI 验证后实施并单独验收。
 - 每个阶段先检查现有实现和测试，尽量复用。
 - 一个阶段只建立必要的任务，不预先生成整个路线的海量 Task。
 - 每个 Task 明确范围、Definition of Done、Acceptance Criteria、依赖和验证证据。
 - 默认不超过 4 个 Agent；优先单 Agent，只有模块边界清晰时才并行。
 - 避免紧密轮询、重复读取和重复测试。
-- MAEF 管单 Task；AECC 管跨 Task；不重复实现 MAEF 状态机。
+- AECC 独立管理项目、跨 Task 规划、Task/Run 生命周期、决策、授权、证据与验收；MAEF 可选增强单 Task 的工程执行，不拥有 AECC 的项目状态或决策。
+- MAEF 未安装或不可用不得阻断 AECC 核心构建、测试、规划、执行和首发 Golden Path；可选集成故障必须与核心功能故障隔离。
 - 未经授权不修改冻结需求基线，不做破坏性迁移，不自动合并 PR。
 
 ## 7. 本阶段建议入口
 
-先执行 P0 的一次性实施前核查：
+先执行单用户本地默认运行路径的实施前核查：
 1. 对照 main 当前代码、迁移和测试，确认哪些 P0 能力已经存在。
 2. 列出真正缺失的最小改动。
 3. 形成 P0 任务依赖图、验收标准和风险清单。
@@ -176,3 +201,5 @@
 参考：
 - [当前状态评估](reports/AECC-CURRENT-STATE-ASSESSMENT-2026-12-29.md)
 - [首发 Backlog](AECC-FIRST-USABLE-VERSION-BACKLOG.md)
+- [项目决策登记](decisions/README.md)
+- [ADR-0003：AECC 独立决策加载与 MAEF 可选集成](decisions/ADR-0003-aecc-independent-decision-loading-and-optional-maef.md)
