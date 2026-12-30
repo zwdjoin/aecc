@@ -143,3 +143,30 @@ test('successful API payloads redact credential echoes before output', async () 
   assert.doesNotMatch(result.read().stdout, new RegExp(token));
   assert.match(result.read().stdout, /\[REDACTED\]/);
 });
+
+
+test('planning commands reject a missing project ID instead of treating the subcommand as the ID', async () => {
+  let requests = 0;
+  const result = output();
+  const code = await runCli(['goal', 'tree', '--json'], {
+    fetcher: (async () => { requests++; return new Response(JSON.stringify({ goals: [] }), { status: 200 }); }) as typeof fetch,
+    ...result
+  });
+  assert.equal(code, 2);
+  assert.equal(requests, 0);
+  assert.equal(JSON.parse(result.read().stderr).error.code, 'USAGE');
+});
+
+test('planning commands accept the project ID as the third positional argument', async () => {
+  const calls: string[] = [];
+  const result = output();
+  const code = await runCli(['goal', 'tree', 'project-42', '--json'], {
+    fetcher: (async (input: RequestInfo | URL) => {
+      calls.push(String(input));
+      return new Response(JSON.stringify({ goals: [] }), { status: 200 });
+    }) as typeof fetch,
+    ...result
+  });
+  assert.equal(code, 0);
+  assert.deepEqual(calls, ['http://127.0.0.1:3000/api/v1/projects/project-42/goal-tree']);
+});
