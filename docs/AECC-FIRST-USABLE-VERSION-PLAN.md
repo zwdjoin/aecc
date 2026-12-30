@@ -203,3 +203,14 @@ CLI-first 门禁通过后，仍需完成 P6、macOS 安装/升级/重启/数据�
 - [首发 Backlog](AECC-FIRST-USABLE-VERSION-BACKLOG.md)
 - [项目决策登记](decisions/README.md)
 - [ADR-0003：AECC 独立决策加载与 MAEF 可选集成](decisions/ADR-0003-aecc-independent-decision-loading-and-optional-maef.md)
+
+
+## 当前实施检查点（2026-12-30，CLI 本地 Core 切片）
+
+- 依据用户“首个可用版本目标驱动连续研发”授权，从已合并 PR #86 的 main `3e7ebfb3` 继续；本轮可实施、提交、推送、独立评审并在最终 Head CI 和仓库门禁通过后合并 AECC 研发 PR。MAEF 为可选，不修改其仓库。
+- 当前切片接通 socket-free 的 CLI → Core SQLite、本地 POSIX 进程主体、首个真实 Project 原子初始化、Project 管理和已有查询服务；复用 Membership/Grant，不签发 CLI bearer credential、不开放 HTTP Bootstrap，不增加数据库迁移。
+- 首次 Core 打开可为空；第一次真实 `project create` 才建立安装与项目授权记录。不伪造默认仓库，不静默认领旧项目，不自动重建撤销授权。目录/数据库安全、并发第一次创建、重启及授权撤销由真实 subprocess 集成测试覆盖。最终测试/CI/Review 以本切片 PR 记录为准。
+- 当前本地主体只用于用户直接启动的 CLI，不是 Agent 委派身份。本切片不启动 Provider；后续必须阻止同 uid 的 Agent 访问 AECC 私有数据或绕过委派上限调用本地 CLI，不能把 OS-user 组合直接当作执行安全完成。
+- 下一项：将 Vision/Goal/Requirement/Task/ExecutionPlan 的已有 Application Services 接入 CLI 写入命令，然后复用 PR #84 的 Provider preflight，接通受授权的 Run 调度。
+- 当前物理 Provider 探针在正控制之前受环境限制：Codex sandbox 报 app-server socket directory 必须为当前用户所有且 0700；没有修改宿主、登录或模型配置。该结果不是 containment 验证通过，也不阻断独立 Core 工作；完整 Golden Path 仍未验收。
+- 恢复时核对当前分支/PR 的实际 Head、上述 ADR、CI 和测试；真实 Provider、Workspace physical fencing、中断恢复及正式 Acceptance 仍需独立真实证据。完整桌面首发及 MVP-G0 状态不因本切片变化。
