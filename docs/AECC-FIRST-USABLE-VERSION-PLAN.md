@@ -221,3 +221,8 @@ CLI-first 门禁通过后，仍需完成 P6、macOS 安装/升级/重启/数据�
 已接通现有 Vision/Goal/Requirement/Task Application Services 的创建和查询、Task 修订和状态转换、ExecutionPlan 创建/查询；所有本地规划操作在单个 SQLite 事务内固定授权快照，写入保留 OS 主体审计。JSON 文件输入有界且不接受身份或项目覆盖。没有新增领域模型、迁移、UI 或 MAEF 依赖。Plan 是固定版本的提案快照，不能推导为执行授权或 Provider 执行通过。
 
 验证以对应 PR 的最终 Head 测试/Review/CI 为准；新增真实 subprocess 测试在 PATH 中不可发现 MAEF，覆盖跨进程持久化、跨项目拒绝、撤销、CAS、计划幂等与不可变快照和文件输入安全。下一步为执行授权、Workspace 和真实 Provider 接线；现有物理执行环境限制仍需独立处理。首个 CLI Golden Path 与正式产品验收保持未通过。
+
+
+### 已有 Codex Preflight 集成检查点
+
+PR #84 原分支通过 merge main 集成 PR #86–#88 的 CLI/Core 与确定性身份测试修复，保留原实现提交和全部历史证据。版本预检作为独立本地诊断保留，不打开 Core、不要求 MAEF、不使用认证。探针结果只能证明版本检测；真实 Provider 执行、物理隔离和 Golden Path 继续未验证，当前 sandbox app-server socket 目录环境限制继续记录为阻塞。

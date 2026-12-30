@@ -1,0 +1,5 @@
+
+> aecc@0.1.0 security:check
+> node scripts/security-check.mjs
+
+PASS: generated credential absent from build logs/artifacts/tracked files/history; no recognized GitHub credential patterns in tracked files/history.

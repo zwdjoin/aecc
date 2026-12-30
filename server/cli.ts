@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { probeCodexCli, type CodexPreflightResult } from './codex-version.js';
 import { closeSync, constants, fstatSync, openSync, readSync } from 'node:fs';
 
 export const CLI_VERSION = '0.1.0';
@@ -24,6 +25,8 @@ export interface CliDependencies {
   fetcher?: typeof fetch;
   /** Optional trusted credential source for explicit HTTP API mode only. */
   credentialProvider?: { getBearerToken(): Promise<string | null> };
+  /** Version-only local diagnostic; does not authenticate or start execution. */
+  codexProbe?: () => Promise<CodexPreflightResult>;
   stdout?: Pick<NodeJS.WriteStream, 'write'>;
   stderr?: Pick<NodeJS.WriteStream, 'write'>;
 }
@@ -48,6 +51,7 @@ Commands:
   auth status|bootstrap
   project list|create|show
   repository add
+  provider codex probe
   vision create|list|show
   goal create|list|show|tree
   requirement create|list|show
@@ -210,6 +214,7 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
     return { initialized: status.initialized === true, trustedHostProviderAvailable: status.providerAvailable === true,
       action: 'not-performed', diagnostic: 'Bootstrap requires a trusted host identity IPC provider; no privileged initialization request was sent.' };
   }
+  if (first === 'provider' && second === 'codex' && args.positionals[2] === 'probe') return (dependencies.codexProbe ?? probeCodexCli)();
   if (first === 'project' && second === 'list') return request('/api/projects', {}, dependencies);
   if (first === 'project' && second === 'show') {
     const id = getProject(args);

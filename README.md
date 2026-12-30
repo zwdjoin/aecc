@@ -202,3 +202,8 @@ node bin/aecc.js plan create --project <project-id> --input plan.json --json
 Vision、Goal、Requirement、Task、plan 均支持 create/list/show。Goal 输入采用现有 `CreateGoalInput`（kind、version 及可选 visionId/parentGoalId）；Requirement 输入为 sourceSystem/externalId/metadata，属于引用登记而非外部来源验证；Task 为 title/description/workType/priority/scope/definitionOfDone/acceptanceCriteria 及可选 goalLinks/requirementLinks，各 JSON 内容对象带 schema_version:1。
 
 `task status <id> --project ID --input FILE` 接受 expectedVersion/status/reason；`task revise` 接受 expectedVersion 加完整 Task 版本字段。均复用已有状态机、乐观版本检查和审计，不将 Task 完成等同 Goal 验收。plan 输入含 taskId/taskVersionId、permissions/budget/context（版本化 JSON 对象）、idempotencyKey，及可选 sourceBaseSha/providerRef/profileRef/runtimeRef/workspaceRef；创建结果固定 Task 版本快照。Plan 中的权限是拟定执行参数，不是执行授权，不会启动 Provider 或产生成功 Run。
+
+
+### Codex 版本预检
+
+`node bin/aecc.js provider codex probe --json` 只调用本地 `codex --version`，不登录、不刷新凭证、不启动任务，也不要求 Core/MAEF 可用。结果分别报告安装、版本、失败原因和当前兼容性快照；`executionAttempted=false`、`authenticationUsed=false`。检测到版本不表示能力已执行验证。0.172.0-alpha.2 尚无真实执行验收，现有物理 sandbox 探针环境阻塞亦未消除。

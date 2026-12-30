@@ -1,0 +1,3 @@
+build=0
+security=0
+full_test=1
