@@ -199,6 +199,23 @@ export class AuthorizationGrantRepository {
     return row ? map(row, now) : null;
   }
 
+  /** Evaluate an exact live Grant inside a caller-owned SQLite read snapshot. */
+  hasActiveExactInSnapshot(db: Database.Database, input: { projectId: string; principal: AuthenticatedPrincipal;
+    permission: string; resourceScope: GrantResourceScope; purposeRef?: string | null }): boolean {
+    const principal = parseAuthenticatedPrincipal(input.principal);
+    if (!principal) return false;
+    const permission = requiredText(input.permission, 'Grant permission', 200);
+    if (permission.includes('*')) return false;
+    const scope = normalizeScope(input.resourceScope);
+    const purposeRef = input.purposeRef == null ? null : requiredText(input.purposeRef, 'Grant purpose', 200);
+    const now = this.now().toISOString();
+    return !!db.prepare(`SELECT 1 FROM policy_grants
+      WHERE project_id = ? AND principal_id = ? AND principal_kind = ? AND issuer = ? AND permission = ?
+        AND resource_scope_json = ? AND purpose_ref IS ? AND status = 'active' AND valid_from <= ? AND expires_at > ?
+      LIMIT 1`).get(input.projectId, principal.id, principal.kind, principal.issuer, permission,
+      canonical(scope), purposeRef, now, now);
+  }
+
   revoke(projectId: string, id: string, input: RevokeAuthorizationGrantInput, credential: string,
     eventContext: Omit<DomainEventContext, 'actor'>): AuthorizationGrant {
     const expectedVersion = input.expectedVersion;

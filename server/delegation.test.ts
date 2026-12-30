@@ -10,6 +10,7 @@ import { EventEmitter,once } from 'node:events';
 import { Registry } from './registry.js';
 import { AgentRegistry } from './agent-registry.js';
 import { DelegationManager } from './delegation.js';
+import { allowTestAuthorization } from './test-authorization.js';
 const exec=promisify(execFile);
 async function fixture(runner?:any){
  const dir=await realpath(await mkdtemp(join(tmpdir(),'aecc-delegate-'))),root=join(dir,'workspace'),dataDir=join(dir,'data');await mkdir(root);await exec('/usr/bin/git',['init',root]);await exec('/usr/bin/git',['-C',root,'remote','add','origin','git@github.com:zwdjoin/aecc.git']);
@@ -46,7 +47,7 @@ test('timeout force-kills an ignoring child and records timeout independently of
 });
 
 test('loopback API requires its own preview confirmation and rejects arbitrary execution fields',async()=>{
- const {createApp}=await import('./app.js');const f=await fixture(()=>child());const previous=process.env.AECC_DATA_DIR;process.env.AECC_DATA_DIR=f.dataDir;const app=createApp({registry:f.options.registry,delegation:f.manager,allowedOrigins:['https://allowed-monitor.invalid']});const server=app.listen(0,'127.0.0.1');await once(server,'listening');const base=`http://127.0.0.1:${(server.address() as any).port}`;
+ const {createApp}=await import('./app.js');const f=await fixture(()=>child());const previous=process.env.AECC_DATA_DIR;process.env.AECC_DATA_DIR=f.dataDir;const app=createApp({authorizationIdentity:allowTestAuthorization(),registry:f.options.registry,delegation:f.manager,allowedOrigins:['https://allowed-monitor.invalid']});const server=app.listen(0,'127.0.0.1');await once(server,'listening');const base=`http://127.0.0.1:${(server.address() as any).port}`;
  try{const post=(path:string,body:any,headers:any={})=>fetch(base+path,{method:'POST',headers:{'content-type':'application/json',...headers},body:JSON.stringify(body)});assert.equal((await post('/api/delegations/preview',{...f.input,env:{HOME:'/tmp'}})).status,400);assert.equal((await post('/api/delegations/preview',f.input,{origin:'https://allowed-monitor.invalid'})).status,403);const response=await post('/api/delegations/preview',f.input);assert.equal(response.status,201);const p:any=await response.json();assert.equal((await post(`/api/delegations/${p.id}/confirm`,{confirmed:true,confirmationToken:'wrong'})).status,400);const scoped:any=await (await fetch(base+'/api/delegations?project_id=maef')).json();assert.equal(scoped.runs.length,0);assert.equal((await post('/api/delegations/arbitrary/shell',{command:'echo'})).status,404);}finally{await new Promise<void>(r=>server.close(()=>r()));if(previous===undefined)delete process.env.AECC_DATA_DIR;else process.env.AECC_DATA_DIR=previous;await rm(f.dir,{recursive:true,force:true})}
 });
 

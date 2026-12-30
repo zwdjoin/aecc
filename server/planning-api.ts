@@ -27,6 +27,11 @@ export interface PlanningProjectAuthorization {
 
 export interface PlanningApiIdentity extends PlanningPrincipalResolver, PlanningProjectAuthorization {}
 
+/** Host-level actions, such as first-project provisioning, cannot be authorized by project membership. */
+export interface PlanningSystemAuthorization {
+  authorizeSystem(principal: AuthenticatedPrincipal, permission: PlanningPermission): Promise<boolean> | boolean;
+}
+
 export interface RunAttemptObservationVerifier {
   verifyObservation(request: Request, context: ProjectContext, runId: string, attemptId: string): Promise<boolean> | boolean;
 }

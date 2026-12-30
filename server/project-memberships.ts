@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { CoreDatabase, ProjectRepository } from './core-database.js';
+import type { AuthorizationGrantRepository } from './authorization-grants.js';
 import { PlanningError, type PlanningAuthorization, type PlanningPermission, type ProjectContext } from './planning-application.js';
 import { appendDomainEvent, type DomainEventContext } from './domain-events.js';
 import type { PlanningApiIdentity } from './planning-api.js';
@@ -125,6 +126,35 @@ export class ProjectMembershipRepository {
       .get(projectId, principal.id, principal.kind, principal.issuer) as { role: string } | undefined);
     return row?.role ?? null;
   }
+
+  authorizationSnapshot(projectIdValue: string, principalValue: unknown, permissions: readonly PlanningPermission[],
+    rolePermissions: Readonly<Record<string, readonly PlanningPermission[]>>, grants?: AuthorizationGrantRepository): readonly PlanningPermission[] {
+    const projectId = text(projectIdValue, 'Project id', 200);
+    return this.authorizationSnapshotForProjects([projectId], principalValue, permissions,
+      rolePermissions, grants).get(projectId) ?? [];
+  }
+
+  authorizationSnapshotForProjects(projectIdValues: readonly string[], principalValue: unknown,
+    permissions: readonly PlanningPermission[], rolePermissions: Readonly<Record<string, readonly PlanningPermission[]>>,
+    grants?: AuthorizationGrantRepository): ReadonlyMap<string, readonly PlanningPermission[]> {
+    const projectIds = [...new Set(projectIdValues.map(value => text(value, 'Project id', 200)))];
+    const principal = parseAuthenticatedPrincipal(principalValue);
+    if (!principal || principal.kind !== 'human_user') return new Map();
+    return this.database.readSnapshot(db => {
+      const result = new Map<string, readonly PlanningPermission[]>();
+      const query = db.prepare(`${select} WHERE project_id = ? AND principal_id = ? AND principal_kind = ? AND issuer = ? AND status = 'active'`);
+      for (const projectId of projectIds) {
+        const row = query.get(projectId, principal.id, principal.kind, principal.issuer) as MembershipRow | undefined;
+        if (!row || !Object.hasOwn(rolePermissions, row.role)) { result.set(projectId, []); continue; }
+        const roleAllowed = rolePermissions[row.role];
+        if (!Array.isArray(roleAllowed)) { result.set(projectId, []); continue; }
+        result.set(projectId, permissions.filter(permission => roleAllowed.includes(permission) &&
+          !!grants?.hasActiveExactInSnapshot(db, { projectId, principal, permission,
+            resourceScope: { schema_version: 1, resourceType: 'project', resourceId: projectId } })));
+      }
+      return result;
+    });
+  }
 }
 
 export class ProjectMembershipAdministrationService {
@@ -164,7 +194,8 @@ export class MembershipPlanningIdentity implements PlanningApiIdentity {
   constructor(
     private readonly principalResolver: { resolvePrincipal(request: Request): Promise<unknown> | unknown },
     private readonly memberships: ProjectMembershipRepository,
-    rolePermissions: Readonly<Record<string, readonly PlanningPermission[]>>
+    rolePermissions: Readonly<Record<string, readonly PlanningPermission[]>>,
+    private readonly grants?: AuthorizationGrantRepository
   ) {
     this.rolePermissions = Object.freeze(Object.fromEntries(Object.entries(rolePermissions)
       .map(([role, permissions]) => [role, Object.freeze([...permissions])] as const)));
@@ -175,24 +206,24 @@ export class MembershipPlanningIdentity implements PlanningApiIdentity {
   }
 
   authorize(principalValue: AuthenticatedPrincipal, projectId: string, permission: PlanningPermission): boolean {
-    const principal = parseAuthenticatedPrincipal(principalValue);
-    if (!principal || principal.kind !== 'human_user' || typeof projectId !== 'string' || projectId.length < 1 || projectId.length > 200 || projectId.trim() !== projectId) return false;
-    const member = this.memberships.get(projectId, principal);
-    if (!member || member.status !== 'active') return false;
-    if (!Object.hasOwn(this.rolePermissions, member.role)) return false;
-    const allowed = this.rolePermissions[member.role];
-    return Array.isArray(allowed) && allowed.includes(permission);
+    return this.authorizeMany(principalValue, projectId, [permission]).includes(permission);
   }
 
   authorizeMany(principalValue: AuthenticatedPrincipal, projectId: string,
     permissions: readonly PlanningPermission[]): readonly PlanningPermission[] {
     const principal = parseAuthenticatedPrincipal(principalValue);
     if (!principal || principal.kind !== 'human_user' || typeof projectId !== 'string' || projectId.length < 1 || projectId.length > 200 || projectId.trim() !== projectId) return [];
-    const role = this.memberships.activeRoleSnapshot(projectId, principal);
-    if (role === null || !Object.hasOwn(this.rolePermissions, role)) return [];
-    const allowed = this.rolePermissions[role];
-    if (!Array.isArray(allowed)) return [];
-    const allowedSet = new Set(allowed);
-    return permissions.filter(permission => allowedSet.has(permission));
+    return this.memberships.authorizationSnapshot(projectId, principal, permissions, this.rolePermissions, this.grants);
+  }
+
+  authorizeProjects(principalValue: AuthenticatedPrincipal, projectIds: readonly string[],
+    permissions: readonly PlanningPermission[]): readonly string[] {
+    const principal = parseAuthenticatedPrincipal(principalValue);
+    if (!principal || principal.kind !== 'human_user' || !Array.isArray(projectIds) || projectIds.some(id =>
+      typeof id !== 'string' || id.length < 1 || id.length > 200 || id.trim() !== id)) return [];
+    const decisions = this.memberships.authorizationSnapshotForProjects(projectIds, principal, permissions,
+      this.rolePermissions, this.grants);
+    return [...decisions].filter(([, allowed]) => permissions.every(permission => allowed.includes(permission)))
+      .map(([projectId]) => projectId);
   }
 }

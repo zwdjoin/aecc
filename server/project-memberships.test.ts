@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CoreDatabase, ProjectRepository } from './core-database.js';
 import { MembershipPlanningIdentity, ProjectMembershipRepository } from './project-memberships.js';
+import { AuthorizationGrantRepository } from './authorization-grants.js';
 
 const user = Object.freeze({ id: 'user-1', kind: 'human_user' as const, issuer: 'aecc-local' });
 
@@ -38,20 +39,55 @@ test('membership persistence is project scoped, versioned, and revocation is imm
   } finally { f.db.close(); rmSync(f.root, { recursive: true, force: true }); }
 });
 
-test('membership authorization denies missing membership, unknown roles, and unlisted permissions', () => {
+test('membership authorization denies missing membership, unknown roles, and permissions without an exact Grant', () => {
   const f = fixture();
   try {
     const identity = new MembershipPlanningIdentity({ resolvePrincipal: () => user }, f.memberships,
       { operator: ['task:read'], unknown: [] });
     assert.equal(identity.authorize(user, 'project-1', 'task:read'), false);
     const member = f.memberships.add('project-1', user, 'operator', user, { correlationId: 'membership-policy-create' });
-    assert.equal(identity.authorize(user, 'project-1', 'task:read'), true);
-    assert.deepEqual(identity.authorizeMany(user, 'project-1', ['task:read', 'task:write']), ['task:read']);
+    assert.equal(identity.authorize(user, 'project-1', 'task:read'), false);
+    assert.deepEqual(identity.authorizeMany(user, 'project-1', ['task:read', 'task:write']), []);
     assert.equal(identity.authorize(user, 'project-1', 'task:write'), false);
     assert.equal(identity.authorize(user, 'other-project', 'task:read'), false);
     f.memberships.transitionStatus('project-1', member.id, 1, 'suspended', user.id,
       { correlationId: 'membership-policy-suspend' }, 'suspended for test');
     assert.equal(identity.authorize(user, 'project-1', 'task:read'), false);
+    assert.deepEqual(identity.authorizeMany(user, 'project-1', ['task:read']), []);
+  } finally { f.db.close(); rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('all authorization requires an exact active project Grant and batch decisions share one snapshot', () => {
+  const f = fixture();
+  try {
+    f.memberships.add('project-1', user, 'operator', user, { correlationId: 'grant-aware-membership' });
+    const credential = 'test-credential';
+    const grants = new AuthorizationGrantRepository(f.db, () => new Date('2026-12-29T08:00:00.000Z'), {
+      canCreate: input => input.credential === credential ? user : null,
+      canRevoke: input => input.credential === credential ? user : null
+    });
+    const identity = new MembershipPlanningIdentity({ resolvePrincipal: () => user }, f.memberships,
+      { operator: ['task:read', 'task:write'] }, grants);
+    assert.equal(identity.authorize(user, 'project-1', 'task:read'), false);
+    assert.equal(identity.authorize(user, 'project-1', 'task:write'), false);
+    const readGrant = grants.create('project-1', {
+      principal: user, permission: 'task:read',
+      resourceScope: { schema_version: 1, resourceType: 'project', resourceId: 'project-1' },
+      expiresAt: '2026-12-30T08:00:00.000Z', idempotencyKey: 'project-read-grant'
+    }, { correlationId: 'grant-aware-read-create' }, credential);
+    const grant = grants.create('project-1', {
+      principal: user, permission: 'task:write',
+      resourceScope: { schema_version: 1, resourceType: 'project', resourceId: 'project-1' },
+      expiresAt: '2026-12-30T08:00:00.000Z', idempotencyKey: 'project-write-grant'
+    }, { correlationId: 'grant-aware-create' }, credential);
+    assert.deepEqual(identity.authorizeMany(user, 'project-1', ['task:read', 'task:write']), ['task:read', 'task:write']);
+    assert.deepEqual(identity.authorizeProjects(user, ['project-1', 'other-project'], ['task:read']), ['project-1']);
+    assert.equal(identity.authorize(user, 'other-project', 'task:write'), false);
+    grants.revoke('project-1', grant.id, { expectedVersion: 1, reason: 'test revocation', idempotencyKey: 'project-write-revoke' },
+      credential, { correlationId: 'grant-aware-revoke' });
+    assert.deepEqual(identity.authorizeMany(user, 'project-1', ['task:read', 'task:write']), ['task:read']);
+    grants.revoke('project-1', readGrant.id, { expectedVersion: 1, reason: 'read grant revoked', idempotencyKey: 'project-read-revoke' },
+      credential, { correlationId: 'grant-aware-read-revoke' });
     assert.deepEqual(identity.authorizeMany(user, 'project-1', ['task:read']), []);
   } finally { f.db.close(); rmSync(f.root, { recursive: true, force: true }); }
 });

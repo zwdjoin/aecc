@@ -47,7 +47,12 @@ export type PlanningPermission =
   | 'membership:read' | 'membership:manage'
   | 'run:read' | 'run:write' | 'run:observe'
   | 'evidence:read' | 'evidence:write' | 'evidence:verify'
-  | 'acceptance:read' | 'acceptance:evaluate' | 'acceptance:decide';
+  | 'acceptance:read' | 'acceptance:evaluate' | 'acceptance:decide'
+  | 'project:read' | 'project:create' | 'project:write' | 'project:delete' | 'project:repository:bind'
+  | 'workspace:read' | 'maef:read'
+  | 'agent:read' | 'agent:create' | 'agent:write' | 'agent:start' | 'agent:stop' | 'agent:delegate'
+  | 'resource:read' | 'resource:write' | 'resource:delete'
+  | 'delegation:read' | 'delegation:create' | 'delegation:execute' | 'delegation:cancel';
 
 export interface ProjectContext {
   principalId: string;
