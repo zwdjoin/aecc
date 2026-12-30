@@ -1,7 +1,7 @@
 import express from 'express';
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
-import { Registry, InputError } from './registry.js';
+import { Registry, InputError, type ProjectRegistry } from './registry.js';
 import { GitHub } from './github.js';
 import { WorkspaceBindings } from './registry.js';
 import { MaefAdapter } from './maef/adapter.js';
@@ -16,7 +16,7 @@ import { createPlanningApi, type PlanningApiDependencies, type PlanningApiIdenti
 import { parseAuthenticatedPrincipal, type AuthenticatedPrincipal } from './principal-contract.js';
 import type { PlanningPermission } from './planning-application.js';
 import { inspectGitWorktree } from './git-worktree-identity.js';
-
+import type { LocalProjectBootstrap } from './local-bootstrap.js';
 export type AppAuthorizationIdentity = PlanningApiIdentity & {
  authorizeProjects(principal: AuthenticatedPrincipal, projectIds: readonly string[], permissions: readonly PlanningPermission[]): readonly string[];
 } & Partial<PlanningSystemAuthorization>;
@@ -55,7 +55,7 @@ function routePathMatches(template: string, path: string): boolean {
  return new RegExp(`^${expression}$`).test(path);
 }
 
-export function createApp(options:{registry?:Registry;github?:GitHub;dist?:string;allowedHosts?:string[];allowedOrigins?:string[];bindings?:WorkspaceBindings;maef?:MaefAdapter;codex?:CodexAdapter;codexCli?:CodexCliAdapter;delegation?:DelegationManager;planningApi?:PlanningApiDependencies;authorizationIdentity?:AppAuthorizationIdentity}={}){
+export function createApp(options:{registry?:ProjectRegistry;github?:GitHub;dist?:string;allowedHosts?:string[];allowedOrigins?:string[];bindings?:WorkspaceBindings;maef?:MaefAdapter;codex?:CodexAdapter;codexCli?:CodexCliAdapter;delegation?:DelegationManager;planningApi?:PlanningApiDependencies;authorizationIdentity?:AppAuthorizationIdentity;localBootstrap?:LocalProjectBootstrap}={}){
  const app=express(); const dataDir=resolve(process.env.AECC_DATA_DIR??'.data');const registry=options.registry??new Registry(resolve(dataDir,'projects.json'));const agents=new AgentRegistry(resolve(dataDir,'agents.json'));const bindings=options.bindings??new WorkspaceBindings(resolve(dataDir,'workspaces.json'));const github=options.github??new GitHub();const maef=options.maef??new MaefAdapter();
  const codex=options.codex??new CodexAdapter({url:process.env.AECC_CODEX_URL,sessionIds:(process.env.AECC_CODEX_SESSION_IDS??'').split(',').filter(Boolean)});app.locals.codex=codex;
  const cliFiles=JSON.parse(process.env.AECC_CODEX_CLI_FILES??'{}');if(!cliFiles||Array.isArray(cliFiles)||typeof cliFiles!=='object'||Object.values(cliFiles).some(p=>typeof p!=='string'))throw Error('Invalid CLI snapshot configuration');const codexCli=options.codexCli??new CodexCliAdapter(cliFiles,(process.env.AECC_CODEX_SESSION_IDS??'').split(',').filter(Boolean));
@@ -157,6 +157,13 @@ export function createApp(options:{registry?:Registry;github?:GitHub;dist?:strin
    res.locals.authorizedProjectIds=projectIds;res.locals.authorizationSnapshot={principal,projectIds,permissions:policy.permissions};next();
   }catch(error){next(error);}
  });
+ app.get('/api/bootstrap/status',(_req,res)=>{const status=options.localBootstrap?.status()??{initialized:false,providerAvailable:false,projectId:null};res.json({initialized:status.initialized,providerAvailable:status.providerAvailable});});
+ app.post('/api/bootstrap/initialize',async(req,res)=>{
+  if(!options.localBootstrap){res.status(503).json({error:'可信宿主身份服务未配置'});return;}
+  if(options.localBootstrap.status().initialized){res.status(409).json({error:'AECC 已初始化'});return;}
+  try{const result=await options.localBootstrap.initialize(req,req.body);res.status(201).json({project:result.project,principal:result.principal,credential:result.credential});}
+  catch(error){const message=error instanceof Error?error.message:'初始化失败';const conflict=/already initialized|Existing Projects/.test(message);res.status(conflict?409:403).json({error:message});}
+ });
  if(options.planningApi)app.use('/api/v1/projects',createPlanningApi(options.planningApi));
  app.get('/api/projects',async(_req,res,next)=>{try{const allowed=new Set<string>(res.locals.authorizedProjectIds??[]);res.json((await registry.list()).filter(project=>allowed.has(project.id)));}catch(e){next(e);}});
  app.get('/api/agents',async(req,res,next)=>{try{
@@ -182,7 +189,7 @@ export function createApp(options:{registry?:Registry;github?:GitHub;dist?:strin
  app.get('/api/resources',async(req,res,next)=>{try{const filters:Record<string,string|undefined>={};for(const k of ['project_id','agent_id','session_id','source','data_kind','from','to']){const v=req.query[k];if(v!==undefined&&(typeof v!=='string'||v.length>200))throw new InputError('资源筛选参数无效');filters[k]=v as string|undefined;}if(Object.keys(req.query).some(k=>!Object.hasOwn(filters,k)))throw new InputError('资源筛选参数无效');if(filters.project_id&&!(await registry.list()).some(p=>p.id===filters.project_id)){res.status(404).json({error:'项目不存在'});return;}try{await app.locals.collectResources();}catch{}const result=await resources.query(filters);if(app.locals.resourceCollectionDiagnostic){result.diagnostics.push(app.locals.resourceCollectionDiagnostic);result.summary.coverage='partial';}res.json(result);}catch(e){next(e);}});
  app.post('/api/agents',async(req,res,next)=>{try{res.status(201).json(await agents.save(req.body,await registry.list()));}catch(e){next(e);}});
  app.put('/api/agents/:id',async(req,res,next)=>{try{const scope=typeof req.query.project_id==='string'?req.query.project_id:undefined;const saved=await agents.save(req.body,await registry.list(),req.params.id,scope);res.json({...saved,bindings:saved.bindings.filter(b=>!scope||b.projectId===scope)});}catch(e){next(e);}});
- app.post('/api/projects',async(_req,res)=>{res.status(501).json({error:'创建项目需要完成可信首位 Owner 初始化'});});
+ app.post('/api/projects',async(req,res)=>{try{if(!options.localBootstrap){res.status(503).json({error:'项目创建服务未配置'});return;}const principal=res.locals.authenticatedPrincipal as AuthenticatedPrincipal;const project=await options.localBootstrap.createProject(principal,req.body);res.status(201).json(project);}catch(error){res.status(403).json({error:error instanceof Error?error.message:'项目创建被拒绝'});}});
  app.put('/api/projects/:id',async(req,res,next)=>{try{res.json(await registry.save(req.body,req.params.id));}catch(e){next(e);}});
  app.get('/api/projects/:id/workspace-status',async(req,res,next)=>{try{const p=(await registry.list()).find(x=>x.id===req.params.id);if(!p){res.status(404).json({error:'项目不存在'});return;}const binding=await bindings.get(p.id);const fetchedAt=new Date().toISOString();if(!binding){res.json({status:'not_configured',projectId:p.id,repository:p.repository,workspace:null,fetchedAt,identity:null,diagnostic:'尚未配置带有仓库身份的 Workspace 绑定'});return;}if(binding.repository.toLowerCase()!==p.repository.toLowerCase()){res.json({status:'binding_mismatch',projectId:p.id,repository:p.repository,boundRepository:binding.repository,workspace:binding.root,fetchedAt,identity:null,diagnostic:'Workspace 绑定的仓库身份与当前项目配置不匹配'});return;}try{const identity=await inspectGitWorktree({path:binding.root,allowedRoot:binding.root,...(binding.expectedCommonDirectory?{expectedCommonDirectory:binding.expectedCommonDirectory}:{})});if(identity.originRepository!==p.repository.toLowerCase()){res.json({status:'repository_mismatch',projectId:p.id,repository:p.repository,workspace:identity.worktreePath,fetchedAt,identity:null,diagnostic:'Workspace 的 GitHub origin 与当前项目仓库不匹配或不可验证'});return;}res.json({status:'available',projectId:p.id,repository:p.repository,workspace:identity.worktreePath,fetchedAt,identity});}catch{res.json({status:'unavailable',projectId:p.id,repository:p.repository,workspace:binding.root,fetchedAt,identity:null,diagnostic:'无法验证已登记 Workspace 的 Git 身份或目录状态'});}}catch(e){next(e);}});
  app.get('/api/projects/:id/maef-recovery',async(req,res,next)=>{try{const p=(await registry.list()).find(x=>x.id===req.params.id);if(!p){res.status(404).json({error:'项目不存在'});return;}const binding=await bindings.get(p.id);if(!binding){res.json({adapterStatus:'not_configured',projectId:p.id,repository:p.repository,workspace:null,fetchedAt:new Date().toISOString(),maefVersion:null,nativeExitCode:null,native:null,diagnostics:['尚未配置带有仓库身份的 MAEF 工作目录绑定']});return;}if(binding.repository.toLowerCase()!==p.repository.toLowerCase()){res.json({adapterStatus:'binding_mismatch',projectId:p.id,repository:p.repository,boundRepository:binding.repository,workspace:binding.root,fetchedAt:new Date().toISOString(),maefVersion:null,nativeExitCode:null,native:null,diagnostics:['MAEF 工作目录绑定的仓库身份与当前项目配置不匹配']});return;}res.json({...await maef.recover(p.id,binding.root),repository:p.repository});}catch(e){next(e);}});

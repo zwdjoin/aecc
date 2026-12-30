@@ -10,6 +10,16 @@ test.beforeEach(async({page})=>{
  await page.route('**/api/projects/*/maef-tasks*',async route=>{const url=new URL(route.request().url());const id=url.pathname.split('/projects/')[1].split('/')[0];await route.fulfill({json:taskQuery(id,`fixture/${id}`,id==='alpha'?'OK_WITH_VALIDATION_ISSUES':'OK')});});
  await page.route('**/api/projects/*/snapshot*',async route=>{const id=route.request().url().split('/projects/')[1].split('/')[0];if(id==='alpha')await new Promise(r=>setTimeout(r,350));await route.fulfill({json:snapshot(id)}).catch(()=>{});});
 });
+test('first launch explains fail-closed identity state without claiming a user or Owner',async({page})=>{
+ await page.route('**/api/bootstrap/status',route=>route.fulfill({json:{initialized:false,providerAvailable:false}}));
+ await page.route('**/api/projects',route=>route.fulfill({status:401,json:{error:'需要可信用户身份'}}));
+ await page.goto('/');
+ await expect(page.getByRole('heading',{name:'欢迎使用 AECC'})).toBeVisible();
+ await expect(page.getByText('初始化状态：尚未完成')).toBeVisible();
+ await expect(page.getByText('可信宿主身份：未配置')).toBeVisible();
+ await expect(page.getByText('当前用户、项目角色和权限：尚未认证，无法读取。')).toBeVisible();
+ await expect(page.getByRole('alert')).toContainText('AECC 已拒绝初始化和项目访问');
+});
 test('four independent project routes isolate delayed responses, filters and details',async({page})=>{
  await page.goto('/projects/alpha');
  await page.getByRole('button',{name:/BETA/}).first().click();

@@ -150,4 +150,14 @@ export class LocalIdentityAdapter {
     await this.vault.removeCredential(credential.id);
     return true;
   }
+
+  /** Roll back a newly issued credential before its Bearer token is returned. */
+  async revokeCredentialForTrustedHost(request: Request, credentialId: string): Promise<boolean> {
+    const principal = parseAuthenticatedPrincipal(await this.humanIdentity.authenticateEnrollment(request));
+    if (!principal || principal.kind !== 'human_user' || principal.issuer !== localIdentityIssuer) return false;
+    const credential = this.credentials.revoke(credentialId, principal.id, this.now().toISOString());
+    if (!credential) return false;
+    await this.vault.removeCredential(credential.id);
+    return true;
+  }
 }

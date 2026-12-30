@@ -7,7 +7,13 @@ const canary=randomBytes(32).toString('hex');
 const build=spawnSync('npm',['run','build'],{encoding:'utf8',env:{...process.env,GITHUB_TOKEN:canary},maxBuffer:10*1024*1024});
 const logs=String(build.stdout??'')+String(build.stderr??'');
 if(logs.includes(canary))throw Error('Credential canary found in build output');
-if(build.status!==0)throw Error('Build failed; run npm run build for diagnostics without credentials');
+if(build.status!==0){
+  const redacted = logs.split(/\r?\n/)
+    .filter(line => /error TS\d+|error:|Found \d+ errors?|failed|cannot|not assignable|rollup|vite/i.test(line))
+    .map(line => line.replace(/(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})/g, '[REDACTED]'));
+  if(redacted.length)process.stderr.write(redacted.slice(-60).join('\n')+'\n');
+  throw Error('Build failed; relevant redacted diagnostics are shown above');
+}
 async function walk(dir){for(const e of await readdir(dir,{withFileTypes:true})){const p=join(dir,e.name);if(e.isDirectory())await walk(p);else if((await readFile(p)).includes(Buffer.from(canary)))throw Error('Credential canary found in build artifact');}}
 await walk('dist');
 const tracked=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').filter(Boolean);

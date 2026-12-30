@@ -39,6 +39,25 @@ test('membership persistence is project scoped, versioned, and revocation is imm
   } finally { f.db.close(); rmSync(f.root, { recursive: true, force: true }); }
 });
 
+test('the last active Project Owner cannot be suspended or revoked', () => {
+  const f = fixture();
+  try {
+    const owner = f.memberships.add('project-1', user, 'owner', user, { correlationId: 'sole-owner-create' });
+    assert.throws(() => f.memberships.transitionStatus('project-1', owner.id, 1, 'suspended', user.id,
+      { correlationId: 'sole-owner-suspend' }, 'test'), /last active Project Owner/);
+    assert.throws(() => f.memberships.transitionStatus('project-1', owner.id, 1, 'revoked', user.id,
+      { correlationId: 'sole-owner-revoke' }, 'test'), /last active Project Owner/);
+    assert.equal(f.memberships.get('project-1', user)?.status, 'active');
+    f.memberships.add('project-1', { id: 'owner-2', kind: 'human_user', issuer: 'aecc-local' }, 'owner', user,
+      { correlationId: 'second-owner-create' });
+    const suspended = f.memberships.transitionStatus('project-1', owner.id, 1, 'suspended', user.id,
+      { correlationId: 'owner-suspend-with-successor' }, 'handoff');
+    assert.equal(suspended?.status, 'suspended');
+    assert.equal(f.memberships.transitionStatus('project-1', owner.id, 2, 'revoked', user.id,
+      { correlationId: 'owner-revoke-after-suspension' }, 'handoff complete')?.status, 'revoked');
+  } finally { f.db.close(); rmSync(f.root, { recursive: true, force: true }); }
+});
+
 test('membership authorization denies missing membership, unknown roles, and permissions without an exact Grant', () => {
   const f = fixture();
   try {

@@ -35,11 +35,13 @@ test('root application route manifest exactly covers registered non-Planning API
   const source = await readFile(new URL('./app.ts', import.meta.url), 'utf8');
   const registered = [...source.matchAll(/\bapp\.(get|post|put|patch|delete)\('([^']+)'/g)]
     .map(match => `${match[1]!.toUpperCase()} ${match[2]}`)
-    .filter(entry => entry.includes('/api/') && !entry.includes('/api/v1/'))
+    .filter(entry => entry.includes('/api/') && !entry.includes('/api/v1/') && !entry.includes('/api/bootstrap/'))
     .sort();
   const declared = APP_AUTHORIZATION_ROUTES.map(route => `${route.method} ${route.path}`).sort();
   assert.deepEqual(registered, declared);
   assert.equal(new Set(declared).size, declared.length);
+  assert.match(source, /app\.get\('\/api\/bootstrap\/status'/);
+  assert.match(source, /app\.post\('\/api\/bootstrap\/initialize'/);
   assert.ok(APP_AUTHORIZATION_ROUTES.every(route => route.decision === 'project-membership+exact-grant' ||
     (route.path === '/api/projects' && route.method === 'POST' && route.decision === 'system-policy')));
 
@@ -47,6 +49,18 @@ test('root application route manifest exactly covers registered non-Planning API
   const projectRoutes = planningSource.split('\n').filter(line => /\brouter\.(get|post|put|patch|delete)\(/.test(line));
   assert.ok(projectRoutes.length > 20);
   assert.ok(projectRoutes.every(line => /\broute\(/.test(line)), 'every Planning route must declare an authorization permission');
+});
+
+test('bootstrap status is safe for first-launch display and does not reveal project identity', async () => {
+  const f = await listeningApp();
+  try {
+    const response = await fetch(f.base + '/api/bootstrap/status');
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { initialized: false, providerAvailable: false });
+  } finally {
+    await new Promise<void>(resolve => f.server.close(() => resolve()));
+    await rm(f.directory, { recursive: true, force: true });
+  }
 });
 
 test('malformed Agent update cannot distinguish an unauthorized existing Agent', async () => {
@@ -176,8 +190,8 @@ test('system authorization cannot create a Project before trusted Owner provisio
     const response = await fetch(f.base + '/api/projects', { method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ name: 'Unowned', repository: 'zwdjoin/unowned' }) });
-    assert.equal(response.status, 501);
-    assert.equal((await response.json() as { error: string }).error, '创建项目需要完成可信首位 Owner 初始化');
+    assert.equal(response.status, 503);
+    assert.equal((await response.json() as { error: string }).error, '项目创建服务未配置');
   } finally {
     await new Promise<void>(resolve => f.server.close(() => resolve()));
     await rm(f.directory, { recursive: true, force: true });

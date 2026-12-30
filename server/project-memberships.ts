@@ -100,6 +100,11 @@ export class ProjectMembershipRepository {
       if (!current || current.version !== expectedVersion) return false;
       if (current.status === status) return true;
       if (current.status === 'revoked') throw new Error('Revoked membership cannot be reactivated or changed');
+      if (current.role === 'owner' && current.status === 'active' && status !== 'active') {
+        const activeOwners = db.prepare(`SELECT count(*) AS count FROM core_project_memberships
+          WHERE project_id = ? AND role = 'owner' AND status = 'active'`).get(projectId) as { count: number };
+        if (activeOwners.count <= 1) throw new Error('The last active Project Owner cannot be suspended or revoked');
+      }
       db.prepare(`UPDATE core_project_memberships SET status = ?, version = version + 1, updated_at = ?, revoked_at = ?
         WHERE project_id = ? AND id = ? AND version = ?`)
         .run(status, at, status === 'revoked' ? at : null, projectId, id, expectedVersion);
