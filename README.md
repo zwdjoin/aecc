@@ -51,6 +51,26 @@ V0.1、V0.2 及 V0.3 已在各自限定范围交付。V0.3 结构化 MAEF 任务
 
 V0.4 正在实现 Agent 注册与运行监控最小版。当前可注册平台/能力、项目和明确的 MAEF task/session 引用；Codex Scheduled Tasks Connector 已在助手会话进行只读元数据实测，但该 Connector 未开放给 AECC 服务端，Codex App Server 守护进程也未运行。产品如实显示运行状态、活动时间、日志和 Token 用量不可用/未知，不展示模拟活动。调查结论见 [Agent 接口调查](docs/development/V0.4-AGENT-INTERFACES.md)。
 
+## CLI-first 本地 Core（已接通的首个切片）
+
+Node.js 24+，在仓库执行 `npm ci` 后，无需启动 HTTP 服务或安装 MAEF：
+
+```sh
+node bin/aecc.js doctor --json
+node bin/aecc.js project create "My Project" owner/repository --json
+node bin/aecc.js project list --json
+node bin/aecc.js task list --project <project-id> --json
+node bin/aecc.js run list --project <project-id> --json
+```
+
+默认数据目录是 `~/.local/share/aecc`，可用 `AECC_DATA_DIR=/absolute/private/path` 选择独立目录。目录必须为当前 POSIX 用户所有、权限 0700，数据库文件为 0600；目录或祖先符号链接、其他用户可写/所有的祖先、数据库硬链接及危险 sidecar 会被拒绝。CLI 从实际 OS uid/home 取得主体；同一 OS 用户可直接修改自己的数据，因此此边界不防御该用户自己的恶意代码。拒绝 setuid/setgid 启动；不接受用户名、角色或 Principal 参数。
+
+首次调用自动初始化 SQLite。没有真实项目时 `coreReady=true`、`initialized=false`，项目列表为空；第一次 `project create` 使用真实仓库身份，原子建立 Project、内部 Membership、Grant 和安装记录，之后自动复用。没有注册、登录或 Owner 向导，也不会生成虚构仓库。已有但无授权归属的旧项目或其他主体的安装记录不会被静默接管。重启不会恢复已撤销的 Grant。此次不增加数据库迁移。
+
+已接通 project list/create/show、repository add，以及已有 Goal Tree、Task/Run/Evidence/Intervention 查询。CLI 不监听端口、不签发本地 bearer credential；HTTP 服务的认证默认拒绝行为保留。显式设置 `AECC_API_URL` 时选择原有 API 模式，其保护操作仍需可信凭证提供器，不会因为 loopback 而获得身份。
+
+本切片尚不启动 Agent。后续同 uid 的 Codex 子进程必须被物理隔离于 AECC 数据目录及可信 CLI 调用入口之外，不能把本地操作者身份传给 Agent 作为委派授权。本切片不表示真实 Codex 执行、规划写入、Worktree 物理隔离或 Acceptance Golden Path 已验收；这些继续按[首发计划](docs/AECC-FIRST-USABLE-VERSION-PLAN.md)增量接通。
+
 ## 本地运行
 
 需要 Node.js 24+（CI 使用 24）。启动脚本启用 Node 原生环境代理支持，遵循受控环境的 HTTPS_PROXY/NO_PROXY 配置。
@@ -165,3 +185,25 @@ AECC_CODEX_CLI_FILES='{"<session-id>":"/absolute/path/to/.data/my-run.json"}' np
 执行产生的Session通过明确授权记录自动关联项目/Agent；原生MAEF目标才记task ID，新目标不伪造MAEF任务。复用运行/资源页面和累计去重，不保存raw JSONL、stderr、prompt或回复。CLI正常退出、turn.completed、研发成果、测试、PR合并、正式验收分别判断；不自动修改MAEF任务阶段。只支持单实例可信本机服务，非多用户/公网执行平台；重启后的Agent锁及未知任务须由可信操作者核对，不能自动删除锁或重试。
 
 本轮真实隔离测试已在用户单独确认后启动一次，经页面确认、固定CLI、Session关联与资源展示完成；实际35343 Token超过25000计划预算，说明计划值非强制。后续真实项目任务必须取得对应执行授权，不由本轮开发授权自动代办。验证脚本 `delegation-browser-smoke.ts` 通过stdin取得明确授权与任务输入，会真实启动任务，禁止在CI自动运行；普通回归使用模拟执行器。
+
+
+### CLI 规划写入
+
+规划数据通过 `--input FILE` 输入 JSON 对象（普通文件、最大 128 KiB，拒绝最终符号链接/FIFO）；项目由 `--project` 指定，输入不能声明 Principal、角色或项目覆盖。
+
+```sh
+printf '%s\n' '{"content":{"schema_version":1,"statement":"Deliver a tested change"}}' > vision.json
+node bin/aecc.js vision create --project <project-id> --input vision.json --json
+node bin/aecc.js vision list --project <project-id> --json
+node bin/aecc.js task show <task-id> --project <project-id> --json
+node bin/aecc.js plan create --project <project-id> --input plan.json --json
+```
+
+Vision、Goal、Requirement、Task、plan 均支持 create/list/show。Goal 输入采用现有 `CreateGoalInput`（kind、version 及可选 visionId/parentGoalId）；Requirement 输入为 sourceSystem/externalId/metadata，属于引用登记而非外部来源验证；Task 为 title/description/workType/priority/scope/definitionOfDone/acceptanceCriteria 及可选 goalLinks/requirementLinks，各 JSON 内容对象带 schema_version:1。
+
+`task status <id> --project ID --input FILE` 接受 expectedVersion/status/reason；`task revise` 接受 expectedVersion 加完整 Task 版本字段。均复用已有状态机、乐观版本检查和审计，不将 Task 完成等同 Goal 验收。plan 输入含 taskId/taskVersionId、permissions/budget/context（版本化 JSON 对象）、idempotencyKey，及可选 sourceBaseSha/providerRef/profileRef/runtimeRef/workspaceRef；创建结果固定 Task 版本快照。Plan 中的权限是拟定执行参数，不是执行授权，不会启动 Provider 或产生成功 Run。
+
+
+### Codex 版本预检
+
+`node bin/aecc.js provider codex probe --json` 只调用本地 `codex --version`，不登录、不刷新凭证、不启动任务，也不要求 Core/MAEF 可用。结果分别报告安装、版本、失败原因和当前兼容性快照；`executionAttempted=false`、`authenticationUsed=false`。检测到版本不表示能力已执行验证。0.172.0-alpha.2 尚无真实执行验收，现有物理 sandbox 探针环境阻塞亦未消除。

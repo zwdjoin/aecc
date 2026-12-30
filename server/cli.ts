@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { probeCodexCli, type CodexPreflightResult } from './codex-version.js';
+import { closeSync, constants, fstatSync, openSync, readSync } from 'node:fs';
 
 export const CLI_VERSION = '0.1.0';
 
@@ -18,12 +19,13 @@ export class CliError extends Error {
 }
 
 export interface CliDependencies {
+  localRequest?: (path: string, options?: { method?: string; body?: unknown }) => Promise<unknown>;
   apiUrl?: string;
   trustedApiOrigin?: string;
   fetcher?: typeof fetch;
-  /** Production wiring is deliberately unavailable until a trusted host IPC credential provider exists. */
+  /** Optional trusted credential source for explicit HTTP API mode only. */
   credentialProvider?: { getBearerToken(): Promise<string | null> };
-  /** Local version-only diagnostic. It does not use API credentials or start a Provider task. */
+  /** Version-only local diagnostic; does not authenticate or start execution. */
   codexProbe?: () => Promise<CodexPreflightResult>;
   stdout?: Pick<NodeJS.WriteStream, 'write'>;
   stderr?: Pick<NodeJS.WriteStream, 'write'>;
@@ -34,6 +36,7 @@ interface ParsedArgs {
   json: boolean;
   verbose: boolean;
   project: string | null;
+  input: string | null;
   output: 'human' | 'json';
 }
 
@@ -49,16 +52,21 @@ Commands:
   project list|create|show
   repository add
   provider codex probe
-  goal tree
-  task list
+  vision create|list|show
+  goal create|list|show|tree
+  requirement create|list|show
+  task create|list|show|status|revise
+  plan create|list|show
   run list|show
   evidence list
   intervention list
 
-Use aecc <command> --help for command details. Protected project commands use the production API and never invent a local identity.`;
+Creation, task status and task revision accept --input <regular-json-file> (maximum 128 KiB). Resource show/status/revise commands require --project.
+
+Default commands use the private, persistent local Core as the current OS user. AECC_DATA_DIR selects its private directory. Set AECC_API_URL for explicit API mode; protected API requests still require a trusted identity.`;
 
 function parse(args: string[]): ParsedArgs {
-  const result: ParsedArgs = { positionals: [], json: false, verbose: false, project: null, output: 'human' };
+  const result: ParsedArgs = { positionals: [], json: false, verbose: false, project: null, input: null, output: 'human' };
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
     if (arg === '--json') { result.json = true; result.output = 'json'; }
@@ -67,6 +75,10 @@ function parse(args: string[]): ParsedArgs {
       const value = args[++i];
       if (!value || value.startsWith('--')) throw new CliError('USAGE', '--project requires a project ID');
       result.project = value;
+    } else if (arg === '--input') {
+      const value = args[++i];
+      if (!value || value.startsWith('--') || result.input !== null) throw new CliError('USAGE', '--input requires one JSON file path');
+      result.input = value;
     } else if (arg === '--output') {
       const value = args[++i];
       if (value !== 'human' && value !== 'json') throw new CliError('USAGE', '--output must be human or json');
@@ -80,7 +92,36 @@ function parse(args: string[]): ParsedArgs {
 
 function encoded(value: string): string { return encodeURIComponent(value); }
 
+function inputObject(args: ParsedArgs): Record<string, unknown> {
+  if (!args.input) throw new CliError('USAGE', 'This command requires --input <json-file>.');
+  let descriptor: number | undefined;
+  try {
+    descriptor = openSync(args.input, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    const stat = fstatSync(descriptor);
+    const maximum = 128 * 1024;
+    if (!stat.isFile() || stat.size > maximum) throw new Error('Not a bounded regular file');
+    const bytes = Buffer.alloc(maximum + 1);
+    let length = 0;
+    while (length < bytes.length) {
+      const count = readSync(descriptor, bytes, length, bytes.length - length, null);
+      if (count === 0) break;
+      length += count;
+    }
+    if (length > maximum) throw new Error('Input is too large');
+    const body: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(0, length)));
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('Input must be an object');
+    if (['projectId', 'principal', 'principalId', 'issuer', 'actor', 'actorId', 'authorization', 'role'].some(field => Object.hasOwn(body, field))) {
+      throw new CliError('USAGE', 'Input cannot declare project scope, identity, role, or authorization context.');
+    }
+    return body as Record<string, unknown>;
+  } catch (error) {
+    if (error instanceof CliError) throw error;
+    throw new CliError('USAGE', '--input must be a readable non-symlink regular file containing a JSON object, at most 128 KiB.');
+  } finally { if (descriptor !== undefined) closeSync(descriptor); }
+}
+
 async function request(path: string, options: { method?: string; body?: unknown } = {}, dependencies: CliDependencies = {}): Promise<unknown> {
+  if (dependencies.localRequest) return dependencies.localRequest(path, options);
   const fetcher = dependencies.fetcher ?? fetch;
   const base = (dependencies.apiUrl ?? process.env.AECC_API_URL ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
   let endpoint: URL;
@@ -149,6 +190,7 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
   if (first === '--version' || first === '-V' || first === 'version') return { version: CLI_VERSION };
   if (first === 'doctor') {
     const installation = await request('/api/bootstrap/status', {}, dependencies) as { initialized?: boolean; providerAvailable?: boolean };
+    if (dependencies.localRequest) return { core: 'ready', transport: 'local-process', initialized: installation.initialized === true, identitySource: 'operating-system', credentialsPersisted: false };
     const credentialAvailable = !!(await dependencies.credentialProvider?.getBearerToken());
     return { api: 'reachable', initialized: installation.initialized === true,
       serverIdentityAdapterConfigured: installation.providerAvailable === true,
@@ -160,18 +202,19 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
   if (first === 'status') return request('/api/bootstrap/status', {}, dependencies);
   if (first === 'auth' && second === 'status') {
     const status = await request('/api/bootstrap/status', {}, dependencies) as Record<string, unknown>;
+    if (dependencies.localRequest) return { initialized: status.initialized === true, identitySource: 'operating-system', transport: 'local-process', credentialsPersisted: false };
     const credentialAvailable = !!(await dependencies.credentialProvider?.getBearerToken());
     return { initialized: status.initialized === true, trustedHostProviderAvailable: status.providerAvailable === true,
       credentialAvailable, authenticated: 'unknown', credentialSource: credentialAvailable ? 'trusted-host-provider' : 'unavailable' };
   }
   if (first === 'auth' && second === 'bootstrap') {
     const status = await request('/api/bootstrap/status', {}, dependencies) as Record<string, unknown>;
+    if (dependencies.localRequest) return { initialized: status.initialized === true, action: 'not-required',
+      diagnostic: 'Core is ready. Creating the first real Project atomically provisions its OS-user authorization.' };
     return { initialized: status.initialized === true, trustedHostProviderAvailable: status.providerAvailable === true,
       action: 'not-performed', diagnostic: 'Bootstrap requires a trusted host identity IPC provider; no privileged initialization request was sent.' };
   }
-  if (first === 'provider' && second === 'codex' && args.positionals[2] === 'probe') {
-    return (dependencies.codexProbe ?? probeCodexCli)();
-  }
+  if (first === 'provider' && second === 'codex' && args.positionals[2] === 'probe') return (dependencies.codexProbe ?? probeCodexCli)();
   if (first === 'project' && second === 'list') return request('/api/projects', {}, dependencies);
   if (first === 'project' && second === 'show') {
     const id = getProject(args);
@@ -197,10 +240,23 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
     if (!current || typeof current !== 'object') throw new CliError('NOT_FOUND', `Project not found: ${projectId}`, 404);
     return request(`/api/projects/${encoded(projectId)}`, { method: 'PUT', body: { ...current, repository } }, dependencies);
   }
+  const collections: Record<string, string> = { vision: 'visions', goal: 'goals', requirement: 'requirements', task: 'tasks', plan: 'execution-plans' };
+  if (first && Object.hasOwn(collections, first) && ['create', 'list', 'show', 'status', 'revise'].includes(second ?? '')) {
+    if (['show', 'status', 'revise'].includes(second!) && !args.project) throw new CliError('USAGE', 'Resource commands require --project <id>.');
+    const projectId = getProject(args);
+    const collection = `/api/v1/projects/${encoded(projectId)}/${collections[first]}`;
+    if (second === 'create') return request(collection, { method: 'POST', body: inputObject(args) }, dependencies);
+    if (second === 'list') return request(collection, {}, dependencies);
+    const resourceId = args.positionals[2];
+    if (!resourceId) throw new CliError('USAGE', 'A resource ID is required.');
+    if (second === 'show') return request(`${collection}/${encoded(resourceId)}`, {}, dependencies);
+    if (first === 'task' && second === 'status') return request(`${collection}/${encoded(resourceId)}/status`, { method: 'POST', body: inputObject(args) }, dependencies);
+    if (first === 'task' && second === 'revise') return request(`${collection}/${encoded(resourceId)}`, { method: 'PATCH', body: inputObject(args) }, dependencies);
+    throw new CliError('USAGE', 'Status/revise is supported only for Task.');
+  }
   const projectId = getProject(args);
   const root = `/api/v1/projects/${encoded(projectId)}`;
   if (first === 'goal' && second === 'tree') return request(`${root}/goal-tree`, {}, dependencies);
-  if (first === 'task' && second === 'list') return request(`${root}/tasks`, {}, dependencies);
   if (first === 'run' && second === 'list') return request(`${root}/runs`, {}, dependencies);
   if (first === 'run' && second === 'show') {
     const id = args.positionals[2];
@@ -223,7 +279,17 @@ export async function runCli(argv: string[], dependencies: CliDependencies = {})
       return 0;
     }
     args = parse(argv);
-    const result = await execute(args, dependencies);
+    let local: import('./local-cli-core.js').LocalCliCore | undefined;
+    const useLocal = !dependencies.localRequest && !dependencies.fetcher && !dependencies.apiUrl && !dependencies.credentialProvider && !process.env.AECC_API_URL;
+    if (useLocal && args.positionals[0] && !['version', 'help'].includes(args.positionals[0])) {
+      dependencies = { ...dependencies, localRequest: async (path, options) => {
+        local ??= (await import('./local-cli-core.js')).openLocalCliCore();
+        return local.request(path, options);
+      } };
+    }
+    let result: unknown;
+    try { result = await execute(args, dependencies); }
+    finally { local?.close(); }
     if (result && typeof result === 'object' && 'text' in result) stdout.write(`${(result as { text: string }).text}\n`);
     else if (args.json || args.output === 'json') stdout.write(`${JSON.stringify(result)}\n`);
     else stdout.write(`${human(result)}\n`);

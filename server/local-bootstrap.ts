@@ -81,28 +81,40 @@ export class LocalProjectBootstrap {
     const expiresAt = new Date(this.now().valueOf() + 30 * 24 * 60 * 60 * 1000).toISOString();
     const credentialRecord = await this.identity.issueCredential(request, expiresAt);
     const principal: AuthenticatedPrincipal = { id: credentialRecord.principalId, kind: 'human_user', issuer: credentialRecord.issuer };
-    const at = this.now().toISOString();
     try {
       const credential = await this.identity.retrieveCredential(request, credentialRecord.id);
       if (!credential) throw new Error('Credential is unavailable from the trusted host vault');
-      this.database.transaction(db => {
-        if (db.prepare('SELECT 1 FROM core_installation_bootstrap WHERE singleton = 1').get()) throw new Error('Installation is already initialized');
-        // Importing legacy projects is not proof of ownership. Refuse takeover rather than assigning them to the first caller.
-        if ((db.prepare('SELECT count(*) AS count FROM core_projects').get() as { count: number }).count !== 0) throw new Error('Existing Projects require an explicit trusted ownership recovery');
-        db.prepare(`INSERT INTO core_projects(id, name, status, version, created_at, updated_at) VALUES (?, ?, 'active', 1, ?, ?)`).run(project.id, project.name, at, at);
-        db.prepare(`INSERT INTO core_project_registry_settings(project_id, repository, display_order, status_labels_json, priority_labels_json, updated_at) VALUES (?, ?, 0, ?, ?, ?)`).run(project.id, project.repository, JSON.stringify(project.statusLabels), JSON.stringify(project.priorityLabels), at);
-        const repositoryId = randomUUID();
-        db.prepare(`INSERT INTO core_repositories(id, provider, canonical_url, platform_repo_id, created_at) VALUES (?, 'github', ?, NULL, ?)`).run(repositoryId, project.repository, at);
-        db.prepare(`INSERT INTO core_project_repositories(id, project_id, repository_id, purpose, default_branch, created_at) VALUES (?, ?, ?, 'source', NULL, ?)`).run(randomUUID(), project.id, repositoryId, at);
-        db.prepare(`INSERT INTO core_project_memberships(id, project_id, principal_id, principal_kind, issuer, role, status, version, created_at, updated_at, revoked_at) VALUES (?, ?, ?, 'human_user', ?, 'owner', 'active', 1, ?, ?, NULL)`).run(randomUUID(), project.id, principal.id, principal.issuer, at, at);
-        for (const permission of ownerProjectPermissions) db.prepare(`INSERT INTO policy_grants(id, project_id, principal_id, principal_kind, issuer, permission, resource_scope_json, purpose_ref, valid_from, expires_at, status, created_by, created_at, revoked_at, revoked_by, revocation_reason, version) VALUES (?, ?, ?, 'human_user', ?, ?, ?, 'first-owner-bootstrap', ?, ?, 'active', ?, ?, NULL, NULL, NULL, 1)`).run(randomUUID(), project.id, principal.id, principal.issuer, permission, JSON.stringify({ schema_version: 1, resourceType: 'project', resourceId: project.id }), at, '9999-12-31T23:59:59.999Z', principal.id, at);
-        db.prepare('INSERT INTO core_installation_bootstrap(singleton, owner_principal_id, owner_issuer, project_id, initialized_at) VALUES (1, ?, ?, ?, ?)').run(principal.id, principal.issuer, project.id, at);
-      });
+      this.initializeProject(principal, project);
       return { project, principal, credential };
     } catch (error) {
       await this.identity.revokeCredentialForTrustedHost(request, credentialRecord.id).catch(() => false);
       throw error;
     }
+  }
+
+  /** Trusted in-process composition only. This method is never exposed by an API route. */
+  initializeForLocalProcess(principal: AuthenticatedPrincipal, input: unknown): Project {
+    if (principal.kind !== 'human_user' || principal.issuer !== 'aecc-local-process') throw new Error('Trusted local process principal required');
+    const project = validate(input, randomUUID());
+    this.initializeProject(principal, project);
+    return project;
+  }
+
+  private initializeProject(principal: AuthenticatedPrincipal, project: Project): void {
+    const at = this.now().toISOString();
+    this.database.transaction(db => {
+      if (db.prepare('SELECT 1 FROM core_installation_bootstrap WHERE singleton = 1').get()) throw new Error('Installation is already initialized');
+      // Importing legacy projects is not proof of ownership. Refuse takeover rather than assigning them to the first caller.
+      if ((db.prepare('SELECT count(*) AS count FROM core_projects').get() as { count: number }).count !== 0) throw new Error('Existing Projects require an explicit trusted ownership recovery');
+      db.prepare(`INSERT INTO core_projects(id, name, status, version, created_at, updated_at) VALUES (?, ?, 'active', 1, ?, ?)`).run(project.id, project.name, at, at);
+      db.prepare(`INSERT INTO core_project_registry_settings(project_id, repository, display_order, status_labels_json, priority_labels_json, updated_at) VALUES (?, ?, 0, ?, ?, ?)`).run(project.id, project.repository, JSON.stringify(project.statusLabels), JSON.stringify(project.priorityLabels), at);
+      const repositoryId = randomUUID();
+      db.prepare(`INSERT INTO core_repositories(id, provider, canonical_url, platform_repo_id, created_at) VALUES (?, 'github', ?, NULL, ?)`).run(repositoryId, project.repository, at);
+      db.prepare(`INSERT INTO core_project_repositories(id, project_id, repository_id, purpose, default_branch, created_at) VALUES (?, ?, ?, 'source', NULL, ?)`).run(randomUUID(), project.id, repositoryId, at);
+      db.prepare(`INSERT INTO core_project_memberships(id, project_id, principal_id, principal_kind, issuer, role, status, version, created_at, updated_at, revoked_at) VALUES (?, ?, ?, 'human_user', ?, 'owner', 'active', 1, ?, ?, NULL)`).run(randomUUID(), project.id, principal.id, principal.issuer, at, at);
+      for (const permission of ownerProjectPermissions) db.prepare(`INSERT INTO policy_grants(id, project_id, principal_id, principal_kind, issuer, permission, resource_scope_json, purpose_ref, valid_from, expires_at, status, created_by, created_at, revoked_at, revoked_by, revocation_reason, version) VALUES (?, ?, ?, 'human_user', ?, ?, ?, 'first-owner-bootstrap', ?, ?, 'active', ?, ?, NULL, NULL, NULL, 1)`).run(randomUUID(), project.id, principal.id, principal.issuer, permission, JSON.stringify({ schema_version: 1, resourceType: 'project', resourceId: project.id }), at, '9999-12-31T23:59:59.999Z', principal.id, at);
+      db.prepare('INSERT INTO core_installation_bootstrap(singleton, owner_principal_id, owner_issuer, project_id, initialized_at) VALUES (1, ?, ?, ?, ?)').run(principal.id, principal.issuer, project.id, at);
+    });
   }
 
   async createProject(principal: AuthenticatedPrincipal, input: unknown): Promise<Project> {
