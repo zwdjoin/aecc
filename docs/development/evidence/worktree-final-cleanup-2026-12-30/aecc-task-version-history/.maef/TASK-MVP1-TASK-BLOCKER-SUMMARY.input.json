@@ -1,0 +1,42 @@
+{
+  "title": "Show Task blockers from unsatisfied dependencies and recorded events",
+  "change_ids": ["CHG-MVP1-TASK-MANAGEMENT"],
+  "dependencies": [],
+  "allowed_paths": [
+    "src/TaskRunBoard.tsx",
+    "tests/isolation.spec.ts",
+    "docs/architecture/AECC-MVP1-GOAL-TASK-TREE-UI.md",
+    "docs/development/evidence/**",
+    "quality/tests/management/**",
+    ".maef/progress/**"
+  ],
+  "owner": "primary-agent",
+  "run_id": "aecc-task-blocker-summary-20261228",
+  "stage": "DONE",
+  "implementation_commit": "cc537758d01269ad7435cbdbb4f84ad5102924e3",
+  "required_tests": [
+    "TEST-MVP1-TASK-BLOCKER-SUMMARY-CHECK-CC53775",
+    "TEST-MVP1-TASK-BLOCKER-SUMMARY-BUILD-CC53775",
+    "TEST-MVP1-TASK-BLOCKER-SUMMARY-E2E-CC53775",
+    "TEST-MVP1-TASK-BLOCKER-SUMMARY-CLOSEOUT-CC53775"
+  ],
+  "verification_inputs": [
+    "src/TaskRunBoard.tsx",
+    "tests/isolation.spec.ts",
+    "docs/architecture/AECC-MVP1-GOAL-TASK-TREE-UI.md",
+    "server/planning-repository.ts",
+    "server/domain-events.ts",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "playwright.config.ts"
+  ],
+  "verification_revision": 1,
+  "pull_requests": [
+    {
+      "repository": "zwdjoin/aecc",
+      "number": 59,
+      "base_branch": "main"
+    }
+  ]
+}

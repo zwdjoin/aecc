@@ -1,0 +1,8 @@
+{
+  "task_ids": ["TASK-MVP1-INTERVENTION-DECISION-UI"],
+  "commit": "b1116a8242c4c4ea904414233a098f038c419c01",
+  "command": ["npm", "run", "test:e2e"],
+  "result": "PASS",
+  "exit_code": 0,
+  "artifact": {"path": "quality/tests/management/MVP1-INTERVENTION-DECISION-UI-E2E-B1116A8.log", "sha256": "8dfb1c731218bafbb376dd69d8cce00636416867d666fb8a8502ff8e340d53a0"}
+}

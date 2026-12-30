@@ -1,0 +1,395 @@
+
+> aecc@0.1.0 test
+> tsx --test server/*.test.ts server/maef/*.test.ts server/project-memberships.test.ts server/planning-api.test.ts
+
+✔ Acceptance snapshots, evaluations and decisions are immutable, idempotent and event atomic (226.185933ms)
+✖ separate processes racing to create an Acceptance Decision allow exactly one CAS winner (15128.078602ms)
+✔ Acceptance constraints reject cross-project references and preserve data through backup restore (279.198434ms)
+✔ Agent binding creates a project/runtime-scoped principal with an explicit bounded permission ceiling (87.622123ms)
+✔ Agent cannot request a permission outside its delegator ceiling or use wildcard permissions (44.107898ms)
+✔ Agent resolution requires the same trusted Runtime, project scope and live parent delegation (108.997317ms)
+✔ Agent binding expiration blocks later resolution (102.672922ms)
+✔ Agent revoke is version-fenced, audited, immediately effective and policy-protected (88.178335ms)
+✔ Agent creation defaults to deny and Domain Event failure rolls back the binding (102.810448ms)
+✔ agent registry validates explicit project/task links and preserves unavailable runtime as unknown (35.469085ms)
+✔ concurrent project-scoped saves preserve each other and do not overwrite other task associations (21.222159ms)
+✔ Grant create is project-scoped, exact-scope, idempotent, and writes an immutable audit event atomically (87.77517ms)
+✔ Grant rejects unknown projects, forged principals, wildcard permission, and wildcard or injected scope fields (217.258621ms)
+✔ Grant mutation defaults to deny when no trusted authorization policy is configured (95.460746ms)
+✔ Grant expiry is UTC-only, checked at resolution, and expired grants cannot authorize (86.972843ms)
+✔ Grant revocation is version-fenced, audited, idempotent, and immediately removes effective access (176.878165ms)
+✔ Grant and audit event roll back together when the Domain Event append fails (69.911985ms)
+✔ Project Membership migration upgrades populated Core v17 data without dropping Local Identity credentials (221.244812ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'express' imported from /workspace/aecc-agent-delegation/server/app.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at resolveBaseSync (file:///workspace/aecc/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:11092)
+    at resolveDirectorySync (file:///workspace/aecc/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:12398)
+    at resolveTsPathsSync (file:///workspace/aecc/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:13605) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.22.3
+✖ server/backend.test.ts (235.575988ms)
+✔ only explicitly registered and operator-approved project sessions are queried; protocol contains no controls (5.126592ms)
+✔ metadata whitelist excludes preview, body, paths and errors; states retain interrupted semantics and provenance (2.250325ms)
+✔ 0.172.0-alpha.2 gets separate fail-closed compatibility result; no metadata query assumed compatible (0.429689ms)
+✔ unknown states and malformed token values never become success or zero (0.680071ms)
+✔ endpoint configuration forbids nonlocal hosts and credential-bearing URLs (0.654232ms)
+✔ non-status events do not extend state freshness, and reconnect initialization gates old status (0.558771ms)
+✔ stuck connecting socket times out without exposing transport exception text (30.484961ms)
+✔ latest turn metadata uses notLoaded and retains original interrupted result and source timestamp (0.936212ms)
+✔ metadata success cannot hide independent turn metadata failure (1.402054ms)
+✔ CLI whitelist omits bodies; cumulative snapshots are idempotent; optional cache fields remain unknown (3.838897ms)
+✔ registered session file only; explicit scopes, no enumeration, snapshot duration and terminal status are faithful (48.290099ms)
+✔ stream closure never infers completed/interrupted and missing usage stays unknown (2.342352ms)
+✔ invalid event/time combinations and default all-zero usage cannot claim completed real work (24.074781ms)
+✖ collector drops raw item bodies and fails closed on persistence errors (141.98821ms)
+✔ Core database CLI verifies backups and restores into a new path with current migrations (235.454633ms)
+✔ online backup captures committed data while the production Core adapter remains open in WAL mode (358.17387ms)
+✔ restore upgrades an older backup on a private copy and leaves the original backup unchanged (204.261395ms)
+✔ restore rejects source aliases, existing targets and sidecar conflicts without overwriting data (49.32025ms)
+✔ verify rejects non-Core databases and CLI rejects unknown or incomplete arguments (1.792041ms)
+✔ verify and restore reject a tampered migration history without changing the backup (82.316884ms)
+✔ Core SQLite applies immutable migrations and enforces project/repository relations (124.574037ms)
+✖ Core SQLite concurrent first-open serializes schema migration across processes (15235.811181ms)
+✔ Acceptance migration upgrades populated Core v6 data without rewriting existing Domain Events (115.513572ms)
+✔ Human Intervention migration upgrades populated v8 data and rolls back atomically on invalid SQL (84.258274ms)
+✔ Run Management migration upgrades populated v9 Task data and rolls back atomically on invalid SQL (119.242616ms)
+✔ Task Dependency migration upgrades v10 data and rolls back on invalid SQL (73.32228ms)
+✔ Workspace lifecycle migration upgrades populated v11 data and rolls back atomically on invalid SQL (93.456419ms)
+✔ Run Attempt migration upgrades populated v12 data and rolls back atomically on invalid SQL (102.735681ms)
+✔ Core SQLite transaction rolls back all writes after an exception (60.890317ms)
+✔ Core SQLite migration checksum drift is rejected without replacing historical migration state (33.636312ms)
+✔ Core SQLite rolls back a partially executed migration as one unit (40.452913ms)
+✔ Core SQLite upgrades a populated database through an ordered immutable migration (22.862064ms)
+✔ Core SQLite online backup restores committed state and passes integrity checks (86.598293ms)
+✔ Core SQLite backup refuses an existing symlink destination without modifying it (58.648799ms)
+✔ Core SQLite backup rejects source aliases and sidecars, then preserves committed WAL data (115.061011ms)
+✔ Core SQLite backup never overwrites another active database or a valid backup (176.083123ms)
+✔ preview persists digests only, rejects arbitrary execution fields and fails closed without verified containment (122.603091ms)
+✔ fixed adapter is idempotent, streams only safe metadata and distinguishes exit from turn success (287.095461ms)
+✔ repository changes invalidate authorization and restart never relaunches uncertain runs (240.136958ms)
+✔ persisted record field injection is projected away and oversize state fails closed (146.898751ms)
+✔ timeout force-kills an ignoring child and records timeout independently of exit code (2500.652653ms)
+✖ loopback API requires its own preview confirmation and rejects arbitrary execution fields (9.549116ms)
+✔ leader exit after TERM does not cancel owned group cleanup (2441.936797ms)
+✔ record leaf values reject nested body objects (96.743828ms)
+✔ unsupported version, fake MAEF target and workspace escape cannot be confirmed (160.553899ms)
+✔ delegation binding accepts a real linked worktree and pins its repository identity (219.759151ms)
+✔ zero process exit without native completed event is failed (243.477457ms)
+✔ planning commands append versioned Domain Events in their project and aggregate histories (61.990663ms)
+✔ event write failure rolls back the business mutation and stale commands emit no event (30.469735ms)
+✔ Domain Event append log rejects updates and deletes (26.276872ms)
+✔ Artifact registration, read observations, Evidence versions and Domain Events preserve honest status (68.295625ms)
+✔ Evidence is project scoped, source required, immutable and event-atomic (49.286885ms)
+✔ Evidence content hashes are canonical across link order and match persisted version data (41.533417ms)
+✔ Artifact URL locators reject embedded credentials and credential-bearing query or fragments (31.838508ms)
+✔ Evidence migration and backup restore retain Artifact and Evidence history (59.129594ms)
+✖ separate processes racing to verify one Evidence version allow exactly one writer (15102.217579ms)
+✔ ExecutionPlan pins the exact TaskVersion and is immutable, canonical and idempotent (92.920289ms)
+✔ Run creation, preparation and pre-dispatch cancellation are idempotent, CAS-fenced and event atomic (84.248003ms)
+✔ Run Attempts preserve sequential execution history, result, failure, timeout and retry fencing (93.291038ms)
+✔ Run Attempt CAS and Domain Event failure roll back atomically and scope lookups to the Project (60.863883ms)
+✔ Run Attempt cancellation is a request until confirmed and terminal cancellation is retained (60.428901ms)
+✔ Run Attempt migration CHECK and composite foreign keys reject malformed, cross-Run history (69.425523ms)
+✔ concurrent Run preparation has one CAS winner and failed Domain Events roll back state (45.83177ms)
+✔ ExecutionPlan rejects cross-project TaskVersion references and backup restore keeps Run history (76.460723ms)
+✔ Run creation and preparation recheck live Task dependencies (43.194693ms)
+✔ inspects main and linked worktrees, common directory, status and branch identity (383.048362ms)
+✔ does not execute a repository-local fsmonitor helper while reading status (142.57705ms)
+✔ rejects symlink aliases, escaped roots and a different repository common directory (301.331733ms)
+✔ rejects a linked worktree outside the approved path root (100.33675ms)
+✔ rejects a linked worktree whose common directory escapes unless identity is explicit (142.246155ms)
+✔ Human Intervention create, idempotent resolution and project-scoped event history are atomic (77.870466ms)
+✔ Human Intervention rejects cross-project Task and Evidence references and rolls back failed Domain Events (40.969926ms)
+✔ competing Human Intervention decisions have one CAS winner (45.741817ms)
+✔ Human Intervention records survive online backup and restore with valid constraints (57.216316ms)
+✔ local credentials resolve only server-issued opaque bearer tokens and never persist the secret (50.691341ms)
+✔ local enrollment rejects forged, non-human, and foreign-issuer principal data (133.924236ms)
+✔ expiration is validated and an expired credential is rejected at request time (33.855338ms)
+✔ revocation takes effect on the next resolve and cannot revoke another principal credential (35.215821ms)
+✔ vault failure leaves the credential revoked and removes any partial vault entry (25.398142ms)
+✔ LocalRuntime credentials resolve only for the attested process and are never persisted in plaintext (48.129294ms)
+✔ Runtime enrollment rejects untrusted human/process identities and invalid expiry (130.810151ms)
+✔ Runtime expiry and revocation fail closed on every later resolution (31.586128ms)
+✔ Only the enrolling human can revoke a runtime by host identity; vault failure revokes enrollment (82.384589ms)
+✔ uses fixed argv and native read-only recover, preserving no-ledger and acceptance-unknown states (31.213619ms)
+✔ passes v1, v2 and v3 recovery payloads through without interpreting their state machines (18.008637ms)
+✔ preserves useful native diagnostic JSON on non-zero exit codes (5.602599ms)
+✔ separates CLI stderr errors, malformed JSON and exit-code mismatch (17.107531ms)
+✔ translates injected runner failures without losing project identity (13.483671ms)
+✔ isolates module lookup from consumer repositories and strips service environment (192.557822ms)
+✔ enforces real child-process timeout and stdout/stderr limits (1869.341748ms)
+✔ rejects unconfigured, untrusted, out-of-root and symlink-escaped workspaces before invoking CLI (6.40346ms)
+✔ rejects unsupported version and mismatched repository identity (12.05698ms)
+✔ structured task query preserves current task fields, evidence and bounded pagination argv (15.001858ms)
+✔ supports the explicitly validated MAEF 0.5.14 read-only Task and Recovery contracts (13.893948ms)
+✔ keeps unvalidated MAEF releases and suffixed versions fail-closed for Task and Recovery (58.893518ms)
+✔ valid task diagnostic JSON with nonzero exit remains diagnostic and retains tasks (8.133014ms)
+✔ task query distinguishes empty, no-ledger, invalid contract, unsupported schema and truncation status (134.120665ms)
+✔ task query rejects out-of-contract bounds without invoking CLI (14.918799ms)
+✔ task query reports missing CLI, unsupported versions, malformed JSON and runner limits (23.552535ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'express' imported from /workspace/aecc-agent-delegation/server/app.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at resolveBaseSync (file:///workspace/aecc/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:11092)
+    at resolveDirectorySync (file:///workspace/aecc/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:12398)
+    at resolveTsPathsSync (file:///workspace/aecc/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:13605) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.22.3
+✖ server/maef/app.test.ts (189.736458ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'express' imported from /workspace/aecc-agent-delegation/server/app.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at resolveBaseSync (file:///workspace/aecc/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:11092)
+    at resolveDirectorySync (file:///workspace/aecc/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:12398)
+    at resolveTsPathsSync (file:///workspace/aecc/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:13605) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.22.3
+✖ server/planning-api.test.ts (257.057997ms)
+✔ Vision service scopes projects, preserves versions, and makes archive retries idempotent (102.433869ms)
+✔ Goal progress aggregates persisted Task state and dependency blockers across its subtree without accepting the Goal (112.223014ms)
+✔ Goal progress service requires both Goal and Task read permissions (65.016037ms)
+✔ Goal services enforce project scope, immutable history, archive retries, and complete sibling CAS (131.077382ms)
+✔ Requirement metadata uses optimistic versions and observations require a trusted source adapter (46.87175ms)
+✔ 0001 to 0002 upgrades populated Core data without rewriting it (118.057463ms)
+✔ 0002 to 0003 preserves Goal and Requirement data while initializing order and metadata versions (104.772007ms)
+✔ Vision and Goal versions are created atomically and remain immutable (95.649901ms)
+✔ Goal dependency graph enforces project scope, DAG, optimistic versioning, and keeps satisfaction unknown (70.546316ms)
+✔ Goal dependency SQL constraints reject invalid types, malformed condition data, and duplicate typed edges (56.329524ms)
+✖ separate processes racing to add opposite Goal dependencies preserve the DAG (15077.956434ms)
+✔ Goal version hashes match normalized persisted fields and exclude extra input fields (58.524589ms)
+✔ approved main Vision switches atomically and advances both aggregate versions (41.056409ms)
+✔ planning constraints enforce project ownership, statuses, and deferred current-version pointers (47.136254ms)
+✔ Goal Tree moves reject cycles and preserve structure on failure (39.95518ms)
+✔ Requirement observations preserve versioned acceptance snapshots and reject source-version drift (41.859362ms)
+✔ Requirement observedAt rejects invalid dates and persists canonical UTC ISO timestamps (54.596794ms)
+✔ planning writes roll back incomplete aggregates and stale optimistic updates conflict (56.06786ms)
+✖ separate processes racing on one Goal version allow exactly one writer (15090.400119ms)
+✔ backup restores Vision, Goal and Requirement history with valid constraints (105.347791ms)
+✔ Principal kinds remain distinct and resolver values are copied into immutable references (1.903591ms)
+✔ Principal contract rejects malformed identities, caller claims and unknown kinds (0.221738ms)
+✔ membership persistence is project scoped, versioned, and revocation is immediate (74.875108ms)
+✔ membership authorization denies missing membership, unknown roles, and unlisted permissions (55.636977ms)
+✔ membership rejects malformed principals and unknown project foreign keys (37.334637ms)
+✔ membership state and Domain Event append roll back atomically on audit failure (32.155769ms)
+✔ unconfigured transports report not configured instead of unsupported or verified (1.914998ms)
+✔ configured transport without an observed version keeps every operation unknown (0.259733ms)
+✔ Codex App Server 0.166 snapshot is partial and distinguishes observation from controls (0.41364ms)
+✔ Codex CLI JSON 0.166 reports its real start/event/usage scope without claiming resume or full results (0.195218ms)
+✔ Codex 0.172 alpha only marks the observed app-server metadata probe supported (0.335556ms)
+✔ unknown versions fail closed for every operation on either transport (0.154378ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'express' imported from /workspace/aecc-agent-delegation/server/app.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at resolveBaseSync (file:///workspace/aecc/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:11092)
+    at resolveDirectorySync (file:///workspace/aecc/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:12398)
+    at resolveTsPathsSync (file:///workspace/aecc/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:13605) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.22.3
+✖ server/resources-api.test.ts (168.652451ms)
+✔ real engineering-generated counter vectors preserve cumulative identity without refresh sums (147.827983ms)
+✔ coverage vectors distinguish zero, unknown and simulated values (57.32461ms)
+✔ restart, duplicate polls, independent sessions and agent duplication have stable totals (162.433675ms)
+✔ cross-source counts ignored and re-association cannot move historical spend (33.011735ms)
+✔ missing or conflicting data preserve last accepted resource counts and diagnostics (110.293145ms)
+✔ filters are snapshot selection, reject invalid dates; disk projection excludes raw fields (102.549787ms)
+✔ freshness updates without duplicating usage history and terminal changes persist (47.083287ms)
+✔ simulated reset and source timestamps never contaminate accepted real evidence (47.353637ms)
+✔ Task creation, immutable revisions, scoped links and Domain Events are atomic (87.254551ms)
+✔ Task status transitions use compare-and-swap and block unverified completion (35.943764ms)
+✔ concurrent Task transitions have a single CAS winner and event failure rolls back creation (40.230216ms)
+✔ Task definition hash matches normalized persisted content and excludes extra fields (37.00214ms)
+✔ Task backup and restore preserve versions, status, links and Domain Events (122.268188ms)
+✔ Task dependencies enforce scope, acyclic graph, idempotency, CAS and status gates (118.12619ms)
+✔ Workspace lifecycle migration enforces project/repository scope and immutable history (54.235585ms)
+✔ Task link advances Workspace history atomically with its immutable association (46.326331ms)
+✖ Workspace lease generation fences stale writers and serializes concurrent write acquisition (129.615075ms)
+✔ expired Workspace lease enters recovery instead of being silently reclaimed (59.246574ms)
+✔ Workspace Status UI applies the newest refresh when responses complete out of order (2.954983ms)
+✔ stale Workspace Status completion cannot clear busy while the latest request is pending (0.390288ms)
+✔ Workspace Status UI ignores stale failure and completion after switching projects (1.271121ms)
+✔ Workspace Status UI reports an error and clears busy only for the current failed request (0.68923ms)
+ℹ tests 175
+ℹ suites 0
+ℹ pass 163
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103018.001105
+
+✖ failing tests:
+
+test at server/acceptance-engine.test.ts:70:1
+✖ separate processes racing to create an Acceptance Decision allow exactly one CAS winner (15128.078602ms)
+  Error: deciders did not reach the synchronized gate
+      at Timeout._onTimeout (/workspace/aecc-agent-delegation/server/acceptance-engine.test.ts:112:50)
+      at listOnTimeout (node:internal/timers:685:17)
+      at process.processTimers (node:internal/timers:618:7)
+
+test at server/backend.test.ts:1:1
+✖ server/backend.test.ts (235.575988ms)
+  'test failed'
+
+test at server/codex-cli.test.ts:36:1
+✖ collector drops raw item bodies and fails closed on persistence errors (141.98821ms)
+  AssertionError [ERR_ASSERTION]: node:internal/modules/cjs/loader:1568
+    throw err;
+    ^
+  
+  Error: Cannot find module '/workspace/aecc-agent-delegation/node_modules/tsx/dist/cli.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+      at Module._load (node:internal/modules/cjs/loader:1341:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+  
+  Node.js v24.22.3
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (/workspace/aecc-agent-delegation/server/codex-cli.test.ts:40:228)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at server/core-database.test.ts:52:1
+✖ Core SQLite concurrent first-open serializes schema migration across processes (15235.811181ms)
+  Error: child processes did not reach the synchronized cold-start gate
+      at Timeout.<anonymous> (/workspace/aecc-agent-delegation/server/core-database.test.ts:83:50)
+      at listOnTimeout (node:internal/timers:685:17)
+      at process.processTimers (node:internal/timers:618:7)
+
+test at server/delegation.test.ts:48:1
+✖ loopback API requires its own preview confirmation and rejects arbitrary execution fields (9.549116ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'express' imported from /workspace/aecc-agent-delegation/server/app.ts
+      at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+      at packageResolve (node:internal/modules/esm/resolve:784:25)
+      at moduleResolve (node:internal/modules/esm/resolve:873:18)
+      at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+      at nextStep (node:internal/modules/customization_hooks:189:26)
+      at resolveBaseSync (file:///workspace/aecc/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:11092)
+      at resolveDirectorySync (file:///workspace/aecc/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:12398)
+      at resolveTsPathsSync (file:///workspace/aecc/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:13605) {
+    code: 'ERR_MODULE_NOT_FOUND'
+  }
+
+test at server/evidence-registry.test.ts:211:1
+✖ separate processes racing to verify one Evidence version allow exactly one writer (15102.217579ms)
+  Error: verifiers did not reach the synchronized gate
+      at Timeout._onTimeout (/workspace/aecc-agent-delegation/server/evidence-registry.test.ts:247:50)
+      at listOnTimeout (node:internal/timers:685:17)
+      at process.processTimers (node:internal/timers:618:7)
+
+test at server/maef/app.test.ts:1:1
+✖ server/maef/app.test.ts (189.736458ms)
+  'test failed'
+
+test at server/planning-api.test.ts:1:1
+✖ server/planning-api.test.ts (257.057997ms)
+  'test failed'
+
+test at server/planning-repository.test.ts:247:1
+✖ separate processes racing to add opposite Goal dependencies preserve the DAG (15077.956434ms)
+  Error: race workers did not become ready: [{"stdout":"","stderr":"node:internal/modules/package_json_reader:331\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\n        ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'tsx' imported from /workspace/aecc-agent-delegation/\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)\n    at packageResolve (node:internal/modules/esm/resolve:784:25)\n    at moduleResolve (node:internal/modules/esm/resolve:873:18)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at #resolve (node:internal/modules/esm/loader:687:17)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)\n    at node:internal/modules/esm/loader:636:32 {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v24.22.3\n"},{"stdout":"","stderr":"node:internal/modules/package_json_reader:331\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\n        ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'tsx' imported from /workspace/aecc-agent-delegation/\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)\n    at packageResolve (node:internal/modules/esm/resolve:784:25)\n    at moduleResolve (node:internal/modules/esm/resolve:873:18)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at #resolve (node:internal/modules/esm/loader:687:17)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)\n    at node:internal/modules/esm/loader:636:32 {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v24.22.3\n"}]
+      at Timeout.<anonymous> (/workspace/aecc-agent-delegation/server/planning-repository.test.ts:286:48)
+      at listOnTimeout (node:internal/timers:685:17)
+      at process.processTimers (node:internal/timers:618:7)
+
+test at server/planning-repository.test.ts:516:1
+✖ separate processes racing on one Goal version allow exactly one writer (15090.400119ms)
+  Error: writers did not reach the synchronized gate
+      at Timeout._onTimeout (/workspace/aecc-agent-delegation/server/planning-repository.test.ts:548:50)
+      at listOnTimeout (node:internal/timers:685:17)
+      at process.processTimers (node:internal/timers:618:7)
+
+test at server/resources-api.test.ts:1:1
+✖ server/resources-api.test.ts (168.652451ms)
+  'test failed'
+
+test at server/workspace-lifecycle.test.ts:55:1
+✖ Workspace lease generation fences stale writers and serializes concurrent write acquisition (129.615075ms)
+  Error: node:internal/modules/package_json_reader:331
+    throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+          ^
+  
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'tsx' imported from /workspace/aecc-agent-delegation/
+      at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+      at packageResolve (node:internal/modules/esm/resolve:784:25)
+      at moduleResolve (node:internal/modules/esm/resolve:873:18)
+      at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+      at #resolve (node:internal/modules/esm/loader:687:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+      at node:internal/modules/esm/loader:636:32 {
+    code: 'ERR_MODULE_NOT_FOUND'
+  }
+  
+  Node.js v24.22.3
+  
+      at ChildProcess.<anonymous> (/workspace/aecc-agent-delegation/server/workspace-lifecycle.test.ts:89:80)
+      at ChildProcess.wrapper (node:events:639:12)
+      at ChildProcess.emit (node:events:514:28)
+      at maybeClose (node:internal/child_process:1172:16)
+      at ChildProcess._handle.onexit (node:internal/child_process:335:5)

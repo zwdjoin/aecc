@@ -1,0 +1,11 @@
+{
+  "task_ids": ["TASK-MVP1-INTERVENTION-DECISION-UI"],
+  "commit": "ec041431d3940c8291df8516e8ba60b6bf7eed7e",
+  "command": ["npm", "run", "build"],
+  "result": "PASS",
+  "exit_code": 0,
+  "artifact": {
+    "path": "docs/development/evidence/MVP1-INTERVENTION-DECISION-UI-BUILD-R2.log",
+    "sha256": "2ded3a1738555d2048d4702e116d14ce42d9a3d850af03b8946098075fa5ab4e"
+  }
+}

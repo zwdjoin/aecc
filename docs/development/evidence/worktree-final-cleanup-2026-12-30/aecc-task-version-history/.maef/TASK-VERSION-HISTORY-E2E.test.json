@@ -1,0 +1,11 @@
+{
+  "task_ids": ["TASK-MVP1-TASK-VERSION-HISTORY"],
+  "commit": "2223edeb83dfd2197eb77226597cf6b40f6acd08",
+  "command": ["npm", "run", "test:e2e"],
+  "result": "PASS",
+  "exit_code": 0,
+  "artifact": {
+    "path": "docs/development/evidence/MVP1-TASK-VERSION-HISTORY-E2E-RETRY-2.log",
+    "sha256": "973ba9b69a0cf44e997a3829f84540eaf46321df09df5d9194663e8951dfff53"
+  }
+}

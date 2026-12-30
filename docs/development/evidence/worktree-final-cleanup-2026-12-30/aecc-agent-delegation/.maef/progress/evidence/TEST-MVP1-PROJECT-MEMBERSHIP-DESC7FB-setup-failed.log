@@ -1,0 +1,5 @@
+
+> aecc@0.1.0 test
+> tsx --test server/*.test.ts server/maef/*.test.ts server/project-memberships.test.ts server/planning-api.test.ts
+
+sh: 1: tsx: not found

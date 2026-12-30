@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "BUILD-MVP1-EVIDENCE-REGISTRY-96B2F30",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-EVIDENCE-REGISTRY"
+    ],
+    "commit": "96b2f30ea66ca7c4125287aa58520ae51a732e3e",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-EVIDENCE-REGISTRY-BUILD.log",
+      "sha256": "c5b48d216822531d6ea13674eb64ab2b9c16e7b3a00ee4380294ca334fbafe4a"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "96b2f30ea66ca7c4125287aa58520ae51a732e3e",
+      "tasks": {
+        "TASK-MVP1-EVIDENCE-REGISTRY": {
+          "verification_revision": 1,
+          "implementation_commit": "96b2f30ea66ca7c4125287aa58520ae51a732e3e",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "docs/architecture/AECC-MVP1-EVIDENCE-REGISTRY-DESIGN.md",
+            "server/migrations/0006_evidence_registry.sql",
+            "server/evidence-registry.ts",
+            "server/evidence-registry.test.ts",
+            "server/planning-api.ts",
+            "server/planning-api.test.ts",
+            "server/core-database.test.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json",
+            "docs/development/evidence/MVP1-EVIDENCE-REGISTRY-BUILD.log",
+            "docs/development/evidence/MVP1-EVIDENCE-REGISTRY-CHECK.log"
+          ],
+          "verification_inputs_sha256": "cd26c581d2cfa354e69e5ba5a6d36e2b8c20e5cb9bcb05c72f0cc842c479258b",
+          "verification_basis": {
+            "title": "Add project-scoped Artifact Reference and Evidence Registry",
+            "change_ids": [
+              "CHG-MVP1-EVIDENCE-REGISTRY"
+            ],
+            "dependencies": [
+              "TASK-MVP1-DOMAIN-EVENT-AUDIT"
+            ],
+            "implementation_commit": "96b2f30ea66ca7c4125287aa58520ae51a732e3e",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "docs/architecture/AECC-MVP1-EVIDENCE-REGISTRY-DESIGN.md",
+              "server/migrations/0006_evidence_registry.sql",
+              "server/evidence-registry.ts",
+              "server/evidence-registry.test.ts",
+              "server/planning-api.ts",
+              "server/planning-api.test.ts",
+              "server/core-database.test.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json",
+              "docs/development/evidence/MVP1-EVIDENCE-REGISTRY-BUILD.log",
+              "docs/development/evidence/MVP1-EVIDENCE-REGISTRY-CHECK.log"
+            ]
+          },
+          "verification_basis_sha256": "ed0514325283bbdf1a9d214af321031d1b43fc043d0d30ac56a516b03fc890ec",
+          "task_revision": {
+            "kind": "task",
+            "revision": 3,
+            "task_sha256": "175c8da92f8bc0e14810f566204a00688238370f5ee0d1280704378a64f4002b"
+          },
+          "dependencies": {
+            "TASK-MVP1-GOAL-DEPENDENCY": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 4,
+                "task_sha256": "a4f65436888c967467a674b4efb5e3929a896b39df028bda74e88cb378e16dd2"
+              },
+              "verification_revision": 0,
+              "implementation_commit": "aef4207c8c1c2e1629c2d807f627db8bb4ef0dfc",
+              "task_sha256": "a4f65436888c967467a674b4efb5e3929a896b39df028bda74e88cb378e16dd2",
+              "verification_basis_sha256": "97fcffc84e90f256cb2111df5274cacdf260f06ae079fbe61f0ce5449b8ae339",
+              "dependencies": []
+            },
+            "TASK-MVP1-DOMAIN-EVENT-AUDIT": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 5,
+                "task_sha256": "296fa864a23a75b6ae482407a117329eed253d85aa4432fd1121d4c5f63213ee"
+              },
+              "verification_revision": 2,
+              "implementation_commit": "93d275153deff6b24a20e70f719fc4bea9225c7e",
+              "task_sha256": "296fa864a23a75b6ae482407a117329eed253d85aa4432fd1121d4c5f63213ee",
+              "verification_basis_sha256": "8be385cca4ec60c59eb3a275adf696a8a54e6286b1f5940bc9ff742b3706cf18",
+              "dependencies": [
+                "TASK-MVP1-GOAL-DEPENDENCY"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
