@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 132,
+  "revision": 134,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -137,18 +137,23 @@
       "title": "Persist project-scoped Agent bindings with delegated permission ceilings",
       "source_ref": "User request: AECC First Verifiable Release — Identity & Runtime; implement Agent Principal and ensure inherited permissions never exceed the delegator.",
       "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-PRODUCTION-PROJECT-AUTH": {
+      "title": "Persist HumanUser Project Membership and evaluate Planning permissions from one request snapshot",
+      "source_ref": "User request: AECC First Verifiable Version — Security Execution Closure, sections 3.2 and 3.3; AECC-PRB-1.0 remains frozen.",
+      "status": "AUTHORIZED"
     }
   },
   "checkpoint": {
     "coordinator": "primary-agent",
-    "run_id": "aecc-first-verifiable-release-agent-delegation-20261229",
-    "head_commit": "21feca92ea277042a13975bcd1f173819044bbdb",
-    "current_task": "TASK-MVP1-AGENT-DELEGATION-CEILING",
-    "next_action": "PR #75 is open and stacked on #74/#73/#72. Wait for final PR Head CI and leave all four PRs unmerged without explicit merge authorization. Real Provider turn remains NOT_RUN until login is available.",
+    "run_id": "aecc-first-verifiable-release-membership-auth-20261229",
+    "head_commit": "991ee85ace04dc5cc5a92c850617e361dc675310",
+    "current_task": null,
+    "next_action": "PR #76 is open on PR #75 and its current Head CI passed. Commit MAEF records and independent review evidence, rerun CI on the final Head, then continue the next independent security-execution slice. Keep PRs #72–#76 unmerged without explicit merge authorization.",
     "blockers": [
-      "PRs #72, #73 and #74 remain open/unmerged.",
-      "Production project membership, HumanUser/Runtime trust adapters and default API wiring remain unimplemented.",
-      "Real Codex Provider turn remains NOT_RUN until login is available.",
+      "PRs #72–#76 remain open and unmerged; #76 is stacked on #75.",
+      "Trusted macOS host enrollment, Keychain/IPC, membership administration endpoints and membership lifecycle Domain Events remain incomplete.",
+      "Real Codex Provider turn remains NOT_RUN; no login attempt is authorized or needed.",
       "MVP-G0 remains OPEN / NOT YET PASSED."
     ]
   },

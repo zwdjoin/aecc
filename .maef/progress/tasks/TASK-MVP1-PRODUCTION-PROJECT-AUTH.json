@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "task_id": "TASK-MVP1-PRODUCTION-PROJECT-AUTH",
+  "revision": 6,
+  "task": {
+    "title": "Persist HumanUser Project Membership and apply project authorization from one request snapshot",
+    "change_ids": [
+      "CHG-MVP1-PRODUCTION-PROJECT-AUTH"
+    ],
+    "dependencies": [],
+    "allowed_paths": [
+      "server/migrations/0018_project_memberships.sql",
+      "server/project-memberships.ts",
+      "server/project-memberships.test.ts",
+      "server/planning-api.ts",
+      "server/planning-api.test.ts",
+      "server/core-database.test.ts",
+      "server/authorization-grants.test.ts",
+      "docs/architecture/AECC-PROJECT-MEMBERSHIP-AUTHORIZATION.md",
+      "docs/development/evidence/MVP1-PROJECT-MEMBERSHIP-*.log",
+      ".maef/progress/**",
+      "quality/tests/management/MVP1-PROJECT-MEMBERSHIP-MAEF-CHECK.log"
+    ],
+    "owner": "primary-agent",
+    "run_id": "aecc-first-verifiable-release-membership-auth-20261229",
+    "stage": "DONE",
+    "implementation_commit": "991ee85ace04dc5cc5a92c850617e361dc675310",
+    "required_tests": [
+      "TEST-MVP1-PROJECT-MEMBERSHIP-REVALIDATE-991EE85",
+      "BUILD-MVP1-PROJECT-MEMBERSHIP-REVALIDATE-991EE85",
+      "MAEF-CHECK-MVP1-PROJECT-MEMBERSHIP-REVALIDATE-991EE85"
+    ],
+    "verification_inputs": [
+      "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
+      "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+      "docs/architecture/AECC-PROJECT-MEMBERSHIP-AUTHORIZATION.md",
+      "server/principal-contract.ts",
+      "server/local-identity.ts",
+      "server/authorization-grants.ts",
+      "server/planning-api.ts",
+      "server/migrations/0018_project_memberships.sql",
+      "server/project-memberships.ts",
+      "server/project-memberships.test.ts",
+      "server/planning-api.test.ts",
+      "server/core-database.test.ts",
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json"
+    ],
+    "pull_requests": [
+      {
+        "repository": "zwdjoin/aecc",
+        "number": 76,
+        "base_branch": "codex/feature/agent-delegation-ceiling"
+      }
+    ],
+    "verification_revision": 0
+  }
+}

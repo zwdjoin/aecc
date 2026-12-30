@@ -19,6 +19,9 @@ export interface PlanningPrincipalResolver {
 
 export interface PlanningProjectAuthorization {
   authorize(principal: AuthenticatedPrincipal, projectId: string, permission: PlanningPermission): Promise<boolean> | boolean;
+  /** Optional atomic authorization snapshot for request-level consistency. */
+  authorizeMany?(principal: AuthenticatedPrincipal, projectId: string,
+    permissions: readonly PlanningPermission[]): Promise<readonly PlanningPermission[]> | readonly PlanningPermission[];
 }
 
 export interface PlanningApiIdentity extends PlanningPrincipalResolver, PlanningProjectAuthorization {}
@@ -187,21 +190,30 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
     const principal = parseAuthenticatedPrincipal(await dependencies.identity.resolvePrincipal(req));
     if (!principal) throw new PlanningError('UNAUTHENTICATED', 401, 'Authentication required');
     const projectId = param(req, 'projectId');
-    const allowed = await dependencies.identity.authorize(principal, projectId, permission);
-    if (!allowed) throw new PlanningError('FORBIDDEN', 403, 'Project permission denied');
-    const permissions = new Set<PlanningPermission>([permission]);
+    const requestedPermissions: PlanningPermission[] = [permission];
     // Services can verify scoped related resources with their own read permission.
     for (const other of ['vision:read','vision:write','goal:read','goal:write','requirement:read','requirement:write','event:read','task:read','task:write',
       'evidence:read','evidence:write','evidence:verify','intervention:read','intervention:write','run:read','run:write','run:observe'] as PlanningPermission[]) {
-      if (other === permission) continue;
-      const result = await dependencies.identity.authorize(principal, projectId, other);
-      if (result === true) permissions.add(other);
+      if (other !== permission) requestedPermissions.push(other);
     }
     for (const other of ['acceptance:read','acceptance:evaluate','acceptance:decide'] as PlanningPermission[]) {
-      if (other === permission) continue;
-      const result = await dependencies.identity.authorize(principal, projectId, other);
-      if (result === true) permissions.add(other);
+      if (other !== permission) requestedPermissions.push(other);
     }
+    let snapshot: readonly PlanningPermission[];
+    if (dependencies.identity.authorizeMany) {
+      snapshot = await dependencies.identity.authorizeMany(principal, projectId, requestedPermissions);
+    } else {
+      if (!await dependencies.identity.authorize(principal, projectId, permission)) {
+        throw new PlanningError('FORBIDDEN', 403, 'Project permission denied');
+      }
+      const fallbackSnapshot: PlanningPermission[] = [permission];
+      for (const requested of requestedPermissions.slice(1)) {
+        if (await dependencies.identity.authorize(principal, projectId, requested)) fallbackSnapshot.push(requested);
+      }
+      snapshot = fallbackSnapshot;
+    }
+    const permissions = new Set(snapshot);
+    if (!permissions.has(permission)) throw new PlanningError('FORBIDDEN', 403, 'Project permission denied');
     const authorization: PlanningAuthorization = {
       assertAllowed(_context, requested) {
         if (!permissions.has(requested)) throw new PlanningError('FORBIDDEN', 403, 'Project permission denied');

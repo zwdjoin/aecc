@@ -12,6 +12,7 @@ import { PlanningRepository } from './planning-repository.js';
 import { HumanInterventionRepository } from './human-interventions.js';
 import { ExecutionRunRepository } from './execution-runs.js';
 import type { RunAttemptObservationVerifier } from './planning-api.js';
+import { MembershipPlanningIdentity, ProjectMembershipRepository } from './project-memberships.js';
 
 const version = { title: 'API Goal', description: 'API description',
   acceptance: { schema_version: 1, criteria: [{ id: 'AC-1', text: 'A result exists' }] },
@@ -20,13 +21,16 @@ const version = { title: 'API Goal', description: 'API description',
 
 async function start(withPlanning = true, deniedPermissions: string[] = [], runAttemptObservationVerifier?: RunAttemptObservationVerifier,
   resolvedPrincipal: unknown = { id: 'server-test-actor', kind: 'human_user', issuer: 'aecc.test' },
-  authorizationDecision?: (principal: { id: string; kind: string; issuer: string }, projectId: string, permission: string) => boolean) {
+  authorizationDecision?: (principal: { id: string; kind: string; issuer: string }, projectId: string, permission: string) => boolean,
+  membershipAuthorization = false) {
   const directory = await mkdtemp(join(tmpdir(), 'aecc-planning-api-'));
   const db = new CoreDatabase(join(directory, 'api.sqlite'));
   const projects = new ProjectRepository(db);
   projects.create('API project', 'project-api');
   projects.create('Other project', 'project-other');
   const planning = new PlanningRepository(db);
+  const memberships = new ProjectMembershipRepository(db);
+  if (membershipAuthorization) memberships.add('project-api', resolvedPrincipal, 'operator');
   const authorizedPrincipals: Array<{ id: string; kind: string; issuer: string }> = [];
   const app = createApp(withPlanning ? { planningApi: {
     projects,
@@ -36,7 +40,9 @@ async function start(withPlanning = true, deniedPermissions: string[] = [], runA
     interventions: new HumanInterventionRepository(db),
     executionRuns: new ExecutionRunRepository(db),
     runAttemptObservationVerifier,
-    identity: {
+    identity: membershipAuthorization ? new MembershipPlanningIdentity({
+      resolvePrincipal: request => request.get('x-test-auth') === 'ok' ? resolvedPrincipal : null
+    }, memberships, { operator: ['vision:read'] }) : {
       resolvePrincipal: request => request.get('x-test-auth') === 'ok' ? resolvedPrincipal : null,
       authorize: (principal, projectId, permission) => {
         authorizedPrincipals.push(principal);
@@ -48,8 +54,26 @@ async function start(withPlanning = true, deniedPermissions: string[] = [], runA
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-  return { directory, db, server, base, authorizedPrincipals };
+  return { directory, db, server, base, authorizedPrincipals, memberships };
 }
+
+test('membership-backed Planning API uses one live project authorization snapshot and revocation blocks the next request', async () => {
+  const principal = { id: 'membership-user', kind: 'human_user' as const, issuer: 'aecc-local' };
+  const f = await start(true, [], undefined, principal, undefined, true);
+  try {
+    assert.equal((await fetch(`${f.base}/api/v1/projects/project-api/visions`, { headers: { 'x-test-auth': 'ok' } })).status, 200);
+    assert.equal((await fetch(`${f.base}/api/v1/projects/project-other/visions`, { headers: { 'x-test-auth': 'ok' } })).status, 403);
+    const membership = f.memberships.get('project-api', principal)!;
+    assert.equal(f.memberships.setStatus('project-api', principal, membership.version, 'revoked')?.status, 'revoked');
+    assert.equal((await fetch(`${f.base}/api/v1/projects/project-api/visions`, { headers: { 'x-test-auth': 'ok' } })).status, 403);
+    assert.equal((await fetch(`${f.base}/api/v1/projects/project-api/visions`)).status, 401);
+  } finally {
+    f.server.close();
+    await once(f.server, 'close');
+    f.db.close();
+    await rm(f.directory, { recursive: true, force: true });
+  }
+});
 
 test('injectable Planning HTTP API uses server context, scopes resources, and returns request IDs', async () => {
   const f = await start();

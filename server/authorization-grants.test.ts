@@ -137,29 +137,29 @@ test('Grant and audit event roll back together when the Domain Event append fail
   }
 });
 
-test('Agent migration upgrades populated Core v16 data without dropping Local Identity credentials', () => {
+test('Project Membership migration upgrades populated Core v17 data without dropping Local Identity credentials', () => {
   const f = fixture();
   const migrationDirectory = join(f.directory, 'v16-migrations');
   const installed = join(process.cwd(), 'server', 'migrations');
   try {
     mkdirSync(migrationDirectory);
     const migrations = readdirSync(installed).filter(name => /^\d{4}_[a-z0-9_-]+\.sql$/.test(name)).sort();
-    assert.equal(migrations.length, 17);
-    for (const name of migrations.slice(0, -1)) copyFileSync(join(installed, name), join(migrationDirectory, name));
+    assert.equal(migrations.length, 18);
+    for (const name of migrations.slice(0, 17)) copyFileSync(join(installed, name), join(migrationDirectory, name));
     f.database.close();
-    const v14 = new CoreDatabase(join(f.directory, 'v16.sqlite'), migrationDirectory);
+    const v17 = new CoreDatabase(join(f.directory, 'v17.sqlite'), migrationDirectory);
     try {
-      new ProjectRepository(v14).create('Existing v16 project', 'existing-v16-project');
-      v14.transaction(db => db.prepare(`INSERT INTO local_identity_credentials
+      new ProjectRepository(v17).create('Existing v17 project', 'existing-v17-project');
+      v17.transaction(db => db.prepare(`INSERT INTO local_identity_credentials
         (id, principal_id, issuer, token_sha256, expires_at, revoked_at, created_at, version)
-        VALUES (?, ?, ?, ?, ?, NULL, ?, 1)`).run('credential-v16', 'human-17', 'aecc-local', 'a'.repeat(64),
+        VALUES (?, ?, ?, ?, ?, NULL, ?, 1)`).run('credential-v17', 'human-17', 'aecc-local', 'a'.repeat(64),
         '2026-12-30T08:00:00.000Z', '2026-12-29T08:00:00.000Z'));
-    } finally { v14.close(); }
-    const upgraded = new CoreDatabase(join(f.directory, 'v16.sqlite'));
+    } finally { v17.close(); }
+    const upgraded = new CoreDatabase(join(f.directory, 'v17.sqlite'));
     try {
-      assert.equal(upgraded.appliedMigrations.at(-1)?.name, '0017_agent_bindings.sql');
-      assert.equal(new ProjectRepository(upgraded).get('existing-v16-project')?.name, 'Existing v16 project');
-      assert.equal(upgraded.read(db => (db.prepare('SELECT count(*) AS count FROM local_identity_credentials WHERE id = ?').get('credential-v16') as { count: number }).count), 1);
+      assert.equal(upgraded.appliedMigrations.at(-1)?.name, '0018_project_memberships.sql');
+      assert.equal(new ProjectRepository(upgraded).get('existing-v17-project')?.name, 'Existing v17 project');
+      assert.equal(upgraded.read(db => (db.prepare('SELECT count(*) AS count FROM local_identity_credentials WHERE id = ?').get('credential-v17') as { count: number }).count), 1);
       assert.deepEqual(upgraded.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
     } finally { upgraded.close(); }
   } finally {
