@@ -1,0 +1,42 @@
+{
+  "title": "Load older Task activity events in Task details",
+  "change_ids": ["CHG-MVP1-TASK-MANAGEMENT", "CHG-MVP1-DOMAIN-EVENT-AUDIT"],
+  "dependencies": [],
+  "allowed_paths": [
+    "src/TaskRunBoard.tsx",
+    "tests/isolation.spec.ts",
+    "docs/architecture/AECC-MVP1-GOAL-TASK-TREE-UI.md",
+    "docs/development/evidence/**",
+    "quality/tests/management/**",
+    ".maef/progress/**"
+  ],
+  "owner": "primary-agent",
+  "run_id": "aecc-task-activity-pagination-20261228",
+  "stage": "DONE",
+  "implementation_commit": "302d5b23a01d2ccd35963144115f2e91059a89fd",
+  "required_tests": [
+    "TEST-MVP1-TASK-ACTIVITY-PAGINATION-CHECK-302D5B2",
+    "TEST-MVP1-TASK-ACTIVITY-PAGINATION-BUILD-302D5B2",
+    "TEST-MVP1-TASK-ACTIVITY-PAGINATION-E2E-302D5B2",
+    "TEST-MVP1-TASK-ACTIVITY-PAGINATION-CLOSEOUT-302D5B2"
+  ],
+  "verification_inputs": [
+    "src/TaskRunBoard.tsx",
+    "tests/isolation.spec.ts",
+    "docs/architecture/AECC-MVP1-GOAL-TASK-TREE-UI.md",
+    "server/domain-events.ts",
+    "server/planning-api.ts",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "playwright.config.ts"
+  ],
+  "verification_revision": 1,
+  "pull_requests": [
+    {
+      "repository": "zwdjoin/aecc",
+      "number": 60,
+      "base_branch": "main"
+    }
+  ]
+}

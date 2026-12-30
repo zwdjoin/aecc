@@ -1,0 +1,11 @@
+{
+  "task_ids": ["TASK-MVP1-INTERVENTION-DECISION-UI"],
+  "commit": "b1116a8242c4c4ea904414233a098f038c419c01",
+  "command": ["npx", "playwright", "test", "tests/isolation.spec.ts", "-g", "discards a pending decision response after switching projects", "--reporter=line"],
+  "result": "PASS",
+  "exit_code": 0,
+  "artifact": {
+    "path": "docs/development/evidence/MVP1-INTERVENTION-DECISION-UI-PROJECT-SWITCH-B1116A8.log",
+    "sha256": "56e1be658bc695a2874f60039f9ed12c26ecc568632a338e4152cbfc7b45e4a3"
+  }
+}

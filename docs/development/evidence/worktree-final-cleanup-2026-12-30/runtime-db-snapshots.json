@@ -1,0 +1,2923 @@
+{
+  "schema_version": 1,
+  "notice": "Read-only export of runtime SQLite rows before removal. It is a recovery archive, not the canonical MAEF ledger. No DB file is committed.",
+  "exported_at_utc": "2026-12-30T05:52:09.885092+00:00",
+  "databases": [
+    {
+      "worktree": "aecc-agent-delegation",
+      "source_path": ".maef/runtime/state.sqlite3",
+      "source_sha256": "874c03fbc7d6c2d5d7e6b93d796cabc58c0c417db796c05f2f633cd23c0935e2",
+      "source_bytes": 49152,
+      "sqlite_sidecars": {
+        "-wal": 0,
+        "-shm": 32768
+      },
+      "tables": [
+        {
+          "name": "approvals",
+          "columns": [
+            "knowledge_id",
+            "actor",
+            "evidence",
+            "sha256",
+            "approved_at"
+          ],
+          "rows": []
+        },
+        {
+          "name": "events",
+          "columns": [
+            "id",
+            "created",
+            "event_type",
+            "entity_id",
+            "payload"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "created": "2026-12-29T09:13:39+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-PRODUCTION-PROJECT-AUTH",
+              "payload": "{\n  \"requirement\": \"AECC-PRB-1.0 identity and project authorization; first-verifiable-version security execution closure\",\n  \"title\": \"Implement production project membership authorization adapter\"\n}\n"
+            },
+            {
+              "id": 2,
+              "created": "2026-12-29T09:14:00+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-PRODUCTION-PROJECT-AUTH",
+              "payload": "{\n  \"expected_revision\": 0,\n  \"fencing_token\": null,\n  \"from\": \"CREATED\",\n  \"owner\": null,\n  \"reason\": \"Repository recovery confirms this authorized product slice is independent and implementation-ready.\",\n  \"recovery_evidence\": null,\n  \"revision_after\": 1,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 3,
+              "created": "2026-12-29T09:14:17+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-PRODUCTION-PROJECT-AUTH",
+              "payload": "{\n  \"expected_revision\": 1,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 2,\n  \"ttl\": 3600\n}\n"
+            },
+            {
+              "id": 4,
+              "created": "2026-12-29T09:14:20+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-PRODUCTION-PROJECT-AUTH",
+              "payload": "{\n  \"expected_revision\": 2,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 3\n}\n"
+            },
+            {
+              "id": 5,
+              "created": "2026-12-29T09:29:37+00:00",
+              "event_type": "task.verifying",
+              "entity_id": "TASK-MVP1-PRODUCTION-PROJECT-AUTH",
+              "payload": "{\n  \"evidence_snapshot_sha256\": \"58756c308c9aec546bd896fb2396c03a74e5fd132a8bf2a3b5f3d4d64f259611\",\n  \"expected_revision\": 3,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 4,\n  \"test_commit\": \"991ee85ace04dc5cc5a92c850617e361dc675310\",\n  \"test_id\": \"TEST-MVP1-PROJECT-MEMBERSHIP-991EE85\"\n}\n"
+            },
+            {
+              "id": 6,
+              "created": "2026-12-29T09:35:23+00:00",
+              "event_type": "task.finished",
+              "entity_id": "TASK-MVP1-PRODUCTION-PROJECT-AUTH",
+              "payload": "{\n  \"evidence\": \"quality/tests/management/MVP1-PROJECT-MEMBERSHIP-MAEF-CHECK.log\",\n  \"evidence_snapshot_sha256\": \"92ec497f01df750e59602f529134fcdade8bbf6ef3f5cc352ae987a94ab9ec0a\",\n  \"expected_revision\": 4,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 5,\n  \"test_commit\": \"991ee85ace04dc5cc5a92c850617e361dc675310\",\n  \"test_id\": \"MAEF-CHECK-MVP1-PROJECT-MEMBERSHIP-991EE85\"\n}\n"
+            },
+            {
+              "id": 7,
+              "created": "2026-12-29T09:38:38+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-MEMBERSHIP-ADMIN-API",
+              "payload": "{\n  \"requirement\": \"AECC-PRB-1.0 trusted project authorization and security execution closure; membership administration must be gated by configured Planning identity and recorded atomically.\",\n  \"title\": \"Add authorized Project Membership administration and lifecycle audit API\"\n}\n"
+            },
+            {
+              "id": 8,
+              "created": "2026-12-29T09:38:43+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-MEMBERSHIP-ADMIN-API",
+              "payload": "{\n  \"expected_revision\": 0,\n  \"fencing_token\": null,\n  \"from\": \"CREATED\",\n  \"owner\": null,\n  \"reason\": \"The Project Membership persistence slice is implemented and CI-verified; membership administration and audit can proceed as a separate security-gated slice.\",\n  \"recovery_evidence\": null,\n  \"revision_after\": 1,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 9,
+              "created": "2026-12-29T09:38:43+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-MEMBERSHIP-ADMIN-API",
+              "payload": "{\n  \"expected_revision\": 1,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 2,\n  \"ttl\": 3600\n}\n"
+            },
+            {
+              "id": 10,
+              "created": "2026-12-29T09:38:43+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-MEMBERSHIP-ADMIN-API",
+              "payload": "{\n  \"expected_revision\": 2,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 3\n}\n"
+            }
+          ]
+        },
+        {
+          "name": "knowledge",
+          "columns": [
+            "id",
+            "category",
+            "source",
+            "source_ref",
+            "sha256",
+            "rel_path",
+            "state",
+            "proposed_target",
+            "created"
+          ],
+          "rows": []
+        },
+        {
+          "name": "leases",
+          "columns": [
+            "task_id",
+            "token",
+            "owner",
+            "expires_at"
+          ],
+          "rows": [
+            {
+              "task_id": "TASK-MVP1-PRODUCTION-PROJECT-AUTH",
+              "token": 1,
+              "owner": "primary-agent",
+              "expires_at": 1798539257.2160728
+            },
+            {
+              "task_id": "TASK-MVP1-MEMBERSHIP-ADMIN-API",
+              "token": 1,
+              "owner": "primary-agent",
+              "expires_at": 1798540723.7856028
+            }
+          ]
+        },
+        {
+          "name": "outbox",
+          "columns": [
+            "event_id",
+            "status",
+            "attempts"
+          ],
+          "rows": [
+            {
+              "event_id": 1,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 2,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 3,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 4,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 5,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 6,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 7,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 8,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 9,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 10,
+              "status": "PENDING",
+              "attempts": 0
+            }
+          ]
+        },
+        {
+          "name": "tasks",
+          "columns": [
+            "id",
+            "title",
+            "requirement",
+            "status",
+            "revision",
+            "updated"
+          ],
+          "rows": [
+            {
+              "id": "TASK-MVP1-PRODUCTION-PROJECT-AUTH",
+              "title": "Implement production project membership authorization adapter",
+              "requirement": "AECC-PRB-1.0 identity and project authorization; first-verifiable-version security execution closure",
+              "status": "DONE",
+              "revision": 5,
+              "updated": "2026-12-29T09:35:23+00:00"
+            },
+            {
+              "id": "TASK-MVP1-MEMBERSHIP-ADMIN-API",
+              "title": "Add authorized Project Membership administration and lifecycle audit API",
+              "requirement": "AECC-PRB-1.0 trusted project authorization and security execution closure; membership administration must be gated by configured Planning identity and recorded atomically.",
+              "status": "RUNNING",
+              "revision": 3,
+              "updated": "2026-12-29T09:38:43+00:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "worktree": "aecc-authorization-grant-lifecycle",
+      "source_path": ".maef/runtime/state.sqlite3",
+      "source_sha256": "ee7ebac72c0bd951fe9ff28e8351050d78d6629580eaad19c2928ab96191438f",
+      "source_bytes": 49152,
+      "sqlite_sidecars": {
+        "-wal": 0,
+        "-shm": 32768
+      },
+      "tables": [
+        {
+          "name": "approvals",
+          "columns": [
+            "knowledge_id",
+            "actor",
+            "evidence",
+            "sha256",
+            "approved_at"
+          ],
+          "rows": []
+        },
+        {
+          "name": "events",
+          "columns": [
+            "id",
+            "created",
+            "event_type",
+            "entity_id",
+            "payload"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "created": "2026-12-29T08:02:17+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-AUTHORIZATION-GRANT-LIFECYCLE",
+              "payload": "{\n  \"requirement\": \"User request: AECC First Verifiable Release — Identity & Runtime; implement project-scoped Grant Lifecycle and Permission Audit without selecting an unresolved role matrix or high-risk action catalog.\",\n  \"title\": \"Persist scoped Authorization Grants with expiration, revocation, and immutable audit events\"\n}\n"
+            },
+            {
+              "id": 2,
+              "created": "2026-12-29T08:02:17+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-AUTHORIZATION-GRANT-LIFECYCLE",
+              "payload": "{\n  \"expected_revision\": 0,\n  \"fencing_token\": null,\n  \"from\": \"CREATED\",\n  \"owner\": null,\n  \"reason\": \"Generic grant persistence and revocation are explicitly authorized; exact operations requiring grants and approval UX remain unselected.\",\n  \"recovery_evidence\": null,\n  \"revision_after\": 1,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 3,
+              "created": "2026-12-29T08:02:17+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-AUTHORIZATION-GRANT-LIFECYCLE",
+              "payload": "{\n  \"expected_revision\": 1,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 2,\n  \"ttl\": 3600\n}\n"
+            },
+            {
+              "id": 4,
+              "created": "2026-12-29T08:02:35+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-AUTHORIZATION-GRANT-LIFECYCLE",
+              "payload": "{\n  \"expected_revision\": 2,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 3\n}\n"
+            }
+          ]
+        },
+        {
+          "name": "knowledge",
+          "columns": [
+            "id",
+            "category",
+            "source",
+            "source_ref",
+            "sha256",
+            "rel_path",
+            "state",
+            "proposed_target",
+            "created"
+          ],
+          "rows": []
+        },
+        {
+          "name": "leases",
+          "columns": [
+            "task_id",
+            "token",
+            "owner",
+            "expires_at"
+          ],
+          "rows": [
+            {
+              "task_id": "TASK-MVP1-AUTHORIZATION-GRANT-LIFECYCLE",
+              "token": 1,
+              "owner": "primary-agent",
+              "expires_at": 1798534937.7564754
+            }
+          ]
+        },
+        {
+          "name": "outbox",
+          "columns": [
+            "event_id",
+            "status",
+            "attempts"
+          ],
+          "rows": [
+            {
+              "event_id": 1,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 2,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 3,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 4,
+              "status": "PENDING",
+              "attempts": 0
+            }
+          ]
+        },
+        {
+          "name": "tasks",
+          "columns": [
+            "id",
+            "title",
+            "requirement",
+            "status",
+            "revision",
+            "updated"
+          ],
+          "rows": [
+            {
+              "id": "TASK-MVP1-AUTHORIZATION-GRANT-LIFECYCLE",
+              "title": "Persist scoped Authorization Grants with expiration, revocation, and immutable audit events",
+              "requirement": "User request: AECC First Verifiable Release — Identity & Runtime; implement project-scoped Grant Lifecycle and Permission Audit without selecting an unresolved role matrix or high-risk action catalog.",
+              "status": "RUNNING",
+              "revision": 3,
+              "updated": "2026-12-29T08:02:35+00:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "worktree": "aecc-core-database-recovery",
+      "source_path": ".maef/runtime/state.sqlite3",
+      "source_sha256": "adc2238123e38a5c4f71d0b4b6d777d61c372450896a9faa0daca1744787e511",
+      "source_bytes": 49152,
+      "sqlite_sidecars": {},
+      "tables": [
+        {
+          "name": "approvals",
+          "columns": [
+            "knowledge_id",
+            "actor",
+            "evidence",
+            "sha256",
+            "approved_at"
+          ],
+          "rows": []
+        },
+        {
+          "name": "events",
+          "columns": [
+            "id",
+            "created",
+            "event_type",
+            "entity_id",
+            "payload"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "created": "2026-12-29T01:52:58+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-CORE-DATABASE-RECOVERY",
+              "payload": "{\n  \"requirement\": \"MVP-FR-004\",\n  \"title\": \"Add safe Core database backup verification and restore to a new path\"\n}\n"
+            },
+            {
+              "id": 2,
+              "created": "2026-12-29T01:53:16+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-CORE-DATABASE-RECOVERY",
+              "payload": "{\n  \"expected_revision\": 0,\n  \"fencing_token\": null,\n  \"from\": \"CREATED\",\n  \"owner\": null,\n  \"reason\": \"MVP-FR-004 recovery gap confirmed in current main; existing backup API is reused and restore is constrained to a new path.\",\n  \"recovery_evidence\": null,\n  \"revision_after\": 1,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 3,
+              "created": "2026-12-29T02:01:25+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-CORE-DATABASE-RECOVERY",
+              "payload": "{\n  \"expected_revision\": 1,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 2,\n  \"ttl\": 900\n}\n"
+            },
+            {
+              "id": 4,
+              "created": "2026-12-29T02:01:25+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-CORE-DATABASE-RECOVERY",
+              "payload": "{\n  \"expected_revision\": 2,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 3\n}\n"
+            },
+            {
+              "id": 5,
+              "created": "2026-12-29T02:11:40+00:00",
+              "event_type": "task.verifying",
+              "entity_id": "TASK-MVP1-CORE-DATABASE-RECOVERY",
+              "payload": "{\n  \"evidence_snapshot_sha256\": \"7512a6a0008748634db299af8d10843beb88d4110c793e46e4586a3255e4e737\",\n  \"expected_revision\": 3,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 4,\n  \"test_commit\": \"f251aeb042708716d31c91a24ca454b61adefd49\",\n  \"test_id\": \"TEST-MVP1-CORE-DATABASE-RECOVERY-CHECK-F251AEB\"\n}\n"
+            },
+            {
+              "id": 6,
+              "created": "2026-12-29T02:11:50+00:00",
+              "event_type": "task.finished",
+              "entity_id": "TASK-MVP1-CORE-DATABASE-RECOVERY",
+              "payload": "{\n  \"evidence\": \"quality/tests/management/MVP1-CORE-DATABASE-RECOVERY-CHECK.log\",\n  \"evidence_snapshot_sha256\": \"7512a6a0008748634db299af8d10843beb88d4110c793e46e4586a3255e4e737\",\n  \"expected_revision\": 4,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 5,\n  \"test_commit\": \"f251aeb042708716d31c91a24ca454b61adefd49\",\n  \"test_id\": \"TEST-MVP1-CORE-DATABASE-RECOVERY-CHECK-F251AEB\"\n}\n"
+            }
+          ]
+        },
+        {
+          "name": "knowledge",
+          "columns": [
+            "id",
+            "category",
+            "source",
+            "source_ref",
+            "sha256",
+            "rel_path",
+            "state",
+            "proposed_target",
+            "created"
+          ],
+          "rows": []
+        },
+        {
+          "name": "leases",
+          "columns": [
+            "task_id",
+            "token",
+            "owner",
+            "expires_at"
+          ],
+          "rows": [
+            {
+              "task_id": "TASK-MVP1-CORE-DATABASE-RECOVERY",
+              "token": 1,
+              "owner": "primary-agent",
+              "expires_at": 1798510585.2508583
+            }
+          ]
+        },
+        {
+          "name": "outbox",
+          "columns": [
+            "event_id",
+            "status",
+            "attempts"
+          ],
+          "rows": [
+            {
+              "event_id": 1,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 2,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 3,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 4,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 5,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 6,
+              "status": "PENDING",
+              "attempts": 0
+            }
+          ]
+        },
+        {
+          "name": "tasks",
+          "columns": [
+            "id",
+            "title",
+            "requirement",
+            "status",
+            "revision",
+            "updated"
+          ],
+          "rows": [
+            {
+              "id": "TASK-MVP1-CORE-DATABASE-RECOVERY",
+              "title": "Add safe Core database backup verification and restore to a new path",
+              "requirement": "MVP-FR-004",
+              "status": "DONE",
+              "revision": 5,
+              "updated": "2026-12-29T02:11:50+00:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "worktree": "aecc-goal-progress-summary",
+      "source_path": ".maef/runtime/state.sqlite3",
+      "source_sha256": "a52d287122e4b3c8c3c5b706934687b8557dfc8d331d0fa506818e184690b783",
+      "source_bytes": 49152,
+      "sqlite_sidecars": {},
+      "tables": [
+        {
+          "name": "approvals",
+          "columns": [
+            "knowledge_id",
+            "actor",
+            "evidence",
+            "sha256",
+            "approved_at"
+          ],
+          "rows": []
+        },
+        {
+          "name": "events",
+          "columns": [
+            "id",
+            "created",
+            "event_type",
+            "entity_id",
+            "payload"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "created": "2026-12-28T11:54:31+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-GOAL-PROGRESS-SUMMARY",
+              "payload": "{\n  \"requirement\": \"AECC-MVP1 Task & Run Management: derive visible progress and blockers from persisted Goal, Task, and dependency state; do not infer Goal acceptance from Task completion.\",\n  \"title\": \"Aggregate persisted Task and Goal subtree progress for project planning views\"\n}\n"
+            },
+            {
+              "id": 2,
+              "created": "2026-12-28T11:54:44+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-GOAL-PROGRESS-SUMMARY",
+              "payload": "{\n  \"expected_revision\": 0,\n  \"fencing_token\": null,\n  \"from\": \"CREATED\",\n  \"owner\": null,\n  \"reason\": \"User authorized continued MVP-1 Task/Run product development; this scoped aggregate summary is independent of unresolved real-provider delegation and preserves frozen PRB/acceptance.\",\n  \"recovery_evidence\": null,\n  \"revision_after\": 1,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 3,
+              "created": "2026-12-28T11:54:47+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-GOAL-PROGRESS-SUMMARY",
+              "payload": "{\n  \"expected_revision\": 1,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 2,\n  \"ttl\": 3600\n}\n"
+            },
+            {
+              "id": 4,
+              "created": "2026-12-28T11:54:58+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-GOAL-PROGRESS-SUMMARY",
+              "payload": "{\n  \"expected_revision\": 2,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 3\n}\n"
+            }
+          ]
+        },
+        {
+          "name": "knowledge",
+          "columns": [
+            "id",
+            "category",
+            "source",
+            "source_ref",
+            "sha256",
+            "rel_path",
+            "state",
+            "proposed_target",
+            "created"
+          ],
+          "rows": []
+        },
+        {
+          "name": "leases",
+          "columns": [
+            "task_id",
+            "token",
+            "owner",
+            "expires_at"
+          ],
+          "rows": [
+            {
+              "task_id": "TASK-MVP1-GOAL-PROGRESS-SUMMARY",
+              "token": 1,
+              "owner": "primary-agent",
+              "expires_at": 1798462487.2366145
+            }
+          ]
+        },
+        {
+          "name": "outbox",
+          "columns": [
+            "event_id",
+            "status",
+            "attempts"
+          ],
+          "rows": [
+            {
+              "event_id": 1,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 2,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 3,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 4,
+              "status": "PENDING",
+              "attempts": 0
+            }
+          ]
+        },
+        {
+          "name": "tasks",
+          "columns": [
+            "id",
+            "title",
+            "requirement",
+            "status",
+            "revision",
+            "updated"
+          ],
+          "rows": [
+            {
+              "id": "TASK-MVP1-GOAL-PROGRESS-SUMMARY",
+              "title": "Aggregate persisted Task and Goal subtree progress for project planning views",
+              "requirement": "AECC-MVP1 Task & Run Management: derive visible progress and blockers from persisted Goal, Task, and dependency state; do not infer Goal acceptance from Task completion.",
+              "status": "RUNNING",
+              "revision": 3,
+              "updated": "2026-12-28T11:54:58+00:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "worktree": "aecc-goal-task-tree",
+      "source_path": ".maef/runtime/state.sqlite3",
+      "source_sha256": "2d71ac4bd2e42313f27ad628d709ccfcf2fd2088f5288e282bca4aa2540a5fd5",
+      "source_bytes": 49152,
+      "sqlite_sidecars": {},
+      "tables": [
+        {
+          "name": "approvals",
+          "columns": [
+            "knowledge_id",
+            "actor",
+            "evidence",
+            "sha256",
+            "approved_at"
+          ],
+          "rows": []
+        },
+        {
+          "name": "events",
+          "columns": [
+            "id",
+            "created",
+            "event_type",
+            "entity_id",
+            "payload"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "created": "2026-12-28T08:15:01+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-GOAL-TASK-TREE-UI-20261228",
+              "payload": "{\n  \"requirement\": \"AECC-PRB-1.0\",\n  \"title\": \"Add project-scoped Goal and Task tree navigation\"\n}\n"
+            },
+            {
+              "id": 2,
+              "created": "2026-12-28T08:57:14+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-GOAL-TASK-TREE-UI-20261228",
+              "payload": "{\n  \"expected_revision\": 0,\n  \"fencing_token\": null,\n  \"from\": \"CREATED\",\n  \"owner\": null,\n  \"reason\": \"Implementation and tests have been recorded in MAEF Progress; starting the native single-Task closure.\",\n  \"recovery_evidence\": null,\n  \"revision_after\": 1,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 3,
+              "created": "2026-12-28T08:57:15+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-GOAL-TASK-TREE-UI-20261228",
+              "payload": "{\n  \"expected_revision\": 1,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 2,\n  \"ttl\": 3600\n}\n"
+            },
+            {
+              "id": 4,
+              "created": "2026-12-28T08:57:21+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-GOAL-TASK-TREE-UI-20261228",
+              "payload": "{\n  \"expected_revision\": 2,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 3\n}\n"
+            },
+            {
+              "id": 5,
+              "created": "2026-12-28T08:57:27+00:00",
+              "event_type": "task.verifying",
+              "entity_id": "TASK-MVP1-GOAL-TASK-TREE-UI-20261228",
+              "payload": "{\n  \"evidence_snapshot_sha256\": \"6decab29dc55cea6b461ff093fde63f76cc52fae406627ba0d3ecedae9ef9160\",\n  \"expected_revision\": 3,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 4,\n  \"test_commit\": \"8d81800b1831f560694260247601159129ab3d2e\",\n  \"test_id\": \"TEST-MVP1-GOAL-TASK-TREE-FINISH-8D81800\"\n}\n"
+            },
+            {
+              "id": 6,
+              "created": "2026-12-28T08:57:31+00:00",
+              "event_type": "task.finished",
+              "entity_id": "TASK-MVP1-GOAL-TASK-TREE-UI-20261228",
+              "payload": "{\n  \"evidence\": \"tests/evidence/MVP1-GOAL-TASK-TREE-E2E-20261228.log\",\n  \"evidence_snapshot_sha256\": \"6decab29dc55cea6b461ff093fde63f76cc52fae406627ba0d3ecedae9ef9160\",\n  \"expected_revision\": 4,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 5,\n  \"test_commit\": \"8d81800b1831f560694260247601159129ab3d2e\",\n  \"test_id\": \"TEST-MVP1-GOAL-TASK-TREE-FINISH-8D81800\"\n}\n"
+            }
+          ]
+        },
+        {
+          "name": "knowledge",
+          "columns": [
+            "id",
+            "category",
+            "source",
+            "source_ref",
+            "sha256",
+            "rel_path",
+            "state",
+            "proposed_target",
+            "created"
+          ],
+          "rows": []
+        },
+        {
+          "name": "leases",
+          "columns": [
+            "task_id",
+            "token",
+            "owner",
+            "expires_at"
+          ],
+          "rows": [
+            {
+              "task_id": "TASK-MVP1-GOAL-TASK-TREE-UI-20261228",
+              "token": 1,
+              "owner": "primary-agent",
+              "expires_at": 1798451835.0541604
+            }
+          ]
+        },
+        {
+          "name": "outbox",
+          "columns": [
+            "event_id",
+            "status",
+            "attempts"
+          ],
+          "rows": [
+            {
+              "event_id": 1,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 2,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 3,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 4,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 5,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 6,
+              "status": "PENDING",
+              "attempts": 0
+            }
+          ]
+        },
+        {
+          "name": "tasks",
+          "columns": [
+            "id",
+            "title",
+            "requirement",
+            "status",
+            "revision",
+            "updated"
+          ],
+          "rows": [
+            {
+              "id": "TASK-MVP1-GOAL-TASK-TREE-UI-20261228",
+              "title": "Add project-scoped Goal and Task tree navigation",
+              "requirement": "AECC-PRB-1.0",
+              "status": "DONE",
+              "revision": 5,
+              "updated": "2026-12-28T08:57:31+00:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "worktree": "aecc-intervention-center-ui",
+      "source_path": ".maef/runtime/state.sqlite3",
+      "source_sha256": "6d44547fc9423b0a8ba04040005ffe9b6b9c134834180eb8f9ef661abe7fcf23",
+      "source_bytes": 49152,
+      "sqlite_sidecars": {},
+      "tables": [
+        {
+          "name": "approvals",
+          "columns": [
+            "knowledge_id",
+            "actor",
+            "evidence",
+            "sha256",
+            "approved_at"
+          ],
+          "rows": []
+        },
+        {
+          "name": "events",
+          "columns": [
+            "id",
+            "created",
+            "event_type",
+            "entity_id",
+            "payload"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "created": "2026-12-28T09:04:05+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-HUMAN-INTERVENTION-UI-20261228",
+              "payload": "{\n  \"requirement\": \"AECC-PRB-1.0\",\n  \"title\": \"Add project-scoped Human Intervention Center UI\"\n}\n"
+            },
+            {
+              "id": 2,
+              "created": "2026-12-28T09:16:30+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-HUMAN-INTERVENTION-UI-20261228",
+              "payload": "{\n  \"expected_revision\": 0,\n  \"fencing_token\": null,\n  \"from\": \"CREATED\",\n  \"owner\": null,\n  \"reason\": \"UI implementation and current tests are recorded in MAEF Progress; starting the native Task closure.\",\n  \"recovery_evidence\": null,\n  \"revision_after\": 1,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 3,
+              "created": "2026-12-28T09:16:30+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-HUMAN-INTERVENTION-UI-20261228",
+              "payload": "{\n  \"expected_revision\": 1,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 2,\n  \"ttl\": 3600\n}\n"
+            },
+            {
+              "id": 4,
+              "created": "2026-12-28T09:16:31+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-HUMAN-INTERVENTION-UI-20261228",
+              "payload": "{\n  \"expected_revision\": 2,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 3\n}\n"
+            },
+            {
+              "id": 5,
+              "created": "2026-12-28T09:16:34+00:00",
+              "event_type": "task.verifying",
+              "entity_id": "TASK-MVP1-HUMAN-INTERVENTION-UI-20261228",
+              "payload": "{\n  \"evidence_snapshot_sha256\": \"9d1deecb6043de7721677dedc13c57e3a3df50975f361e5cc11a18b433e0eed9\",\n  \"expected_revision\": 3,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 4,\n  \"test_commit\": \"f9296496c488e45a304582ec20a19a8733ec47b1\",\n  \"test_id\": \"TEST-MVP1-HUMAN-INTERVENTION-UI-FINISH-F929649\"\n}\n"
+            },
+            {
+              "id": 6,
+              "created": "2026-12-28T09:16:39+00:00",
+              "event_type": "task.finished",
+              "entity_id": "TASK-MVP1-HUMAN-INTERVENTION-UI-20261228",
+              "payload": "{\n  \"evidence\": \"tests/evidence/MVP1-HUMAN-INTERVENTION-UI-E2E-20261228.log\",\n  \"evidence_snapshot_sha256\": \"9d1deecb6043de7721677dedc13c57e3a3df50975f361e5cc11a18b433e0eed9\",\n  \"expected_revision\": 4,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 5,\n  \"test_commit\": \"f9296496c488e45a304582ec20a19a8733ec47b1\",\n  \"test_id\": \"TEST-MVP1-HUMAN-INTERVENTION-UI-FINISH-F929649\"\n}\n"
+            }
+          ]
+        },
+        {
+          "name": "knowledge",
+          "columns": [
+            "id",
+            "category",
+            "source",
+            "source_ref",
+            "sha256",
+            "rel_path",
+            "state",
+            "proposed_target",
+            "created"
+          ],
+          "rows": []
+        },
+        {
+          "name": "leases",
+          "columns": [
+            "task_id",
+            "token",
+            "owner",
+            "expires_at"
+          ],
+          "rows": [
+            {
+              "task_id": "TASK-MVP1-HUMAN-INTERVENTION-UI-20261228",
+              "token": 1,
+              "owner": "primary-agent",
+              "expires_at": 1798452990.801281
+            }
+          ]
+        },
+        {
+          "name": "outbox",
+          "columns": [
+            "event_id",
+            "status",
+            "attempts"
+          ],
+          "rows": [
+            {
+              "event_id": 1,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 2,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 3,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 4,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 5,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 6,
+              "status": "PENDING",
+              "attempts": 0
+            }
+          ]
+        },
+        {
+          "name": "tasks",
+          "columns": [
+            "id",
+            "title",
+            "requirement",
+            "status",
+            "revision",
+            "updated"
+          ],
+          "rows": [
+            {
+              "id": "TASK-MVP1-HUMAN-INTERVENTION-UI-20261228",
+              "title": "Add project-scoped Human Intervention Center UI",
+              "requirement": "AECC-PRB-1.0",
+              "status": "DONE",
+              "revision": 5,
+              "updated": "2026-12-28T09:16:39+00:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "worktree": "aecc-local-identity-adapter",
+      "source_path": ".maef/runtime/state.sqlite3",
+      "source_sha256": "bfa786fa44e2df5adc46fa35c562becbd5422579c5d4666b9e68283a46c0606e",
+      "source_bytes": 49152,
+      "sqlite_sidecars": {
+        "-wal": 0,
+        "-shm": 32768
+      },
+      "tables": [
+        {
+          "name": "approvals",
+          "columns": [
+            "knowledge_id",
+            "actor",
+            "evidence",
+            "sha256",
+            "approved_at"
+          ],
+          "rows": []
+        },
+        {
+          "name": "events",
+          "columns": [
+            "id",
+            "created",
+            "event_type",
+            "entity_id",
+            "payload"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "created": "2026-12-29T07:26:37+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-LOCAL-IDENTITY-ADAPTER",
+              "payload": "{\n  \"requirement\": \"User request: AECC First Verifiable Release — Identity & Runtime continuous development; AECC-PRB-1.0 frozen; preserve unresolved account model, OS credential vault and IPC choices.\",\n  \"title\": \"Implement a provider-neutral local HumanUser credential resolver and lifecycle port\"\n}\n"
+            },
+            {
+              "id": 2,
+              "created": "2026-12-29T07:27:10+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-LOCAL-IDENTITY-ADAPTER",
+              "payload": "{\n  \"expected_revision\": 0,\n  \"fencing_token\": null,\n  \"from\": \"CREATED\",\n  \"owner\": null,\n  \"reason\": \"Authorized identity/runtime request; isolated credential resolver slice chosen to avoid unresolved account, IPC, or Keychain decisions.\",\n  \"recovery_evidence\": null,\n  \"revision_after\": 1,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 3,
+              "created": "2026-12-29T07:27:16+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-LOCAL-IDENTITY-ADAPTER",
+              "payload": "{\n  \"expected_revision\": 1,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 2,\n  \"ttl\": 300\n}\n"
+            },
+            {
+              "id": 4,
+              "created": "2026-12-29T07:27:24+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-LOCAL-IDENTITY-ADAPTER",
+              "payload": "{\n  \"expected_revision\": 2,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 3\n}\n"
+            },
+            {
+              "id": 5,
+              "created": "2026-12-29T07:52:19+00:00",
+              "event_type": "task.recovered",
+              "entity_id": "TASK-MVP1-LOCAL-IDENTITY-ADAPTER",
+              "payload": "{\n  \"expected_revision\": 3,\n  \"fencing_token\": 2,\n  \"from\": \"RUNNING\",\n  \"previous_owner\": \"primary-agent\",\n  \"previous_token\": 1,\n  \"reason\": \"The original task lease expired before final evidence and PR review; current required tests are recorded PASS and current task inputs are valid.\",\n  \"recovered_by\": \"primary-agent\",\n  \"revision_after\": 4,\n  \"to\": \"BLOCKED\"\n}\n"
+            },
+            {
+              "id": 6,
+              "created": "2026-12-29T07:53:03+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-LOCAL-IDENTITY-ADAPTER",
+              "payload": "{\n  \"expected_revision\": 4,\n  \"fencing_token\": null,\n  \"from\": \"BLOCKED\",\n  \"owner\": null,\n  \"reason\": \"Recovered from expired lease using current task-bound test evidence; start a new fenced lease for final review and PR gates.\",\n  \"recovery_evidence\": {\n    \"blocked_event_id\": 5,\n    \"path\": \"quality/tests/management/LOCAL-IDENTITY-TASK-RECOVERY.json\",\n    \"resolution\": \"The expired lease was fenced. The current implementation commit bba3a7931c120d610b92b6f6719d5ebccef7e1b4 has fresh focused, full-check, and build PASS records bound to current task inputs; no old lease holder remains active. Resume with a new lease before completing review and PR gates.\",\n    \"sha256\": \"0b69052e848dc4ff52490ca38cc167b976bc4661b46ceb4bfb4d5d36e6e0925f\",\n    \"verified_at_utc\": \"2026-12-29T07:52:50Z\",\n    \"verified_by\": \"primary-agent\"\n  },\n  \"revision_after\": 5,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 7,
+              "created": "2026-12-29T07:53:03+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-LOCAL-IDENTITY-ADAPTER",
+              "payload": "{\n  \"expected_revision\": 5,\n  \"fencing_token\": 3,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 6,\n  \"ttl\": 3600\n}\n"
+            },
+            {
+              "id": 8,
+              "created": "2026-12-29T07:53:08+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-LOCAL-IDENTITY-ADAPTER",
+              "payload": "{\n  \"expected_revision\": 6,\n  \"fencing_token\": 3,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 7\n}\n"
+            },
+            {
+              "id": 9,
+              "created": "2026-12-29T07:53:16+00:00",
+              "event_type": "task.verifying",
+              "entity_id": "TASK-MVP1-LOCAL-IDENTITY-ADAPTER",
+              "payload": "{\n  \"evidence_snapshot_sha256\": \"513340ec68946d6412e93b47a4e47b45ccece3b96cdf241e39644f9de7da2761\",\n  \"expected_revision\": 7,\n  \"fencing_token\": 3,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 8,\n  \"test_commit\": \"bba3a7931c120d610b92b6f6719d5ebccef7e1b4\",\n  \"test_id\": \"CHECK-LOCAL-IDENTITY-BBA3A79-R2\"\n}\n"
+            }
+          ]
+        },
+        {
+          "name": "knowledge",
+          "columns": [
+            "id",
+            "category",
+            "source",
+            "source_ref",
+            "sha256",
+            "rel_path",
+            "state",
+            "proposed_target",
+            "created"
+          ],
+          "rows": []
+        },
+        {
+          "name": "leases",
+          "columns": [
+            "task_id",
+            "token",
+            "owner",
+            "expires_at"
+          ],
+          "rows": [
+            {
+              "task_id": "TASK-MVP1-LOCAL-IDENTITY-ADAPTER",
+              "token": 3,
+              "owner": "primary-agent",
+              "expires_at": 1798534383.3847804
+            }
+          ]
+        },
+        {
+          "name": "outbox",
+          "columns": [
+            "event_id",
+            "status",
+            "attempts"
+          ],
+          "rows": [
+            {
+              "event_id": 1,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 2,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 3,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 4,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 5,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 6,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 7,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 8,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 9,
+              "status": "PENDING",
+              "attempts": 0
+            }
+          ]
+        },
+        {
+          "name": "tasks",
+          "columns": [
+            "id",
+            "title",
+            "requirement",
+            "status",
+            "revision",
+            "updated"
+          ],
+          "rows": [
+            {
+              "id": "TASK-MVP1-LOCAL-IDENTITY-ADAPTER",
+              "title": "Implement a provider-neutral local HumanUser credential resolver and lifecycle port",
+              "requirement": "User request: AECC First Verifiable Release — Identity & Runtime continuous development; AECC-PRB-1.0 frozen; preserve unresolved account model, OS credential vault and IPC choices.",
+              "status": "VERIFYING",
+              "revision": 8,
+              "updated": "2026-12-29T07:53:16+00:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "worktree": "aecc-local-principal-contract",
+      "source_path": ".maef/runtime/state.sqlite3",
+      "source_sha256": "9a347ec9b259b4e04eccc2556f8e48c50e0ea9c6670bbbece4f4c550ac23acac",
+      "source_bytes": 49152,
+      "sqlite_sidecars": {},
+      "tables": [
+        {
+          "name": "approvals",
+          "columns": [
+            "knowledge_id",
+            "actor",
+            "evidence",
+            "sha256",
+            "approved_at"
+          ],
+          "rows": []
+        },
+        {
+          "name": "events",
+          "columns": [
+            "id",
+            "created",
+            "event_type",
+            "entity_id",
+            "payload"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "created": "2026-12-29T06:12:25+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-PRINCIPAL-API-CONTRACT",
+              "payload": "{\n  \"requirement\": \"MVP-FR-013\",\n  \"title\": \"Add provider-neutral Principal contract to the injectable Planning API\"\n}\n"
+            },
+            {
+              "id": 2,
+              "created": "2026-12-29T06:12:26+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-PRINCIPAL-API-CONTRACT",
+              "payload": "{\n  \"expected_revision\": 0,\n  \"fencing_token\": null,\n  \"from\": \"CREATED\",\n  \"owner\": null,\n  \"reason\": \"The proposed runtime identity architecture supports a provider-neutral contract; this task excludes production auth, persistence, and route mounting.\",\n  \"recovery_evidence\": null,\n  \"revision_after\": 1,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 3,
+              "created": "2026-12-29T06:12:26+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-PRINCIPAL-API-CONTRACT",
+              "payload": "{\n  \"expected_revision\": 1,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 2,\n  \"ttl\": 3600\n}\n"
+            },
+            {
+              "id": 4,
+              "created": "2026-12-29T06:12:26+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-PRINCIPAL-API-CONTRACT",
+              "payload": "{\n  \"expected_revision\": 2,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 3\n}\n"
+            },
+            {
+              "id": 5,
+              "created": "2026-12-29T06:21:25+00:00",
+              "event_type": "task.verifying",
+              "entity_id": "TASK-MVP1-PRINCIPAL-API-CONTRACT",
+              "payload": "{\n  \"evidence_snapshot_sha256\": \"33d22f6737fc7b9513830322cdd5713c42540f86de8db07a52a27ac2e455bacb\",\n  \"expected_revision\": 3,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 4,\n  \"test_commit\": \"c588e4ad427c8daf8104e46aa1e0265e02b7eade\",\n  \"test_id\": \"CHECK-MVP1-PRINCIPAL-API-CONTRACT-R2-C588E4A\"\n}\n"
+            },
+            {
+              "id": 6,
+              "created": "2026-12-29T06:21:36+00:00",
+              "event_type": "task.finished",
+              "entity_id": "TASK-MVP1-PRINCIPAL-API-CONTRACT",
+              "payload": "{\n  \"evidence\": \"quality/tests/management/MVP1-PRINCIPAL-API-CONTRACT-CHECK-R2.log\",\n  \"evidence_snapshot_sha256\": \"33d22f6737fc7b9513830322cdd5713c42540f86de8db07a52a27ac2e455bacb\",\n  \"expected_revision\": 4,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 5,\n  \"test_commit\": \"c588e4ad427c8daf8104e46aa1e0265e02b7eade\",\n  \"test_id\": \"CHECK-MVP1-PRINCIPAL-API-CONTRACT-R2-C588E4A\"\n}\n"
+            },
+            {
+              "id": 7,
+              "created": "2026-12-29T06:29:12+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-PLANNING-AUTHZ-DEDUP",
+              "payload": "{\n  \"requirement\": \"MVP-FR-013\",\n  \"title\": \"Avoid duplicate requested permission checks in Planning API\"\n}\n"
+            },
+            {
+              "id": 8,
+              "created": "2026-12-29T06:29:21+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-PLANNING-AUTHZ-DEDUP",
+              "payload": "{\n  \"expected_revision\": 0,\n  \"fencing_token\": null,\n  \"from\": \"CREATED\",\n  \"owner\": null,\n  \"reason\": \"Authorized follow-up regression fix for Planning API Principal/authorization boundary\",\n  \"recovery_evidence\": null,\n  \"revision_after\": 1,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 9,
+              "created": "2026-12-29T06:29:24+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-PLANNING-AUTHZ-DEDUP",
+              "payload": "{\n  \"expected_revision\": 1,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 2,\n  \"ttl\": 3600\n}\n"
+            },
+            {
+              "id": 10,
+              "created": "2026-12-29T06:29:27+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-PLANNING-AUTHZ-DEDUP",
+              "payload": "{\n  \"expected_revision\": 2,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 3\n}\n"
+            },
+            {
+              "id": 11,
+              "created": "2026-12-29T06:34:58+00:00",
+              "event_type": "task.verifying",
+              "entity_id": "TASK-MVP1-PLANNING-AUTHZ-DEDUP",
+              "payload": "{\n  \"evidence_snapshot_sha256\": \"68546c83f37c5a7e223e553fa6f8750d001b17aca8c52b2bdd2b4ff43d4ea905\",\n  \"expected_revision\": 3,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 4,\n  \"test_commit\": \"fe51feef5e1f82c6f3f45089602c399b7eebd32e\",\n  \"test_id\": \"CHECK-MVP1-PLANNING-AUTHZ-DEDUP-FE51FEE-R2\"\n}\n"
+            },
+            {
+              "id": 12,
+              "created": "2026-12-29T06:35:05+00:00",
+              "event_type": "task.finished",
+              "entity_id": "TASK-MVP1-PLANNING-AUTHZ-DEDUP",
+              "payload": "{\n  \"evidence\": \"quality/tests/management/MVP1-PLANNING-AUTHZ-DEDUP-CHECK.log\",\n  \"evidence_snapshot_sha256\": \"68546c83f37c5a7e223e553fa6f8750d001b17aca8c52b2bdd2b4ff43d4ea905\",\n  \"expected_revision\": 4,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 5,\n  \"test_commit\": \"fe51feef5e1f82c6f3f45089602c399b7eebd32e\",\n  \"test_id\": \"CHECK-MVP1-PLANNING-AUTHZ-DEDUP-FE51FEE-R2\"\n}\n"
+            }
+          ]
+        },
+        {
+          "name": "knowledge",
+          "columns": [
+            "id",
+            "category",
+            "source",
+            "source_ref",
+            "sha256",
+            "rel_path",
+            "state",
+            "proposed_target",
+            "created"
+          ],
+          "rows": []
+        },
+        {
+          "name": "leases",
+          "columns": [
+            "task_id",
+            "token",
+            "owner",
+            "expires_at"
+          ],
+          "rows": [
+            {
+              "task_id": "TASK-MVP1-PRINCIPAL-API-CONTRACT",
+              "token": 1,
+              "owner": "primary-agent",
+              "expires_at": 1798528346.481102
+            },
+            {
+              "task_id": "TASK-MVP1-PLANNING-AUTHZ-DEDUP",
+              "token": 1,
+              "owner": "primary-agent",
+              "expires_at": 1798529364.5170286
+            }
+          ]
+        },
+        {
+          "name": "outbox",
+          "columns": [
+            "event_id",
+            "status",
+            "attempts"
+          ],
+          "rows": [
+            {
+              "event_id": 1,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 2,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 3,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 4,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 5,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 6,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 7,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 8,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 9,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 10,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 11,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 12,
+              "status": "PENDING",
+              "attempts": 0
+            }
+          ]
+        },
+        {
+          "name": "tasks",
+          "columns": [
+            "id",
+            "title",
+            "requirement",
+            "status",
+            "revision",
+            "updated"
+          ],
+          "rows": [
+            {
+              "id": "TASK-MVP1-PRINCIPAL-API-CONTRACT",
+              "title": "Add provider-neutral Principal contract to the injectable Planning API",
+              "requirement": "MVP-FR-013",
+              "status": "DONE",
+              "revision": 5,
+              "updated": "2026-12-29T06:21:36+00:00"
+            },
+            {
+              "id": "TASK-MVP1-PLANNING-AUTHZ-DEDUP",
+              "title": "Avoid duplicate requested permission checks in Planning API",
+              "requirement": "MVP-FR-013",
+              "status": "DONE",
+              "revision": 5,
+              "updated": "2026-12-29T06:35:05+00:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "worktree": "aecc-provider-capability-contract",
+      "source_path": ".maef/runtime/state.sqlite3",
+      "source_sha256": "130213bdcffe4ce3eb2b74ebb16bbc98e09ef298b5973cd4987db3bf65d95477",
+      "source_bytes": 57344,
+      "sqlite_sidecars": {},
+      "tables": [
+        {
+          "name": "approvals",
+          "columns": [
+            "knowledge_id",
+            "actor",
+            "evidence",
+            "sha256",
+            "approved_at"
+          ],
+          "rows": []
+        },
+        {
+          "name": "events",
+          "columns": [
+            "id",
+            "created",
+            "event_type",
+            "entity_id",
+            "payload"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "created": "2026-12-29T05:25:36+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT",
+              "payload": "{\n  \"requirement\": \"MVP-FR-016\",\n  \"title\": \"Expose version-specific Provider capabilities in the workbench\"\n}\n"
+            },
+            {
+              "id": 2,
+              "created": "2026-12-29T05:26:28+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT",
+              "payload": "{\n  \"expected_revision\": 0,\n  \"fencing_token\": null,\n  \"from\": \"CREATED\",\n  \"owner\": null,\n  \"reason\": \"MVP-FR-016 is authorized, the transport capability scope is bounded, and version-specific verification criteria are executable.\",\n  \"recovery_evidence\": null,\n  \"revision_after\": 1,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 3,
+              "created": "2026-12-29T05:26:28+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT",
+              "payload": "{\n  \"expected_revision\": 1,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 2,\n  \"ttl\": 900\n}\n"
+            },
+            {
+              "id": 4,
+              "created": "2026-12-29T05:26:31+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT",
+              "payload": "{\n  \"expected_revision\": 2,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 3\n}\n"
+            },
+            {
+              "id": 5,
+              "created": "2026-12-29T05:43:25+00:00",
+              "event_type": "task.recovered",
+              "entity_id": "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT",
+              "payload": "{\n  \"expected_revision\": 3,\n  \"fencing_token\": 2,\n  \"from\": \"RUNNING\",\n  \"previous_owner\": \"primary-agent\",\n  \"previous_token\": 1,\n  \"reason\": \"The previous lease expired while waiting for PR CI; current local evidence and final PR CI are now available.\",\n  \"recovered_by\": \"primary-agent\",\n  \"revision_after\": 4,\n  \"to\": \"BLOCKED\"\n}\n"
+            },
+            {
+              "id": 6,
+              "created": "2026-12-29T05:44:12+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT",
+              "payload": "{\n  \"expected_revision\": 4,\n  \"fencing_token\": null,\n  \"from\": \"BLOCKED\",\n  \"owner\": null,\n  \"reason\": \"Recovered expired lease using event-bound evidence; implementation tests and final PR CI pass.\",\n  \"recovery_evidence\": {\n    \"blocked_event_id\": 5,\n    \"path\": \"quality/tests/management/MVP1-PROVIDER-CAPABILITY-SNAPSHOT-RECOVERY.json\",\n    \"resolution\": \"Confirmed implementation test records are current and passing, the final PR head has passing required CI, and the original failures remain preserved as historical evidence.\",\n    \"sha256\": \"e8bc1d135102a0c25601ffced9805f8c861447d86fecb1fefac65327016f6490\",\n    \"verified_at_utc\": \"2026-12-29T05:44:04Z\",\n    \"verified_by\": \"primary-agent\"\n  },\n  \"revision_after\": 5,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 7,
+              "created": "2026-12-29T05:44:12+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT",
+              "payload": "{\n  \"expected_revision\": 5,\n  \"fencing_token\": 3,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 6,\n  \"ttl\": 3600\n}\n"
+            },
+            {
+              "id": 8,
+              "created": "2026-12-29T05:44:18+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT",
+              "payload": "{\n  \"expected_revision\": 6,\n  \"fencing_token\": 3,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 7\n}\n"
+            },
+            {
+              "id": 9,
+              "created": "2026-12-29T05:44:25+00:00",
+              "event_type": "task.verifying",
+              "entity_id": "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT",
+              "payload": "{\n  \"evidence_snapshot_sha256\": \"ed44c2ecbd41a8aacd6253431330ee8987cc05c8361f1131d491bd571728749c\",\n  \"expected_revision\": 7,\n  \"fencing_token\": 3,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 8,\n  \"test_commit\": \"1862d0608dbeeec6cbd2591c27d5e85935e53599\",\n  \"test_id\": \"CHECK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT-R1-1862D06\"\n}\n"
+            },
+            {
+              "id": 10,
+              "created": "2026-12-29T05:44:32+00:00",
+              "event_type": "task.finished",
+              "entity_id": "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT",
+              "payload": "{\n  \"evidence\": \"quality/tests/management/MVP1-PROVIDER-CAPABILITY-SNAPSHOT-CHECK-R1.log\",\n  \"evidence_snapshot_sha256\": \"ed44c2ecbd41a8aacd6253431330ee8987cc05c8361f1131d491bd571728749c\",\n  \"expected_revision\": 8,\n  \"fencing_token\": 3,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 9,\n  \"test_commit\": \"1862d0608dbeeec6cbd2591c27d5e85935e53599\",\n  \"test_id\": \"CHECK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT-R1-1862D06\"\n}\n"
+            },
+            {
+              "id": 11,
+              "created": "2026-12-29T05:48:42+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-PROVIDER-CAPABILITY-API-ASSERTION",
+              "payload": "{\n  \"requirement\": \"MVP-FR-016\",\n  \"title\": \"Assert the 0.172 alpha capability snapshot through the agents API\"\n}\n"
+            },
+            {
+              "id": 12,
+              "created": "2026-12-29T05:48:43+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-PROVIDER-CAPABILITY-API-ASSERTION",
+              "payload": "{\n  \"expected_revision\": 0,\n  \"fencing_token\": null,\n  \"from\": \"CREATED\",\n  \"owner\": null,\n  \"reason\": \"Independent review recommended a direct API assertion for the fail-closed 0.172 alpha snapshot; scope and tests are bounded.\",\n  \"recovery_evidence\": null,\n  \"revision_after\": 1,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 13,
+              "created": "2026-12-29T05:48:43+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-PROVIDER-CAPABILITY-API-ASSERTION",
+              "payload": "{\n  \"expected_revision\": 1,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 2,\n  \"ttl\": 3600\n}\n"
+            },
+            {
+              "id": 14,
+              "created": "2026-12-29T05:48:51+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-PROVIDER-CAPABILITY-API-ASSERTION",
+              "payload": "{\n  \"expected_revision\": 2,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 3\n}\n"
+            },
+            {
+              "id": 15,
+              "created": "2026-12-29T05:50:56+00:00",
+              "event_type": "task.verifying",
+              "entity_id": "TASK-MVP1-PROVIDER-CAPABILITY-API-ASSERTION",
+              "payload": "{\n  \"evidence_snapshot_sha256\": \"30ad5f276803aec8752aaa5970ca44dcf8ae25bb9c16f46acfabf66e8bd36da2\",\n  \"expected_revision\": 3,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 4,\n  \"test_commit\": \"757113cad478a8a1b37a169430f93a78d7f316b9\",\n  \"test_id\": \"CHECK-MVP1-PROVIDER-CAPABILITY-REVALIDATE-757113C\"\n}\n"
+            },
+            {
+              "id": 16,
+              "created": "2026-12-29T05:51:02+00:00",
+              "event_type": "task.finished",
+              "entity_id": "TASK-MVP1-PROVIDER-CAPABILITY-API-ASSERTION",
+              "payload": "{\n  \"evidence\": \"quality/tests/management/MVP1-PROVIDER-CAPABILITY-SNAPSHOT-CHECK-R2.log\",\n  \"evidence_snapshot_sha256\": \"30ad5f276803aec8752aaa5970ca44dcf8ae25bb9c16f46acfabf66e8bd36da2\",\n  \"expected_revision\": 4,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 5,\n  \"test_commit\": \"757113cad478a8a1b37a169430f93a78d7f316b9\",\n  \"test_id\": \"CHECK-MVP1-PROVIDER-CAPABILITY-REVALIDATE-757113C\"\n}\n"
+            }
+          ]
+        },
+        {
+          "name": "knowledge",
+          "columns": [
+            "id",
+            "category",
+            "source",
+            "source_ref",
+            "sha256",
+            "rel_path",
+            "state",
+            "proposed_target",
+            "created"
+          ],
+          "rows": []
+        },
+        {
+          "name": "leases",
+          "columns": [
+            "task_id",
+            "token",
+            "owner",
+            "expires_at"
+          ],
+          "rows": [
+            {
+              "task_id": "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT",
+              "token": 3,
+              "owner": "primary-agent",
+              "expires_at": 1798526652.4797027
+            },
+            {
+              "task_id": "TASK-MVP1-PROVIDER-CAPABILITY-API-ASSERTION",
+              "token": 1,
+              "owner": "primary-agent",
+              "expires_at": 1798526923.4332178
+            }
+          ]
+        },
+        {
+          "name": "outbox",
+          "columns": [
+            "event_id",
+            "status",
+            "attempts"
+          ],
+          "rows": [
+            {
+              "event_id": 1,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 2,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 3,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 4,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 5,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 6,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 7,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 8,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 9,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 10,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 11,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 12,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 13,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 14,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 15,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 16,
+              "status": "PENDING",
+              "attempts": 0
+            }
+          ]
+        },
+        {
+          "name": "tasks",
+          "columns": [
+            "id",
+            "title",
+            "requirement",
+            "status",
+            "revision",
+            "updated"
+          ],
+          "rows": [
+            {
+              "id": "TASK-MVP1-PROVIDER-CAPABILITY-SNAPSHOT",
+              "title": "Expose version-specific Provider capabilities in the workbench",
+              "requirement": "MVP-FR-016",
+              "status": "DONE",
+              "revision": 9,
+              "updated": "2026-12-29T05:44:32+00:00"
+            },
+            {
+              "id": "TASK-MVP1-PROVIDER-CAPABILITY-API-ASSERTION",
+              "title": "Assert the 0.172 alpha capability snapshot through the agents API",
+              "requirement": "MVP-FR-016",
+              "status": "DONE",
+              "revision": 5,
+              "updated": "2026-12-29T05:51:02+00:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "worktree": "aecc-task-run-details",
+      "source_path": ".maef/runtime/state.sqlite3",
+      "source_sha256": "43ad2600f6aaca889b8b985d9f9c1e7886bae0db4a164940ec5e472835095ae1",
+      "source_bytes": 49152,
+      "sqlite_sidecars": {},
+      "tables": [
+        {
+          "name": "approvals",
+          "columns": [
+            "knowledge_id",
+            "actor",
+            "evidence",
+            "sha256",
+            "approved_at"
+          ],
+          "rows": []
+        },
+        {
+          "name": "events",
+          "columns": [
+            "id",
+            "created",
+            "event_type",
+            "entity_id",
+            "payload"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "created": "2026-12-28T07:57:03+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-TASK-RUN-DETAILS-20261228",
+              "payload": "{\n  \"requirement\": \"AECC-PRB-1.0\",\n  \"title\": \"Add project-scoped Task details, dependency and Run history views\"\n}\n"
+            }
+          ]
+        },
+        {
+          "name": "knowledge",
+          "columns": [
+            "id",
+            "category",
+            "source",
+            "source_ref",
+            "sha256",
+            "rel_path",
+            "state",
+            "proposed_target",
+            "created"
+          ],
+          "rows": []
+        },
+        {
+          "name": "leases",
+          "columns": [
+            "task_id",
+            "token",
+            "owner",
+            "expires_at"
+          ],
+          "rows": []
+        },
+        {
+          "name": "outbox",
+          "columns": [
+            "event_id",
+            "status",
+            "attempts"
+          ],
+          "rows": [
+            {
+              "event_id": 1,
+              "status": "PENDING",
+              "attempts": 0
+            }
+          ]
+        },
+        {
+          "name": "tasks",
+          "columns": [
+            "id",
+            "title",
+            "requirement",
+            "status",
+            "revision",
+            "updated"
+          ],
+          "rows": [
+            {
+              "id": "TASK-MVP1-TASK-RUN-DETAILS-20261228",
+              "title": "Add project-scoped Task details, dependency and Run history views",
+              "requirement": "AECC-PRB-1.0",
+              "status": "CREATED",
+              "revision": 0,
+              "updated": "2026-12-28T07:57:03+00:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "worktree": "aecc-task-run-next",
+      "source_path": ".maef/runtime/state.sqlite3",
+      "source_sha256": "931de7eb51a2bc368c93a5fa2db00f98e05914e5767535afd27713665f283d24",
+      "source_bytes": 49152,
+      "sqlite_sidecars": {},
+      "tables": [
+        {
+          "name": "approvals",
+          "columns": [
+            "knowledge_id",
+            "actor",
+            "evidence",
+            "sha256",
+            "approved_at"
+          ],
+          "rows": []
+        },
+        {
+          "name": "events",
+          "columns": [
+            "id",
+            "created",
+            "event_type",
+            "entity_id",
+            "payload"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "created": "2026-12-28T07:53:57+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-TASK-RUN-BOARD-UI-20261228",
+              "payload": "{\n  \"requirement\": \"AECC-PRB-1.0\",\n  \"title\": \"Add read-only project Task and Run UI backed by Core APIs\"\n}\n"
+            }
+          ]
+        },
+        {
+          "name": "knowledge",
+          "columns": [
+            "id",
+            "category",
+            "source",
+            "source_ref",
+            "sha256",
+            "rel_path",
+            "state",
+            "proposed_target",
+            "created"
+          ],
+          "rows": []
+        },
+        {
+          "name": "leases",
+          "columns": [
+            "task_id",
+            "token",
+            "owner",
+            "expires_at"
+          ],
+          "rows": []
+        },
+        {
+          "name": "outbox",
+          "columns": [
+            "event_id",
+            "status",
+            "attempts"
+          ],
+          "rows": [
+            {
+              "event_id": 1,
+              "status": "PENDING",
+              "attempts": 0
+            }
+          ]
+        },
+        {
+          "name": "tasks",
+          "columns": [
+            "id",
+            "title",
+            "requirement",
+            "status",
+            "revision",
+            "updated"
+          ],
+          "rows": [
+            {
+              "id": "TASK-MVP1-TASK-RUN-BOARD-UI-20261228",
+              "title": "Add read-only project Task and Run UI backed by Core APIs",
+              "requirement": "AECC-PRB-1.0",
+              "status": "CREATED",
+              "revision": 0,
+              "updated": "2026-12-28T07:53:57+00:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "worktree": "aecc-task-run-pagination",
+      "source_path": ".maef/runtime/state.sqlite3",
+      "source_sha256": "6506101dc7451b637cad065511aa4b80145b7628616c37c616716190eed43b61",
+      "source_bytes": 49152,
+      "sqlite_sidecars": {},
+      "tables": [
+        {
+          "name": "approvals",
+          "columns": [
+            "knowledge_id",
+            "actor",
+            "evidence",
+            "sha256",
+            "approved_at"
+          ],
+          "rows": []
+        },
+        {
+          "name": "events",
+          "columns": [
+            "id",
+            "created",
+            "event_type",
+            "entity_id",
+            "payload"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "created": "2026-12-28T12:18:52+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-TASK-RUN-PAGINATION",
+              "payload": "{\n  \"requirement\": \"AECC-MVP1 Task/Run UI: expose the full project-scoped Task and Run lists using bounded API pagination and preserve correct results under project switches and concurrent refreshes.\",\n  \"title\": \"Load additional project Tasks and Runs from Core pagination\"\n}\n"
+            },
+            {
+              "id": 2,
+              "created": "2026-12-28T12:18:57+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-TASK-RUN-PAGINATION",
+              "payload": "{\n  \"expected_revision\": 0,\n  \"fencing_token\": null,\n  \"from\": \"CREATED\",\n  \"owner\": null,\n  \"reason\": \"Authorized continuation of MVP-1 Task and Run product UI; scope is read-only pagination over existing project-scoped APIs.\",\n  \"recovery_evidence\": null,\n  \"revision_after\": 1,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 3,
+              "created": "2026-12-28T12:18:57+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-TASK-RUN-PAGINATION",
+              "payload": "{\n  \"expected_revision\": 1,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 2,\n  \"ttl\": 3600\n}\n"
+            },
+            {
+              "id": 4,
+              "created": "2026-12-28T12:18:57+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-TASK-RUN-PAGINATION",
+              "payload": "{\n  \"expected_revision\": 2,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 3\n}\n"
+            }
+          ]
+        },
+        {
+          "name": "knowledge",
+          "columns": [
+            "id",
+            "category",
+            "source",
+            "source_ref",
+            "sha256",
+            "rel_path",
+            "state",
+            "proposed_target",
+            "created"
+          ],
+          "rows": []
+        },
+        {
+          "name": "leases",
+          "columns": [
+            "task_id",
+            "token",
+            "owner",
+            "expires_at"
+          ],
+          "rows": [
+            {
+              "task_id": "TASK-MVP1-TASK-RUN-PAGINATION",
+              "token": 1,
+              "owner": "primary-agent",
+              "expires_at": 1798463937.4631646
+            }
+          ]
+        },
+        {
+          "name": "outbox",
+          "columns": [
+            "event_id",
+            "status",
+            "attempts"
+          ],
+          "rows": [
+            {
+              "event_id": 1,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 2,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 3,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 4,
+              "status": "PENDING",
+              "attempts": 0
+            }
+          ]
+        },
+        {
+          "name": "tasks",
+          "columns": [
+            "id",
+            "title",
+            "requirement",
+            "status",
+            "revision",
+            "updated"
+          ],
+          "rows": [
+            {
+              "id": "TASK-MVP1-TASK-RUN-PAGINATION",
+              "title": "Load additional project Tasks and Runs from Core pagination",
+              "requirement": "AECC-MVP1 Task/Run UI: expose the full project-scoped Task and Run lists using bounded API pagination and preserve correct results under project switches and concurrent refreshes.",
+              "status": "RUNNING",
+              "revision": 3,
+              "updated": "2026-12-28T12:18:57+00:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "worktree": "aecc-task-version-history",
+      "source_path": ".maef/runtime/state.sqlite3",
+      "source_sha256": "63d728f924a75766339bc14bc452470dbcc6dbb3eaabe596628372a71fae87f6",
+      "source_bytes": 69632,
+      "sqlite_sidecars": {},
+      "tables": [
+        {
+          "name": "approvals",
+          "columns": [
+            "knowledge_id",
+            "actor",
+            "evidence",
+            "sha256",
+            "approved_at"
+          ],
+          "rows": []
+        },
+        {
+          "name": "events",
+          "columns": [
+            "id",
+            "created",
+            "event_type",
+            "entity_id",
+            "payload"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "created": "2026-12-28T13:46:03+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-TASK-VERSION-HISTORY",
+              "payload": "{\n  \"requirement\": \"CHG-MVP1-TASK-MANAGEMENT\",\n  \"title\": \"Show immutable Task definition versions in Task details\"\n}\n"
+            },
+            {
+              "id": 2,
+              "created": "2026-12-28T13:46:17+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-TASK-VERSION-HISTORY",
+              "payload": "{\n  \"expected_revision\": 0,\n  \"fencing_token\": null,\n  \"from\": \"CREATED\",\n  \"owner\": null,\n  \"reason\": \"Cloud worktree and task scope verified; ready to continue implementation\",\n  \"recovery_evidence\": null,\n  \"revision_after\": 1,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 3,
+              "created": "2026-12-28T13:46:17+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-TASK-VERSION-HISTORY",
+              "payload": "{\n  \"expected_revision\": 1,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 2,\n  \"ttl\": 300\n}\n"
+            },
+            {
+              "id": 4,
+              "created": "2026-12-28T13:46:20+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-TASK-VERSION-HISTORY",
+              "payload": "{\n  \"expected_revision\": 2,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 3\n}\n"
+            },
+            {
+              "id": 5,
+              "created": "2026-12-28T13:48:57+00:00",
+              "event_type": "task.verifying",
+              "entity_id": "TASK-MVP1-TASK-VERSION-HISTORY",
+              "payload": "{\n  \"evidence_snapshot_sha256\": \"1089661c3cff87598ff55a684110c8bd0a0b0ea48e5caa8d0f91e5771f54f676\",\n  \"expected_revision\": 3,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 4,\n  \"test_commit\": \"2223edeb83dfd2197eb77226597cf6b40f6acd08\",\n  \"test_id\": \"TEST-MVP1-TASK-VERSION-HISTORY-CHECK-2223EDE\"\n}\n"
+            },
+            {
+              "id": 6,
+              "created": "2026-12-28T13:54:29+00:00",
+              "event_type": "task.recovered",
+              "entity_id": "TASK-MVP1-TASK-VERSION-HISTORY",
+              "payload": "{\n  \"expected_revision\": 4,\n  \"fencing_token\": 2,\n  \"from\": \"VERIFYING\",\n  \"previous_owner\": \"primary-agent\",\n  \"previous_token\": 1,\n  \"reason\": \"Original lease expired during post-merge evidence closeout; progress evidence and PR status are preserved\",\n  \"recovered_by\": \"primary-agent\",\n  \"revision_after\": 5,\n  \"to\": \"BLOCKED\"\n}\n"
+            },
+            {
+              "id": 7,
+              "created": "2026-12-28T13:55:08+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-TASK-VERSION-HISTORY",
+              "payload": "{\n  \"expected_revision\": 5,\n  \"fencing_token\": null,\n  \"from\": \"BLOCKED\",\n  \"owner\": null,\n  \"reason\": \"Post-merge closeout evidence recorded; re-entering to finish with a fresh lease\",\n  \"recovery_evidence\": {\n    \"blocked_event_id\": 6,\n    \"path\": \"quality/tests/management/MVP1-TASK-VERSION-HISTORY-RECOVERY-2223EDE.json\",\n    \"resolution\": \"All implementation and test evidence was recorded; PR #57 merged, both PR checks passed, and main CI succeeded. The stale fencing token was replaced with a fresh lease for closeout.\",\n    \"sha256\": \"d88bbc82c7cf6bd6d61140d6ffa2fab712b74b1a3c46024a514714ecf67daf9c\",\n    \"verified_at_utc\": \"2026-12-28T13:54:29+00:00\",\n    \"verified_by\": \"primary-agent\"\n  },\n  \"revision_after\": 6,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 8,
+              "created": "2026-12-28T13:55:10+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-TASK-VERSION-HISTORY",
+              "payload": "{\n  \"expected_revision\": 6,\n  \"fencing_token\": 3,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 7,\n  \"ttl\": 300\n}\n"
+            },
+            {
+              "id": 9,
+              "created": "2026-12-28T13:55:15+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-TASK-VERSION-HISTORY",
+              "payload": "{\n  \"expected_revision\": 7,\n  \"fencing_token\": 3,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 8\n}\n"
+            },
+            {
+              "id": 10,
+              "created": "2026-12-28T13:55:20+00:00",
+              "event_type": "task.verifying",
+              "entity_id": "TASK-MVP1-TASK-VERSION-HISTORY",
+              "payload": "{\n  \"evidence_snapshot_sha256\": \"c1c91f745de749ac7e19749fe7171b356712da1508cc75a86c4abca214c9e7ee\",\n  \"expected_revision\": 8,\n  \"fencing_token\": 3,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 9,\n  \"test_commit\": \"2223edeb83dfd2197eb77226597cf6b40f6acd08\",\n  \"test_id\": \"TEST-MVP1-TASK-VERSION-HISTORY-CLOSEOUT-2223EDE\"\n}\n"
+            },
+            {
+              "id": 11,
+              "created": "2026-12-28T13:55:25+00:00",
+              "event_type": "task.finished",
+              "entity_id": "TASK-MVP1-TASK-VERSION-HISTORY",
+              "payload": "{\n  \"evidence\": \"quality/tests/management/MVP1-TASK-VERSION-HISTORY-CHECK-2223EDE.log\",\n  \"evidence_snapshot_sha256\": \"c1c91f745de749ac7e19749fe7171b356712da1508cc75a86c4abca214c9e7ee\",\n  \"expected_revision\": 9,\n  \"fencing_token\": 3,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 10,\n  \"test_commit\": \"2223edeb83dfd2197eb77226597cf6b40f6acd08\",\n  \"test_id\": \"TEST-MVP1-TASK-VERSION-HISTORY-CLOSEOUT-2223EDE\"\n}\n"
+            },
+            {
+              "id": 12,
+              "created": "2026-12-28T13:56:56+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-TASK-ACTIVITY-TIMELINE",
+              "payload": "{\n  \"requirement\": \"CHG-MVP1-TASK-MANAGEMENT\",\n  \"title\": \"Show project-scoped Task lifecycle event history in Task details\"\n}\n"
+            },
+            {
+              "id": 13,
+              "created": "2026-12-28T13:56:56+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-TASK-ACTIVITY-TIMELINE",
+              "payload": "{\n  \"expected_revision\": 0,\n  \"fencing_token\": null,\n  \"from\": \"CREATED\",\n  \"owner\": null,\n  \"reason\": \"Task and Domain Event APIs already exist; implement a read-only Task activity timeline with scope and stale-response checks\",\n  \"recovery_evidence\": null,\n  \"revision_after\": 1,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 14,
+              "created": "2026-12-28T13:56:56+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-TASK-ACTIVITY-TIMELINE",
+              "payload": "{\n  \"expected_revision\": 1,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 2,\n  \"ttl\": 300\n}\n"
+            },
+            {
+              "id": 15,
+              "created": "2026-12-28T13:57:00+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-TASK-ACTIVITY-TIMELINE",
+              "payload": "{\n  \"expected_revision\": 2,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 3\n}\n"
+            },
+            {
+              "id": 16,
+              "created": "2026-12-28T14:09:19+00:00",
+              "event_type": "task.recovered",
+              "entity_id": "TASK-MVP1-TASK-ACTIVITY-TIMELINE",
+              "payload": "{\n  \"expected_revision\": 3,\n  \"fencing_token\": 2,\n  \"from\": \"RUNNING\",\n  \"previous_owner\": \"primary-agent\",\n  \"previous_token\": 1,\n  \"reason\": \"Original lease expired during full verification and independent review; implementation and all required test records are preserved\",\n  \"recovered_by\": \"primary-agent\",\n  \"revision_after\": 4,\n  \"to\": \"BLOCKED\"\n}\n"
+            },
+            {
+              "id": 17,
+              "created": "2026-12-28T14:09:29+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-TASK-ACTIVITY-TIMELINE",
+              "payload": "{\n  \"expected_revision\": 4,\n  \"fencing_token\": null,\n  \"from\": \"BLOCKED\",\n  \"owner\": null,\n  \"reason\": \"Recovered after lease expiry with implementation and verification artifacts intact\",\n  \"recovery_evidence\": {\n    \"blocked_event_id\": 16,\n    \"path\": \"quality/tests/management/MVP1-TASK-ACTIVITY-TIMELINE-RECOVERY-FE37120.json\",\n    \"resolution\": \"The final source commit and complete check, build, and E2E test records are preserved; the independent review is in progress. Reacquire a longer lease for PR and CI closeout.\",\n    \"sha256\": \"c9bc8a3391696b05a8f2e559ccee7f987e7864ac258c95e70c59e09a92811294\",\n    \"verified_at_utc\": \"2026-12-28T14:09:19+00:00\",\n    \"verified_by\": \"primary-agent\"\n  },\n  \"revision_after\": 5,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 18,
+              "created": "2026-12-28T14:09:29+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-TASK-ACTIVITY-TIMELINE",
+              "payload": "{\n  \"expected_revision\": 5,\n  \"fencing_token\": 3,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 6,\n  \"ttl\": 3600\n}\n"
+            },
+            {
+              "id": 19,
+              "created": "2026-12-28T14:09:34+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-TASK-ACTIVITY-TIMELINE",
+              "payload": "{\n  \"expected_revision\": 6,\n  \"fencing_token\": 3,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 7\n}\n"
+            },
+            {
+              "id": 20,
+              "created": "2026-12-28T14:09:41+00:00",
+              "event_type": "task.verifying",
+              "entity_id": "TASK-MVP1-TASK-ACTIVITY-TIMELINE",
+              "payload": "{\n  \"evidence_snapshot_sha256\": \"6f9556839ef9744ff5e64e58271806086f10f2c310af15b63185fcccc20ada58\",\n  \"expected_revision\": 7,\n  \"fencing_token\": 3,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 8,\n  \"test_commit\": \"fe371203681da07d30f4a17502235232f927fa8c\",\n  \"test_id\": \"TEST-MVP1-TASK-ACTIVITY-TIMELINE-CHECK-FE37120\"\n}\n"
+            },
+            {
+              "id": 21,
+              "created": "2026-12-28T14:14:51+00:00",
+              "event_type": "task.finished",
+              "entity_id": "TASK-MVP1-TASK-ACTIVITY-TIMELINE",
+              "payload": "{\n  \"evidence\": \"quality/tests/management/MVP1-TASK-ACTIVITY-TIMELINE-CHECK-FE37120.log\",\n  \"evidence_snapshot_sha256\": \"06ddfe2d159ebdd046771714d9bddb143cdb3a51e5aa4abce3297bad7dff2479\",\n  \"expected_revision\": 8,\n  \"fencing_token\": 3,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 9,\n  \"test_commit\": \"fe371203681da07d30f4a17502235232f927fa8c\",\n  \"test_id\": \"TEST-MVP1-TASK-ACTIVITY-TIMELINE-CLOSEOUT-FE37120\"\n}\n"
+            },
+            {
+              "id": 22,
+              "created": "2026-12-28T14:15:22+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-TASK-BLOCKER-SUMMARY",
+              "payload": "{\n  \"requirement\": \"CHG-MVP1-TASK-MANAGEMENT\",\n  \"title\": \"Show Task blockers from unsatisfied dependencies and recorded events\"\n}\n"
+            },
+            {
+              "id": 23,
+              "created": "2026-12-28T14:15:22+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-TASK-BLOCKER-SUMMARY",
+              "payload": "{\n  \"expected_revision\": 0,\n  \"fencing_token\": null,\n  \"from\": \"CREATED\",\n  \"owner\": null,\n  \"reason\": \"Task detail already has project-scoped dependencies and Domain Event history; display blocker evidence without adding inferred state\",\n  \"recovery_evidence\": null,\n  \"revision_after\": 1,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 24,
+              "created": "2026-12-28T14:15:22+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-TASK-BLOCKER-SUMMARY",
+              "payload": "{\n  \"expected_revision\": 1,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 2,\n  \"ttl\": 3600\n}\n"
+            },
+            {
+              "id": 25,
+              "created": "2026-12-28T14:15:25+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-TASK-BLOCKER-SUMMARY",
+              "payload": "{\n  \"expected_revision\": 2,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 3\n}\n"
+            },
+            {
+              "id": 26,
+              "created": "2026-12-28T14:26:11+00:00",
+              "event_type": "task.verifying",
+              "entity_id": "TASK-MVP1-TASK-BLOCKER-SUMMARY",
+              "payload": "{\n  \"evidence_snapshot_sha256\": \"fb0c76eda471a3f16a03c920f756890350573b4a44ef7e2d80e071fbbb7622f5\",\n  \"expected_revision\": 3,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 4,\n  \"test_commit\": \"cc537758d01269ad7435cbdbb4f84ad5102924e3\",\n  \"test_id\": \"TEST-MVP1-TASK-BLOCKER-SUMMARY-CHECK-CC53775\"\n}\n"
+            },
+            {
+              "id": 27,
+              "created": "2026-12-28T14:30:46+00:00",
+              "event_type": "task.finished",
+              "entity_id": "TASK-MVP1-TASK-BLOCKER-SUMMARY",
+              "payload": "{\n  \"evidence\": \"quality/tests/management/MVP1-TASK-BLOCKER-SUMMARY-CHECK-CC53775.log\",\n  \"evidence_snapshot_sha256\": \"d5f893cbe5ecaa579797cac96ba7a82816242c944e49540c4967f843ed291da8\",\n  \"expected_revision\": 4,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 5,\n  \"test_commit\": \"cc537758d01269ad7435cbdbb4f84ad5102924e3\",\n  \"test_id\": \"TEST-MVP1-TASK-BLOCKER-SUMMARY-CLOSEOUT-CC53775\"\n}\n"
+            },
+            {
+              "id": 28,
+              "created": "2026-12-28T14:32:01+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-TASK-ACTIVITY-PAGINATION",
+              "payload": "{\n  \"requirement\": \"CHG-MVP1-TASK-MANAGEMENT\",\n  \"title\": \"Load older Task activity events in Task details\"\n}\n"
+            },
+            {
+              "id": 29,
+              "created": "2026-12-28T14:32:01+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-TASK-ACTIVITY-PAGINATION",
+              "payload": "{\n  \"expected_revision\": 0,\n  \"fencing_token\": null,\n  \"from\": \"CREATED\",\n  \"owner\": null,\n  \"reason\": \"The read-only Task activity timeline has a bounded first page; older event history should be accessible without mutating data\",\n  \"recovery_evidence\": null,\n  \"revision_after\": 1,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 30,
+              "created": "2026-12-28T14:32:01+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-TASK-ACTIVITY-PAGINATION",
+              "payload": "{\n  \"expected_revision\": 1,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 2,\n  \"ttl\": 3600\n}\n"
+            },
+            {
+              "id": 31,
+              "created": "2026-12-28T14:32:01+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-TASK-ACTIVITY-PAGINATION",
+              "payload": "{\n  \"expected_revision\": 2,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 3\n}\n"
+            },
+            {
+              "id": 32,
+              "created": "2026-12-28T14:43:30+00:00",
+              "event_type": "task.verifying",
+              "entity_id": "TASK-MVP1-TASK-ACTIVITY-PAGINATION",
+              "payload": "{\n  \"evidence_snapshot_sha256\": \"04343a736c38e554252ee75a528d01566d19fa49d2137041ad709d4ec703f0f4\",\n  \"expected_revision\": 3,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 4,\n  \"test_commit\": \"302d5b23a01d2ccd35963144115f2e91059a89fd\",\n  \"test_id\": \"TEST-MVP1-TASK-ACTIVITY-PAGINATION-CHECK-302D5B2\"\n}\n"
+            },
+            {
+              "id": 33,
+              "created": "2026-12-28T14:48:50+00:00",
+              "event_type": "task.finished",
+              "entity_id": "TASK-MVP1-TASK-ACTIVITY-PAGINATION",
+              "payload": "{\n  \"evidence\": \"quality/tests/management/MVP1-TASK-ACTIVITY-PAGINATION-CHECK-302D5B2.log\",\n  \"evidence_snapshot_sha256\": \"eee7a1d15f982a06b1d2e39c75c5c7966555d8eab9e8c68d7362427e53789f5d\",\n  \"expected_revision\": 4,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 5,\n  \"test_commit\": \"302d5b23a01d2ccd35963144115f2e91059a89fd\",\n  \"test_id\": \"TEST-MVP1-TASK-ACTIVITY-PAGINATION-CLOSEOUT-302D5B2\"\n}\n"
+            },
+            {
+              "id": 34,
+              "created": "2026-12-28T14:54:58+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-RUN-ATTEMPT-LIFECYCLE",
+              "payload": "{\n  \"requirement\": \"CHG-MVP1-RUN-MANAGEMENT\",\n  \"title\": \"Persist fenced Run Attempt lifecycle and results\"\n}\n"
+            },
+            {
+              "id": 35,
+              "created": "2026-12-28T14:55:13+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-RUN-ATTEMPT-LIFECYCLE",
+              "payload": "{\n  \"expected_revision\": 0,\n  \"fencing_token\": null,\n  \"from\": \"CREATED\",\n  \"owner\": null,\n  \"reason\": \"Authorized MVP-1 Run Management follow-up: persist an explicit fenced Run Attempt slice on current main.\",\n  \"recovery_evidence\": null,\n  \"revision_after\": 1,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 36,
+              "created": "2026-12-28T14:55:13+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-RUN-ATTEMPT-LIFECYCLE",
+              "payload": "{\n  \"expected_revision\": 1,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 2,\n  \"ttl\": 3600\n}\n"
+            },
+            {
+              "id": 37,
+              "created": "2026-12-28T14:55:13+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-RUN-ATTEMPT-LIFECYCLE",
+              "payload": "{\n  \"expected_revision\": 2,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 3\n}\n"
+            },
+            {
+              "id": 38,
+              "created": "2026-12-28T15:17:22+00:00",
+              "event_type": "task.verifying",
+              "entity_id": "TASK-MVP1-RUN-ATTEMPT-LIFECYCLE",
+              "payload": "{\n  \"evidence_snapshot_sha256\": \"409bf6836e5e14a217b6202aca5bcdef8578b0ed5791539491e5e7c61d5215f2\",\n  \"expected_revision\": 3,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 4,\n  \"test_commit\": \"473050fa4d05689bc33c0d6936e9fe4599533fbb\",\n  \"test_id\": \"TEST-MVP1-RUN-ATTEMPT-CHECK-R2-473050F\"\n}\n"
+            },
+            {
+              "id": 39,
+              "created": "2026-12-28T15:43:37+00:00",
+              "event_type": "task.finished",
+              "entity_id": "TASK-MVP1-RUN-ATTEMPT-LIFECYCLE",
+              "payload": "{\n  \"evidence\": \"quality/tests/management/MVP1-RUN-ATTEMPT-CHECK-89CE514.log\",\n  \"evidence_snapshot_sha256\": \"e774324ad7d8131f9472c11e42172b46d41f6ec2dd4c592bc4369e6cf14793d7\",\n  \"expected_revision\": 4,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 5,\n  \"test_commit\": \"89ce5144232eb3429a03767aedeafda0f85d7627\",\n  \"test_id\": \"TEST-MVP1-RUN-ATTEMPT-CHECK-R3-89CE514\"\n}\n"
+            },
+            {
+              "id": 40,
+              "created": "2026-12-28T15:47:01+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-RUN-ATTEMPT-UI",
+              "payload": "{\n  \"requirement\": \"CHG-MVP1-RUN-MANAGEMENT\",\n  \"title\": \"Show Run Attempt status, outcome, and bounded event history in Task / Run details\"\n}\n"
+            },
+            {
+              "id": 41,
+              "created": "2026-12-28T15:47:14+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-RUN-ATTEMPT-UI",
+              "payload": "{\n  \"expected_revision\": 0,\n  \"fencing_token\": null,\n  \"from\": \"CREATED\",\n  \"owner\": null,\n  \"reason\": \"User authorized Run Attempt UI integration under CHG-MVP1-RUN-MANAGEMENT; dependencies satisfied by merged PR #62 and main CI 52328589334\",\n  \"recovery_evidence\": null,\n  \"revision_after\": 1,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 42,
+              "created": "2026-12-28T15:47:17+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-RUN-ATTEMPT-UI",
+              "payload": "{\n  \"expected_revision\": 1,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 2,\n  \"ttl\": 7200\n}\n"
+            },
+            {
+              "id": 43,
+              "created": "2026-12-28T15:47:20+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-RUN-ATTEMPT-UI",
+              "payload": "{\n  \"expected_revision\": 2,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 3\n}\n"
+            },
+            {
+              "id": 44,
+              "created": "2026-12-28T16:20:03+00:00",
+              "event_type": "task.verifying",
+              "entity_id": "TASK-MVP1-RUN-ATTEMPT-UI",
+              "payload": "{\n  \"evidence_snapshot_sha256\": \"c4ba3bff51ef94fcdcc555cc4662e4dc9f7c0383e5445cdd530dc2e6b5eb1071\",\n  \"expected_revision\": 3,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 4,\n  \"test_commit\": \"4c2ba5b964f10005b4664ba87bcdf2895410bab9\",\n  \"test_id\": \"TEST-MVP1-RUN-ATTEMPT-UI-CHECK-4C2BA5B\"\n}\n"
+            },
+            {
+              "id": 45,
+              "created": "2026-12-28T16:26:21+00:00",
+              "event_type": "task.finished",
+              "entity_id": "TASK-MVP1-RUN-ATTEMPT-UI",
+              "payload": "{\n  \"evidence\": \"quality/tests/management/MVP1-RUN-ATTEMPT-UI-E2E-4C2BA5B.log\",\n  \"evidence_snapshot_sha256\": \"9a5410c199e048c221c63f5b73293f6e8e7aa8ca07d1c502d53af2a6274b80c5\",\n  \"expected_revision\": 4,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 5,\n  \"test_commit\": \"4c2ba5b964f10005b4664ba87bcdf2895410bab9\",\n  \"test_id\": \"TEST-MVP1-RUN-ATTEMPT-UI-E2E-MAEF-4C2BA5B\"\n}\n"
+            },
+            {
+              "id": 46,
+              "created": "2026-12-28T16:34:05+00:00",
+              "event_type": "task.created",
+              "entity_id": "TASK-MVP1-INTERVENTION-DECISION-UI",
+              "payload": "{\n  \"requirement\": \"CHG-MVP1-HUMAN-INTERVENTION\",\n  \"title\": \"Resolve or dismiss Human Interventions with explicit versioned decisions\"\n}\n"
+            },
+            {
+              "id": 47,
+              "created": "2026-12-28T16:34:14+00:00",
+              "event_type": "task.transition",
+              "entity_id": "TASK-MVP1-INTERVENTION-DECISION-UI",
+              "payload": "{\n  \"expected_revision\": 0,\n  \"fencing_token\": null,\n  \"from\": \"CREATED\",\n  \"owner\": null,\n  \"reason\": \"Design contract and scope reviewed; existing project-scoped decision API is the implementation target.\",\n  \"recovery_evidence\": null,\n  \"revision_after\": 1,\n  \"to\": \"READY\"\n}\n"
+            },
+            {
+              "id": 48,
+              "created": "2026-12-28T16:34:15+00:00",
+              "event_type": "task.leased",
+              "entity_id": "TASK-MVP1-INTERVENTION-DECISION-UI",
+              "payload": "{\n  \"expected_revision\": 1,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 2,\n  \"ttl\": 7200\n}\n"
+            },
+            {
+              "id": 49,
+              "created": "2026-12-28T16:34:18+00:00",
+              "event_type": "task.started",
+              "entity_id": "TASK-MVP1-INTERVENTION-DECISION-UI",
+              "payload": "{\n  \"expected_revision\": 2,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 3\n}\n"
+            },
+            {
+              "id": 50,
+              "created": "2026-12-28T17:00:30+00:00",
+              "event_type": "task.verifying",
+              "entity_id": "TASK-MVP1-INTERVENTION-DECISION-UI",
+              "payload": "{\n  \"evidence_snapshot_sha256\": \"b94b2bf88485693d0c5e8d652549efca1eabd6b0459e18de7845430bf2d8cac0\",\n  \"expected_revision\": 3,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 4,\n  \"test_commit\": \"b1116a8242c4c4ea904414233a098f038c419c01\",\n  \"test_id\": \"TEST-MVP1-INTERVENTION-DECISION-UI-E2E-B1116A8\"\n}\n"
+            },
+            {
+              "id": 51,
+              "created": "2026-12-28T17:02:17+00:00",
+              "event_type": "task.finished",
+              "entity_id": "TASK-MVP1-INTERVENTION-DECISION-UI",
+              "payload": "{\n  \"evidence\": \"quality/tests/management/MVP1-INTERVENTION-DECISION-UI-E2E-B1116A8.log\",\n  \"evidence_snapshot_sha256\": \"8f5b4f1336e7ab695ca443f7ef6cacb5b934a5e65ac3661e6b675e0b4b28684d\",\n  \"expected_revision\": 4,\n  \"fencing_token\": 1,\n  \"owner\": \"primary-agent\",\n  \"revision_after\": 5,\n  \"test_commit\": \"b1116a8242c4c4ea904414233a098f038c419c01\",\n  \"test_id\": \"TEST-MVP1-INTERVENTION-DECISION-UI-E2E-MAEF-B1116A8\"\n}\n"
+            }
+          ]
+        },
+        {
+          "name": "knowledge",
+          "columns": [
+            "id",
+            "category",
+            "source",
+            "source_ref",
+            "sha256",
+            "rel_path",
+            "state",
+            "proposed_target",
+            "created"
+          ],
+          "rows": []
+        },
+        {
+          "name": "leases",
+          "columns": [
+            "task_id",
+            "token",
+            "owner",
+            "expires_at"
+          ],
+          "rows": [
+            {
+              "task_id": "TASK-MVP1-TASK-VERSION-HISTORY",
+              "token": 3,
+              "owner": "primary-agent",
+              "expires_at": 1798466410.97854
+            },
+            {
+              "task_id": "TASK-MVP1-TASK-ACTIVITY-TIMELINE",
+              "token": 3,
+              "owner": "primary-agent",
+              "expires_at": 1798470569.7198749
+            },
+            {
+              "task_id": "TASK-MVP1-TASK-BLOCKER-SUMMARY",
+              "token": 1,
+              "owner": "primary-agent",
+              "expires_at": 1798470922.8848426
+            },
+            {
+              "task_id": "TASK-MVP1-TASK-ACTIVITY-PAGINATION",
+              "token": 1,
+              "owner": "primary-agent",
+              "expires_at": 1798471921.7929318
+            },
+            {
+              "task_id": "TASK-MVP1-RUN-ATTEMPT-LIFECYCLE",
+              "token": 1,
+              "owner": "primary-agent",
+              "expires_at": 1798473313.5019162
+            },
+            {
+              "task_id": "TASK-MVP1-RUN-ATTEMPT-UI",
+              "token": 1,
+              "owner": "primary-agent",
+              "expires_at": 1798480037.632405
+            },
+            {
+              "task_id": "TASK-MVP1-INTERVENTION-DECISION-UI",
+              "token": 1,
+              "owner": "primary-agent",
+              "expires_at": 1798482855.0717251
+            }
+          ]
+        },
+        {
+          "name": "outbox",
+          "columns": [
+            "event_id",
+            "status",
+            "attempts"
+          ],
+          "rows": [
+            {
+              "event_id": 1,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 2,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 3,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 4,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 5,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 6,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 7,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 8,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 9,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 10,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 11,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 12,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 13,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 14,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 15,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 16,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 17,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 18,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 19,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 20,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 21,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 22,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 23,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 24,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 25,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 26,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 27,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 28,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 29,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 30,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 31,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 32,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 33,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 34,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 35,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 36,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 37,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 38,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 39,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 40,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 41,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 42,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 43,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 44,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 45,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 46,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 47,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 48,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 49,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 50,
+              "status": "PENDING",
+              "attempts": 0
+            },
+            {
+              "event_id": 51,
+              "status": "PENDING",
+              "attempts": 0
+            }
+          ]
+        },
+        {
+          "name": "tasks",
+          "columns": [
+            "id",
+            "title",
+            "requirement",
+            "status",
+            "revision",
+            "updated"
+          ],
+          "rows": [
+            {
+              "id": "TASK-MVP1-TASK-VERSION-HISTORY",
+              "title": "Show immutable Task definition versions in Task details",
+              "requirement": "CHG-MVP1-TASK-MANAGEMENT",
+              "status": "DONE",
+              "revision": 10,
+              "updated": "2026-12-28T13:55:25+00:00"
+            },
+            {
+              "id": "TASK-MVP1-TASK-ACTIVITY-TIMELINE",
+              "title": "Show project-scoped Task lifecycle event history in Task details",
+              "requirement": "CHG-MVP1-TASK-MANAGEMENT",
+              "status": "DONE",
+              "revision": 9,
+              "updated": "2026-12-28T14:14:51+00:00"
+            },
+            {
+              "id": "TASK-MVP1-TASK-BLOCKER-SUMMARY",
+              "title": "Show Task blockers from unsatisfied dependencies and recorded events",
+              "requirement": "CHG-MVP1-TASK-MANAGEMENT",
+              "status": "DONE",
+              "revision": 5,
+              "updated": "2026-12-28T14:30:46+00:00"
+            },
+            {
+              "id": "TASK-MVP1-TASK-ACTIVITY-PAGINATION",
+              "title": "Load older Task activity events in Task details",
+              "requirement": "CHG-MVP1-TASK-MANAGEMENT",
+              "status": "DONE",
+              "revision": 5,
+              "updated": "2026-12-28T14:48:50+00:00"
+            },
+            {
+              "id": "TASK-MVP1-RUN-ATTEMPT-LIFECYCLE",
+              "title": "Persist fenced Run Attempt lifecycle and results",
+              "requirement": "CHG-MVP1-RUN-MANAGEMENT",
+              "status": "DONE",
+              "revision": 5,
+              "updated": "2026-12-28T15:43:37+00:00"
+            },
+            {
+              "id": "TASK-MVP1-RUN-ATTEMPT-UI",
+              "title": "Show Run Attempt status, outcome, and bounded event history in Task / Run details",
+              "requirement": "CHG-MVP1-RUN-MANAGEMENT",
+              "status": "DONE",
+              "revision": 5,
+              "updated": "2026-12-28T16:26:21+00:00"
+            },
+            {
+              "id": "TASK-MVP1-INTERVENTION-DECISION-UI",
+              "title": "Resolve or dismiss Human Interventions with explicit versioned decisions",
+              "requirement": "CHG-MVP1-HUMAN-INTERVENTION",
+              "status": "DONE",
+              "revision": 5,
+              "updated": "2026-12-28T17:02:17+00:00"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

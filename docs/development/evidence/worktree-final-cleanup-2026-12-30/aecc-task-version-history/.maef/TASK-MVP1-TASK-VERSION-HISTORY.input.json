@@ -1,0 +1,40 @@
+{
+  "title": "Show immutable Task definition versions in Task details",
+  "change_ids": ["CHG-MVP1-TASK-MANAGEMENT"],
+  "dependencies": [],
+  "allowed_paths": [
+    "src/TaskRunBoard.tsx",
+    "tests/isolation.spec.ts",
+    "docs/architecture/AECC-MVP1-GOAL-TASK-TREE-UI.md",
+    "docs/development/evidence/**",
+    "quality/tests/management/**",
+    ".maef/progress/**"
+  ],
+  "owner": "primary-agent",
+  "run_id": "aecc-task-version-history-20261228",
+  "stage": "DONE",
+  "implementation_commit": "2223edeb83dfd2197eb77226597cf6b40f6acd08",
+  "required_tests": [
+    "TEST-MVP1-TASK-VERSION-HISTORY-CHECK-2223EDE",
+    "TEST-MVP1-TASK-VERSION-HISTORY-BUILD-2223EDE",
+    "TEST-MVP1-TASK-VERSION-HISTORY-E2E-2223EDE",
+    "TEST-MVP1-TASK-VERSION-HISTORY-CLOSEOUT-2223EDE"
+  ],
+  "verification_inputs": [
+    "src/TaskRunBoard.tsx",
+    "tests/isolation.spec.ts",
+    "docs/architecture/AECC-MVP1-GOAL-TASK-TREE-UI.md",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "playwright.config.ts"
+  ],
+  "verification_revision": 1,
+  "pull_requests": [
+    {
+      "repository": "zwdjoin/aecc",
+      "number": 57,
+      "base_branch": "main"
+    }
+  ]
+}
