@@ -124,9 +124,12 @@ async function request(path: string, options: { method?: string; body?: unknown 
   return payload;
 }
 
-function getProject(args: ParsedArgs, at = 1): string {
-  const id = args.project ?? args.positionals[2] ?? args.positionals[at];
-  if (!id) throw new CliError('USAGE', 'A project ID is required; pass --project <id> or a project ID argument.');
+function getProject(args: ParsedArgs): string {
+  // Project IDs are accepted either through --project or as the third positional
+  // after the command and subcommand (e.g. "goal tree <project-id>").
+  // Never fall back to the subcommand itself ("tree", "list", etc.).
+  const id = args.project ?? args.positionals[2];
+  if (!id) throw new CliError('USAGE', 'A project ID is required; pass --project <id> or provide it after the command and subcommand.');
   return id;
 }
 
@@ -164,7 +167,7 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
   }
   if (first === 'project' && second === 'list') return request('/api/projects', {}, dependencies);
   if (first === 'project' && second === 'show') {
-    const id = getProject(args, 2);
+    const id = getProject(args);
     const projects = await request('/api/projects', {}, dependencies);
     if (!Array.isArray(projects)) throw new CliError('REQUEST_FAILED', 'Project list response was not an array.');
     const project = projects.find(item => item && typeof item === 'object' && 'id' in item && item.id === id);
