@@ -1,0 +1,31 @@
+✔ Grant create is project-scoped, exact-scope, idempotent, and writes an immutable audit event atomically (125.528396ms)
+✔ Grant rejects unknown projects, forged principals, wildcard permission, and wildcard or injected scope fields (72.772841ms)
+✔ Grant mutation defaults to deny when no trusted authorization policy is configured (104.385983ms)
+✔ Grant expiry is UTC-only, checked at resolution, and expired grants cannot authorize (115.905228ms)
+✔ Grant revocation is version-fenced, audited, idempotent, and immediately removes effective access (81.782612ms)
+✔ Grant and audit event roll back together when the Domain Event append fails (108.417114ms)
+✔ Grant migration upgrades populated Core v14 data without dropping Local Identity credentials (365.108907ms)
+✔ Core SQLite applies immutable migrations and enforces project/repository relations (371.732168ms)
+✔ Core SQLite concurrent first-open serializes schema migration across processes (3500.589019ms)
+✔ Acceptance migration upgrades populated Core v6 data without rewriting existing Domain Events (148.667705ms)
+✔ Human Intervention migration upgrades populated v8 data and rolls back atomically on invalid SQL (353.999167ms)
+✔ Run Management migration upgrades populated v9 Task data and rolls back atomically on invalid SQL (149.597926ms)
+✔ Task Dependency migration upgrades v10 data and rolls back on invalid SQL (429.430105ms)
+✔ Workspace lifecycle migration upgrades populated v11 data and rolls back atomically on invalid SQL (162.415535ms)
+✔ Run Attempt migration upgrades populated v12 data and rolls back atomically on invalid SQL (107.238634ms)
+✔ Core SQLite transaction rolls back all writes after an exception (47.17843ms)
+✔ Core SQLite migration checksum drift is rejected without replacing historical migration state (50.923605ms)
+✔ Core SQLite rolls back a partially executed migration as one unit (60.026104ms)
+✔ Core SQLite upgrades a populated database through an ordered immutable migration (41.709431ms)
+✔ Core SQLite online backup restores committed state and passes integrity checks (75.612687ms)
+✔ Core SQLite backup refuses an existing symlink destination without modifying it (46.742045ms)
+✔ Core SQLite backup rejects source aliases and sidecars, then preserves committed WAL data (51.409759ms)
+✔ Core SQLite backup never overwrites another active database or a valid backup (214.338898ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9955.928496
