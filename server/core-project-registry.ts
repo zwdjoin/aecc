@@ -112,7 +112,10 @@ export class CoreProjectRegistry implements ProjectRegistry {
       priorityLabels: JSON.parse(row.priorityLabels) }, row.id));
   }
 
-  async save(input: unknown, id?: string): Promise<Project> {
+  async save(input: unknown, id?: string): Promise<Project> { return this.saveSync(input, id); }
+
+  /** Synchronous entry for callers composing authorization and mutation in one SQLite transaction. */
+  saveSync(input: unknown, id?: string): Project {
     const project = validate(input, id ?? randomUUID());
     const now = new Date().toISOString();
     return this.database.transaction(db => {

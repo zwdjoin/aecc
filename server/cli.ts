@@ -17,10 +17,11 @@ export class CliError extends Error {
 }
 
 export interface CliDependencies {
+  localRequest?: (path: string, options?: { method?: string; body?: unknown }) => Promise<unknown>;
   apiUrl?: string;
   trustedApiOrigin?: string;
   fetcher?: typeof fetch;
-  /** Production wiring is deliberately unavailable until a trusted host IPC credential provider exists. */
+  /** Optional trusted credential source for explicit HTTP API mode only. */
   credentialProvider?: { getBearerToken(): Promise<string | null> };
   stdout?: Pick<NodeJS.WriteStream, 'write'>;
   stderr?: Pick<NodeJS.WriteStream, 'write'>;
@@ -51,7 +52,7 @@ Commands:
   evidence list
   intervention list
 
-Use aecc <command> --help for command details. Protected project commands use the production API and never invent a local identity.`;
+Default commands use the private, persistent local Core as the current OS user. AECC_DATA_DIR selects its private directory. Set AECC_API_URL for explicit API mode; protected API requests still require a trusted identity.`;
 
 function parse(args: string[]): ParsedArgs {
   const result: ParsedArgs = { positionals: [], json: false, verbose: false, project: null, output: 'human' };
@@ -77,6 +78,7 @@ function parse(args: string[]): ParsedArgs {
 function encoded(value: string): string { return encodeURIComponent(value); }
 
 async function request(path: string, options: { method?: string; body?: unknown } = {}, dependencies: CliDependencies = {}): Promise<unknown> {
+  if (dependencies.localRequest) return dependencies.localRequest(path, options);
   const fetcher = dependencies.fetcher ?? fetch;
   const base = (dependencies.apiUrl ?? process.env.AECC_API_URL ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
   let endpoint: URL;
@@ -145,6 +147,7 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
   if (first === '--version' || first === '-V' || first === 'version') return { version: CLI_VERSION };
   if (first === 'doctor') {
     const installation = await request('/api/bootstrap/status', {}, dependencies) as { initialized?: boolean; providerAvailable?: boolean };
+    if (dependencies.localRequest) return { core: 'ready', transport: 'local-process', initialized: installation.initialized === true, identitySource: 'operating-system', credentialsPersisted: false };
     const credentialAvailable = !!(await dependencies.credentialProvider?.getBearerToken());
     return { api: 'reachable', initialized: installation.initialized === true,
       serverIdentityAdapterConfigured: installation.providerAvailable === true,
@@ -156,12 +159,15 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
   if (first === 'status') return request('/api/bootstrap/status', {}, dependencies);
   if (first === 'auth' && second === 'status') {
     const status = await request('/api/bootstrap/status', {}, dependencies) as Record<string, unknown>;
+    if (dependencies.localRequest) return { initialized: status.initialized === true, identitySource: 'operating-system', transport: 'local-process', credentialsPersisted: false };
     const credentialAvailable = !!(await dependencies.credentialProvider?.getBearerToken());
     return { initialized: status.initialized === true, trustedHostProviderAvailable: status.providerAvailable === true,
       credentialAvailable, authenticated: 'unknown', credentialSource: credentialAvailable ? 'trusted-host-provider' : 'unavailable' };
   }
   if (first === 'auth' && second === 'bootstrap') {
     const status = await request('/api/bootstrap/status', {}, dependencies) as Record<string, unknown>;
+    if (dependencies.localRequest) return { initialized: status.initialized === true, action: 'not-required',
+      diagnostic: 'Core is ready. Creating the first real Project atomically provisions its OS-user authorization.' };
     return { initialized: status.initialized === true, trustedHostProviderAvailable: status.providerAvailable === true,
       action: 'not-performed', diagnostic: 'Bootstrap requires a trusted host identity IPC provider; no privileged initialization request was sent.' };
   }
@@ -216,7 +222,17 @@ export async function runCli(argv: string[], dependencies: CliDependencies = {})
       return 0;
     }
     args = parse(argv);
-    const result = await execute(args, dependencies);
+    let local: import('./local-cli-core.js').LocalCliCore | undefined;
+    const useLocal = !dependencies.localRequest && !dependencies.fetcher && !dependencies.apiUrl && !dependencies.credentialProvider && !process.env.AECC_API_URL;
+    if (useLocal && args.positionals[0] && !['version', 'help'].includes(args.positionals[0])) {
+      dependencies = { ...dependencies, localRequest: async (path, options) => {
+        local ??= (await import('./local-cli-core.js')).openLocalCliCore();
+        return local.request(path, options);
+      } };
+    }
+    let result: unknown;
+    try { result = await execute(args, dependencies); }
+    finally { local?.close(); }
     if (result && typeof result === 'object' && 'text' in result) stdout.write(`${(result as { text: string }).text}\n`);
     else if (args.json || args.output === 'json') stdout.write(`${JSON.stringify(result)}\n`);
     else stdout.write(`${human(result)}\n`);
