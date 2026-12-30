@@ -160,6 +160,15 @@ export class WorkspaceLifecycleRepository {
     return this.core.read(db => (db.prepare(`${workspaceSelect} WHERE project_id = ? AND id = ?`).get(projectId, id) as WorkspaceRecord | undefined) ?? null);
   }
 
+  list(projectId: string, offset = 0, limit = 50): { workspaces: WorkspaceRecord[]; total: number; nextOffset: number | null } {
+    if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100_000 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new WorkspaceLifecycleError('INVALID_INPUT', 'Workspace pagination is invalid');
+    return this.core.readSnapshot(db => {
+      const total = Number((db.prepare('SELECT count(*) AS count FROM runtime_workspaces WHERE project_id=?').get(projectId) as {count: number}).count);
+      const workspaces = db.prepare(`${workspaceSelect} WHERE project_id=? ORDER BY created_at,id LIMIT ? OFFSET ?`).all(projectId, limit, offset) as WorkspaceRecord[];
+      return {workspaces, total, nextOffset: offset + workspaces.length < total ? offset + workspaces.length : null};
+    });
+  }
+
   listLeases(projectId: string, workspaceId: string): WorkspaceLeaseRecord[] {
     return this.core.read(db => db.prepare(`${leaseSelect} WHERE project_id = ? AND workspace_id = ? ORDER BY created_at, id`)
       .all(projectId, workspaceId) as WorkspaceLeaseRecord[]);

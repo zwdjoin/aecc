@@ -53,6 +53,7 @@ Commands:
   project list|create|show
   repository add
   provider codex probe
+  workspace inspect|list|show|leases
   vision create|list|show
   goal create|list|show|tree
   requirement create|list|show
@@ -243,6 +244,14 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
     const current = projects.find(item => item && typeof item === 'object' && 'id' in item && item.id === projectId);
     if (!current || typeof current !== 'object') throw new CliError('NOT_FOUND', `Project not found: ${projectId}`, 404);
     return request(`/api/projects/${encoded(projectId)}`, { method: 'PUT', body: { ...current, repository } }, dependencies);
+  }
+  if (first === 'workspace') {
+    if (!args.project) throw new CliError('USAGE', 'Workspace commands require --project.');
+    const root = `/api/v1/projects/${encoded(args.project)}/workspaces`;
+    if (second === 'inspect') return request(`${root}/inspect`, {method: 'POST', body: inputObject(args)}, dependencies);
+    if (second === 'list') return request(root, {}, dependencies);
+    if (!args.positionals[2] || !['show','leases'].includes(second ?? '')) throw new CliError('USAGE', 'Workspace show/leases requires Workspace ID.');
+    return request(`${root}/${encoded(args.positionals[2])}${second === 'leases' ? '/leases' : ''}`, {}, dependencies);
   }
   if (first === 'attempt' && ['show', 'events'].includes(second ?? '')) {
     const runId = args.positionals[2], attemptId = args.positionals[3];

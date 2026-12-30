@@ -223,3 +223,10 @@ Vision、Goal、Requirement、Task、plan 均支持 create/list/show。Goal 输�
 `run create --project ID --input FILE` 输入 planId/idempotencyKey，从固定版本 ExecutionPlan 建立 created 记录，重试复用同一结果；不启动 Provider，不创建 Attempt。`run cancel ID --project ID --input FILE --confirm` 输入 expectedVersion/reason/idempotencyKey，仅允许派发前取消，保留 CAS、历史和审计；未知、已派发或终态记录不可据此覆盖。
 
 `run list|show`、`run transitions ID --project ID`、`run attempts ID --project ID`，以及 `attempt show|events RUN_ID ATTEMPT_ID --project ID` 为只读查询，默认返回现有有界分页结构。当前不开放 prepare/start/observe/resume 或成功状态写入；记录创建、人工取消不构成执行授权、物理隔离或真实 Provider 验证。
+
+
+### Workspace 只读检查
+
+配置可信 `AECC_WORKSPACE_ROOTS=/absolute/root[,/other/root]` 后，可运行 `workspace inspect --project ID --input FILE`，输入仅 path 和可选 expectedCommonDirectory（绝对路径）。两者都必须位于已配置允许根内，GitHub origin 必须与项目仓库匹配。先检查 workspace:read，再访问文件系统，并在异步 Git 检查后重新核对授权和项目仓库。结果保留 dirty/untracked/ignored 标志，不持久化绑定、不创建 Worktree/Lease，不宣称物理 fencing 或回收安全。Git 检查禁用 optional locks，避免刷新用户 index。
+
+`workspace list --project ID` 查询现有领域记录（默认前 50 条，返回 nextOffset；本切片尚无 CLI 翻页选项），`workspace show ID --project ID` 与 `workspace leases ID --project ID` 查询记录及租约。租约为存储事实，过期时间不证明进程退出；未知或脏成果继续保留。本地根配置是受信操作者配置，不是输入文件自行声明的权限。当前不开放绑定、创建、Lease 或清理写操作。
