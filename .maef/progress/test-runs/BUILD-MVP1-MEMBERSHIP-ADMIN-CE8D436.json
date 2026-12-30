@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "BUILD-MVP1-MEMBERSHIP-ADMIN-CE8D436",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-MEMBERSHIP-ADMIN-API"
+    ],
+    "commit": "ce8d436b1658c31894664e976aab12bb8575b46e",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/MVP1-MEMBERSHIP-ADMIN-BUILD.log",
+      "sha256": "b21badf061200eee50bf65acd775889a9d2fdb5fdfe0c498f9d5496aeed13d9d"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "ce8d436b1658c31894664e976aab12bb8575b46e",
+      "tasks": {
+        "TASK-MVP1-MEMBERSHIP-ADMIN-API": {
+          "verification_revision": 0,
+          "implementation_commit": "ce8d436b1658c31894664e976aab12bb8575b46e",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
+            "docs/architecture/AECC-PROJECT-MEMBERSHIP-AUTHORIZATION.md",
+            "docs/architecture/AECC-PROJECT-MEMBERSHIP-ADMIN-API.md",
+            "server/project-memberships.ts",
+            "server/project-memberships.test.ts",
+            "server/planning-application.ts",
+            "server/planning-api.ts",
+            "server/planning-api.test.ts",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "1e260d525c3370194ede1b62eeccdf777ef668569b74bed87ec3cc34e5380773",
+          "verification_basis": {
+            "title": "Add authorized Project Membership administration and lifecycle audit API",
+            "change_ids": [
+              "CHG-MVP1-MEMBERSHIP-ADMIN-API"
+            ],
+            "dependencies": [
+              "TASK-MVP1-PRODUCTION-PROJECT-AUTH"
+            ],
+            "implementation_commit": "ce8d436b1658c31894664e976aab12bb8575b46e",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "docs/PRODUCT-REQUIREMENTS-BASELINE.md",
+              "docs/architecture/AECC-PROJECT-MEMBERSHIP-AUTHORIZATION.md",
+              "docs/architecture/AECC-PROJECT-MEMBERSHIP-ADMIN-API.md",
+              "server/project-memberships.ts",
+              "server/project-memberships.test.ts",
+              "server/planning-application.ts",
+              "server/planning-api.ts",
+              "server/planning-api.test.ts",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "abe675ceec76e9ade32708152382270aaa09c09df6f5051ca2df4bf20a75f2ad",
+          "task_revision": {
+            "kind": "task",
+            "revision": 1,
+            "task_sha256": "78de2aadf018ce741b466345544a0c86113c35d2889ea2bc9e88891d1a76fc3f"
+          },
+          "dependencies": {
+            "TASK-MVP1-PRODUCTION-PROJECT-AUTH": {
+              "task_revision": {
+                "kind": "task",
+                "revision": 5,
+                "task_sha256": "13623fff50801484915e0757ab8de781d05e4342f600703b3510cfe35f56f60a"
+              },
+              "verification_revision": 0,
+              "implementation_commit": "991ee85ace04dc5cc5a92c850617e361dc675310",
+              "task_sha256": "13623fff50801484915e0757ab8de781d05e4342f600703b3510cfe35f56f60a",
+              "verification_basis_sha256": "c549d32d33a6c76bb0d9d35ad6d340e8dd623cadfe5da339446d4d90c27bf0d3",
+              "dependencies": []
+            }
+          }
+        }
+      }
+    }
+  }
+}

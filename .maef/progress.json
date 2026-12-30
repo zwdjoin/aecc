@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "project_id": "zwdjoin/aecc",
-  "revision": 134,
+  "revision": 138,
   "changes": {
     "CHG-TASK-VIEW": {
       "title": "Add independent project MAEF task workspace",
@@ -142,17 +142,24 @@
       "title": "Persist HumanUser Project Membership and evaluate Planning permissions from one request snapshot",
       "source_ref": "User request: AECC First Verifiable Version — Security Execution Closure, sections 3.2 and 3.3; AECC-PRB-1.0 remains frozen.",
       "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-MEMBERSHIP-ADMIN-API": {
+      "title": "Manage project member visibility and revocation through an explicitly authorized API with atomic Domain Event audit",
+      "source_ref": "User request: AECC First Verifiable Version — Security Execution Closure, Project Membership, Production API Authorization, and Evidence closure requirements.",
+      "status": "AUTHORIZED"
     }
   },
   "checkpoint": {
     "coordinator": "primary-agent",
-    "run_id": "aecc-first-verifiable-release-membership-auth-20261229",
-    "head_commit": "991ee85ace04dc5cc5a92c850617e361dc675310",
-    "current_task": null,
-    "next_action": "PR #76 is open on PR #75 and its current Head CI passed. Commit MAEF records and independent review evidence, rerun CI on the final Head, then continue the next independent security-execution slice. Keep PRs #72–#76 unmerged without explicit merge authorization.",
+    "run_id": "aecc-first-usable-release-auth-integration-20261229",
+    "head_commit": "74fe4d301852a5bcfbd155eacaa9fac50c9b82fc",
+    "current_task": "TASK-MVP1-MEMBERSHIP-ADMIN-API",
+    "next_action": "PR #76 task evidence was revalidated on its exact implementation branch: Task revision 6, fresh test/build/MAEF records REQUIRED_CURRENT, CI and independent review passed. PR #77 was rebased onto that parent and its current CI/review passed. In the descendant branch, MAEF marks the parent evidence stale again because PR #77 changed declared verification-input files; child Task remains blocked by DEPENDENCY_EVIDENCE_UNRESOLVED. Do not remove the dependency, alter source SHAs, or claim DONE. Resume only with a MAEF-supported dependency revalidation path or explicit resolution of this evidence-model blocker; do not merge PRs #72–#77.",
     "blockers": [
-      "PRs #72–#76 remain open and unmerged; #76 is stacked on #75.",
-      "Trusted macOS host enrollment, Keychain/IPC, membership administration endpoints and membership lifecycle Domain Events remain incomplete.",
+      "PRs #72–#77 remain open and unmerged; #77 is stacked on #76.",
+      "TASK-MVP1-MEMBERSHIP-ADMIN-API remains VERIFYING because its parent evidence is stale in the descendant workspace after declared input paths changed.",
+      "Production /api routes and Grant enforcement remain unimplemented; this is not evidence of full production authorization.",
+      "Trusted macOS Host Identity, Keychain/IPC and secure membership provisioning remain unverified.",
       "Real Codex Provider turn remains NOT_RUN; no login attempt is authorized or needed.",
       "MVP-G0 remains OPEN / NOT YET PASSED."
     ]

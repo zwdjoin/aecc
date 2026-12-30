@@ -19,16 +19,22 @@ function fixture() {
 test('membership persistence is project scoped, versioned, and revocation is immediate', () => {
   const f = fixture();
   try {
-    const member = f.memberships.add('project-1', user, 'operator');
+    const member = f.memberships.add('project-1', user, 'operator', user, { correlationId: 'membership-create-test' });
     assert.equal(member.status, 'active');
     assert.equal(member.version, 1);
     assert.equal(f.memberships.isActive('other-project', user), false);
-    assert.equal(f.memberships.setStatus('project-1', user, 2, 'revoked'), null);
-    const revoked = f.memberships.setStatus('project-1', user, 1, 'revoked');
+    assert.equal(f.memberships.transitionStatus('project-1', member.id, 2, 'revoked', user.id,
+      { correlationId: 'membership-stale-test' }, 'test stale version'), null);
+    const revoked = f.memberships.transitionStatus('project-1', member.id, 1, 'revoked', user.id,
+      { correlationId: 'membership-revoke-test' }, 'test revocation');
     assert.equal(revoked?.version, 2);
     assert.equal(revoked?.status, 'revoked');
     assert.equal(f.memberships.isActive('project-1', user), false);
-    assert.throws(() => f.memberships.add('project-1', user, 'operator'));
+    assert.throws(() => f.memberships.add('project-1', user, 'operator', user, { correlationId: 'membership-duplicate-test' }));
+    const events = f.db.read(db => db.prepare(`SELECT event_type AS eventType, payload_json AS payload
+      FROM integration_domain_events WHERE aggregate_type = 'ProjectMembership' ORDER BY aggregate_version`).all() as Array<{ eventType: string; payload: string }>);
+    assert.deepEqual(events.map(event => event.eventType), ['ProjectMembershipCreated', 'ProjectMembershipStatusChanged']);
+    assert.equal((JSON.parse(events[1].payload) as Record<string, unknown>).reason, 'test revocation');
   } finally { f.db.close(); rmSync(f.root, { recursive: true, force: true }); }
 });
 
@@ -38,12 +44,13 @@ test('membership authorization denies missing membership, unknown roles, and unl
     const identity = new MembershipPlanningIdentity({ resolvePrincipal: () => user }, f.memberships,
       { operator: ['task:read'], unknown: [] });
     assert.equal(identity.authorize(user, 'project-1', 'task:read'), false);
-    f.memberships.add('project-1', user, 'operator');
+    const member = f.memberships.add('project-1', user, 'operator', user, { correlationId: 'membership-policy-create' });
     assert.equal(identity.authorize(user, 'project-1', 'task:read'), true);
     assert.deepEqual(identity.authorizeMany(user, 'project-1', ['task:read', 'task:write']), ['task:read']);
     assert.equal(identity.authorize(user, 'project-1', 'task:write'), false);
     assert.equal(identity.authorize(user, 'other-project', 'task:read'), false);
-    f.memberships.setStatus('project-1', user, 1, 'suspended');
+    f.memberships.transitionStatus('project-1', member.id, 1, 'suspended', user.id,
+      { correlationId: 'membership-policy-suspend' }, 'suspended for test');
     assert.equal(identity.authorize(user, 'project-1', 'task:read'), false);
     assert.deepEqual(identity.authorizeMany(user, 'project-1', ['task:read']), []);
   } finally { f.db.close(); rmSync(f.root, { recursive: true, force: true }); }
@@ -52,8 +59,28 @@ test('membership authorization denies missing membership, unknown roles, and unl
 test('membership rejects malformed principals and unknown project foreign keys', () => {
   const f = fixture();
   try {
-    assert.throws(() => f.memberships.add('missing', user, 'operator'));
-    assert.throws(() => f.memberships.add('project-1', { ...user, permission: 'task:write' }, 'operator'));
-    assert.throws(() => f.memberships.add('project-1', { id: 'agent-1', kind: 'agent', issuer: 'aecc-local' }, 'operator'));
+    assert.throws(() => f.memberships.add('missing', user, 'operator', user, { correlationId: 'bad-project' }));
+    assert.throws(() => f.memberships.add('project-1', { ...user, permission: 'task:write' }, 'operator', user,
+      { correlationId: 'forged-principal' }));
+    assert.throws(() => f.memberships.add('project-1', { id: 'agent-1', kind: 'agent', issuer: 'aecc-local' }, 'operator', user,
+      { correlationId: 'agent-member' }));
+  } finally { f.db.close(); rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('membership state and Domain Event append roll back atomically on audit failure', () => {
+  const f = fixture();
+  try {
+    f.db.transaction(db => db.exec(`CREATE TRIGGER reject_membership_events BEFORE INSERT ON integration_domain_events
+      WHEN NEW.aggregate_type = 'ProjectMembership' BEGIN SELECT RAISE(ABORT, 'audit unavailable'); END`));
+    assert.throws(() => f.memberships.add('project-1', user, 'operator', user, { correlationId: 'membership-audit-fail-create' }));
+    assert.equal(f.memberships.get('project-1', user), null);
+    f.db.transaction(db => db.exec('DROP TRIGGER reject_membership_events'));
+    const member = f.memberships.add('project-1', user, 'operator', user, { correlationId: 'membership-audit-ok-create' });
+    f.db.transaction(db => db.exec(`CREATE TRIGGER reject_membership_events BEFORE INSERT ON integration_domain_events
+      WHEN NEW.aggregate_type = 'ProjectMembership' BEGIN SELECT RAISE(ABORT, 'audit unavailable'); END`));
+    assert.throws(() => f.memberships.transitionStatus('project-1', member.id, 1, 'revoked', user.id,
+      { correlationId: 'membership-audit-fail-revoke' }, 'test revoke'));
+    assert.equal(f.memberships.getById('project-1', member.id)?.status, 'active');
+    assert.equal(f.memberships.getById('project-1', member.id)?.version, 1);
   } finally { f.db.close(); rmSync(f.root, { recursive: true, force: true }); }
 });

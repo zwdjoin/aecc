@@ -13,6 +13,7 @@ import { HumanInterventionRepository } from './human-interventions.js';
 import { ExecutionRunRepository } from './execution-runs.js';
 import type { RunAttemptObservationVerifier } from './planning-api.js';
 import { MembershipPlanningIdentity, ProjectMembershipRepository } from './project-memberships.js';
+import type { PlanningPermission } from './planning-application.js';
 
 const version = { title: 'API Goal', description: 'API description',
   acceptance: { schema_version: 1, criteria: [{ id: 'AC-1', text: 'A result exists' }] },
@@ -22,7 +23,8 @@ const version = { title: 'API Goal', description: 'API description',
 async function start(withPlanning = true, deniedPermissions: string[] = [], runAttemptObservationVerifier?: RunAttemptObservationVerifier,
   resolvedPrincipal: unknown = { id: 'server-test-actor', kind: 'human_user', issuer: 'aecc.test' },
   authorizationDecision?: (principal: { id: string; kind: string; issuer: string }, projectId: string, permission: string) => boolean,
-  membershipAuthorization = false) {
+  membershipAuthorization = false,
+  membershipPermissions: readonly PlanningPermission[] = ['vision:read', 'membership:read', 'membership:manage', 'event:read']) {
   const directory = await mkdtemp(join(tmpdir(), 'aecc-planning-api-'));
   const db = new CoreDatabase(join(directory, 'api.sqlite'));
   const projects = new ProjectRepository(db);
@@ -30,7 +32,8 @@ async function start(withPlanning = true, deniedPermissions: string[] = [], runA
   projects.create('Other project', 'project-other');
   const planning = new PlanningRepository(db);
   const memberships = new ProjectMembershipRepository(db);
-  if (membershipAuthorization) memberships.add('project-api', resolvedPrincipal, 'operator');
+  if (membershipAuthorization) memberships.add('project-api', resolvedPrincipal, 'operator', resolvedPrincipal,
+    { correlationId: 'membership-api-fixture' });
   const authorizedPrincipals: Array<{ id: string; kind: string; issuer: string }> = [];
   const app = createApp(withPlanning ? { planningApi: {
     projects,
@@ -39,10 +42,11 @@ async function start(withPlanning = true, deniedPermissions: string[] = [], runA
     acceptance: new AcceptanceEngineRepository(db),
     interventions: new HumanInterventionRepository(db),
     executionRuns: new ExecutionRunRepository(db),
+    memberships,
     runAttemptObservationVerifier,
     identity: membershipAuthorization ? new MembershipPlanningIdentity({
       resolvePrincipal: request => request.get('x-test-auth') === 'ok' ? resolvedPrincipal : null
-    }, memberships, { operator: ['vision:read'] }) : {
+    }, memberships, { operator: membershipPermissions }) : {
       resolvePrincipal: request => request.get('x-test-auth') === 'ok' ? resolvedPrincipal : null,
       authorize: (principal, projectId, permission) => {
         authorizedPrincipals.push(principal);
@@ -64,9 +68,72 @@ test('membership-backed Planning API uses one live project authorization snapsho
     assert.equal((await fetch(`${f.base}/api/v1/projects/project-api/visions`, { headers: { 'x-test-auth': 'ok' } })).status, 200);
     assert.equal((await fetch(`${f.base}/api/v1/projects/project-other/visions`, { headers: { 'x-test-auth': 'ok' } })).status, 403);
     const membership = f.memberships.get('project-api', principal)!;
-    assert.equal(f.memberships.setStatus('project-api', principal, membership.version, 'revoked')?.status, 'revoked');
+    assert.equal(f.memberships.transitionStatus('project-api', membership.id, membership.version, 'revoked', principal.id,
+      { correlationId: 'membership-api-revoke' }, 'test revocation')?.status, 'revoked');
     assert.equal((await fetch(`${f.base}/api/v1/projects/project-api/visions`, { headers: { 'x-test-auth': 'ok' } })).status, 403);
     assert.equal((await fetch(`${f.base}/api/v1/projects/project-api/visions`)).status, 401);
+  } finally {
+    f.server.close();
+    await once(f.server, 'close');
+    f.db.close();
+    await rm(f.directory, { recursive: true, force: true });
+  }
+});
+
+test('membership API lists and revokes only under explicit permissions and records immutable Domain Events', async () => {
+  const admin = { id: 'membership-admin', kind: 'human_user' as const, issuer: 'aecc-local' };
+  const target = { id: 'membership-target', kind: 'human_user' as const, issuer: 'aecc-local' };
+  const f = await start(true, [], undefined, admin, undefined, true);
+  try {
+    const member = f.memberships.add('project-api', target, 'operator', admin, { correlationId: 'membership-api-target' });
+    const listing = await fetch(`${f.base}/api/v1/projects/project-api/memberships`, { headers: { 'x-test-auth': 'ok' } });
+    assert.equal(listing.status, 200);
+    assert.equal((await fetch(`${f.base}/api/v1/projects/project-other/memberships`, { headers: { 'x-test-auth': 'ok' } })).status, 403);
+    const payload = await listing.json() as any;
+    assert.equal(payload.memberships.length, 2);
+    assert.ok(payload.memberships.some((row: any) => row.id === member.id));
+    assert.equal(JSON.stringify(payload).includes('credential'), false);
+    const revoked = await fetch(`${f.base}/api/v1/projects/project-api/memberships/${member.id}`, {
+      method: 'PATCH', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' },
+      body: JSON.stringify({ expectedVersion: 1, status: 'revoked', reason: 'Access ended' })
+    });
+    assert.equal(revoked.status, 200);
+    assert.equal((await revoked.json() as any).status, 'revoked');
+    const history = await fetch(`${f.base}/api/v1/projects/project-api/aggregates/ProjectMembership/${member.id}/events`, {
+      headers: { 'x-test-auth': 'ok' }
+    });
+    const events = await history.json() as any;
+    assert.equal(events.total, 2);
+    assert.deepEqual(events.events.map((event: any) => event.eventType).sort(), ['ProjectMembershipCreated', 'ProjectMembershipStatusChanged']);
+    const statusEvent = events.events.find((event: any) => event.eventType === 'ProjectMembershipStatusChanged');
+    assert.equal(statusEvent.actor.id, admin.id);
+    assert.equal(statusEvent.payload.reason, 'Access ended');
+    assert.equal(JSON.stringify(events).includes('secret-token'), false);
+    const stale = await fetch(`${f.base}/api/v1/projects/project-api/memberships/${member.id}`, {
+      method: 'PATCH', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' },
+      body: JSON.stringify({ expectedVersion: 1, status: 'revoked', reason: 'Retry' })
+    });
+    assert.equal(stale.status, 409);
+  } finally {
+    f.server.close();
+    await once(f.server, 'close');
+    f.db.close();
+    await rm(f.directory, { recursive: true, force: true });
+  }
+});
+
+test('membership API denies a project member without the membership management permission', async () => {
+  const admin = { id: 'membership-reader', kind: 'human_user' as const, issuer: 'aecc-local' };
+  const target = { id: 'membership-target-2', kind: 'human_user' as const, issuer: 'aecc-local' };
+  const f = await start(true, [], undefined, admin, undefined, true, ['membership:read']);
+  try {
+    const member = f.memberships.add('project-api', target, 'operator', admin, { correlationId: 'membership-reader-target' });
+    const response = await fetch(`${f.base}/api/v1/projects/project-api/memberships/${member.id}`, {
+      method: 'PATCH', headers: { 'content-type': 'application/json', 'x-test-auth': 'ok' },
+      body: JSON.stringify({ expectedVersion: 1, status: 'revoked', reason: 'Attempt without permission' })
+    });
+    assert.equal(response.status, 403);
+    assert.equal(f.memberships.getById('project-api', member.id)?.status, 'active');
   } finally {
     f.server.close();
     await once(f.server, 'close');
