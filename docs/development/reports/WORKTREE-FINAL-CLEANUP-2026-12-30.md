@@ -107,3 +107,13 @@ The open PR branches #78/#79 remain remote-only; they were not recreated locally
 - **Merged:** no PR in this cleanup was merged.
 - **Accepted:** not claimed; MVP-G0 and formal product acceptance remain unchanged.
 - **Remaining:** MAEF `progress recover` needs legitimate descendant evidence revalidation; several previously passing task tests are stale; real Provider remains NOT_RUN; PR #67/#68/#78/#79/#80 remain open.
+
+
+## Final verification addendum
+
+- Final filesystem measurement (`df -B1 /workspace`): total 8,417,406,976 bytes; used 2,530,152,448 bytes; available 5,440,983,040 bytes. Starting available was 4,963,635,200 bytes, so measured availability increased by **477,347,840 bytes** (about 455.2 MiB / 0.445 GiB).
+- `git worktree list --porcelain`: exactly 5 worktrees remain: root, Evidence Center, PR #67, PR #68, PR #80.
+- 19 `git worktree remove --force` operations completed only after the pre-removal status-to-archive coverage check; all non-disposable modified/untracked paths were in the committed archive manifest or matched an identical mainline file. Rebuildable `node_modules` and empty runtime ignore markers were not treated as unique project evidence. No process CWD was under a removal candidate.
+- The local Acceptance Persistence branch SHA `f671ad341f5092dc5a1217fe3c93ea61580c590b` matched `origin/codex/feature/mvp1-acceptance-persistence`; the branch was retained.
+- Archive/report commit: `fec3ba8651433e3396453c61dd5610fd96e581c9`, pushed to `origin/codex/docs/worktree-final-cleanup-2026-12-30`; documentation PR #83 created, not merged.
+- Evidence Center recheck: HTTP 200. Product baseline and MAEF historical ledger were not changed.
