@@ -207,3 +207,12 @@ Vision、Goal、Requirement、Task、plan 均支持 create/list/show。Goal 输�
 ### Codex 版本预检
 
 `node bin/aecc.js provider codex probe --json` 只调用本地 `codex --version`，不登录、不刷新凭证、不启动任务，也不要求 Core/MAEF 可用。结果分别报告安装、版本、失败原因和当前兼容性快照；`executionAttempted=false`、`authenticationUsed=false`。检测到版本不表示能力已执行验证。0.172.0-alpha.2 尚无真实执行验收，现有物理 sandbox 探针环境阻塞亦未消除。
+
+
+### 人工证据与明确验收记录
+
+`evidence create --project ID --input FILE` 接受 claim、sources（sourceKind/sourceRef/sourceVersion）、可选 subjects/artifacts/producedAt/observedAt，初始状态始终 unverified。`evidence show|versions ID --project ID` 查看版本。`evidence verify ID --project ID --input FILE --confirm` 输入 expectedVersion/status/method/result/observedAt；这是当前 OS 用户的明确人工声明，不是自动读取文件、真实 Provider 执行或独立验证证明。
+
+`acceptance snapshot GOAL VERSION --project ID` 固定现有 GoalVersion 的 criteria。`acceptance evaluate GOAL VERSION --project ID --input FILE` 输入 criteriaSnapshotId/idempotencyKey/method/summary/evaluatedAt/results，各结果带 criterionId/outcome/rationale/evidence，证据引用必须含 evidenceId/versionNo；not_applicable 豁免另须 --confirm 和 acceptance:decide 权限。
+
+`acceptance decide GOAL VERSION --project ID --input FILE --confirm` 输入 evaluationId/idempotencyKey/expectedDecisionVersion/outcome/reason/decidedAt，显式选择 accepted 或 rejected；`show/history/evaluations` 查询。评估不会创建决定，决定不会自动设置 Goal achieved、Task completed 或 Provider 成功。首次 expectedDecisionVersion 为 0，后续按实际版本 CAS；同一幂等键与相同内容重试复用结果。CLI 不为这些命令虚构执行或测试证据。

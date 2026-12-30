@@ -226,3 +226,10 @@ CLI-first 门禁通过后，仍需完成 P6、macOS 安装/升级/重启/数据�
 ### 已有 Codex Preflight 集成检查点
 
 PR #84 原分支通过 merge main 集成 PR #86–#88 的 CLI/Core 与确定性身份测试修复，保留原实现提交和全部历史证据。版本预检作为独立本地诊断保留，不打开 Core、不要求 MAEF、不使用认证。探针结果只能证明版本检测；真实 Provider 执行、物理隔离和 Golden Path 继续未验证，当前 sandbox app-server socket 目录环境限制继续记录为阻塞。
+
+
+### CLI Evidence / Acceptance 接线检查点
+
+复用已实现的 EvidenceRegistryService 和 AcceptanceEngineService，接通证据创建/版本/明确人工验证，以及固定 GoalVersion 的 criteria snapshot、逐项评估、显式决定与历史查询。所有证据引用固定 evidenceId + versionNo；验证和决定要求 --confirm，not_applicable 需要明确确认及决定权限。人工声明与真实 Provider 验证分开，不产生虚构 Run/测试证据，不自动改变 Goal/Task 状态。无新领域、迁移或 MAEF 依赖。
+
+真实 subprocess 验证采用明确标记的 manual fixture，不构成真实研发 Golden Path；最终测试/Review/CI 见该增量 PR。下一步仍为可信执行授权、物理 Workspace 与 Provider 接线，环境 sandbox 限制和首版未验收状态继续保留。
