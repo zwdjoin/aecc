@@ -109,3 +109,28 @@ test('CLI refuses remote plaintext API endpoints and redacts credential echoes',
   assert.doesNotMatch(redacted.read().stderr, new RegExp(token));
   assert.match(redacted.read().stderr, /\[REDACTED\]/);
 });
+
+test('remote API origin must match the explicit trust pin and redirects are disabled', async () => {
+  let calls = 0;
+  const mismatched = output();
+  assert.equal(await runCli(['project', 'list'], { apiUrl: 'https://aecc.example.test', trustedApiOrigin: 'https://other.example.test',
+    fetcher: (async () => { calls++; return new Response('[]'); }) as typeof fetch, ...mismatched }), 2);
+  assert.equal(calls, 0);
+  let redirect: RequestRedirect | undefined;
+  const accepted = output();
+  assert.equal(await runCli(['project', 'list', '--json'], { apiUrl: 'https://aecc.example.test', trustedApiOrigin: 'https://aecc.example.test',
+    fetcher: (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      redirect = init?.redirect;
+      return new Response(JSON.stringify([{ id: 'p', repository: 'x/y' }]));
+    }) as typeof fetch, ...accepted }), 0);
+  assert.equal(redirect, 'error');
+});
+
+test('successful API payloads redact credential echoes before output', async () => {
+  const token = 'opaque-secret-value';
+  const result = output();
+  assert.equal(await runCli(['project', 'list', '--json'], { credentialProvider: { getBearerToken: async () => token },
+    fetcher: (async () => new Response(JSON.stringify([{ name: token }]), { status: 200 })) as typeof fetch, ...result }), 0);
+  assert.doesNotMatch(result.read().stdout, new RegExp(token));
+  assert.match(result.read().stdout, /\[REDACTED\]/);
+});

@@ -104,6 +104,10 @@ async function request(path: string, options: { method?: string; body?: unknown 
   const text = await response.text();
   let payload: unknown = null;
   if (text) { try { payload = JSON.parse(text); } catch { payload = { message: text }; } }
+  if (token && payload !== null) {
+    try { payload = JSON.parse(JSON.stringify(payload).split(token).join('[REDACTED]')) as unknown; }
+    catch { payload = '[REDACTED]'; }
+  }
   if (!response.ok) {
     const message = payload && typeof payload === 'object' && 'error' in payload && typeof payload.error === 'string'
       ? payload.error : `AECC API returned HTTP ${response.status}`;
