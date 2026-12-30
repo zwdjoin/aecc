@@ -55,7 +55,8 @@ test('no-MAEF CLI creates immutable-plan Run records, cancels before dispatch an
   const other=await success(f,['project','create','Other','owner/run-other']);
   assert.notEqual((await cli(f,['run','create','--project',other.id,'--input',input])).code,0);
   assert.equal((await cli(f,['run','transitions',run.id,'--project',other.id])).code,5);
-  const unknown=await success(f,['run','create',...common,'--input',f.input({planId:plan.id,idempotencyKey:'unknown-fixture'})]);
+  const otherPlan=await success(f,['plan','create',...common,'--input',f.input({taskId:task.id,taskVersionId:task.currentVersionId,permissions:json(),budget:json(),context:json(),idempotencyKey:'plan-unknown-fixture'})]);
+  const unknown=await success(f,['run','create',...common,'--input',f.input({planId:otherPlan.id,idempotencyKey:'unknown-fixture'})]);
   const stateFixture=new CoreDatabase(join(f.data,'core.sqlite'));
   try { stateFixture.transaction(db=>db.prepare("UPDATE execution_runs SET status='unknown' WHERE id=?").run(unknown.id)); } finally {stateFixture.close();}
   assert.notEqual((await cli(f,['run','cancel',unknown.id,...common,'--confirm','--input',f.input({expectedVersion:unknown.aggregateVersion,reason:'Unknown outcome cannot be blindly cancelled',idempotencyKey:'unknown-cancel'})])).code,0);
