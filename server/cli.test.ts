@@ -189,7 +189,7 @@ test('repository add accepts the global --project option without a duplicate pos
   });
   assert.equal(code, 0);
   assert.deepEqual(calls.map(call => [call.path, call.method]), [
-    ['/api/projects', 'GET'], ['/api/projects', 'GET'], ['/api/projects/p1', 'PUT']
+    ['/api/projects', 'GET'], ['/api/projects/p1', 'PUT']
   ]);
   assert.deepEqual(calls.at(-1)?.body, { id: 'p1', name: 'One', repository: 'new/repo', statusLabels: {}, priorityLabels: {} });
 });
