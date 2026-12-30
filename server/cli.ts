@@ -1,0 +1,227 @@
+import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+
+export const CLI_VERSION = '0.1.0';
+
+export type CliErrorCode = 'USAGE' | 'AUTHENTICATION_REQUIRED' | 'FORBIDDEN' | 'NOT_FOUND' | 'SERVICE_UNAVAILABLE' | 'REQUEST_FAILED';
+
+export class CliError extends Error {
+  readonly code: CliErrorCode;
+  readonly status?: number;
+  constructor(code: CliErrorCode, message: string, status?: number) {
+    super(message);
+    this.code = code;
+    this.status = status;
+    this.name = 'CliError';
+  }
+}
+
+export interface CliDependencies {
+  apiUrl?: string;
+  trustedApiOrigin?: string;
+  fetcher?: typeof fetch;
+  /** Production wiring is deliberately unavailable until a trusted host IPC credential provider exists. */
+  credentialProvider?: { getBearerToken(): Promise<string | null> };
+  stdout?: Pick<NodeJS.WriteStream, 'write'>;
+  stderr?: Pick<NodeJS.WriteStream, 'write'>;
+}
+
+interface ParsedArgs {
+  positionals: string[];
+  json: boolean;
+  verbose: boolean;
+  project: string | null;
+  output: 'human' | 'json';
+}
+
+const usage = `AECC CLI ${CLI_VERSION}
+
+Usage: aecc [--json] [--project <id>] [--output human|json] [--verbose] <command>
+
+Commands:
+  version
+  doctor
+  status
+  auth status|bootstrap
+  project list|create|show
+  repository add
+  goal tree
+  task list
+  run list|show
+  evidence list
+  intervention list
+
+Use aecc <command> --help for command details. Protected project commands use the production API and never invent a local identity.`;
+
+function parse(args: string[]): ParsedArgs {
+  const result: ParsedArgs = { positionals: [], json: false, verbose: false, project: null, output: 'human' };
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]!;
+    if (arg === '--json') { result.json = true; result.output = 'json'; }
+    else if (arg === '--verbose' || arg === '-v') result.verbose = true;
+    else if (arg === '--project') {
+      const value = args[++i];
+      if (!value || value.startsWith('--')) throw new CliError('USAGE', '--project requires a project ID');
+      result.project = value;
+    } else if (arg === '--output') {
+      const value = args[++i];
+      if (value !== 'human' && value !== 'json') throw new CliError('USAGE', '--output must be human or json');
+      result.output = value;
+      if (value === 'json') result.json = true;
+    } else if (arg.startsWith('-')) throw new CliError('USAGE', `Unknown option: ${arg}`);
+    else result.positionals.push(arg);
+  }
+  return result;
+}
+
+function encoded(value: string): string { return encodeURIComponent(value); }
+
+async function request(path: string, options: { method?: string; body?: unknown } = {}, dependencies: CliDependencies = {}): Promise<unknown> {
+  const fetcher = dependencies.fetcher ?? fetch;
+  const base = (dependencies.apiUrl ?? process.env.AECC_API_URL ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
+  let endpoint: URL;
+  try { endpoint = new URL(`${base}${path}`); }
+  catch { throw new CliError('USAGE', 'AECC_API_URL must be an absolute HTTP(S) URL.'); }
+  const localHosts = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+  const local = endpoint.protocol === 'http:' && localHosts.has(endpoint.hostname);
+  if (!local && endpoint.protocol !== 'https:') {
+    throw new CliError('USAGE', 'Remote AECC API connections require HTTPS; plain HTTP is allowed only for loopback.');
+  }
+  if (!local && endpoint.origin !== (dependencies.trustedApiOrigin ?? process.env.AECC_TRUSTED_API_ORIGIN)) {
+    throw new CliError('USAGE', 'Remote API use requires AECC_TRUSTED_API_ORIGIN to exactly match the configured HTTPS origin.');
+  }
+  const token = await dependencies.credentialProvider?.getBearerToken() ?? null;
+  const headers: Record<string, string> = { accept: 'application/json' };
+  if (options.body !== undefined) headers['content-type'] = 'application/json';
+  if (token) headers.authorization = `Bearer ${token}`;
+  let response: Response;
+  try {
+    response = await fetcher(endpoint, { method: options.method ?? 'GET', headers, redirect: 'error',
+      ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }), signal: AbortSignal.timeout(5_000) });
+  } catch {
+    throw new CliError('SERVICE_UNAVAILABLE', `AECC API is unavailable at ${base}. Start the local service or check AECC_API_URL.`);
+  }
+  const text = await response.text();
+  let payload: unknown = null;
+  if (text) { try { payload = JSON.parse(text); } catch { payload = { message: text }; } }
+  if (!response.ok) {
+    const message = payload && typeof payload === 'object' && 'error' in payload && typeof payload.error === 'string'
+      ? payload.error : `AECC API returned HTTP ${response.status}`;
+    if (response.status === 401) throw new CliError('AUTHENTICATION_REQUIRED', 'Authentication required or rejected. Confirm the trusted host identity provider and credential status.', 401);
+    const safeMessage = token ? message.split(token).join('[REDACTED]') : message;
+    if (response.status === 403) throw new CliError('FORBIDDEN', `Access denied: ${safeMessage}`, 403);
+    if (response.status === 404) throw new CliError('NOT_FOUND', `Not found: ${safeMessage}`, 404);
+    if (response.status === 503) throw new CliError('SERVICE_UNAVAILABLE', `Service unavailable: ${safeMessage}`, 503);
+    throw new CliError('REQUEST_FAILED', safeMessage, response.status);
+  }
+  return payload;
+}
+
+function getProject(args: ParsedArgs, at = 1): string {
+  const id = args.project ?? args.positionals[2] ?? args.positionals[at];
+  if (!id) throw new CliError('USAGE', 'A project ID is required; pass --project <id> or a project ID argument.');
+  return id;
+}
+
+function human(value: unknown): string {
+  if (Array.isArray(value)) return value.length ? value.map(item => `- ${human(item)}`).join('\n') : '(no items)';
+  if (value && typeof value === 'object') return Object.entries(value).map(([key, item]) => `${key}: ${typeof item === 'object' ? JSON.stringify(item) : String(item ?? '')}`).join('\n');
+  return String(value ?? '');
+}
+
+async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise<unknown> {
+  const [first, second] = args.positionals;
+  if (!first || first === 'help' || first === '--help' || first === '-h') return { text: usage };
+  if (first === '--version' || first === '-V' || first === 'version') return { version: CLI_VERSION };
+  if (first === 'doctor') {
+    const installation = await request('/api/bootstrap/status', {}, dependencies) as { initialized?: boolean; providerAvailable?: boolean };
+    const credentialAvailable = !!(await dependencies.credentialProvider?.getBearerToken());
+    return { api: 'reachable', initialized: installation.initialized === true,
+      serverIdentityAdapterConfigured: installation.providerAvailable === true,
+      cliCredentialAvailable: credentialAvailable, authenticated: 'unknown',
+      diagnostics: credentialAvailable
+        ? ['A trusted credential was supplied, but this diagnostic does not assert server authentication.']
+        : ['No trusted host credential is available to the CLI; protected commands fail closed.'] };
+  }
+  if (first === 'status') return request('/api/bootstrap/status', {}, dependencies);
+  if (first === 'auth' && second === 'status') {
+    const status = await request('/api/bootstrap/status', {}, dependencies) as Record<string, unknown>;
+    const credentialAvailable = !!(await dependencies.credentialProvider?.getBearerToken());
+    return { initialized: status.initialized === true, trustedHostProviderAvailable: status.providerAvailable === true,
+      credentialAvailable, authenticated: 'unknown', credentialSource: credentialAvailable ? 'trusted-host-provider' : 'unavailable' };
+  }
+  if (first === 'auth' && second === 'bootstrap') {
+    const status = await request('/api/bootstrap/status', {}, dependencies) as Record<string, unknown>;
+    return { initialized: status.initialized === true, trustedHostProviderAvailable: status.providerAvailable === true,
+      action: 'not-performed', diagnostic: 'Bootstrap requires a trusted host identity IPC provider; no privileged initialization request was sent.' };
+  }
+  if (first === 'project' && second === 'list') return request('/api/projects', {}, dependencies);
+  if (first === 'project' && second === 'show') {
+    const id = getProject(args, 2);
+    const projects = await request('/api/projects', {}, dependencies);
+    if (!Array.isArray(projects)) throw new CliError('REQUEST_FAILED', 'Project list response was not an array.');
+    const project = projects.find(item => item && typeof item === 'object' && 'id' in item && item.id === id);
+    if (!project) throw new CliError('NOT_FOUND', `Project not found: ${id}`, 404);
+    return project;
+  }
+  if (first === 'project' && second === 'create') {
+    const name = args.positionals[2];
+    const repository = args.positionals[3];
+    if (!name || !repository) throw new CliError('USAGE', 'Usage: aecc project create <name> <owner/repository>');
+    return request('/api/projects', { method: 'POST', body: { name, repository, statusLabels: {}, priorityLabels: {} } }, dependencies);
+  }
+  if (first === 'repository' && second === 'add') {
+    const projectId = getProject(args, 2);
+    const repository = args.positionals[3];
+    if (!repository) throw new CliError('USAGE', 'Usage: aecc repository add <project-id> <owner/repository>');
+    const projects = await request('/api/projects', {}, dependencies);
+    if (!Array.isArray(projects)) throw new CliError('REQUEST_FAILED', 'Project list response was not an array.');
+    const current = projects.find(item => item && typeof item === 'object' && 'id' in item && item.id === projectId);
+    if (!current || typeof current !== 'object') throw new CliError('NOT_FOUND', `Project not found: ${projectId}`, 404);
+    return request(`/api/projects/${encoded(projectId)}`, { method: 'PUT', body: { ...current, repository } }, dependencies);
+  }
+  const projectId = getProject(args);
+  const root = `/api/v1/projects/${encoded(projectId)}`;
+  if (first === 'goal' && second === 'tree') return request(`${root}/goal-tree`, {}, dependencies);
+  if (first === 'task' && second === 'list') return request(`${root}/tasks`, {}, dependencies);
+  if (first === 'run' && second === 'list') return request(`${root}/runs`, {}, dependencies);
+  if (first === 'run' && second === 'show') {
+    const id = args.positionals[2];
+    if (!id) throw new CliError('USAGE', 'Usage: aecc run show <run-id> --project <project-id>');
+    return request(`${root}/runs/${encoded(id)}`, {}, dependencies);
+  }
+  if (first === 'evidence' && second === 'list') return request(`${root}/evidence`, {}, dependencies);
+  if (first === 'intervention' && second === 'list') return request(`${root}/interventions`, {}, dependencies);
+  throw new CliError('USAGE', `Unknown or unsupported command: ${args.positionals.join(' ')}`);
+}
+
+export async function runCli(argv: string[], dependencies: CliDependencies = {}): Promise<number> {
+  const stdout = dependencies.stdout ?? process.stdout;
+  const stderr = dependencies.stderr ?? process.stderr;
+  let args: ParsedArgs | null = null;
+  try {
+    if (argv.includes('--help') || argv.includes('-h')) { stdout.write(`${usage}\n`); return 0; }
+    if (argv.includes('--version') || argv.includes('-V')) {
+      stdout.write(`${JSON.stringify({ version: CLI_VERSION })}\n`);
+      return 0;
+    }
+    args = parse(argv);
+    const result = await execute(args, dependencies);
+    if (result && typeof result === 'object' && 'text' in result) stdout.write(`${(result as { text: string }).text}\n`);
+    else if (args.json || args.output === 'json') stdout.write(`${JSON.stringify(result)}\n`);
+    else stdout.write(`${human(result)}\n`);
+    return 0;
+  } catch (error) {
+    const failure = error instanceof CliError ? error : new CliError('REQUEST_FAILED', 'Command failed.');
+    const exitCode = failure.code === 'USAGE' ? 2 : failure.code === 'AUTHENTICATION_REQUIRED' ? 3 :
+      failure.code === 'FORBIDDEN' ? 4 : failure.code === 'NOT_FOUND' ? 5 :
+        failure.code === 'SERVICE_UNAVAILABLE' ? 6 : 1;
+    if (args?.json || args?.output === 'json') stderr.write(`${JSON.stringify({ error: { code: failure.code, message: failure.message, status: failure.status ?? null } })}\n`);
+    else stderr.write(`${failure.message}\n`);
+    return exitCode;
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  process.exitCode = await runCli(process.argv.slice(2));
+}
