@@ -181,7 +181,7 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
     return request('/api/projects', { method: 'POST', body: { name, repository, statusLabels: {}, priorityLabels: {} } }, dependencies);
   }
   if (first === 'repository' && second === 'add') {
-    const projectId = getProject(args, 2);
+    const projectId = getProject(args);
     const repository = args.positionals[3];
     if (!repository) throw new CliError('USAGE', 'Usage: aecc repository add <project-id> <owner/repository>');
     const projects = await request('/api/projects', {}, dependencies);
