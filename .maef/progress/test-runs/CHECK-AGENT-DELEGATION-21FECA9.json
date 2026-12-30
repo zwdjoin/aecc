@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "project_id": "zwdjoin/aecc",
+  "test_id": "CHECK-AGENT-DELEGATION-21FECA9",
+  "test": {
+    "task_ids": [
+      "TASK-MVP1-AGENT-DELEGATION-CEILING"
+    ],
+    "commit": "21feca92ea277042a13975bcd1f173819044bbdb",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "result": "PASS",
+    "exit_code": 0,
+    "artifact": {
+      "path": "docs/development/evidence/agent-delegation/CHECK-AGENT-DELEGATION-FINAL.log",
+      "sha256": "1301b2e2bcd96e71afb34ff0760fcc804c6c1a334a954fcaec888a28ca69b6ab"
+    },
+    "test_contract_version": 1,
+    "evidence_snapshot": {
+      "schema_version": 1,
+      "source_commit": "21feca92ea277042a13975bcd1f173819044bbdb",
+      "tasks": {
+        "TASK-MVP1-AGENT-DELEGATION-CEILING": {
+          "verification_revision": 1,
+          "implementation_commit": "21feca92ea277042a13975bcd1f173819044bbdb",
+          "verification_inputs_state": "DECLARED",
+          "verification_inputs": [
+            "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+            "server/principal-contract.ts",
+            "server/local-runtime-identity.ts",
+            "server/authorization-grants.ts",
+            "server/core-database.ts",
+            "server/core-database.test.ts",
+            "server/migrations/0015_authorization_grants.sql",
+            "server/migrations/0016_local_runtime_identity.sql",
+            "package.json",
+            "package-lock.json",
+            "tsconfig.json"
+          ],
+          "verification_inputs_sha256": "687666a681f5f7b1d8c547b13d402f5fffd3ca233039d727b9b4e3b342d86582",
+          "verification_basis": {
+            "title": "Persist Agent Principal binding with non-escalating delegated permission ceiling",
+            "change_ids": [
+              "CHG-MVP1-AGENT-DELEGATION-CEILING"
+            ],
+            "dependencies": [],
+            "implementation_commit": "21feca92ea277042a13975bcd1f173819044bbdb",
+            "verification_inputs_state": "DECLARED",
+            "verification_inputs": [
+              "docs/architecture/AECC-RUNTIME-IDENTITY-AUTHORIZATION.md",
+              "server/principal-contract.ts",
+              "server/local-runtime-identity.ts",
+              "server/authorization-grants.ts",
+              "server/core-database.ts",
+              "server/core-database.test.ts",
+              "server/migrations/0015_authorization_grants.sql",
+              "server/migrations/0016_local_runtime_identity.sql",
+              "package.json",
+              "package-lock.json",
+              "tsconfig.json"
+            ]
+          },
+          "verification_basis_sha256": "23a73dfb152eddff6c5d871895d2a22129d2d7291bc9bad24ab860bb2925f32d",
+          "task_revision": {
+            "kind": "task",
+            "revision": 2,
+            "task_sha256": "fe3efb918978418eac4c96aab66684f096e68924e69bc46bfc83eb6068d935ba"
+          },
+          "dependencies": {}
+        }
+      }
+    }
+  }
+}

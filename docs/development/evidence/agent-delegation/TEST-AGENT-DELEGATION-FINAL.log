@@ -1,0 +1,41 @@
+✔ Agent binding creates a project/runtime-scoped principal with an explicit bounded permission ceiling (200.178427ms)
+✔ Agent cannot request a permission outside its delegator ceiling or use wildcard permissions (85.987343ms)
+✔ Agent resolution requires the same trusted Runtime, project scope and live parent delegation (97.539219ms)
+✔ Agent binding expiration blocks later resolution (94.133857ms)
+✔ Agent revoke is version-fenced, audited, immediately effective and policy-protected (103.758895ms)
+✔ Agent creation defaults to deny and Domain Event failure rolls back the binding (112.330667ms)
+✔ Grant create is project-scoped, exact-scope, idempotent, and writes an immutable audit event atomically (206.403699ms)
+✔ Grant rejects unknown projects, forged principals, wildcard permission, and wildcard or injected scope fields (71.612192ms)
+✔ Grant mutation defaults to deny when no trusted authorization policy is configured (45.970756ms)
+✔ Grant expiry is UTC-only, checked at resolution, and expired grants cannot authorize (73.297128ms)
+✔ Grant revocation is version-fenced, audited, idempotent, and immediately removes effective access (110.755166ms)
+✔ Grant and audit event roll back together when the Domain Event append fails (113.950927ms)
+✔ Agent migration upgrades populated Core v16 data without dropping Local Identity credentials (145.008378ms)
+✔ Core SQLite applies immutable migrations and enforces project/repository relations (127.755319ms)
+✔ Core SQLite concurrent first-open serializes schema migration across processes (2354.52798ms)
+✔ Acceptance migration upgrades populated Core v6 data without rewriting existing Domain Events (52.434157ms)
+✔ Human Intervention migration upgrades populated v8 data and rolls back atomically on invalid SQL (73.798608ms)
+✔ Run Management migration upgrades populated v9 Task data and rolls back atomically on invalid SQL (59.690199ms)
+✔ Task Dependency migration upgrades v10 data and rolls back on invalid SQL (278.991311ms)
+✔ Workspace lifecycle migration upgrades populated v11 data and rolls back atomically on invalid SQL (310.622357ms)
+✔ Run Attempt migration upgrades populated v12 data and rolls back atomically on invalid SQL (272.712873ms)
+✔ Core SQLite transaction rolls back all writes after an exception (98.292017ms)
+✔ Core SQLite migration checksum drift is rejected without replacing historical migration state (60.391937ms)
+✔ Core SQLite rolls back a partially executed migration as one unit (131.364491ms)
+✔ Core SQLite upgrades a populated database through an ordered immutable migration (107.306972ms)
+✔ Core SQLite online backup restores committed state and passes integrity checks (272.487651ms)
+✔ Core SQLite backup refuses an existing symlink destination without modifying it (96.999946ms)
+✔ Core SQLite backup rejects source aliases and sidecars, then preserves committed WAL data (133.122375ms)
+✔ Core SQLite backup never overwrites another active database or a valid backup (615.670598ms)
+✔ LocalRuntime credentials resolve only for the attested process and are never persisted in plaintext (233.570795ms)
+✔ Runtime enrollment rejects untrusted human/process identities and invalid expiry (586.939763ms)
+✔ Runtime expiry and revocation fail closed on every later resolution (79.483368ms)
+✔ Only the enrolling human can revoke a runtime by host identity; vault failure revokes enrollment (128.464784ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11211.162448
