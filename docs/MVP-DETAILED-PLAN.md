@@ -187,6 +187,10 @@ Gate MVP-G2：可重复安装、重启恢复和安全测试通过。
 - 回收前检测未提交/未推送改动、untracked 文件和运行进程；默认保留或请求用户决策。
 - 并发时锁定工作区；Lease 使用 fencing token 防止旧 Worker 继续写。
 - Environment Profile、工具链和启动命令白名单。
+- 将 AECC Workspace 生命周期状态与 Git Worktree 实际状态分开记录；任一状态未知时进入保留/隔离状态，不推断可回收。
+- 关联 Project、Repository、Task、Run、Agent、PR 和恢复职责；支持只读盘点及导入已有 Worktree。未知来源保留原始路径并产生审计事件，不自动删除。
+- 回收资格还需确认无活动 Task、恢复职责或未合并 PR 依赖，Repository Identity 有效；在持有有效 Lease/fencing 的保护下执行回收前最终复查，任一条件变化即取消回收。
+- 监控根盘和 Workspace 的空间；对共享 Git common directory 去重统计，并在启动非必要新 Run/Task 前执行容量门禁。资源不足只阻止新启动并告警，不自动删除代码或用户文件。
 
 验收：
 - 创建、复用、锁冲突、释放、异常中断和恢复通过。
@@ -194,6 +198,8 @@ Gate MVP-G2：可重复安装、重启恢复和安全测试通过。
 - 未提交改动不被删除。
 - Lease 过期后旧执行者不能继续写。
 - Agent 不能任意指定宿主路径或任意 shell 参数。
+- 未知 Worktree、未知 Git/进程/Lease 状态、活动 Task、恢复职责及未合并 PR 依赖均不能进入自动回收；回收前状态变化会使操作失败关闭。
+- 共享 Git common directory 不重复计入资源用量；容量不足会阻止非必要新启动，但不会触发代码删除。
 
 Gate MVP-G3：Workspace 安全、隔离和成果保护通过。
 
