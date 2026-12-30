@@ -8,6 +8,8 @@ import { CoreDatabase } from './core-database.js';
 import { localIdentityIssuer, LocalIdentityAdapter, LocalIdentityCredentialRepository, type LocalCredentialVault } from './local-identity.js';
 import type { AuthenticatedPrincipal } from './principal-contract.js';
 
+const fixtureNow = () => new Date('2026-12-29T07:00:00.000Z');
+
 const human: AuthenticatedPrincipal = Object.freeze({ id: 'human-17', kind: 'human_user', issuer: localIdentityIssuer });
 
 function request(authorization?: string): Request {
@@ -30,7 +32,7 @@ function fixture(options: { enrollment?: unknown; failStore?: boolean } = {}) {
   };
   const adapter = new LocalIdentityAdapter(repository, {
     authenticateEnrollment: () => Object.hasOwn(options, 'enrollment') ? options.enrollment : human
-  }, vault, () => new Date('2026-12-29T07:00:00.000Z'));
+  }, vault, fixtureNow);
   return { directory, database, repository, adapter, stored, removed, vault };
 }
 
@@ -94,7 +96,7 @@ test('revocation takes effect on the next resolve and cannot revoke another prin
     const issued = await f.adapter.issueCredential(request(), '2026-12-30T07:00:00.000Z');
     const token = f.stored.get(issued.id)!;
     const other: AuthenticatedPrincipal = Object.freeze({ id: 'human-18', kind: 'human_user', issuer: localIdentityIssuer });
-    const otherAdapter = new LocalIdentityAdapter(f.repository, { authenticateEnrollment: () => other }, f.vault);
+    const otherAdapter = new LocalIdentityAdapter(f.repository, { authenticateEnrollment: () => other }, f.vault, fixtureNow);
     const otherCredential = await otherAdapter.issueCredential(request(), '2026-12-30T07:00:00.000Z');
     const otherToken = f.stored.get(otherCredential.id)!;
     assert.equal(await f.adapter.retrieveCredential(request(), otherCredential.id), null);

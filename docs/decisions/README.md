@@ -7,7 +7,7 @@
 | 决策 | 状态 | 适用范围 | 摘要 |
 |---|---|---|---|
 | [ADR-0001 Runtime Principal 与 Authorization Context](../architecture/ADR-0001-runtime-principal-and-authorization-context.md) | PROPOSED | 专题：身份与授权 | Provider-neutral 身份/授权架构提案，尚非批准方案 |
-| [ADR-0002 首个可用版本：单用户、本地优先](ADR-0002-first-usable-version-single-user-local-first.md) | APPROVED | 首发：产品范围、规划、实现与验收 | 单用户、本地优先，首发 Golden Path 及非目标 |
+| [ADR-0002 首个可用版本：单用户、本地优先](ADR-0002-first-usable-version-single-user-local-first.md) | APPROVED | 首发与验证里程碑：产品范围、规划、实现与验收 | 单用户、本地优先；先 CLI-first 验证再完整桌面首发 |
 | [ADR-0003 AECC 独立决策加载与 MAEF 可选集成](ADR-0003-aecc-independent-decision-loading-and-optional-maef.md) | APPROVED | 全局：所有 AECC 任务 | AECC 独立决策加载、核心能力与可选集成边界 |
 
 - **全局**：所有新会话和新 Task 必须加载有效正文。

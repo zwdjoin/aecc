@@ -3,7 +3,7 @@
 - 状态：APPROVED
 - 决策日期：2026-12-30
 - 决策主体：用户（项目产品决策）
-- 适用范围：AECC 首个可交付/可用版本
+- 适用范围：AECC 首个 CLI-first 可验证版本及后续完整桌面首发
 - 需求基线：AECC-PRB-1.0（Frozen；本 ADR 不修改其正文）
 - 关联路线：AECC 首个可用版本研发计划
 - 关联架构决策：ADR-0003（AECC 独立决策加载与 MAEF 可选集成）
@@ -20,7 +20,9 @@ AECC 已经实现 Principal、Membership、Grant、LocalRuntime、Agent Binding�
 
 首个可用版本采用**单用户、本地优先（Local-first）**模式，面向当前本机使用者提供项目管理和受控本地研发执行能力。
 
-首次启动应自动初始化本地运行环境和必要数据，并直接进入 AECC 主界面。用户不需要先创建账号、注册、登录或完成 Owner 初始化向导。
+首个可验证版本采用 **CLI-first**：先以 CLI 自动初始化本地运行环境和必要数据，完成单用户本地 Core 与真实 Codex 研发闭环，不开发新的 UI、Tauri Workbench 或桌面宿主。已存在的界面能力继续保留，不成为该里程碑的前置。
+
+完整桌面首发是后续里程碑：复用已验证的 Core，完成 macOS 桌面宿主、安装、升级、恢复和界面；首次启动直接进入 AECC 主界面。两个里程碑均不要求创建账号、注册、独立登录或 Owner 初始化向导。此为实施顺序澄清，不改变冻结 PRB 的桌面完整产品交付要求。
 
 ### 2. 首发明确不建设
 
@@ -42,12 +44,13 @@ AECC 已经实现 Principal、Membership、Grant、LocalRuntime、Agent Binding�
 - 保护 Provider/GitHub 凭证，不将 Secret 暴露给前端、日志、Git 或模型上下文。
 - 对高风险、破坏性和不可逆操作保留必要的显式确认。
 - 保证过期执行者不能继续使用已失效的 Workspace/Lease 写入。
+- 按冻结基线 MVP-FR-022 复用并验证受保护操作的授权主体、动作、资源、用途、期限、限制、撤销、审计以及子权限不超过父授权；不因为单用户或 CLI-first 而豁免。
 
-实现时优先复用操作系统用户权限、桌面宿主现有能力和 AECC 已有授权逻辑。具体 IPC 传输、进程间凭证或秘密存储方案按实际威胁模型和运行需求选择，不在本 ADR 中预先指定技术实现。
+实现时优先复用操作系统用户权限、CLI 的可信进程边界和 AECC 已有授权逻辑；后续桌面阶段复用宿主原生能力。具体 IPC 传输、进程间凭证或秘密存储方案按实际威胁模型和运行需求选择，不在本 ADR 中预先指定技术实现。
 
 ### 4. 身份、授权与现有领域模型的处理
 
-- 当前操作系统登录会话和桌面宿主进程边界是首发单用户运行的环境前提；不得仅凭客户端传入一个用户名或 Principal ID 建立信任。
+- 当前操作系统登录会话和实际 CLI/桌面宿主可信进程边界是相应里程碑的单用户运行前提；不得仅凭客户端传入一个用户名或 Principal ID 建立信任。
 - 已有 Principal、Membership、Grant、LocalRuntime 和 Agent Binding 模型可以保留并按实际执行路径复用，但模型存在不代表必须开放完整账号生命周期或管理 UI。
 - 首发只实现真实业务操作所需的最小本地调用信任和项目/操作权限检查；不以完整多用户身份平台作为 Golden Path 前置。
 - 如果现有 fail-closed 默认启动路径阻止首发必需的单用户操作，应先设计并验证最小本地可信调用方式；不得直接开放无认证 API，也不得因此扩展成注册/登录产品。
@@ -100,7 +103,7 @@ Project / Vision / Goal / Requirement → Task → ExecutionPlan → 用户确�
 ## 影响
 
 - 首发 P0 从“可信用户/Owner 身份平台建设”调整为“默认 Core 启动、自动初始化、单用户本地调用信任和必要操作授权”。
-- 首发 P6 保留 macOS 桌面生命周期、安装升级和数据恢复；Keychain 与独立 IPC 改为按实际需求选择，不是独立前置。
+- P0–P3 优先验证 CLI-first Core Golden Path；P6 为后续完整 macOS 桌面首发，保留桌面生命周期、安装升级和数据恢复。Keychain 与独立 IPC 按实际需求选择，不是无条件前置。
 - P5 的 Bot/Team Template 不作为首发发布门禁，先以单 Agent Golden Path 验证产品价值。
 - 真实 Codex Provider、Worktree 物理安全、Run/Attempt 持久化与恢复、测试/Review/PR/CI/Evidence/Acceptance 成为首发研发重点。
 - 现有 Principal、Membership、Grant 等实现继续保留；后续多用户或远程能力可在明确产品决策后扩展。
@@ -116,7 +119,8 @@ AECC-PRB-1.0 保持原样和 Frozen 状态。本 ADR 是用户对首发产品范
 1. 新会话读取 AGENTS.md 和本目录索引后，能正确复述首发单用户、本地优先边界。
 2. 首次启动不要求注册、登录或 Owner 向导。
 3. 浏览器自报身份、伪造 Principal/权限和越权项目操作被拒绝。
-4. 本地 Core 与桌面宿主通信使用经过威胁分析的最小机制；不得仅凭 loopback 就宣称可信。
+4. CLI 本地 Core 调用及后续桌面宿主通信分别使用经过威胁分析的最小可信机制；不得仅凭 loopback 就宣称可信。验证授权期限、限制、撤销、审计及父子权限边界。
 5. 首发真实 Codex、Workspace、Run、测试、Review、PR/CI、Evidence 和 Acceptance 按首发验收计划分别提供真实证据。
 6. Keychain 只有在 AECC 自有敏感凭证持久化时才成为适用验收项。
 7. PRB 文件未修改，所有与其潜在冲突均通过正式变更流程处理。
+8. CLI-first 里程碑在无 MAEF 的情况下通过核心构建、测试和真实 Golden Path；不以桌面 UI/Tauri 作为该里程碑验收项。完整桌面首发仍需按冻结基线单独验收。
