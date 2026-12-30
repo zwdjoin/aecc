@@ -21,7 +21,7 @@
 6. 明确授权后，在隔离 Git Worktree 中启动真实 Codex。
 7. 观察真实执行状态、事件、日志摘要和可用 Token 用量。
 8. 暂停/取消任务，处理异常、断线和未知结果；在安全条件下恢复。
-9. 收集测试、Review、Git Diff、Commit、PR、CI 和 MAEF 工程证据。
+9. 收集测试、Review、Git Diff、Commit、PR、CI 等工程证据；启用 MAEF 时可额外关联其工程证据。
 10. 基于验收标准进行 Acceptance，更新 Goal 的实施和验证进度。
 11. 重启 AECC 后恢复项目、Task、Run、授权和证据状态，不重复派发已运行的任务。
 
@@ -76,7 +76,8 @@
 - 依赖检查、执行前检查和计划冻结。
 - 执行过程展示、取消、等待用户决策和恢复。
 - 真实测试、独立 Review、修复、回归、PR、CI 结果关联。
-- MAEF 只作为单 Task 工程流程与证据来源，不复制其状态机。
+- AECC 独立完成 Task 生命周期、执行管理、证据登记和 Acceptance；MAEF 是可选的单 Task 工程增强及证据来源，不得成为 AECC 核心流程的前置依赖。
+- AECC 的 ADR 与项目决策通过仓库自身 `AGENTS.md`、`docs/decisions/README.md` 和 ADR 文件加载；不通过 MAEF 加载，也不把权威决策副本存入 MAEF。
 - Evidence 与 Acceptance 关联到 Task、Run、Goal Version 和验收条件。
 - 进度拆分为目标成熟度、实施进度、验证进度和正式验收状态。
 - 明确显示 Blocked、Failed、Unknown、Awaiting Decision，不将未知状态当成功。
@@ -171,7 +172,8 @@
 - 每个 Task 明确范围、Definition of Done、Acceptance Criteria、依赖和验证证据。
 - 默认不超过 4 个 Agent；优先单 Agent，只有模块边界清晰时才并行。
 - 避免紧密轮询、重复读取和重复测试。
-- MAEF 管单 Task；AECC 管跨 Task；不重复实现 MAEF 状态机。
+- AECC 独立管理项目、跨 Task 规划、Task/Run 生命周期、决策、授权、证据与验收；MAEF 可选增强单 Task 的工程执行，不拥有 AECC 的项目状态或决策。
+- MAEF 未安装或不可用不得阻断 AECC 核心构建、测试、规划、执行和首发 Golden Path；可选集成故障必须与核心功能故障隔离。
 - 未经授权不修改冻结需求基线，不做破坏性迁移，不自动合并 PR。
 
 ## 7. 本阶段建议入口
@@ -186,3 +188,4 @@
 - [当前状态评估](reports/AECC-CURRENT-STATE-ASSESSMENT-2026-12-29.md)
 - [首发 Backlog](AECC-FIRST-USABLE-VERSION-BACKLOG.md)
 - [项目决策登记](decisions/README.md)
+- [ADR-0003：AECC 独立决策加载与 MAEF 可选集成](decisions/ADR-0003-aecc-independent-decision-loading-and-optional-maef.md)
