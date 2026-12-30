@@ -48,3 +48,30 @@ test('bootstrap refuses an unconfigured host identity adapter', async () => {
     assert.equal((await core.projectRegistry.list()).length, 0);
   } finally { core.close(); await rm(directory, { recursive: true, force: true }); }
 });
+
+
+test('failed first-owner bootstrap revokes the newly issued credential', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'aecc-local-bootstrap-rollback-'));
+  const tokens = new Map<string, string>();
+  const humanIdentity = { authenticateEnrollment: () => ({ id: 'host-user-1', kind: 'human_user', issuer: localIdentityIssuer }) };
+  const credentialVault = {
+    storeCredential: async (x: { credentialId: string; token: string }) => { tokens.set(x.credentialId, x.token); },
+    getCredential: async (id: string) => tokens.get(id) ?? null,
+    removeCredential: async (id: string) => { tokens.delete(id); }
+  };
+  const core = createCoreBootstrap({ databasePath: join(directory, 'core.sqlite'),
+    legacyProjectsPath: join(directory, 'missing.json'), humanIdentity, credentialVault });
+  try {
+    const request = {} as never;
+    const first = await core.localBootstrap.initialize(request, { name: 'First', repository: 'zwdjoin/first' });
+    assert.equal(tokens.size, 1);
+    await assert.rejects(core.localBootstrap.initialize(request, { name: 'Second', repository: 'zwdjoin/second' }), /already initialized/);
+    assert.deepEqual([...tokens.values()], [first.credential]);
+    assert.equal(core.database.read(db => (db.prepare(
+      "SELECT count(*) AS count FROM local_identity_credentials WHERE revoked_at IS NULL"
+    ).get() as { count: number }).count), 1);
+  } finally {
+    core.close();
+    await rm(directory, { recursive: true, force: true });
+  }
+});
