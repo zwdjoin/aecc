@@ -6,6 +6,7 @@
 - 适用范围：AECC 首个可交付/可用版本
 - 需求基线：AECC-PRB-1.0（Frozen；本 ADR 不修改其正文）
 - 关联路线：AECC 首个可用版本研发计划
+- 关联架构决策：ADR-0003（AECC 独立决策加载与 MAEF 可选集成）
 
 ## 背景
 
@@ -67,6 +68,7 @@ Project / Vision / Goal / Requirement → Task → ExecutionPlan → 用户确�
 - 默认单 Agent；独立 Review 可以采用单独上下文或人工评审，不要求通用 Team Template。
 - Worktree 隔离、未提交成果保护、Run 恢复、真实测试和证据追溯属于首发核心能力。
 - Claude Provider、Remote Runtime、多用户协作、复杂多 Agent 编排和高级自动化不作为首发阻塞。
+- MAEF 不属于 AECC 首发运行依赖；AECC 的项目决策与 ADR 加载由 AECC 仓库自身提供。
 
 ## 明确不代表
 
