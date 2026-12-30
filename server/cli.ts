@@ -82,6 +82,9 @@ async function request(path: string, options: { method?: string; body?: unknown 
   let endpoint: URL;
   try { endpoint = new URL(`${base}${path}`); }
   catch { throw new CliError('USAGE', 'AECC_API_URL must be an absolute HTTP(S) URL.'); }
+  if (endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
+    throw new CliError('USAGE', 'AECC_API_URL must not contain credentials, query parameters, or a fragment.');
+  }
   const localHosts = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
   const local = endpoint.protocol === 'http:' && localHosts.has(endpoint.hostname);
   if (!local && endpoint.protocol !== 'https:') {
@@ -99,7 +102,7 @@ async function request(path: string, options: { method?: string; body?: unknown 
     response = await fetcher(endpoint, { method: options.method ?? 'GET', headers, redirect: 'error',
       ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }), signal: AbortSignal.timeout(5_000) });
   } catch {
-    throw new CliError('SERVICE_UNAVAILABLE', `AECC API is unavailable at ${base}. Start the local service or check AECC_API_URL.`);
+    throw new CliError('SERVICE_UNAVAILABLE', `AECC API is unavailable at ${endpoint.origin}. Start the local service or check AECC_API_URL.`);
   }
   const text = await response.text();
   let payload: unknown = null;

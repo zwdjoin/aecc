@@ -126,6 +126,15 @@ test('remote API origin must match the explicit trust pin and redirects are disa
   assert.equal(redirect, 'error');
 });
 
+test('API URL rejects userinfo, query strings and fragments without echoing them', async () => {
+  for (const apiUrl of ['https://user:secret@aecc.example.test', 'https://aecc.example.test?token=secret', 'https://aecc.example.test#secret']) {
+    const result = output();
+    assert.equal(await runCli(['status'], { apiUrl, trustedApiOrigin: 'https://aecc.example.test', ...result }), 2);
+    assert.doesNotMatch(result.read().stderr, /secret/);
+    assert.match(result.read().stderr, /must not contain/);
+  }
+});
+
 test('successful API payloads redact credential echoes before output', async () => {
   const token = 'opaque-secret-value';
   const result = output();
