@@ -1,0 +1,14 @@
+{
+  "title": "Resolve or dismiss Human Interventions with explicit versioned decisions",
+  "change_ids": ["CHG-MVP1-HUMAN-INTERVENTION"],
+  "dependencies": [],
+  "allowed_paths": ["src/HumanInterventionCenter.tsx", "tests/isolation.spec.ts", "docs/architecture/AECC-MVP1-HUMAN-INTERVENTION-DECISION-UI.md", "docs/development/evidence/**", "quality/tests/management/**", ".maef/progress/**"],
+  "owner": "primary-agent",
+  "run_id": "aecc-mvp1-intervention-decision-ui-20261228",
+  "stage": "IN_PROGRESS",
+  "implementation_commit": "b1116a8242c4c4ea904414233a098f038c419c01",
+  "required_tests": [],
+  "verification_inputs": ["src/HumanInterventionCenter.tsx", "tests/isolation.spec.ts", "server/planning-api.ts", "server/human-interventions.ts", "server/planning-api.test.ts", "package.json", "package-lock.json", "tsconfig.json", "playwright.config.ts"],
+  "verification_revision": 0,
+  "pull_requests": [{"repository": "zwdjoin/aecc", "number": 65, "base_branch": "main"}]
+}

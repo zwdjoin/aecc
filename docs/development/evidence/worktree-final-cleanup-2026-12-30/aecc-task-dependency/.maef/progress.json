@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "project_id": "zwdjoin/aecc",
+  "revision": 43,
+  "changes": {
+    "CHG-TASK-VIEW": {
+      "title": "Add independent project MAEF task workspace",
+      "source_ref": "user request: AECC V0.2 limited acceptance and next-stage continuous development, section 2",
+      "status": "AUTHORIZED"
+    },
+    "CHG-AGENT-RUN-MONITORING": {
+      "title": "Add read-only Agent registration and run monitoring capability",
+      "source_ref": "user request: AECC V0.3 limited acceptance and V0.4 Agent runtime monitoring development, sections 3-7",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MODEL-RESOURCE-CENTER": {
+      "title": "Add persistent model and resource center",
+      "source_ref": "user request: AECC V0.5 模型与资源管理中心研发, sections 2-9",
+      "status": "AUTHORIZED"
+    },
+    "CHG-CONTROLLED-DELEGATION": {
+      "title": "Add trusted local controlled development delegation",
+      "source_ref": "User request AECC V0.5 limited acceptance and V0.6 controlled delegation, sections 3-9",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-GOAL-REQUIREMENT": {
+      "title": "Persist MVP-1 Vision, Goals, Goal Versions, and Requirement References",
+      "source_ref": "user request: continue AECC MVP-1 Goal / Requirement Persistence under AECC-PRB-1.0",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-APPLICATION-SERVICES-API": {
+      "title": "Add MVP-1 planning application services and injectable HTTP API",
+      "source_ref": "User request: AECC MVP-1 — Application Services & API 重建及交付, sections 1-12; confirmed to continue in current Cloud environment",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-GOAL-DEPENDENCY": {
+      "title": "Persist and expose the project-scoped MVP-1 Goal dependency DAG",
+      "source_ref": "User request: AECC MVP-1 multi-stage continuous development, initial GoalDependency slice; AECC-PRB-1.0 remains frozen",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-DOMAIN-EVENT-AUDIT": {
+      "title": "Add transactional Domain Event audit and project activity queries",
+      "source_ref": "User request: AECC MVP-1 multi-stage continuous development, stage 2 Domain Event and Event Audit; AECC-PRB-1.0 frozen",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-EVIDENCE-REGISTRY": {
+      "title": "Register and trace project research evidence references",
+      "source_ref": "User request: AECC MVP-1 multi-stage continuous development, stage 3 Evidence Registry; AECC-PRB-1.0 frozen",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-ACCEPTANCE-ENGINE": {
+      "title": "Evaluate Goal acceptance criteria against versioned Evidence and record explicit decisions",
+      "source_ref": "User authorization: AECC MVP-1 multi-stage continuous development, Stage 4 Acceptance Engine; AECC-PRB-1.0 remains frozen",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-TASK-MANAGEMENT": {
+      "title": "Persist project-scoped AECC Tasks with versioned definitions and guarded lifecycle transitions",
+      "source_ref": "User authorization: AECC MVP-1 continuing Cloud-first development; prioritize Task management after Acceptance Engine; AECC-PRB-1.0 remains frozen",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-HUMAN-INTERVENTION": {
+      "title": "Record project-scoped human interventions and explicit decisions with lifecycle fencing",
+      "source_ref": "User request: AECC continuous MVP-1 development, explicit priority Human Intervention; AECC-PRB-1.0 remains frozen",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-RUN-MANAGEMENT": {
+      "title": "Persist immutable project-scoped ExecutionPlans and version-fenced Run lifecycle records",
+      "source_ref": "User request: continue AECC MVP-1 product development; next planned capability Run execution management; AECC-PRB-1.0 remains frozen",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-CI-TEST-STABILITY": {
+      "title": "Stabilize mainline CI delegation-test cleanup after asynchronous persistence",
+      "source_ref": "Observed GitHub mainline CI run 52215025040 after PR #28 merge: server/delegation.test.ts fixed adapter cleanup failed with ENOTEMPTY while background persistence was still active; reproduced test currently passes in isolation.",
+      "status": "AUTHORIZED"
+    },
+    "CHG-MVP1-TASK-DEPENDENCY": {
+      "title": "Persist project-scoped TaskDependency edges and enforce prerequisite completion",
+      "source_ref": "User authorization: continue MVP-1 product development under frozen AECC-PRB-1.0; MVP-DETAILED-PLAN.md MVP-1 entity list includes TaskDependency and the frozen Core command/event model defines AddTaskDependency.",
+      "status": "AUTHORIZED"
+    }
+  },
+  "checkpoint": {
+    "coordinator": "primary-agent",
+    "run_id": "aecc-mvp1-task-dependency-cloud-202612",
+    "head_commit": "2efb45cb550557cf2275a8873e4d5ce978ee3a6e",
+    "current_task": "TASK-MVP1-TASK-DEPENDENCY",
+    "next_action": "Wait for merge-commit main CI; then reconcile MAEF dependency test evidence on integrated main and select next authorized Task.",
+    "blockers": [
+      "Main CI for merge 2efb45c is running.",
+      "Task Dependency verification evidence remains tied to implementation commit 6bfbe6b and upstream dependency records are stale on integrated main; revalidate without rewriting historical records.",
+      "Future Cloud Tasks still lack verified MAEF CLI activation in the environment.",
+      "Historical v0.3 digest warnings remain preserved."
+    ]
+  },
+  "migration_backup_sha256": null,
+  "migration_manifest_sha256": null
+}

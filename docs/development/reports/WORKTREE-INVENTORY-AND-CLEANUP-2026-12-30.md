@@ -311,3 +311,76 @@ Git common directory 下盘点 41 个 worktree。清理前 23 dirty、18 clean�
 - 本轮安全回收完成；26 个剩余工作树没有被批量清理。运行中的 `/workspace/aecc-evidence-center-ui` 服务继续保留。
 - 清点与回收阶段没有产品代码提交；本报告和 MVP-3 计划增补已作为独立文档提交（提交链起始于 `4c1f13b`，最终 head 以 PR 当前状态为准），推送分支 `codex/docs/worktree-lifecycle-third-round`，并创建 PR [#81](https://github.com/zwdjoin/aecc/pull/81)（OPEN，未合并）。清点结束后新建的 `/workspace/aecc-worktree-lifecycle-third-round` 是该文档 PR 的干净工作树，不计入上文 26 个既有工作区；因此当前 Git worktree 总数为 27。PR 不代表正式产品验收。MVP-G0 / macOS 状态不变。
 - 下一步建议：将本报告和 MVP-3 计划更新通过独立文档 PR 持久化；随后分别处理本地 Acceptance Task 重复历史、#65 遗留测试 artifact 是否可按 MAEF 引用归档、以及 MAEF restore 的过期 checkpoint。任何历史记录均须保留原件。
+
+## 第四轮：紧急空间回收（2026-12-30）
+
+### 清理前后
+
+- 清理前：`/workspace` 总容量约 7.9 GiB，可用约 2.2 GiB；Git Worktree 27 个。
+- 清理后：总容量约 7.9 GiB，可用约 4.7 GiB；Git Worktree 仍为 27 个。
+- 实测可用空间增加 **2,580,963,328 bytes（约 2.404 GiB）**。本轮没有移除 Worktree 或 Git 分支。
+- 清理了 15 个已合并历史 PR 对应工作树中的可重建 `node_modules/`。每项在删除前均核对 PR 已 MERGED、HEAD 已包含于 `origin/main`、目标目录已登记为 Worktree、无进程 CWD 落在该工作树；删除后该 Worktree 的 Git status 与删除前一致。
+
+| Worktree | 已合并 PR | 清理对象 | 处理 |
+|---|---:|---|---|
+| `/workspace/aecc-core-database-recovery` | #69 | `node_modules/`（约 160 MiB） | 删除依赖；`.maef/runtime/` 保留 |
+| `/workspace/aecc-event-audit` | #23 | `node_modules/`（约 160 MiB） | 删除依赖；MAEF 修改保留 |
+| `/workspace/aecc-evidence-registry` | #24 | `node_modules/`（约 160 MiB） | 删除依赖；本地证据保留 |
+| `/workspace/aecc-goal-progress-summary` | #53 | `node_modules/`（约 167 MiB） | 删除依赖；`.maef/runtime/` 保留 |
+| `/workspace/aecc-goal-task-tree` | #42 | `node_modules/`（约 167 MiB） | 删除依赖；`.maef/runtime/` 保留 |
+| `/workspace/aecc-intervention-center-ui` | #44 | `node_modules/`（约 167 MiB） | 删除依赖；`.maef/runtime/` 保留 |
+| `/workspace/aecc-local-principal-contract` | #71 | `node_modules/`（约 160 MiB） | 删除依赖；`.maef/runtime/` 保留 |
+| `/workspace/aecc-provider-capability-contract` | #70 | `node_modules/`（约 167 MiB） | 删除依赖；`.maef/runtime/` 保留 |
+| `/workspace/aecc-run-plan-details` | #55 | `node_modules/`（约 167 MiB） | 删除依赖；MAEF/测试记录保留 |
+| `/workspace/aecc-task-dependency` | #30 | `node_modules/`（约 160 MiB） | 删除依赖；checkpoint 保留 |
+| `/workspace/aecc-task-run-details` | #41 | `node_modules/`（约 167 MiB） | 删除依赖；`.maef/runtime/` 保留 |
+| `/workspace/aecc-task-run-next` | #39 | `node_modules/`（约 167 MiB） | 删除依赖；`.maef/runtime/` 保留 |
+| `/workspace/aecc-task-run-pagination` | #54 | `node_modules/`（约 167 MiB） | 删除依赖；`.maef/runtime/` 保留 |
+| `/workspace/aecc-task-status-filter` | #56 | `node_modules/`（约 167 MiB） | 删除依赖；864,766-byte recovery evidence 保留 |
+| `/workspace/aecc-task-version-history` | #65 | `node_modules/`（约 167 MiB） | 删除依赖；84 项 MAEF/日志资产保留 |
+
+### 保留与验证
+
+- 保留 root 工作树依赖、Acceptance Persistence 的依赖（本地 Task/提交尚未闭环）、所有开放 PR 工作树依赖，以及运行中的 Evidence Center 工作树依赖。
+- Evidence Center 服务进程仍运行在 `/workspace/aecc-evidence-center-ui`；没有清理其数据或依赖。
+- `.maef/runtime/`、SQLite 文件、MAEF 账本、历史证据、未提交内容和未跟踪文件均未删除。
+- 主工作树 HEAD、tracked 内容和 PR 状态未改；清理目标的 Git status 前后相同。根 MAEF Check 仍为 `VALID_WITH_HISTORICAL_WARNINGS`、issues 0。
+- npm 缓存约 35.5 MB，未清理：`npm cache clean --force` 因 `/home/agent/.npm` 所在位置只读而以 `EROFS` 失败，缓存大小前后相同。未尝试绕过只读限制。
+- 仍保留的依赖属于当前 root、未闭环的本地 Task、开放 PR 或活跃 Evidence Center；没有发现可安全清理的其他大型依赖目录。
+
+## 第五轮：已合并 PR 工作树回收（2026-12-30）
+
+### 结果
+
+- 按 Git 分支名定位本地 Worktree。起始 27 个，安全移除 **3 个**，最终 **24 个**；未删除本地或远程分支。
+- 当前 `origin/main` 为 `a12e6e551de6d7b40c192ba231493980092c76d3`，包含 PR #72–#77 和 #81。PR #75 的分支没有本地 Worktree，按要求跳过。
+- 被移除的是：
+  - `/workspace/aecc-local-runtime-identity`（PR #74）：clean，HEAD 在 main，无运行进程、runtime 数据或独有证据。
+  - `/workspace/aecc-membership-auth-revalidate`（PR #76）：HEAD 在 main，无运行进程；runtime DB 只含空表、无 Task/Event/Lease 数据。普通 `git worktree remove` 因未跟踪 runtime 文件拒绝后，仅删除该空 DB、WAL/SHM 边车和 `.gitignore`，再用普通 `git worktree remove` 移除。
+  - `/workspace/aecc-worktree-lifecycle-third-round`（PR #81）：clean，合并提交及报告文档均在 main，无独有资料或进程。
+- 分支 `codex/feature/local-runtime-identity`、`codex/feature/project-membership-authorization`、`codex/docs/worktree-lifecycle-third-round` 均保留。
+- `df -h` 清理前后都显示可用约 4.7 GiB；已用显示由 2.9 GiB 降到 2.8 GiB。前后没有采集字节级 free-space 值，故不伪报精确释放量。
+
+### 保留的已合并 PR Worktree
+
+- `/workspace/aecc-local-identity-adapter`（#72）：保留唯一 CHECK PASS 记录/日志，绑定旧实现 `bba3a793...`；main 上 Task 仍为 VERIFYING，未将它当作最终 Head 验证或擅自补写 MAEF。runtime Lease 已过期，无运行进程。
+- `/workspace/aecc-authorization-grant-lifecycle`（#73）：main 上 Task 仍为 VERIFYING；runtime DB 留有 RUNNING 快照和过期 Lease。MAEF 恢复检查没有及时返回，不能确认无恢复职责，故保留。
+- `/workspace/aecc-agent-delegation`（#77）：main 上 Task 已 DONE，但本地 runtime DB 留有旧 RUNNING 状态和过期 Lease，另有唯一 setup/dependency failure logs；为保留原始失败资料和待核对恢复状态，暂留。
+
+三者均无运行进程 CWD，PR 已合并且提交已在 main；保留原因是本地 MAEF/诊断资料未完成归档或恢复关系核验，不是代码未推送。
+
+### 未合并 PR 与最终检查
+
+- 未合并 PR #67、#68、#80 的本地 Worktree 保留；其本地分支分别与 GitHub refs 完全一致。PR #78、#79 没有本地 Worktree，没有重新创建。#75 同样无本地 Worktree。
+- Evidence Center 服务继续运行，`http://127.0.0.1:3214/` 返回 HTTP 200；未触碰其工作树或依赖。
+- 根 `maef progress check --project /workspace/aecc` 退出 0，`VALID_WITH_HISTORICAL_WARNINGS`，issues 0，历史 warnings 3；未改写 MAEF 账本。
+- 主工作树 tracked 内容未变；报告仍是原有未跟踪报告文件的追加更新。本轮没有产品代码变更，也没有创建额外 PR。
+
+
+## 第六轮：24 个 Worktree 全量审计与最终回收（2026-12-30）
+
+- 清理前 24 个，已逐一分类；清理后 5 个，满足最多 5 个的目标。完整逐项表格、PR/MAEF 状态和归档清单见 [最终清理报告](WORKTREE-FINAL-CLEANUP-2026-12-30.md)。
+- 19 个历史 Worktree 已通过 Git Worktree 管理命令回收；保留 root、Evidence Center 活跃服务、PR #67、#68、#80 工作区。所有分支引用保留。
+- 81 个独有或冲突的证据/日志文件（1,123,598 bytes）及 13 份只读 Runtime DB JSON 导出已归档；MAEF 原始账本未被覆盖。PR #78/#79 无本地 Worktree。
+- MAEF check: `VALID_WITH_HISTORICAL_WARNINGS`, issues 0；recover: `NEEDS_REVALIDATION`，不据合并状态强行闭环 Task。
+- 初始磁盘可用 4,963,635,200 bytes。清理后精确空间数据、提交和 PR 结果在最终报告验证附录补记。
