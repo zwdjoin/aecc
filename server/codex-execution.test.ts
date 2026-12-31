@@ -46,6 +46,8 @@ test('execution configuration and arguments fail closed', async () => {
   assert.equal(args.at(-2), '/work/path with spaces');
   assert.equal(args.at(-1), '-');
   assert.ok(args.includes('--ignore-user-config'));
+  assert.equal(args[0], 'exec');
+  assert.ok(!args.includes('-P'));
   const readOnly = codexExecutionArgs('/work', 'read');
   assert.ok(readOnly.some(arg => arg.includes('"."="read"')));
   assert.ok(!readOnly.some(arg => arg.includes('"."="write"')));
@@ -120,4 +122,21 @@ test('private output capture bounds stored bytes and preserves full stream diges
     assert.equal(result.storedSha256, createHash('sha256').update(readFileSync(file)).digest('hex'));
     await assert.rejects(new PrivateOutputCapture().save(directory, 'attempt.stdout'));
   } finally { rmSync(directory, { recursive: true, force: true }); }
+});
+
+test('global home config is ignored while workspace and ancestor configs are rejected', async () => {
+  const { assertNoWorkspaceCodexConfig } = await import('./codex-execution.js');
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const root = mkdtempSync(join(process.cwd(), '.config-test-'));
+  const home=join(root,'home'), workspace=join(home,'project','workspace');
+  try {
+    mkdirSync(join(home,'.codex'),{recursive:true});
+    mkdirSync(workspace,{recursive:true});
+    writeFileSync(join(home,'.codex','config.toml'),'# global fixture');
+    await assertNoWorkspaceCodexConfig(workspace,home);
+    mkdirSync(join(home,'project','.codex'));
+    writeFileSync(join(home,'project','.codex','config.toml'),'# project fixture');
+    await assert.rejects(assertNoWorkspaceCodexConfig(workspace,home),/configuration is forbidden/);
+  } finally { rmSync(root,{recursive:true,force:true}); }
 });

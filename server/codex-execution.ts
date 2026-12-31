@@ -2,7 +2,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { lstat, realpath, open, unlink, constants } from 'node:fs/promises';
 import { StringDecoder } from 'node:string_decoder';
-import { hostname } from 'node:os';
+import { hostname, userInfo } from 'node:os';
 import { isAbsolute, dirname, join } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -10,7 +10,7 @@ import { checkGitConfiguration } from './git-configuration-safety.js';
 import { inspectGitWorktree } from './git-worktree-identity.js';
 import { projectCliEvent, type CliSnapshot } from './codex-cli.js';
 import type { ExecutionRunRepository, RunAttemptRecord, VersionedJson } from './execution-runs.js';
-import { verifyContainment, policyOverrides, writePolicyOverrides } from './execution-policy.js';
+import { verifyContainment, policyOverrides, writePolicyOverrides, type SandboxProbeObservation } from './execution-policy.js';
 import type { DomainEventContext } from './domain-events.js';
 
 const exec = promisify(execFile);
@@ -45,7 +45,7 @@ export function executionMode(value: unknown): 'read' | 'write' | null {
 
 export function codexExecutionArgs(workspace: string, mode: 'read' | 'write' = 'write'): string[] {
   return ['exec', '--ephemeral', '--ignore-user-config', '-c', 'default_permissions="aecc"',
-    ...(mode === 'write' ? writePolicyOverrides : policyOverrides), '-P', 'aecc', '--json', '-C', workspace, '-'];
+    ...(mode === 'write' ? writePolicyOverrides : policyOverrides), '--json', '-C', workspace, '-'];
 }
 
 /** Consume complete bounded JSONL records. Only allowlisted metadata is retained. */
@@ -102,6 +102,24 @@ export class PrivateOutputCapture {
   }
 }
 
+// The user's home configuration is ignored by the CLI's --ignore-user-config.
+// All other ancestor and workspace configurations remain forbidden.
+export async function assertNoWorkspaceCodexConfig(path: string, home = userInfo().homedir): Promise<void> {
+  const canonicalHome = await realpath(home);
+  const systemHome = await realpath(userInfo().homedir);
+  if (path === canonicalHome) throw Error('Home directory cannot be an execution workspace.');
+  for (let dir = path;;) {
+    if (dir !== canonicalHome && dir !== systemHome) {
+      try { await lstat(join(dir, '.codex', 'config.toml')); throw Error('Workspace Codex configuration is forbidden.'); }
+      catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
+    }
+    if (dir === '/') break;
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+}
+
 export async function executeCodex(repo: ExecutionRunRepository, config: CodexExecutionConfig, input: ExecutionInput): Promise<RunAttemptRecord> {
   if (typeof input.prompt !== 'string' || !input.prompt.trim() || Buffer.byteLength(input.prompt) > 64_000 ||
       !Number.isSafeInteger(input.timeoutMs) || input.timeoutMs < 1000 || input.timeoutMs > 3_600_000) throw Error('Invalid prompt or timeout.');
@@ -130,19 +148,14 @@ export async function executeCodex(repo: ExecutionRunRepository, config: CodexEx
     // Refuse ignored, untracked and modified files in the execution workspace.
     if (identity.dirty || sha !== plan.snapshot.source.baseSha || await git(['-c', 'core.fsmonitor=false', 'status', '--porcelain=v1', '--untracked-files=all'])) throw Error('Workspace must be clean at the pinned base SHA.');
     if (await realpath(path) !== path || !(await lstat(config.executable)).isFile()) throw Error('Workspace or executable must be a canonical regular path.');
-    // Reject workspace configuration, which could alter execution policy.
-    for (let dir = path;;) {
-      try { await lstat(dir + '/.codex/config.toml'); throw Error('Workspace Codex configuration is forbidden.'); }
-      catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
-      if (dir === '/') break;
-      const parent = dirname(dir);
-      if (parent === dir) break;
-      dir = parent;
-    }
+    await assertNoWorkspaceCodexConfig(path);
     const versionOutput = await exec(config.executable, ['--version'], { env: { PATH: dirname(process.execPath) + ':/usr/bin:/bin' }, timeout: 5000, maxBuffer: 2048 });
     const version = /^codex-cli (\d+\.\d+\.\d+)\s*$/.exec(versionOutput.stdout)?.[1];
     if (!version || !['0.166.0', '0.180.0'].includes(version)) throw Error('Unsupported Codex CLI version (expected 0.166.0 or 0.180.0).');
-    if (!await verifyContainment(config.executable, path, mode, true)) throw Error('Codex execution containment could not be verified on this host.');
+    const probes: SandboxProbeObservation[] = [];
+    if (!await verifyContainment(config.executable, path, mode, true, observation => probes.push(observation))) {
+      throw Error('Codex execution containment could not be verified: ' + JSON.stringify(probes));
+    }
     if (await git(['rev-parse', 'HEAD']) !== sha || await git(['-c', 'core.fsmonitor=false', 'status', '--porcelain=v1', '--untracked-files=all'])) {
       throw Error('Workspace changed during containment verification.');
     }
