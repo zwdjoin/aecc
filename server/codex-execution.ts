@@ -164,17 +164,25 @@ export async function executeCodex(repo: ExecutionRunRepository, config: CodexEx
       throw Error('Workspace changed during containment verification.');
     }
     if (!input.database) throw Error('Persistent Workspace database is required.');
-    lease = await WorkspaceExecutionLease.acquire(input.database, input.projectId, input.repository, input.runId, identity);
-    let prepared = run;
-    if (run.status === 'created') prepared = repo.prepareRun(input.projectId, run.id, run.aggregateVersion,
-      { baseSha: sha, context: json({ workspaceRef: ref, workspacePathHash: hash(path), promptHash: hash(input.prompt), mode }) }, randomUUID(), input.context);
-    else {
-      const transition = repo.listRunTransitions(input.projectId, run.id, 0, 100)?.items.find(t => t.toStatus === 'prepared');
-      if (transition?.payload.baseSha !== sha || (transition.payload.context as Record<string, unknown>)?.promptHash !== hash(input.prompt) ||
-          (transition.payload.context as Record<string, unknown>)?.workspacePathHash !== hash(path)) throw Error('Prepared execution binding mismatch.');
-    }
-    let attempt = repo.startAttempt(input.projectId, run.id, prepared.aggregateVersion, randomUUID(), input.context);
-    lease.bindAttempt(attempt.id);
+    // Lease, Run preparation and Attempt binding commit together. Any
+    // preparation failure rolls back the immutable links as well.
+    const database = input.database;
+    const preparedExecution = database.transaction(() => {
+      const acquired = WorkspaceExecutionLease.acquire(database, input.projectId, input.repository, input.runId, identity);
+      let prepared = run;
+      if (run.status === 'created') prepared = repo.prepareRun(input.projectId, run.id, run.aggregateVersion,
+        { baseSha: sha, context: json({ workspaceRef: ref, workspacePathHash: hash(path), promptHash: hash(input.prompt), mode }) }, randomUUID(), input.context);
+      else {
+        const transition = repo.listRunTransitions(input.projectId, run.id, 0, 100)?.items.find(t => t.toStatus === 'prepared');
+        if (transition?.payload.baseSha !== sha || (transition.payload.context as Record<string, unknown>)?.promptHash !== hash(input.prompt) ||
+            (transition.payload.context as Record<string, unknown>)?.workspacePathHash !== hash(path)) throw Error('Prepared execution binding mismatch.');
+      }
+      const attempt = repo.startAttempt(input.projectId, run.id, prepared.aggregateVersion, randomUUID(), input.context);
+      acquired.bindAttempt(attempt.id);
+      return { acquired, attempt };
+    });
+    lease = preparedExecution.acquired;
+    let attempt = preparedExecution.attempt;
     const observe = (status: Parameters<ExecutionRunRepository['observeAttempt']>[4]['status'], extra: Record<string, unknown> = {}) => {
       attempt = repo.observeAttempt(input.projectId, run.id, attempt.id, attempt.aggregateVersion, { status, ...extra }, randomUUID(), input.context);
     };

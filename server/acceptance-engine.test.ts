@@ -139,3 +139,22 @@ test('Acceptance constraints reject cross-project references and preserve data t
     } finally { restored.close(); }
   } finally { f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
 });
+
+test('acceptance cannot use an evaluation after its evidence is disputed', async () => {
+  const f = await fixture();
+  try {
+    const snapshot = f.acceptance.ensureCriteriaSnapshot(f.project.id, f.goal.id, 1, context);
+    const evaluation = f.acceptance.createEvaluation(f.project.id, {goalId:f.goal.id,goalVersionNo:1,
+      criteriaSnapshotId:snapshot.id,idempotencyKey:'before-dispute',method:'review',summary:'Evidence checked',
+      evaluatedAt:'2026-12-01T00:02:00Z',results:[
+        {criterionId:'AC-1',outcome:'satisfied',rationale:'Verified',evidence:[{evidenceId:f.evidence.id,versionNo:2}]},
+        {criterionId:'AC-2',outcome:'not_applicable',rationale:'Approved scope exception',evidence:[]}
+      ]},context);
+    const evidence = new EvidenceRegistryRepository(f.db);
+    evidence.verifyEvidence(f.project.id,f.evidence.id,2,'disputed','reviewer','Review','Evidence disputed','2026-12-01T00:03:00Z',context);
+    assert.throws(() => f.acceptance.createAcceptanceDecision(f.project.id,{goalId:f.goal.id,goalVersionNo:1,
+      evaluationId:evaluation.id,idempotencyKey:'after-dispute',expectedDecisionVersion:0,outcome:'accepted',
+      reason:'Attempt to accept stale evidence',decidedAt:'2026-12-01T00:04:00Z'},context),/Evidence changed/);
+    assert.equal(f.acceptance.getEvaluation(f.project.id,evaluation.id)?.outcome,'satisfied');
+  } finally { f.db.close(); await rm(f.directory,{recursive:true,force:true}); }
+});

@@ -419,6 +419,16 @@ export class AcceptanceEngineRepository {
       if (normalized.outcome === 'accepted' && evaluation.outcome !== 'satisfied') {
         throw new Error('Accepted decision requires a satisfied Evaluation');
       }
+      if (normalized.outcome === 'accepted') {
+        const invalid = db.prepare(`SELECT 1 FROM planning_acceptance_evidence_links l
+          JOIN planning_evidence e ON e.project_id=l.project_id AND e.id=l.evidence_id
+          JOIN planning_evidence_versions v ON v.project_id=l.project_id AND v.evidence_id=l.evidence_id
+            AND v.version_no=l.evidence_version_no
+          WHERE l.project_id=? AND l.evaluation_id=? AND
+            (e.current_version_no <> l.evidence_version_no OR v.verification_status <> 'verified') LIMIT 1`)
+          .get(projectId, normalized.evaluationId);
+        if (invalid) throw Error('Acceptance Evidence changed or is no longer verified; evaluate again');
+      }
       const head = db.prepare(`SELECT decision_version AS decisionVersion FROM planning_acceptance_decision_heads
         WHERE project_id = ? AND goal_id = ? AND goal_version_no = ?`).get(projectId, normalized.goalId, normalized.goalVersionNo) as
         { decisionVersion: number } | undefined;

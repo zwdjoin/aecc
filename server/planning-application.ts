@@ -219,6 +219,11 @@ export class EvidenceRegistryService extends PlanningService {
   verify(context: ProjectContext, id: string, expectedVersion: number,
     status: 'verified' | 'rejected' | 'disputed' | 'expired', method: string, result: string, observedAt: string): EvidenceRecord {
     this.context(context, 'evidence:verify'); text(id, 'evidenceId', 100); version(expectedVersion);
+    const source = this.evidence.getEvidence(context.projectId, id);
+    if ((status === 'verified' && source?.current.sources.some(item => item.sourceKind === 'provider')) ||
+        method.startsWith('aecc-provider-')) {
+      fail('FORBIDDEN', 403, 'Provider verification requires the local artifact verifier');
+    }
     try {
       const record = this.evidence.verifyEvidence(context.projectId, id, expectedVersion, status,
         context.principalId, method, result, observedAt, this.eventContext(context));

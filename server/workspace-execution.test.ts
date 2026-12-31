@@ -32,11 +32,19 @@ test('execution lease binds the physical identity, run and attempt and fences a 
     const other = runs.createRun(project.id,otherPlan.id,'run-other',context);
     const gitDirectory = join(dir,'git'); await mkdir(gitDirectory);
     const identity = {worktreePath:dir,gitDirectory} as GitWorktreeIdentity;
+    assert.throws(() => core.transaction(() => {
+      WorkspaceExecutionLease.acquire(core,project.id,'owner/fixture',run.id,identity);
+      throw Error('rollback preparation');
+    }),/rollback preparation/);
+    assert.equal(new WorkspaceLifecycleRepository(core).list(project.id).total,0);
     const lease = await WorkspaceExecutionLease.acquire(core,project.id,'owner/fixture',run.id,identity);
-    await assert.rejects(WorkspaceExecutionLease.acquire(core,project.id,'owner/fixture',other.id,identity),/conflicting or unresolved lease/);
+    assert.throws(() => WorkspaceExecutionLease.acquire(core,project.id,'owner/fixture',other.id,identity),/conflicting or unresolved lease/);
     const prepared = runs.prepareRun(project.id,run.id,1,{baseSha:'a'.repeat(40),context:{schema_version:1}},'prepare',context);
     const attempt = runs.startAttempt(project.id,run.id,prepared.aggregateVersion,'attempt',context);
     lease.bindAttempt(attempt.id);
+    const replacement = join(dir,'replacement'); await mkdir(replacement);
+    assert.throws(() => WorkspaceExecutionLease.acquire(core,project.id,'owner/fixture',other.id,
+      {...identity,gitDirectory:replacement}),/physical identity changed/);
     lease.renew();
     const binding = lease.binding;
     assert.equal(core.read(db => (db.prepare('SELECT count(*) AS n FROM runtime_workspace_attempt_links WHERE attempt_id=?').get(attempt.id) as {n:number}).n),1);

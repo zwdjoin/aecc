@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { stat } from 'node:fs/promises';
+import { statSync } from 'node:fs';
 import type { CoreDatabase } from './core-database.js';
 import type { GitWorktreeIdentity } from './git-worktree-identity.js';
 import { WorkspaceLifecycleRepository, type WorkspaceFencingContext } from './workspace-lifecycle.js';
@@ -15,8 +15,8 @@ export class WorkspaceExecutionLease {
   private constructor(private readonly db: CoreDatabase, private readonly repository: WorkspaceLifecycleRepository,
     private fence: WorkspaceFencingContext, private workspaceVersion: number) {}
 
-  static async acquire(db: CoreDatabase, projectId: string, repositoryName: string, runId: string, identity: GitWorktreeIdentity) {
-    const gitStat = await stat(identity.gitDirectory);
+  static acquire(db: CoreDatabase, projectId: string, repositoryName: string, runId: string, identity: GitWorktreeIdentity) {
+    const gitStat = statSync(identity.gitDirectory);
     const rootRef = 'codex:' + digest(identity.worktreePath);
     const physical = digest(JSON.stringify([identity.worktreePath, identity.gitDirectory, String(gitStat.dev), String(gitStat.ino)]));
     const repository = new WorkspaceLifecycleRepository(db);
