@@ -14,7 +14,7 @@ import type { DomainEventContext } from './domain-events.js';
 const exec = promisify(execFile);
 const hash = (s: string) => createHash('sha256').update(s).digest('hex');
 const json = (v: Record<string, unknown>): VersionedJson => ({ schema_version: 1, ...v });
-const gitEnv = { PATH: '/usr/bin:/bin', HOME: '/tmp', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null' };
+const gitEnv = { PATH: '/usr/bin:/bin', HOME: '/tmp', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_OPTIONAL_LOCKS: '0' };
 export interface CodexExecutionConfig {
   executable: string;
   workspaceRoot: string;
@@ -81,6 +81,10 @@ async function checkGitConfiguration(path: string, root: string): Promise<void> 
     { env: gitEnv, timeout: 5000, maxBuffer: 64_000 });
   const safe = /^(core\.(repositoryformatversion|filemode|bare|logallrefupdates|ignorecase|precomposeunicode)|remote\.origin\.(url|fetch)|branch\..+\.(remote|merge)|user\.(name|email))$/i;
   if (output.stdout.split('\n').filter(Boolean).some(key => !safe.test(key))) throw Error('Unsupported local Git configuration.');
+  const index = await exec('/usr/bin/git', ['-C', path, 'ls-files', '--stage', '-z'],
+    { env: gitEnv, timeout: 5000, maxBuffer: 8_000_000 });
+  if (index.stdout.split('\0').some(entry => entry.startsWith('160000 '))) throw Error('Git submodules are unsupported for execution.');
+
 }
 
 export async function executeCodex(repo: ExecutionRunRepository, config: CodexExecutionConfig, input: ExecutionInput): Promise<RunAttemptRecord> {

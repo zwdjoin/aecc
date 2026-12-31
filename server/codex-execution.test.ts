@@ -84,5 +84,12 @@ test('repository Git helpers are rejected before workspace inspection', async ()
     await assert.rejects(executeCodex(repo, { executable: '/bin/none', workspaceRoot: root, workspaces: { fixture: workspace } },
       { projectId: 'p', runId: 'run', expectedVersion: 1, prompt: 'fixture', timeoutMs: 1000,
         repository: 'owner/repo', context: { actor: { type: 'principal', id: 'user' }, correlationId: 'c' } }), /Unsupported local Git configuration/);
+    git('-C', main, 'config', '--unset', 'filter.untrusted.clean');
+    const sha = git('-C', main, 'rev-parse', 'HEAD').toString().trim();
+    git('-C', workspace, 'update-index', '--add', '--cacheinfo', '160000,' + sha + ',nested');
+    await assert.rejects(executeCodex(repo, { executable: '/bin/none', workspaceRoot: root, workspaces: { fixture: workspace } },
+      { projectId: 'p', runId: 'run', expectedVersion: 1, prompt: 'fixture', timeoutMs: 1000,
+        repository: 'owner/repo', context: { actor: { type: 'principal', id: 'user' }, correlationId: 'c' } }), /Git submodules/);
+
   } finally { rmSync(root, { recursive: true, force: true }); }
 });

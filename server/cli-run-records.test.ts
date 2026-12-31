@@ -64,6 +64,12 @@ test('no-MAEF CLI creates immutable-plan Run records, cancels before dispatch an
   const db=new CoreDatabase(join(f.data,'core.sqlite'));
   try { db.transaction(db=>db.prepare("UPDATE policy_grants SET status='revoked', revoked_at=?, revoked_by=?,revocation_reason='test',version=version+1 WHERE permission='run:write'").run(new Date().toISOString(),localProcessPrincipal().id)); } finally {db.close();}
   assert.equal((await cli(f,[...cancel,'--confirm'])).code,4);
+  const executionInput=f.input({expectedVersion:1,prompt:'Must not execute',timeoutMs:1000});
+  assert.equal((await cli(f,['run','execute',run.id,...common,'--input',executionInput])).code,2);
+  assert.equal((await cli(f,['run','execute',run.id,...common,'--confirm','--input',executionInput])).code,4);
+  assert.equal((await cli(f,['run','reconcile',run.id,...common,'--confirm','--input',f.input({expectedVersion:1,processStopped:true})])).code,4);
+  assert.equal((await success(f,['workspace','list',...common])).total,0);
+
   assert.equal((await success(f,['run','show',run.id,...common])).status,'cancelled');
  } finally {f.close();}
 });
