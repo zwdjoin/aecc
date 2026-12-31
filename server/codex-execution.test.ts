@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PrivateOutputCapture, CodexJsonStream, codexExecutionArgs, codexExecutionConfig, executeCodex } from './codex-execution.js';
+import { executionMode, PrivateOutputCapture, CodexJsonStream, codexExecutionArgs, codexExecutionConfig, executeCodex } from './codex-execution.js';
 import { runCli } from './cli.js';
 import type { ExecutionRunRepository } from './execution-runs.js';
 
@@ -39,6 +39,9 @@ test('invalid, duplicated and incomplete terminal events cannot imply success', 
 test('execution configuration and arguments fail closed', async () => {
   assert.throws(() => codexExecutionConfig({}));
   assert.throws(() => codexExecutionConfig({ AECC_CODEX_EXECUTABLE: '/bin/example', AECC_WORKSPACE_ROOT: '/work', AECC_CODEX_WORKSPACES: '{"x":"relative"}' }));
+  assert.equal(executionMode('read-only'), 'read');
+  assert.equal(executionMode('workspace-write'), 'write');
+  for (const invalid of [['read-only'], ['workspace-write'], {}, null, 1]) assert.equal(executionMode(invalid), null);
   const args = codexExecutionArgs('/work/path with spaces');
   assert.equal(args.at(-2), '/work/path with spaces');
   assert.equal(args.at(-1), '-');

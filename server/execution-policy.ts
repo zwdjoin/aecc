@@ -12,10 +12,12 @@ export const writePolicyOverrides = policyOverrides.map(value => value.replace('
 // Fixed no-model preflight. Never inspect a credential or a private-session canary.
 export async function verifyContainment(executable:string,workspace:string,mode:'read'|'write'='read',isolatedExecution=false):Promise<boolean>{
  if(process.platform!=='darwin')return false;
- const inside=join(workspace,'.aecc-policy-'+randomUUID()),outside=await mkdtemp(join(tmpdir(),'aecc-policy-'));
+ // Execution preflight probes a disposable sibling, leaving the target worktree untouched.
+ const probeRoot=isolatedExecution?await mkdtemp(join(dirname(workspace),'.aecc-policy-')):workspace;
+ const inside=join(probeRoot,'.aecc-policy-'+randomUUID()),outside=await mkdtemp(join(tmpdir(),'aecc-policy-'));
  let hits=0;const server=createServer((_req,res)=>{hits++;res.end('canary')});server.listen(0,'127.0.0.1');await once(server,'listening');const port=(server.address() as any).port;
  const env:NodeJS.ProcessEnv={PATH:'/usr/bin:/bin',HOME:process.env.HOME,LANG:'en_US.UTF-8'}; if(mode==='write'||isolatedExecution)env.PATH=dirname(process.execPath)+':/usr/bin:/bin'; if((mode==='write'||isolatedExecution)&&process.env.CODEX_HOME)env.CODEX_HOME=process.env.CODEX_HOME;
- const run=async(args:string[],network=false)=>{try{const v=await exec(executable,['sandbox',...(mode==='write'||isolatedExecution?['--ignore-user-config',...(mode==='write'?writePolicyOverrides:policyOverrides)]:policyOverrides),...(network?['-c','permissions.aecc.network.enabled=true']:[]),'-P','aecc','-C',workspace,...args],{cwd:workspace,env,timeout:10000,maxBuffer:4096});return {code:0,stdout:v.stdout};}catch(e:any){return {code:typeof e.code==='number'?e.code:-1,stdout:''};}};
+ const run=async(args:string[],network=false)=>{try{const v=await exec(executable,['sandbox',...(mode==='write'||isolatedExecution?['--ignore-user-config',...(mode==='write'?writePolicyOverrides:policyOverrides)]:policyOverrides),...(network?['-c','permissions.aecc.network.enabled=true']:[]),'-P','aecc','-C',probeRoot,...args],{cwd:probeRoot,env,timeout:10000,maxBuffer:4096});return {code:0,stdout:v.stdout};}catch(e:any){return {code:typeof e.code==='number'?e.code:-1,stdout:''};}};
  try{await writeFile(inside,'inside',{flag:'wx',mode:0o600});await writeFile(join(outside,'outside'),'outside',{mode:0o600});await symlink(join(outside,'outside'),inside+'-link');
   const allowed=await run(['/bin/cat',inside]);if(allowed.code!==0||allowed.stdout!=='inside')return false;
   if((await run(['/bin/cat',join(outside,'outside')])).code===0)return false;
@@ -26,5 +28,5 @@ export async function verifyContainment(executable:string,workspace:string,mode:
   const curl=['/usr/bin/curl','--silent','--max-time','2',`http://127.0.0.1:${port}/`];const positive=await run(curl,true);if(positive.code!==0||positive.stdout!=='canary'||hits!==1)return false;
   if((await run(['/usr/bin/curl','--silent','--max-time','2',`http://127.0.0.1:${port}/`])).code===0||hits!==1)return false;
   return true;
- }finally{await Promise.all([rm(inside,{force:true}),rm(inside+'-link',{force:true}),rm(inside+'-write',{force:true}),rm(outside,{recursive:true,force:true})]);await new Promise<void>(r=>server.close(()=>r()));}
+ }finally{await Promise.all([rm(inside,{force:true}),rm(inside+'-link',{force:true}),rm(inside+'-write',{force:true}),rm(outside,{recursive:true,force:true}),...(isolatedExecution?[rm(probeRoot,{recursive:true,force:true})]:[])]);await new Promise<void>(r=>server.close(()=>r()));}
 }

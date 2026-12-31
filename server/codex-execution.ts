@@ -37,6 +37,12 @@ export function codexExecutionConfig(env: NodeJS.ProcessEnv): CodexExecutionConf
   return { executable, workspaceRoot, workspaces: workspaces as Record<string, string> };
 }
 
+export function executionMode(value: unknown): 'read' | 'write' | null {
+  if (value === 'read-only') return 'read';
+  if (value === 'workspace-write') return 'write';
+  return null;
+}
+
 export function codexExecutionArgs(workspace: string, mode: 'read' | 'write' = 'write'): string[] {
   return ['exec', '--ephemeral', '--ignore-user-config', '-c', 'default_permissions="aecc"',
     ...(mode === 'write' ? writePolicyOverrides : policyOverrides), '-P', 'aecc', '--json', '-C', workspace, '-'];
@@ -102,11 +108,11 @@ export async function executeCodex(repo: ExecutionRunRepository, config: CodexEx
   const run = repo.getRun(input.projectId, input.runId);
   if (!run || run.aggregateVersion !== input.expectedVersion || !['created', 'prepared'].includes(run.status)) throw Error('Run is missing, stale, or already dispatched.');
   const plan = repo.getPlan(input.projectId, run.planId)!;
-  if (plan.snapshot.execution.providerRef !== 'codex' || !['read-only', 'workspace-write'].includes(String(plan.snapshot.permissions.mode)) ||
+  const mode = executionMode(plan.snapshot.permissions.mode);
+  if (plan.snapshot.execution.providerRef !== 'codex' || !mode ||
       !Number.isSafeInteger(plan.snapshot.budget.timeoutMs) || input.timeoutMs > (plan.snapshot.budget.timeoutMs as number)) {
     throw Error('Plan must authorize a Codex execution mode and sufficient timeout budget.');
   }
-  const mode = plan.snapshot.permissions.mode === 'read-only' ? 'read' : 'write';
   const ref = plan.snapshot.execution.workspaceRef;
   const path = ref && Object.hasOwn(config.workspaces, ref) ? config.workspaces[ref] : undefined;
   if (!path || !plan.snapshot.source.baseSha) throw Error('A configured workspace and pinned base SHA are required.');
