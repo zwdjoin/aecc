@@ -62,7 +62,7 @@ Commands:
   run create|list|show|execute|reconcile|cancel|transitions|attempts
   attempt show|events <run-id> <attempt-id> --project ID
   evidence create|list|show|versions|verify|attest
-  acceptance snapshot|evaluate|decide|show|history|evaluations
+  acceptance snapshot|evaluate|decide|show|history|evaluations|revoke-applicability
   intervention list
 
 Creation, task status and task revision accept --input <regular-json-file> (maximum 128 KiB). Resource show/status/revise commands require --project.
@@ -283,6 +283,10 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
       const input = inputObject(args);
       if (Array.isArray(input.results) && input.results.some(item => item && typeof item === 'object' && item.outcome === 'not_applicable') && !args.confirm) throw new CliError('USAGE', 'Not-applicable criterion waiver requires explicit --confirm.');
       return request(`${root}/evaluations`, { method: 'POST', body: input }, dependencies);
+    }
+    if (second === 'revoke-applicability') {
+      if (!args.confirm) throw new CliError('USAGE', 'Applicability revocation requires explicit --confirm.');
+      return request(`${root}/applicability/revocations`, { method: 'POST', body: inputObject(args) }, dependencies);
     }
     if (second === 'decide') {
       if (!args.confirm) throw new CliError('USAGE', 'Human acceptance decision requires explicit --confirm.');

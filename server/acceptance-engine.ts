@@ -1,3 +1,4 @@
+import { consumeApplicabilityAuthority, writeApplicabilityRecord, type ApplicabilityAuthority } from './applicability-trust.js';
 import { createHash, randomUUID } from 'node:crypto';
 import type Database from 'better-sqlite3';
 import { trustedEvidence } from './evidence-registry.js';
@@ -78,6 +79,7 @@ export interface AcceptanceEvidenceLinkRecord extends AcceptanceEvidenceReferenc
 export interface AcceptanceCriterionEvaluationRecord extends AcceptanceCriterionEvaluationInput {
   criterionText: string;
   notApplicableApprovedById: string | null;
+  applicabilityApproval?: { goalId: string; goalVersionNo: number; approvedBy: string; reason: string; approvedAt: string } | null;
 }
 
 export interface AcceptanceEvaluationRecord {
@@ -207,8 +209,7 @@ function normalizeEvaluationInput(input: AcceptanceEvaluationInput): AcceptanceE
   const results = input.results.map(result => {
     text(result.criterionId, 'Acceptance criterion ID', 200);
     if (!['satisfied', 'not_satisfied', 'unknown', 'not_applicable'].includes(result.outcome)) throw new Error('Acceptance criterion outcome is invalid');
-    if (typeof result.rationale !== 'string' || result.rationale.length > 4000 ||
-      (result.outcome === 'not_applicable' && !result.rationale.trim())) throw new Error('Acceptance criterion rationale is invalid');
+    if (typeof result.rationale !== 'string' || result.rationale.length > 4000) throw new Error('Acceptance criterion rationale is invalid');
     if (!Array.isArray(result.evidence) || result.evidence.length > 128) throw new Error('Acceptance Evidence links are invalid');
     const evidence = result.evidence.map(reference => {
       text(reference.evidenceId, 'Evidence ID', 100); positiveInteger(reference.versionNo, 'Evidence Version');
@@ -307,7 +308,7 @@ export class AcceptanceEngineRepository {
     });
   }
 
-  createEvaluation(projectId: string, input: AcceptanceEvaluationInput, event: DomainEventContext): AcceptanceEvaluationRecord {
+  createEvaluation(projectId: string, input: AcceptanceEvaluationInput, event: DomainEventContext, authority?: ApplicabilityAuthority): AcceptanceEvaluationRecord {
     text(projectId, 'Project ID', 100); text(event.actor?.id, 'Evaluator', 200); text(event.correlationId, 'Correlation ID', 200);
     const normalized = normalizeEvaluationInput(input);
     const requestHash = hash({ projectId, commandType: 'evaluation', actorId: event.actor.id,
@@ -333,12 +334,16 @@ export class AcceptanceEngineRepository {
         throw new Error('Acceptance Evaluation must include exactly one result for every criterion');
       }
       const criteriaById = new Map(snapshot.criteria.map(criterion => [criterion.id, criterion]));
+      let approved = false;
+      if (authority) {
+        consumeApplicabilityAuthority(authority, projectId, event.actor.id, 'approve');
+        approved = true;
+      }
       const assessments = new Map<string, Array<Record<string, unknown>>>();
       let hasNotSatisfied = false; let allSatisfied = true;
       for (const result of normalized.results) {
         if (result.outcome === 'not_satisfied') hasNotSatisfied = true;
         if (result.outcome === 'unknown') allSatisfied = false;
-        if (result.outcome === 'not_applicable' && !result.rationale.trim()) throw new Error('Not Applicable requires an approval reason');
         const statuses = result.evidence.map(reference => {
           const row = db.prepare(`SELECT v.verification_status AS verificationStatus, v.content_hash AS contentHash,
             e.current_version_no AS currentVersion
@@ -364,7 +369,8 @@ export class AcceptanceEngineRepository {
         if (result.outcome !== 'satisfied' && result.evidence.length > 0 && statuses.length !== result.evidence.length) {
           throw new Error('Acceptance Evidence links are invalid');
         }
-        if (result.outcome !== 'satisfied') allSatisfied = false;
+        if (result.outcome !== 'satisfied' &&
+            !(result.outcome === 'not_applicable' && approved && result.rationale.trim() && result.evidence.length === 0)) allSatisfied = false;
         if (!criteriaById.has(result.criterionId)) throw new Error('Acceptance Evaluation includes an unknown criterion');
       }
       const outcome: AcceptanceEvaluationOutcome = hasNotSatisfied ? 'not_satisfied' : allSatisfied ? 'satisfied' : 'inconclusive';
@@ -384,8 +390,16 @@ export class AcceptanceEngineRepository {
         (project_id, evaluation_id, criterion_id, evidence_id, evidence_version_no) VALUES (?, ?, ?, ?, ?)`);
       for (const result of normalized.results) {
         const criterion = criteriaById.get(result.criterionId)!;
-        addResult.run(projectId, id, result.criterionId, criterion.text, result.outcome, result.rationale,
-          result.outcome === 'not_applicable' ? event.actor.id.trim() : null);
+        const validApproval = result.outcome === 'not_applicable' && approved && !!result.rationale.trim() && result.evidence.length === 0;
+        const storedOutcome = result.outcome === 'not_applicable' && !validApproval ? 'unknown' : result.outcome;
+        addResult.run(projectId, id, result.criterionId, criterion.text, storedOutcome, result.rationale,
+          storedOutcome === 'not_applicable' ? event.actor.id.trim() : null);
+        if (validApproval) {
+          writeApplicabilityRecord(db, () => db.prepare(`INSERT INTO planning_acceptance_applicability_approvals
+            (project_id,evaluation_id,criterion_id,goal_id,goal_version_no,approved_by,reason,approved_at)
+            VALUES (?,?,?,?,?,?,?,?)`).run(projectId,id,result.criterionId,normalized.goalId,normalized.goalVersionNo,
+              event.actor.id.trim(),result.rationale,createdAt));
+        }
         for (const assessment of assessments.get(result.criterionId) ?? []) {
           if (assessment.verificationStatus !== 'missing') addEvidence.run(projectId, id, result.criterionId, assessment.evidenceId, assessment.versionNo);
           db.prepare(`INSERT INTO planning_acceptance_evidence_assessments
@@ -423,7 +437,11 @@ export class AcceptanceEngineRepository {
               JOIN planning_evidence_versions v ON v.project_id=l.project_id AND v.evidence_id=l.evidence_id
                 AND v.version_no=l.evidence_version_no WHERE l.project_id=? AND l.evaluation_id=? AND l.criterion_id=?
               ORDER BY l.evidence_id,l.evidence_version_no`).all(projectId, evaluationId, String(result.criterionId)) as AcceptanceEvidenceLinkRecord[];
-          return { criterionId: String(result.criterionId), criterionText: String(result.criterionText),
+          const approval = db.prepare(`SELECT goal_id AS goalId, goal_version_no AS goalVersionNo, approved_by AS approvedBy,
+            reason, approved_at AS approvedAt FROM planning_acceptance_applicability_approvals
+            WHERE project_id=? AND evaluation_id=? AND criterion_id=?`)
+            .get(projectId,evaluationId,String(result.criterionId)) as AcceptanceCriterionEvaluationRecord['applicabilityApproval'] | undefined;
+          return { criterionId: String(result.criterionId), criterionText: String(result.criterionText), applicabilityApproval: approval ?? null,
             outcome: String(result.outcome) as AcceptanceCriterionOutcome, rationale: String(result.rationale),
             notApplicableApprovedById: result.notApplicableApprovedById === null ? null : String(result.notApplicableApprovedById),
             evidence };
@@ -442,6 +460,32 @@ export class AcceptanceEngineRepository {
         ORDER BY evaluated_at DESC, id DESC LIMIT ? OFFSET ?`).all(projectId, goalId, goalVersionNo, limit, offset) as Array<{ id: string }>;
       return { evaluations: rows.map(row => this.getEvaluation(projectId, row.id, db)!), offset, limit, total,
         nextOffset: offset + rows.length < total ? offset + rows.length : null };
+    });
+  }
+
+  revokeApplicability(projectId: string, goalId: string, goalVersionNo: number, evaluationId: string,
+    criterionId: string, reason: string, event: DomainEventContext, authority?: ApplicabilityAuthority) {
+    text(projectId, 'Project ID', 100); text(goalId, 'Goal ID', 100); positiveInteger(goalVersionNo, 'Goal Version');
+    text(evaluationId, 'Evaluation ID', 100); text(criterionId, 'Criterion ID', 200); text(reason, 'Revocation reason', 4000);
+    consumeApplicabilityAuthority(authority, projectId, event.actor.id, 'revoke');
+    return this.core.transaction(db => {
+      const approval = db.prepare(`SELECT 1 FROM planning_acceptance_applicability_approvals
+        WHERE project_id=? AND goal_id=? AND goal_version_no=? AND evaluation_id=? AND criterion_id=?`)
+        .get(projectId,goalId,goalVersionNo,evaluationId,criterionId);
+      if (!approval) throw Error('Applicability approval not found for Goal Version');
+      if (db.prepare(`SELECT 1 FROM planning_acceptance_applicability_revocations
+        WHERE project_id=? AND evaluation_id=? AND criterion_id=?`).get(projectId,evaluationId,criterionId)) {
+        throw Error('Applicability approval already revoked');
+      }
+      const revokedAt = new Date().toISOString();
+      writeApplicabilityRecord(db, () => db.prepare(`INSERT INTO planning_acceptance_applicability_revocations
+        (project_id,evaluation_id,criterion_id,revoked_by,reason,revoked_at) VALUES (?,?,?,?,?,?)`)
+        .run(projectId,evaluationId,criterionId,event.actor.id,reason.trim(),revokedAt));
+      const id = randomUUID();
+      appendDomainEvent(db, { ...event, projectId, aggregateType:'AcceptanceApplicabilityRevocation', aggregateId:id,
+        aggregateVersion:1, eventType:'ApplicabilityRevoked',
+        payload:{schema_version:1, evaluationId, criterionId, goalId, goalVersionNo, reason:reason.trim()} });
+      return {evaluationId, criterionId, revokedBy:event.actor.id, reason:reason.trim(), revokedAt};
     });
   }
 
@@ -469,11 +513,18 @@ export class AcceptanceEngineRepository {
       }
       if (normalized.outcome === 'accepted') {
         const unsupported = db.prepare(`SELECT 1 FROM planning_acceptance_criterion_results r
-          WHERE r.project_id=? AND r.evaluation_id=? AND (r.outcome <> 'satisfied' OR NOT EXISTS (
-            SELECT 1 FROM planning_acceptance_evidence_links l WHERE l.project_id=r.project_id
-              AND l.evaluation_id=r.evaluation_id AND l.criterion_id=r.criterion_id)) LIMIT 1`)
-          .get(projectId, normalized.evaluationId);
-        if (unsupported) throw Error('Acceptance requires trusted Evidence for every criterion; evaluate again');
+          WHERE r.project_id=? AND r.evaluation_id=? AND NOT (
+            (r.outcome='satisfied' AND EXISTS (
+              SELECT 1 FROM planning_acceptance_evidence_links l WHERE l.project_id=r.project_id
+                AND l.evaluation_id=r.evaluation_id AND l.criterion_id=r.criterion_id))
+            OR (r.outcome='not_applicable' AND EXISTS (
+              SELECT 1 FROM planning_acceptance_applicability_approvals a WHERE a.project_id=r.project_id
+                AND a.evaluation_id=r.evaluation_id AND a.criterion_id=r.criterion_id
+                AND a.goal_id=? AND a.goal_version_no=? AND NOT EXISTS (
+                  SELECT 1 FROM planning_acceptance_applicability_revocations x WHERE x.project_id=a.project_id
+                    AND x.evaluation_id=a.evaluation_id AND x.criterion_id=a.criterion_id)))) LIMIT 1`)
+          .get(projectId, normalized.evaluationId, normalized.goalId, normalized.goalVersionNo);
+        if (unsupported) throw Error('Acceptance requires trusted Evidence or active applicability approval; evaluate again');
         const invalid = db.prepare(`SELECT 1 FROM planning_acceptance_evidence_links l
           JOIN planning_evidence e ON e.project_id=l.project_id AND e.id=l.evidence_id
           JOIN planning_evidence_versions v ON v.project_id=l.project_id AND v.evidence_id=l.evidence_id

@@ -1,3 +1,4 @@
+import { installApplicabilityGuard } from './applicability-trust.js';
 import { installEvidenceWriteGuard } from './evidence-trust.js';
 import Database from 'better-sqlite3';
 import { createHash, randomUUID } from 'node:crypto';
@@ -62,6 +63,7 @@ export class CoreDatabase {
     if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
     this.database = new Database(path, { timeout: 5000 });
     installEvidenceWriteGuard(this.database);
+    installApplicabilityGuard(this.database);
     try {
       if (path !== ':memory:') chmodSync(path, 0o600);
       this.sourcePath = path === ':memory:' ? null : realpathSync(path);

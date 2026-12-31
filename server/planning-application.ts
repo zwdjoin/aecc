@@ -1,3 +1,4 @@
+import { applicabilityAuthority } from './applicability-trust.js';
 import { issueEvidenceProof } from './evidence-trust.js';
 import { randomUUID } from 'node:crypto';
 import type { ProjectRepository } from './core-database.js';
@@ -107,7 +108,7 @@ function mapRepositoryError(error: unknown): never {
   }
   if (/same Project|same project|belong to the same/i.test(message)) fail('NOT_FOUND', 404, 'Project resource not found');
   if (/not found/i.test(message)) fail('NOT_FOUND', 404, 'Planning resource not found');
-  if (/cycle|archived|transition|stale|idempotency|request key|dependency|queueing/i.test(message)) fail('CONFLICT', 409, 'The operation conflicts with the current planning state');
+  if (/cycle|archived|transition|stale|idempotency|request key|dependency|queueing|already revoked|Acceptance requires trusted/i.test(message)) fail('CONFLICT', 409, 'The operation conflicts with the current planning state');
   if (/required|invalid|must be|expected|non-empty|IDs must/i.test(message)) fail('INVALID_INPUT', 400, 'Planning input is invalid');
   throw error;
 }
@@ -309,8 +310,10 @@ export class AcceptanceEngineService extends PlanningService {
 
   evaluate(context: ProjectContext, input: AcceptanceEvaluationInput) {
     this.context(context, 'acceptance:evaluate');
-    if (input.results.some(criterion => criterion.outcome === 'not_applicable')) this.context(context, 'acceptance:decide');
-    try { return this.acceptance.createEvaluation(context.projectId, input, this.eventContext(context)); }
+    const hasException = input.results.some(criterion => criterion.outcome === 'not_applicable');
+    if (hasException) this.context(context, 'acceptance:decide');
+    const authority = hasException ? applicabilityAuthority(context.projectId, context.principalId, 'approve') : undefined;
+    try { return this.acceptance.createEvaluation(context.projectId, input, this.eventContext(context), authority); }
     catch (error) { return mapRepositoryError(error); }
   }
 
@@ -327,6 +330,15 @@ export class AcceptanceEngineService extends PlanningService {
     if (!Number.isSafeInteger(goalVersionNo) || goalVersionNo < 1) fail('INVALID_INPUT', 400, 'Goal Version is invalid');
     try { return this.acceptance.listEvaluations(context.projectId, goalId, goalVersionNo, offset, limit); }
     catch (error) { return mapRepositoryError(error); }
+  }
+
+  revokeApplicability(context: ProjectContext, goalId: string, goalVersionNo: number, evaluationId: string, criterionId: string, reason: string) {
+    this.context(context, 'acceptance:decide');
+    const authority = applicabilityAuthority(context.projectId, context.principalId, 'revoke');
+    try {
+      return this.acceptance.revokeApplicability(context.projectId, goalId, goalVersionNo, evaluationId, criterionId,
+        reason, this.eventContext(context), authority);
+    } catch (error) { return mapRepositoryError(error); }
   }
 
   decide(context: ProjectContext, input: AcceptanceDecisionInput) {

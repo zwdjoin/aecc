@@ -51,7 +51,17 @@ whose stored verification status is `verified`; that status is an input gate,
 not an automatic claim of sufficiency. An explicit evaluator judgment is still
 required. Unverified, rejected, disputed, expired, or missing Evidence cannot
 be counted as satisfied. `not_applicable` requires a nonempty reason and a
-trusted principal authorized to approve that exception.
+trusted principal authorized to approve that exception. The application
+requires both evaluation and decision permission for an explicit exception.
+The approval is bound to the Evaluation, criterion and Goal Version. Missing
+reasons or approvals cannot satisfy the criterion. All current criteria are
+evaluated; the model has no separate optional-criterion flag.
+
+An authorized decision principal can revoke an approval with a reason. The
+revocation is append-only. Historical Evaluations retain their original
+approval snapshot, while a new acceptance decision checks that approval is
+still active. Older Evaluations without an approval record cannot be used to
+accept an exception and must be evaluated again.
 
 The derived Evaluation outcome is `satisfied` only when every criterion is
 `satisfied` or explicitly approved `not_applicable`; `not_satisfied` when any

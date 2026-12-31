@@ -144,7 +144,7 @@ test('Project Membership migration upgrades populated Core v17 data without drop
   try {
     mkdirSync(migrationDirectory);
     const migrations = readdirSync(installed).filter(name => /^\d{4}_[a-z0-9_-]+\.sql$/.test(name)).sort();
-    assert.equal(migrations.length, 22);
+    assert.equal(migrations.length, 23);
     for (const name of migrations.slice(0, 17)) copyFileSync(join(installed, name), join(migrationDirectory, name));
     f.database.close();
     const v17 = new CoreDatabase(join(f.directory, 'v17.sqlite'), migrationDirectory);
@@ -157,7 +157,7 @@ test('Project Membership migration upgrades populated Core v17 data without drop
     } finally { v17.close(); }
     const upgraded = new CoreDatabase(join(f.directory, 'v17.sqlite'));
     try {
-      assert.equal(upgraded.appliedMigrations.at(-1)?.name, '0022_evidence_attestations.sql');
+      assert.equal(upgraded.appliedMigrations.at(-1)?.name, '0023_acceptance_applicability.sql');
       assert.equal(new ProjectRepository(upgraded).get('existing-v17-project')?.name, 'Existing v17 project');
       assert.equal(upgraded.read(db => (db.prepare('SELECT count(*) AS count FROM local_identity_credentials WHERE id = ?').get('credential-v17') as { count: number }).count), 1);
       assert.deepEqual(upgraded.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });

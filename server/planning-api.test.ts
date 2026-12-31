@@ -779,3 +779,31 @@ test('Task Dependency API scopes, persists and authorizes dependency edges', asy
     } finally { readOnly.server.close(); readOnly.db.close(); await rm(readOnly.directory, { recursive: true, force: true }); }
   } finally { f.server.close(); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
 });
+
+test('Acceptance applicability approval is scoped, revocable and historical', async () => {
+  const f = await start();
+  const headers = {'content-type':'application/json','x-test-auth':'ok'};
+  const post = (path: string, body: unknown) => fetch(f.base+path,{method:'POST',headers,body:JSON.stringify(body)});
+  try {
+    const goal = await (await post('/api/v1/projects/project-api/goals',{kind:'capability',version})).json() as any;
+    const root = `/api/v1/projects/project-api/goals/${goal.id}/versions/1/acceptance`;
+    const snapshot = await (await post(root+'/snapshot',{})).json() as any;
+    const response = await post(root+'/evaluations',{criteriaSnapshotId:snapshot.id,idempotencyKey:'waiver-review',
+      method:'review',summary:'Scope review',evaluatedAt:'2026-12-28T00:00:00Z',
+      results:[{criterionId:'AC-1',outcome:'not_applicable',rationale:'Environment outside this Goal Version',evidence:[]}]});
+    assert.equal(response.status,201);
+    const evaluation = await response.json() as any;
+    assert.equal(evaluation.outcome,'satisfied');
+    assert.equal(evaluation.results[0].applicabilityApproval.approvedBy,'server-test-actor');
+    const wrong = await post(root.replace('/versions/1/','/versions/2/')+'/applicability/revocations',
+      {evaluationId:evaluation.id,criterionId:'AC-1',reason:'Wrong scope'});
+    assert.equal(wrong.status,404);
+    const revoke = await post(root+'/applicability/revocations',{evaluationId:evaluation.id,criterionId:'AC-1',reason:'Scope changed'});
+    assert.equal(revoke.status,201);
+    const decision = await post(root+'/records',{evaluationId:evaluation.id,idempotencyKey:'revoked-decision',
+      expectedDecisionVersion:0,outcome:'accepted',reason:'Attempt after revocation',decidedAt:'2026-12-28T00:01:00Z'});
+    assert.equal(decision.status,409);
+    const historical = await (await fetch(f.base+root+'/evaluations/'+evaluation.id,{headers})).json();
+    assert.deepEqual(historical,evaluation);
+  } finally { await new Promise<void>(resolve=>f.server.close(()=>resolve())); f.db.close(); await rm(f.directory,{recursive:true,force:true}); }
+});

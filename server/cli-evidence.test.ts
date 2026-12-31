@@ -67,6 +67,15 @@ test('no-MAEF CLI records explicitly manual evidence and pinned acceptance witho
     assert.deepEqual(await success(f, [...evaluate, '--input', f.input(evaluationInput)]), evaluation);
     assert.equal((await cli(f, [...evaluate, '--input', f.input({...evaluationInput, results: [null]})])).code, 2);
 
+    const waiverInput = {...evaluationInput,idempotencyKey:'approved-exception',results:[{
+      criterionId:'AC-1',outcome:'not_applicable',rationale:'Fixture outside this Goal Version',evidence:[]}]};
+    assert.equal((await cli(f,[...evaluate,'--input',f.input(waiverInput)])).code,2);
+    const waiver = await success(f,[...evaluate,'--confirm','--input',f.input(waiverInput)]);
+    assert.equal(waiver.outcome,'satisfied');
+    const revoke = ['acceptance','revoke-applicability',goal.id,'1',...common,'--input',f.input({
+      evaluationId:waiver.id,criterionId:'AC-1',reason:'Fixture scope changed'})];
+    assert.equal((await cli(f,revoke)).code,2);
+    assert.equal((await success(f,[...revoke,'--confirm'])).evaluationId,waiver.id);
     const other = await success(f, ['project', 'create', 'Other fixture', 'owner/other-evidence']);
     assert.equal((await cli(f, ['evidence', 'show', evidence.id, '--project', other.id])).code, 5);
     assert.equal((await cli(f, ['acceptance', 'snapshot', goal.id, '1', '--project', other.id])).code, 5);

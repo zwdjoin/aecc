@@ -106,6 +106,11 @@ export function localPlanningRequest(core: CoreBootstrap, principal: Authenticat
           return acceptance.decide(context, {...input, goalId, goalVersionNo} as unknown as AcceptanceDecisionInput);
         }
       }
+      if (parts.length === 7 && parts[5] === 'applicability' && parts[6] === 'revocations' && method === 'POST') {
+        const input = body(options.body, ['evaluationId','criterionId','reason']);
+        return acceptance.revokeApplicability(context, goalId, goalVersionNo, input.evaluationId as string,
+          input.criterionId as string, input.reason as string);
+      }
       if (parts.length === 6 && parts[5] === 'evaluations') {
         if (method === 'GET') return acceptance.evaluations(context, goalId, goalVersionNo);
         if (method === 'POST') {

@@ -588,6 +588,11 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
           versionNo: intField(reference, 'versionNo') })) })) };
     res.status(201).json(context.acceptance.evaluate(context, input));
   }));
+  router.post('/:projectId/goals/:goalId/versions/:goalVersionNo/acceptance/applicability/revocations', route('acceptance:decide', (req, res, context) => {
+    const body = bodyObject(req.body);
+    res.status(201).json(context.acceptance.revokeApplicability(context, param(req, 'goalId'),
+      positivePathVersion(req, 'goalVersionNo'), stringField(body, 'evaluationId'), stringField(body, 'criterionId'), stringField(body, 'reason')));
+  }));
   router.get('/:projectId/goals/:goalId/versions/:goalVersionNo/acceptance/evaluations/:evaluationId', route('acceptance:read', (req, res, context) =>
     res.json(context.acceptance.evaluation(context, param(req, 'goalId'), positivePathVersion(req, 'goalVersionNo'), param(req, 'evaluationId')))));
   router.get('/:projectId/goals/:goalId/versions/:goalVersionNo/acceptance', route('acceptance:read', (req, res, context) =>
