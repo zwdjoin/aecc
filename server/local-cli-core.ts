@@ -114,7 +114,7 @@ async function dispatch(core: CoreBootstrap, principal: AuthenticatedPrincipal, 
       if (!project) throw new CliError('NOT_FOUND', 'Project not found.');
       const { codexExecutionConfig, reconcileCodex } = await import('./codex-execution.js');
       return reconcileCodex(core.planningApi.executionRuns, codexExecutionConfig(process.env), {
-        projectId, runId, ...input as { expectedVersion: number; processStopped: boolean }, repository: project.repository,
+        projectId, runId, ...input as { expectedVersion: number; processStopped: boolean }, database: core.database, repository: project.repository,
         context: { actor: { type: 'principal', id: principal.id }, correlationId: randomUUID() }
       });
     }
@@ -130,7 +130,7 @@ async function dispatch(core: CoreBootstrap, principal: AuthenticatedPrincipal, 
     const { codexExecutionConfig, executeCodex } = await import('./codex-execution.js');
     const data = input as { expectedVersion: number; prompt: string; timeoutMs: number };
     const attempt = await executeCodex(core.planningApi.executionRuns, codexExecutionConfig(process.env), {
-      projectId, runId, ...data, repository: project.repository, artifactDirectory: privateDirectory(join(dataDirectory, 'provider-artifacts')),
+      projectId, runId, ...data, database: core.database, repository: project.repository, artifactDirectory: privateDirectory(join(dataDirectory, 'provider-artifacts')),
       context: { actor: { type: 'principal', id: principal.id }, correlationId: randomUUID() }
     });
     const run = core.planningApi.executionRuns.getRun(projectId, runId)!;
@@ -140,6 +140,21 @@ async function dispatch(core: CoreBootstrap, principal: AuthenticatedPrincipal, 
       subjects: [{ subjectType: 'task', subjectId: run.taskId, relation: 'execution' }]
     }, { actor: { type: 'principal', id: principal.id }, correlationId: randomUUID() });
     return { attempt, evidenceId: evidence.id };
+  }
+  const verification = /^\/api\/v1\/projects\/([^/]+)\/evidence\/([^/]+)\/verification$/.exec(path);
+  if (verification && options.method === 'POST' && options.body && typeof options.body === 'object') {
+    const projectId = decodeURIComponent(verification[1]!), evidenceId = decodeURIComponent(verification[2]!);
+    const input = options.body as Record<string, unknown>;
+    if (!core.localBootstrap.authorize(principal, projectId, 'evidence:verify')) throw new CliError('FORBIDDEN', 'Evidence verification Grant required.');
+    const record = core.planningApi.evidence.getEvidence(projectId, evidenceId);
+    if (input.status === 'verified' && record?.current.sources.some(source => source.sourceKind === 'provider')) {
+      const { verifyProviderEvidence } = await import('./provider-evidence-verifier.js');
+      const verified = await verifyProviderEvidence(core, projectId, evidenceId);
+      return localPlanningRequest(core, principal, path, {...options, body: {...input, ...verified}});
+    }
+    if (typeof input.method === 'string' && input.method.startsWith('aecc-provider-')) {
+      throw new CliError('FORBIDDEN', 'Reserved provider verification method.');
+    }
   }
   if (/^\/api\/v1\/projects\/[^/]+\/workspaces(?:\/|$)/.test(path)) return localWorkspaceRequest(core, principal, path, options);
   return localPlanningRequest(core, principal, path, options);

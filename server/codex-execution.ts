@@ -1,6 +1,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { lstat, realpath, open, unlink, constants } from 'node:fs/promises';
+import { writeSync, ftruncateSync, fsyncSync } from 'node:fs';
 import { StringDecoder } from 'node:string_decoder';
 import { hostname, userInfo } from 'node:os';
 import { isAbsolute, dirname, join } from 'node:path';
@@ -12,6 +13,8 @@ import { projectCliEvent, type CliSnapshot } from './codex-cli.js';
 import type { ExecutionRunRepository, RunAttemptRecord, VersionedJson } from './execution-runs.js';
 import { verifyContainment, policyOverrides, writePolicyOverrides, type SandboxProbeObservation } from './execution-policy.js';
 import type { DomainEventContext } from './domain-events.js';
+import type { CoreDatabase } from './core-database.js';
+import { WorkspaceExecutionLease } from './workspace-execution.js';
 
 const exec = promisify(execFile);
 const hash = (s: string) => createHash('sha256').update(s).digest('hex');
@@ -24,7 +27,7 @@ export interface CodexExecutionConfig {
 }
 export interface ExecutionInput {
   projectId: string; runId: string; expectedVersion: number; prompt: string; timeoutMs: number;
-  repository: string; context: DomainEventContext; artifactDirectory: string;
+  repository: string; context: DomainEventContext; artifactDirectory: string; database?: CoreDatabase;
 }
 
 /** Operator configuration is local process configuration, never supplied by a plan or remote request. */
@@ -141,6 +144,7 @@ export async function executeCodex(repo: ExecutionRunRepository, config: CodexEx
   const lockPath = join(identity.gitDirectory, 'aecc-execution.lock');
   const lock = await open(lockPath, 'wx', 0o600).catch(() => { throw Error('Workspace is locked; inspect the prior execution before recovery.'); });
   let releaseLock = true;
+  let lease: WorkspaceExecutionLease | undefined;
   try {
     await lock.writeFile(JSON.stringify({ pid: process.pid, hostname: hostname(), projectId: input.projectId, runId: input.runId, createdAt: new Date().toISOString() }));
     const git = async (args: string[]) => (await exec('/usr/bin/git', ['-C', identity.worktreePath, ...args], { env: gitEnv, timeout: 5000, maxBuffer: 64_000 })).stdout.trim();
@@ -159,6 +163,8 @@ export async function executeCodex(repo: ExecutionRunRepository, config: CodexEx
     if (await git(['rev-parse', 'HEAD']) !== sha || await git(['-c', 'core.fsmonitor=false', 'status', '--porcelain=v1', '--untracked-files=all'])) {
       throw Error('Workspace changed during containment verification.');
     }
+    if (!input.database) throw Error('Persistent Workspace database is required.');
+    lease = await WorkspaceExecutionLease.acquire(input.database, input.projectId, input.repository, input.runId, identity);
     let prepared = run;
     if (run.status === 'created') prepared = repo.prepareRun(input.projectId, run.id, run.aggregateVersion,
       { baseSha: sha, context: json({ workspaceRef: ref, workspacePathHash: hash(path), promptHash: hash(input.prompt), mode }) }, randomUUID(), input.context);
@@ -168,6 +174,7 @@ export async function executeCodex(repo: ExecutionRunRepository, config: CodexEx
           (transition.payload.context as Record<string, unknown>)?.workspacePathHash !== hash(path)) throw Error('Prepared execution binding mismatch.');
     }
     let attempt = repo.startAttempt(input.projectId, run.id, prepared.aggregateVersion, randomUUID(), input.context);
+    lease.bindAttempt(attempt.id);
     const observe = (status: Parameters<ExecutionRunRepository['observeAttempt']>[4]['status'], extra: Record<string, unknown> = {}) => {
       attempt = repo.observeAttempt(input.projectId, run.id, attempt.id, attempt.aggregateVersion, { status, ...extra }, randomUUID(), input.context);
     };
@@ -186,20 +193,35 @@ export async function executeCodex(repo: ExecutionRunRepository, config: CodexEx
       let killTimer: ReturnType<typeof setTimeout> | undefined;
       let completed = false;
       let observationFailed = false;
+      let lockRecorded = false;
       const stop = (reason: 'timeout' | 'cancel') => {
         if (stopped || completed) return;
         stopped = reason;
         try { process.kill(-child.pid!, 'SIGTERM'); } catch { /* already exited */ }
         killTimer = setTimeout(() => { try { process.kill(-child.pid!, 'SIGKILL'); } catch { /* already exited */ } }, 2000);
         if (reason === 'cancel') {
-          try { observe('cancel_requested', { details: json({ reason: 'Operator interrupted execution' }) }); }
-          catch { observationFailed = true; }
+          try {
+            const current = repo.getAttempt(input.projectId, input.runId, attempt.id);
+            if (!current) throw Error('Attempt disappeared');
+            attempt = current;
+            if (attempt.status !== 'cancel_requested') observe('cancel_requested', { details: json({ reason: 'Operator interrupted execution' }) });
+          } catch { observationFailed = true; }
         }
       };
+      let leaseLost = false;
+      let lastRenewal = Date.now();
+      const monitor = setInterval(() => {
+        try {
+          const latest = repo.getAttempt(input.projectId, input.runId, attempt.id);
+          if (!latest) throw Error('Attempt disappeared');
+          if (latest.status === 'cancel_requested') { attempt = latest; stop('cancel'); }
+          if (Date.now() - lastRenewal >= 5000) { lease!.renew(); lastRenewal = Date.now(); }
+        } catch { leaseLost = true; stop('cancel'); }
+      }, 250);
       const interrupt = () => stop('cancel');
       const timer = setTimeout(() => stop('timeout'), input.timeoutMs);
       const cleanup = () => {
-        completed = true; clearTimeout(timer); if (killTimer) clearTimeout(killTimer);
+        completed = true; clearTimeout(timer); clearInterval(monitor); if (killTimer) clearTimeout(killTimer);
         process.off('SIGINT', interrupt); process.off('SIGTERM', interrupt);
       };
       const fail = (code: string) => {
@@ -209,18 +231,33 @@ export async function executeCodex(repo: ExecutionRunRepository, config: CodexEx
         const env: NodeJS.ProcessEnv = { PATH: dirname(process.execPath) + ':/usr/bin:/bin', HOME: process.env.HOME, LANG: 'en_US.UTF-8' };
         if (process.env.CODEX_HOME) env.CODEX_HOME = process.env.CODEX_HOME;
         child = spawn(config.executable, codexExecutionArgs(path, mode), { cwd: path, env, detached: true, stdio: 'pipe', shell: false });
+        if (child.pid) {
+          const bytes = Buffer.from(JSON.stringify({ pid: process.pid, childPid: child.pid, hostname: hostname(),
+            projectId: input.projectId, runId: input.runId, createdAt: new Date().toISOString() }));
+          try {
+            ftruncateSync(lock.fd, 0);
+            writeSync(lock.fd, bytes, 0, bytes.length, 0);
+            fsyncSync(lock.fd);
+            lockRecorded = true;
+          } catch { observationFailed = true; }
+        }
       } catch { cleanup(); fail('spawn_failed'); return; }
       process.on('SIGINT', interrupt); process.on('SIGTERM', interrupt);
       child.stdout.on('data', (chunk: Buffer) => { stdout.push(chunk); stream.push(decoder.write(chunk)); });
       child.stderr.on('data', (chunk: Buffer) => stderr.push(chunk));
       child.stdin.on('error', () => {});
-      child.once('spawn', () => { try { observe('dispatched'); child.stdin.end(input.prompt); } catch { stop('cancel'); } });
+      child.once('spawn', () => { if (!lockRecorded) { stop('cancel'); return; } try { observe('dispatched'); child.stdin.end(input.prompt); } catch { stop('cancel'); } });
       child.once('error', () => { cleanup(); fail('spawn_failed'); });
       child.once('close', async (code, signal) => {
         if (completed) return;
         // A direct child can exit while a descendant still owns the process group.
         const groupGone = await stopRemainingGroup(child.pid);
         cleanup(); stream.push(decoder.end()); stream.finish();
+        const latest = repo.getAttempt(input.projectId, input.runId, attempt.id);
+        if (latest) {
+          attempt = latest;
+          if (latest.status === 'cancel_requested' && !stopped) stopped = 'cancel';
+        }
         let artifacts: Record<string, unknown>;
         try {
           artifacts = { stdout: await stdout.save(input.artifactDirectory, attempt.id + '.stdout'),
@@ -232,7 +269,8 @@ export async function executeCodex(repo: ExecutionRunRepository, config: CodexEx
           return;
         }
         try {
-          if (observationFailed) observe('unknown', { details: json({ code: 'cancellation_observation_failed', artifacts }) });
+          if (leaseLost) observe('unknown', { details: json({ code: 'workspace_lease_lost', artifacts }) });
+          else if (observationFailed) observe('unknown', { details: json({ code: 'cancellation_observation_failed', artifacts }) });
           else if (stopped === 'timeout') observe('timed_out', { failure: json({ code: 'timeout' }), details: json({ artifacts, exitCode: code, signal, sessionId: stream.snapshot?.sessionId ?? null }) });
           else if (stopped === 'cancel') observe('cancelled', { details: json({ artifacts, exitCode: code, signal, sessionId: stream.snapshot?.sessionId ?? null }) });
           else if (code === 0 && !stream.invalid && stream.terminal === 'completed') {
@@ -248,6 +286,9 @@ export async function executeCodex(repo: ExecutionRunRepository, config: CodexEx
     releaseLock = outcome.status !== 'unknown';
     return outcome;
   } finally {
+    if (releaseLock && lease) {
+      try { lease.release(); } catch (error) { releaseLock = false; await lock.close(); throw error; }
+    }
     await lock.close();
     if (releaseLock) await unlink(lockPath);
   }
@@ -270,7 +311,7 @@ async function stopRemainingGroup(pid: number | undefined): Promise<boolean> {
 
 /** Explicit operator recovery only. The operator must independently confirm all descendants stopped. */
 export async function reconcileCodex(repo: ExecutionRunRepository, config: CodexExecutionConfig, input: {
-  projectId: string; runId: string; expectedVersion: number; processStopped: boolean; repository: string; context: DomainEventContext;
+  projectId: string; runId: string; expectedVersion: number; processStopped: boolean; repository: string; context: DomainEventContext; database?: CoreDatabase;
 }) {
   if (input.processStopped !== true) throw Error('Confirm that the prior process and all descendants have stopped.');
   const run = repo.getRun(input.projectId, input.runId);
@@ -284,7 +325,7 @@ export async function reconcileCodex(repo: ExecutionRunRepository, config: Codex
   if (identity.originRepository !== input.repository.toLowerCase() || identity.gitDirectory === identity.commonDirectory) throw Error('Workspace identity mismatch.');
   const lockPath = join(identity.gitDirectory, 'aecc-execution.lock');
   const file = await open(lockPath, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-  let lock: { pid: number; hostname: string; projectId: string; runId: string };
+  let lock: { pid: number; childPid?: number; hostname: string; projectId: string; runId: string };
   try {
     const stat = await file.stat();
     if (!stat.isFile() || stat.size > 4096) throw Error('Invalid execution lock.');
@@ -294,6 +335,10 @@ export async function reconcileCodex(repo: ExecutionRunRepository, config: Codex
       !Number.isSafeInteger(lock.pid) || lock.pid < 1) throw Error('Execution lock does not match this host and Run.');
   try { process.kill(lock.pid, 0); throw Error('Execution owner is still alive.'); }
   catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ESRCH') throw error; }
+  if (!Number.isSafeInteger(lock.childPid) || lock.childPid! < 2) throw Error('Child process identity is unknown; manual investigation required.');
+  try { process.kill(-lock.childPid!, 0); throw Error('Codex process group is still alive.'); }
+  catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ESRCH') throw error; }
+  if (!input.database) throw Error('Persistent Workspace database is required for reconciliation.');
   const attempt = run.latestAttempt;
   if (attempt && ['starting','dispatched','running','awaiting_input','cancel_requested','unknown'].includes(attempt.status)) {
     repo.observeAttempt(input.projectId, input.runId, attempt.id, attempt.aggregateVersion,
@@ -302,6 +347,7 @@ export async function reconcileCodex(repo: ExecutionRunRepository, config: Codex
   } else if (!['created','prepared','reconciliation_required'].includes(run.status)) {
     throw Error('Run state requires manual investigation.');
   }
+  WorkspaceExecutionLease.recoverStopped(input.database, input.projectId, input.runId);
   await unlink(lockPath);
   return repo.getRun(input.projectId, input.runId)!;
 }

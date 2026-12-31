@@ -54,8 +54,21 @@ export function localPlanningRequest(core: CoreBootstrap, principal: Authenticat
     if (resource === 'runs' && parts.length === 3 && action === 'cancel' && method === 'POST') {
       assertAllowed('run:write');
       const input = body(options.body, ['expectedVersion', 'reason', 'idempotencyKey']);
-      return executionRuns.cancelRun(projectId, id!, input.expectedVersion as number, input.reason as string, input.idempotencyKey as string,
-        { actor: { type: 'principal', id: principal.id }, correlationId: context.correlationId });
+      const run = executionRuns.getRun(projectId, id!);
+      if (!run) throw new CliError('NOT_FOUND', 'Run not found.');
+      const event = { actor: { type: 'principal' as const, id: principal.id }, correlationId: context.correlationId };
+      if (run.latestAttempt && ['starting','dispatched','running','awaiting_input','cancel_requested'].includes(run.latestAttempt.status)) {
+        if (run.aggregateVersion !== input.expectedVersion) throw new CliError('REQUEST_FAILED', 'Stale Run version.');
+        if (typeof input.reason !== 'string' || !input.reason.trim() || typeof input.idempotencyKey !== 'string' || !input.idempotencyKey.trim()) {
+          throw new CliError('USAGE', 'Cancellation requires reason and idempotency key.');
+        }
+        if (run.latestAttempt.status !== 'cancel_requested') {
+          executionRuns.observeAttempt(projectId, id!, run.latestAttempt.id, run.latestAttempt.aggregateVersion,
+            { status: 'cancel_requested', details: { schema_version: 1, reason: input.reason } }, input.idempotencyKey, event);
+        }
+        return executionRuns.getRun(projectId, id!);
+      }
+      return executionRuns.cancelRun(projectId, id!, input.expectedVersion as number, input.reason as string, input.idempotencyKey as string, event);
     }
     if (resource === 'runs' && method === 'GET' && parts.length >= 3) {
       assertAllowed('run:read');

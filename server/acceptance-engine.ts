@@ -308,15 +308,18 @@ export class AcceptanceEngineRepository {
         if (result.outcome === 'unknown') allSatisfied = false;
         if (result.outcome === 'not_applicable' && !result.rationale.trim()) throw new Error('Not Applicable requires an approval reason');
         const statuses = result.evidence.map(reference => {
-          const row = db.prepare(`SELECT verification_status AS verificationStatus FROM planning_evidence_versions
-            WHERE project_id = ? AND evidence_id = ? AND version_no = ?`).get(projectId, reference.evidenceId, reference.versionNo) as
-            { verificationStatus: string } | undefined;
+          const row = db.prepare(`SELECT v.verification_status AS verificationStatus, e.current_version_no AS currentVersion
+            FROM planning_evidence_versions v JOIN planning_evidence e ON e.project_id=v.project_id AND e.id=v.evidence_id
+            WHERE v.project_id = ? AND v.evidence_id = ? AND v.version_no = ?`).get(projectId, reference.evidenceId, reference.versionNo) as
+            { verificationStatus: string; currentVersion: number } | undefined;
           if (!row) throw new Error('Acceptance Evidence Version not found in Project');
-          return row.verificationStatus;
+          return row.currentVersion === reference.versionNo ? row.verificationStatus : 'expired';
         });
         if (result.outcome === 'satisfied' && !statuses.includes('verified')) {
           throw new Error('Satisfied criterion requires at least one verified Evidence Version');
         }
+        // Conflicting or unverified sources cannot support a satisfied evaluation.
+        if (result.outcome === 'satisfied' && statuses.some(status => status !== 'verified')) allSatisfied = false;
         if (result.outcome !== 'satisfied' && result.evidence.length > 0 && statuses.length !== result.evidence.length) {
           throw new Error('Acceptance Evidence links are invalid');
         }
