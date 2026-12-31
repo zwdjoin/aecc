@@ -29,7 +29,10 @@ export async function localWorkspaceRequest(core: CoreBootstrap, principal: Auth
     const workspace = repository.get(projectId, parts[0]!);
     if (!workspace) throw new CliError('NOT_FOUND', 'Workspace not found in Project.');
     if (parts.length === 1) return workspace;
-    if (parts.length === 2 && parts[1] === 'leases') return {leases: repository.listLeases(projectId, workspace.id), physicalFencing: 'not_verified'};
+    if (parts.length === 2 && parts[1] === 'leases') {
+      const bound = core.database.read(db => db.prepare('SELECT 1 FROM runtime_workspace_physical_bindings WHERE project_id=? AND workspace_id=?').get(projectId, workspace.id));
+      return {leases: repository.listLeases(projectId, workspace.id), physicalFencing: bound ? 'process_group_supervision' : 'not_verified'};
+    }
     throw new CliError('USAGE', 'Unsupported Workspace query.');
   });
   if (parts.length !== 1 || parts[0] !== 'inspect' || options.method !== 'POST') throw new CliError('USAGE', 'Workspace mutations are unavailable.');

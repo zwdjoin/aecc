@@ -1,4 +1,5 @@
-import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
+import { fork, type ChildProcessWithoutNullStreams } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { createHash, randomUUID } from 'node:crypto';
 import { lstat, realpath, open, unlink, constants } from 'node:fs/promises';
 import { writeSync, ftruncateSync, fsyncSync } from 'node:fs';
@@ -223,7 +224,10 @@ export async function executeCodex(repo: ExecutionRunRepository, config: CodexEx
           const latest = repo.getAttempt(input.projectId, input.runId, attempt.id);
           if (!latest) throw Error('Attempt disappeared');
           if (latest.status === 'cancel_requested') { attempt = latest; stop('cancel'); }
-          if (Date.now() - lastRenewal >= 5000) { lease!.renew(); lastRenewal = Date.now(); }
+          if (Date.now() - lastRenewal >= 5000) {
+            lease!.renew(); lastRenewal = Date.now();
+            if (child.connected) child.send({type: 'renew', deadline: lease!.deadline}, () => {});
+          }
         } catch { leaseLost = true; stop('cancel'); }
       }, 250);
       const interrupt = () => stop('cancel');
@@ -238,7 +242,9 @@ export async function executeCodex(repo: ExecutionRunRepository, config: CodexEx
       try {
         const env: NodeJS.ProcessEnv = { PATH: dirname(process.execPath) + ':/usr/bin:/bin', HOME: process.env.HOME, LANG: 'en_US.UTF-8' };
         if (process.env.CODEX_HOME) env.CODEX_HOME = process.env.CODEX_HOME;
-        child = spawn(config.executable, codexExecutionArgs(path, mode), { cwd: path, env, detached: true, stdio: 'pipe', shell: false });
+        child = fork(fileURLToPath(new URL('./codex-supervisor.mjs', import.meta.url)), [], {
+          cwd: path, env, detached: true, execArgv: [], stdio: ['pipe','pipe','pipe','ipc']
+        }) as ChildProcessWithoutNullStreams;
         if (child.pid) {
           const bytes = Buffer.from(JSON.stringify({ pid: process.pid, childPid: child.pid, hostname: hostname(),
             projectId: input.projectId, runId: input.runId, createdAt: new Date().toISOString() }));
@@ -254,13 +260,22 @@ export async function executeCodex(repo: ExecutionRunRepository, config: CodexEx
       child.stdout.on('data', (chunk: Buffer) => { stdout.push(chunk); stream.push(decoder.write(chunk)); });
       child.stderr.on('data', (chunk: Buffer) => stderr.push(chunk));
       child.stdin.on('error', () => {});
-      child.once('spawn', () => { if (!lockRecorded) { stop('cancel'); return; } try { observe('dispatched'); child.stdin.end(input.prompt); } catch { stop('cancel'); } });
+      child.once('spawn', () => {
+        if (!lockRecorded) { stop('cancel'); return; }
+        try {
+          observe('dispatched');
+          child.send({type: 'start', executable: config.executable, args: codexExecutionArgs(path, mode), deadline: lease!.deadline},
+            error => { if (error) { observationFailed = true; stop('cancel'); } });
+          child.stdin.end(input.prompt);
+        } catch { observationFailed = true; stop('cancel'); }
+      });
       child.once('error', () => { cleanup(); fail('spawn_failed'); });
       child.once('close', async (code, signal) => {
         if (completed) return;
         // A direct child can exit while a descendant still owns the process group.
         const groupGone = await stopRemainingGroup(child.pid);
         cleanup(); stream.push(decoder.end()); stream.finish();
+        if (Date.now() >= lease!.deadline) leaseLost = true;
         let artifacts: Record<string, unknown>;
         try {
           artifacts = { stdout: await stdout.save(input.artifactDirectory, attempt.id + '.stdout'),

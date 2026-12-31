@@ -13,7 +13,7 @@ const TTL = 30_000;
  */
 export class WorkspaceExecutionLease {
   private constructor(private readonly db: CoreDatabase, private readonly repository: WorkspaceLifecycleRepository,
-    private fence: WorkspaceFencingContext, private workspaceVersion: number) {}
+    private fence: WorkspaceFencingContext, private workspaceVersion: number, private expiry: number) {}
 
   static acquire(db: CoreDatabase, projectId: string, repositoryName: string, runId: string, identity: GitWorktreeIdentity) {
     const gitStat = statSync(identity.gitDirectory);
@@ -44,7 +44,7 @@ export class WorkspaceExecutionLease {
         leaseId: acquired.lease.id, generation: acquired.lease.generation});
       return new WorkspaceExecutionLease(db, repository, {projectId, workspaceId: current.id,
         leaseId: acquired.lease.id, ownerKind: 'run', ownerId: runId, generation: acquired.lease.generation,
-        leaseVersion: acquired.lease.version}, acquired.workspace.version + 1);
+        leaseVersion: acquired.lease.version}, acquired.workspace.version + 1, Date.parse(acquired.lease.expiresAt));
     });
   }
 
@@ -59,6 +59,7 @@ export class WorkspaceExecutionLease {
     const lease = this.repository.renewLease({...this.fence, expectedWorkspaceVersion: this.workspaceVersion, ttlMs: TTL});
     this.fence = {...this.fence, leaseVersion: lease.version};
     this.workspaceVersion++;
+    this.expiry = Date.parse(lease.expiresAt);
   }
 
   release() {
@@ -103,5 +104,6 @@ export class WorkspaceExecutionLease {
     });
   }
 
+  get deadline() { return this.expiry; }
   get binding() { return {...this.fence}; }
 }
