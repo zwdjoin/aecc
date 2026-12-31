@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { lstatSync, mkdirSync, realpathSync } from 'node:fs';
 import { homedir, userInfo } from 'node:os';
 import { dirname, join, parse, resolve } from 'node:path';
@@ -66,7 +66,7 @@ export function openLocalCliCore(): LocalCliCore {
   return {
     close: () => core.close(),
     async request(path, options = {}) {
-      try { return await dispatch(core, principal, path, options); }
+      try { return await dispatch(core, principal, path, options, directory); }
       catch (error) {
         if (error instanceof CliError) throw error;
         if (error instanceof PlanningError) throw new CliError(error.status === 403 ? 'FORBIDDEN' : error.status === 404 ? 'NOT_FOUND' : 'REQUEST_FAILED', error.message, error.status);
@@ -77,7 +77,7 @@ export function openLocalCliCore(): LocalCliCore {
 }
 
 async function dispatch(core: CoreBootstrap, principal: AuthenticatedPrincipal, path: string,
-  options: { method?: string; body?: unknown }): Promise<unknown> {
+  options: { method?: string; body?: unknown }, dataDirectory: string): Promise<unknown> {
   const method = options.method ?? 'GET';
   if (path === '/api/bootstrap/status' && method === 'GET') return { ...core.localBootstrap.status(), providerAvailable: true, transport: 'local-process', coreReady: true };
   if (path === '/api/projects') {
@@ -101,6 +101,60 @@ async function dispatch(core: CoreBootstrap, principal: AuthenticatedPrincipal, 
       }
       return core.projectRegistry.saveSync(options.body, id);
     });
+  }
+  const executeRoute = /^\/api\/v1\/projects\/([^/]+)\/runs\/([^/]+)\/(execute|reconcile)$/.exec(path);
+  if (executeRoute && method === 'POST') {
+    const projectId = decodeURIComponent(executeRoute[1]!), runId = decodeURIComponent(executeRoute[2]!);
+    const input = options.body;
+    if (executeRoute[3] === 'reconcile') {
+      if (!input || typeof input !== 'object' || Array.isArray(input) ||
+          Object.keys(input).some(key => !['expectedVersion', 'processStopped'].includes(key))) throw new CliError('USAGE', 'Invalid reconciliation input.');
+      if (core.localBootstrap.authorizeMany(principal, projectId, ['run:write', 'project:read', 'workspace:read']).length !== 3) throw new CliError('FORBIDDEN', 'Run write Grant required.');
+      const project = (await core.projectRegistry.list()).find(p => p.id === projectId);
+      if (!project) throw new CliError('NOT_FOUND', 'Project not found.');
+      const { codexExecutionConfig, reconcileCodex } = await import('./codex-execution.js');
+      return reconcileCodex(core.planningApi.executionRuns, codexExecutionConfig(process.env), {
+        projectId, runId, ...input as { expectedVersion: number; processStopped: boolean }, database: core.database, repository: project.repository,
+        context: { actor: { type: 'principal', id: principal.id }, correlationId: randomUUID() }
+      });
+    }
+    if (!input || typeof input !== 'object' || Array.isArray(input) ||
+        Object.keys(input).some(key => !['expectedVersion', 'prompt', 'timeoutMs'].includes(key))) {
+      throw new CliError('USAGE', 'Execution requires expectedVersion, prompt and timeoutMs.');
+    }
+    if (core.localBootstrap.authorizeMany(principal, projectId, ['run:write', 'project:read', 'evidence:write', 'workspace:read']).length !== 4) {
+      throw new CliError('FORBIDDEN', 'Active project membership and run, evidence, and workspace Grants are required.');
+    }
+    const project = (await core.projectRegistry.list()).find(p => p.id === projectId);
+    if (!project) throw new CliError('NOT_FOUND', 'Project not found.');
+    const { codexExecutionConfig, executeCodex } = await import('./codex-execution.js');
+    const data = input as { expectedVersion: number; prompt: string; timeoutMs: number };
+    const attempt = await executeCodex(core.planningApi.executionRuns, codexExecutionConfig(process.env), {
+      projectId, runId, ...data, database: core.database, repository: project.repository, artifactDirectory: privateDirectory(join(dataDirectory, 'provider-artifacts')),
+      context: { actor: { type: 'principal', id: principal.id }, correlationId: randomUUID() }
+    });
+    const run = core.planningApi.executionRuns.getRun(projectId, runId)!;
+    const evidence = core.planningApi.evidence.createEvidence(projectId, {
+      claim: `Codex execution recorded with Attempt status ${attempt.status}; this record does not attest tests or acceptance.`,
+      sources: [{ sourceKind: 'provider', sourceRef: `aecc:run:${runId}:attempt:${attempt.id}`, sourceVersion: String(attempt.aggregateVersion) }],
+      subjects: [{ subjectType: 'task', subjectId: run.taskId, relation: 'execution' }]
+    }, { actor: { type: 'principal', id: principal.id }, correlationId: randomUUID() });
+    return { attempt, evidenceId: evidence.id };
+  }
+  const verification = /^\/api\/v1\/projects\/([^/]+)\/evidence\/([^/]+)\/verification$/.exec(path);
+  if (verification && options.method === 'POST' && options.body && typeof options.body === 'object') {
+    const projectId = decodeURIComponent(verification[1]!), evidenceId = decodeURIComponent(verification[2]!);
+    const input = options.body as Record<string, unknown>;
+    if (!core.localBootstrap.authorize(principal, projectId, 'evidence:verify')) throw new CliError('FORBIDDEN', 'Evidence verification Grant required.');
+    const record = core.planningApi.evidence.getEvidence(projectId, evidenceId);
+    if (input.status === 'verified' && record?.current.sources.some(source => source.sourceKind === 'provider')) {
+      const { verifyAndRecordProviderEvidence } = await import('./provider-evidence-verifier.js');
+      return verifyAndRecordProviderEvidence(core, projectId, evidenceId, input.expectedVersion as number,
+        principal.id, () => !!core.localBootstrap.authorize(principal, projectId, 'evidence:verify'));
+    }
+    if (typeof input.method === 'string' && input.method.startsWith('aecc-provider-')) {
+      throw new CliError('FORBIDDEN', 'Reserved provider verification method.');
+    }
   }
   if (/^\/api\/v1\/projects\/[^/]+\/workspaces(?:\/|$)/.test(path)) return localWorkspaceRequest(core, principal, path, options);
   return localPlanningRequest(core, principal, path, options);

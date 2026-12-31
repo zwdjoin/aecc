@@ -16,7 +16,7 @@ function usage(value:any):Record<string,number>|null {
 }
 // Consumes only the explicitly piped invocation. Raw items, prompts, messages and errors never leave this function.
 export function projectCliEvent(prior:CliSnapshot|null,event:any,version:string,now=Date.now(),dataKind:'real'|'simulated'='real'):CliSnapshot|null {
- if(!event||typeof event!=='object'||version!=='0.166.0')return prior;
+ if(!event||typeof event!=='object'||!['0.166.0','0.180.0'].includes(version))return prior;
  const at=new Date(now).toISOString();
  if(event.type==='thread.started'){
   if(prior||typeof event.thread_id!=='string'||!idPattern.test(event.thread_id))return prior;

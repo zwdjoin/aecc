@@ -124,7 +124,8 @@ function eventQuery(request: Request): DomainEventQuery {
     return value;
   };
   return { offset: integer('offset'), limit: integer('limit'), eventType: text('eventType'),
-    aggregateType: text('aggregateType'), aggregateId: text('aggregateId') };
+    aggregateType: text('aggregateType'), aggregateId: text('aggregateId'), taskId: text('taskId'),
+    requirementId: text('requirementId'), runId: text('runId') };
 }
 
 function evidenceQuery(request: Request): EvidenceQuery {
@@ -244,7 +245,7 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
       executionRuns: dependencies.executionRuns
     };
 
-    return work({ principalId: principal.id, projectId, correlationId: String(res.locals.requestId) }, services);
+    return work({ principalId: principal.id, principalKind: principal.kind, projectId, correlationId: String(res.locals.requestId) }, services);
   }
 
   type RouteContext = ProjectContext & Services;
@@ -326,6 +327,12 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
       acceptanceCriteria: jsonField(body, 'acceptanceCriteria') as any,
       goalLinks: body.goalLinks as any, requirementLinks: body.requirementLinks as any
     }));
+  }));
+  router.post('/:projectId/tasks/:taskId/complete', route('task:write', (req,res,context)=>{
+    const body=bodyObject(req.body);
+    res.json(context.tasks.complete(context,param(req,'taskId'),intField(body,'expectedVersion'),
+      stringField(body,'decisionId'),objectArray(body,'criterionEvidence').map(e=>({criterionId:stringField(e,'criterionId'),
+        evidenceId:stringField(e,'evidenceId'),versionNo:intField(e,'versionNo')})),stringField(body,'reason')));
   }));
   router.post('/:projectId/tasks/:taskId/status', route('task:write', (req, res, context) => {
     const body = bodyObject(req.body);
@@ -554,6 +561,15 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
     res.json(context.evidence.get(context, param(req, 'evidenceId')))));
   router.get('/:projectId/evidence/:evidenceId/versions', route('evidence:read', (req, res, context) =>
     res.json(context.evidence.versions(context, param(req, 'evidenceId'), Number(req.query.offset ?? 0), Number(req.query.limit ?? 50)))));
+  router.post('/:projectId/evidence/:evidenceId/attestation', route('evidence:verify', (req, res, context) => {
+    const body = bodyObject(req.body);
+    res.json(context.evidence.attest(context, param(req, 'evidenceId'), {
+      expectedVersion: intField(body, 'expectedVersion'), contentHash: stringField(body, 'contentHash'),
+      goalId: stringField(body, 'goalId'), goalVersion: intField(body, 'goalVersion'),
+      basis: stringField(body, 'basis'), confirm: body.confirm === true
+    }));
+  }));
+
   router.post('/:projectId/evidence/:evidenceId/verification', route('evidence:verify', (req, res, context) => {
     const body = bodyObject(req.body);
     res.json(context.evidence.verify(context, param(req, 'evidenceId'), intField(body, 'expectedVersion'),
@@ -578,6 +594,11 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
         evidence: objectArray(item, 'evidence').map(reference => ({ evidenceId: stringField(reference, 'evidenceId'),
           versionNo: intField(reference, 'versionNo') })) })) };
     res.status(201).json(context.acceptance.evaluate(context, input));
+  }));
+  router.post('/:projectId/goals/:goalId/versions/:goalVersionNo/acceptance/applicability/revocations', route('acceptance:decide', (req, res, context) => {
+    const body = bodyObject(req.body);
+    res.status(201).json(context.acceptance.revokeApplicability(context, param(req, 'goalId'),
+      positivePathVersion(req, 'goalVersionNo'), stringField(body, 'evaluationId'), stringField(body, 'criterionId'), stringField(body, 'reason')));
   }));
   router.get('/:projectId/goals/:goalId/versions/:goalVersionNo/acceptance/evaluations/:evaluationId', route('acceptance:read', (req, res, context) =>
     res.json(context.acceptance.evaluation(context, param(req, 'goalId'), positivePathVersion(req, 'goalVersionNo'), param(req, 'evaluationId')))));

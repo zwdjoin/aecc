@@ -240,6 +240,13 @@ PR #84 原分支通过 merge main 集成 PR #86–#88 的 CLI/Core 与确定性�
 接通既有不可变 Plan → created Run、显式确认的派发前取消及 Run/Attempt/事件只读查询，复用项目权限、事务快照、CAS、幂等和审计。无 Provider 启动、Attempt 伪造、prepare、observe、resume 或成功状态写入口。实际 subprocess 验证属于记录生命周期，unknown 边界使用明确的数据库测试夹具，不冒充真实外部执行。主机保持不变，真实 Provider/物理隔离及完整 Golden Path 继续未验证；下一项仍需可信物理派发条件。最终检查和独立评审/CI 见本增量 PR。
 
 
+### CLI Task Dependency 接线（独立于待集成 Workspace 切片）
+
+复用既有 TaskService 的依赖查询、添加和显式确认删除；保留同项目、防环、CAS、幂等及前置条件状态门禁。真实无 MAEF subprocess 验证包含未满足时拒绝推进、前置批准后推进、循环/跨项目/过期写入拒绝、删除重试与权限撤销。没有新增模型、迁移或 Provider 执行，不自动推进 Goal/Acceptance。
+
+本增量从已合并 Run 切片 main 开始，不依赖待集成的 Workspace 检查 PR；外部 CI 排队期间保持最多两个待集成 PR，不绕过门禁。真实 Provider、宿主 socket 限制及未验收状态不变。
+
+
 ### CLI Workspace 只读接线（基于 PR #90）
 
 复用 inspectGitWorktree 与 WorkspaceLifecycleRepository，接通可信配置根内的实际 Git 身份检查，以及现有 Workspace 记录/租约查询；列表仅为现有表有界读取，无新模型或迁移。workspace:read 在文件访问前检查，expectedCommonDirectory 不构成外部 common directory 授权，异步检查后以单一数据库快照重查权限及仓库身份。Git optional locks 禁用，真实临时测试仓库的 dirty/untracked 与 index 保持不变。

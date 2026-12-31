@@ -506,18 +506,18 @@ test('Evidence Registry API records trusted verification and preserves separate 
     const verifiedResponse = await fetch(`${f.base}/api/v1/projects/project-api/evidence/${evidence.id}/verification`, {
       method: 'POST', headers, body: JSON.stringify({ expectedVersion: 1, status: 'verified', method: 'reviewed CI run',
         result: 'Claim matches the report', observedAt: '2026-12-27T13:00:00Z', verifierId: 'forged-verifier' }) });
-    assert.equal(verifiedResponse.status, 200);
-    const verified = await verifiedResponse.json() as any;
-    assert.equal(verified.current.verificationStatus, 'verified');
-    assert.equal(verified.current.verifierId, 'server-test-actor');
-    assert.equal(verified.aggregateVersion, 2);
+    assert.equal(verifiedResponse.status, 403);
+    const deniedAttestation = await fetch(`${f.base}/api/v1/projects/project-api/evidence/${evidence.id}/attestation`, {
+      method: 'POST', headers, body: JSON.stringify({expectedVersion: 1, contentHash: evidence.current.contentHash,
+        goalId: 'invented', goalVersion: 1, basis: 'Caller assertion', confirm: true}) });
+    assert.equal(deniedAttestation.status, 403);
     const history = await fetch(`${f.base}/api/v1/projects/project-api/evidence/${evidence.id}/versions?limit=1`, { headers });
     const historyPage = await history.json() as any;
     assert.deepEqual(historyPage.versions.map((item: any) => item.verificationStatus), ['unverified']);
-    assert.equal(historyPage.total, 2);
-    assert.equal(historyPage.nextOffset, 1);
+    assert.equal(historyPage.total, 1);
+    assert.equal(historyPage.nextOffset, null);
     const filtered = await fetch(`${f.base}/api/v1/projects/project-api/evidence?verificationStatus=verified&subjectType=ci_run&subjectId=42`, { headers });
-    assert.equal((await filtered.json() as any).total, 1);
+    assert.equal((await filtered.json() as any).total, 0);
     const outside = await fetch(`${f.base}/api/v1/projects/project-other/evidence`, { headers });
     assert.equal(outside.status, 403);
   } finally { await new Promise<void>(resolve => f.server.close(() => resolve())); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
@@ -542,12 +542,23 @@ test('Acceptance API pins verified Evidence versions, is idempotent, and keeps f
 
     const evidenceResponse = await fetch(`${f.base}/api/v1/projects/project-api/evidence`, { method: 'POST', headers,
       body: JSON.stringify({ claim: 'The service returned the required result',
-        sources: [{ sourceKind: 'test_report', sourceRef: 'acceptance-check-1' }],
+        sources: [{ sourceKind: 'test_report', sourceRef: 'acceptance-check-1', sourceVersion: 'report-v1' }],
         subjects: [{ subjectType: 'goal_version', subjectId: goal.id, subjectVersion: '1', relation: 'supports' }] }) });
-    const evidence = await evidenceResponse.json() as any;
-    const verifiedResponse = await fetch(`${f.base}/api/v1/projects/project-api/evidence/${evidence.id}/verification`, { method: 'POST', headers,
-      body: JSON.stringify({ expectedVersion: 1, status: 'verified', method: 'independent review',
-        result: 'Observed output matches the claim', observedAt: '2026-12-28T00:00:00Z' }) });
+    const selfCreated = await evidenceResponse.json() as any;
+    const selfAttestation = await fetch(`${f.base}/api/v1/projects/project-api/evidence/${selfCreated.id}/attestation`, {method:'POST', headers,
+      body: JSON.stringify({expectedVersion:1,contentHash:selfCreated.current.contentHash,goalId:goal.id,goalVersion:1,basis:'Self claim',confirm:true})});
+    assert.equal(selfAttestation.status, 403);
+    const evidence = new EvidenceRegistryRepository(f.db).createEvidence('project-api', {
+      claim:'The service returned the required result', sources:[{sourceKind:'test_report',sourceRef:'acceptance-check-1',sourceVersion:'report-v1'}],
+      subjects:[{subjectType:'goal_version',subjectId:goal.id,subjectVersion:'1',relation:'supports'}]
+    }, {actor:{type:'principal',id:'fixture-report-producer'},correlationId:'fixture'});
+
+    const forged = await fetch(`${f.base}/api/v1/projects/project-api/evidence/${evidence.id}/verification`, {method: 'POST', headers,
+      body: JSON.stringify({expectedVersion: 1, status: 'verified', method: 'caller assertion', result: 'claimed', observedAt: '2026-12-28T00:00:00Z'})});
+    assert.equal(forged.status, 403);
+    const verifiedResponse = await fetch(`${f.base}/api/v1/projects/project-api/evidence/${evidence.id}/attestation`, { method: 'POST', headers,
+      body: JSON.stringify({expectedVersion: 1, contentHash: evidence.current.contentHash, goalId: goal.id,
+        goalVersion: 1, basis: 'Reviewed report output for this Goal Version', confirm: true}) });
     assert.equal(verifiedResponse.status, 200);
     const verified = await verifiedResponse.json() as any;
 
@@ -767,4 +778,59 @@ test('Task Dependency API scopes, persists and authorizes dependency edges', asy
       assert.equal(denied.status, 403);
     } finally { readOnly.server.close(); readOnly.db.close(); await rm(readOnly.directory, { recursive: true, force: true }); }
   } finally { f.server.close(); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('Acceptance applicability approval is scoped, revocable and historical', async () => {
+  const f = await start();
+  const headers = {'content-type':'application/json','x-test-auth':'ok'};
+  const post = (path: string, body: unknown) => fetch(f.base+path,{method:'POST',headers,body:JSON.stringify(body)});
+  try {
+    const goal = await (await post('/api/v1/projects/project-api/goals',{kind:'capability',version})).json() as any;
+    const root = `/api/v1/projects/project-api/goals/${goal.id}/versions/1/acceptance`;
+    const snapshot = await (await post(root+'/snapshot',{})).json() as any;
+    const response = await post(root+'/evaluations',{criteriaSnapshotId:snapshot.id,idempotencyKey:'waiver-review',
+      method:'review',summary:'Scope review',evaluatedAt:'2026-12-28T00:00:00Z',
+      results:[{criterionId:'AC-1',outcome:'not_applicable',rationale:'Environment outside this Goal Version',evidence:[]}]});
+    assert.equal(response.status,201);
+    const evaluation = await response.json() as any;
+    assert.equal(evaluation.outcome,'satisfied');
+    assert.equal(evaluation.results[0].applicabilityApproval.approvedBy,'server-test-actor');
+    const wrong = await post(root.replace('/versions/1/','/versions/2/')+'/applicability/revocations',
+      {evaluationId:evaluation.id,criterionId:'AC-1',reason:'Wrong scope'});
+    assert.equal(wrong.status,404);
+    const revoke = await post(root+'/applicability/revocations',{evaluationId:evaluation.id,criterionId:'AC-1',reason:'Scope changed'});
+    assert.equal(revoke.status,201);
+    const decision = await post(root+'/records',{evaluationId:evaluation.id,idempotencyKey:'revoked-decision',
+      expectedDecisionVersion:0,outcome:'accepted',reason:'Attempt after revocation',decidedAt:'2026-12-28T00:01:00Z'});
+    assert.equal(decision.status,409);
+    const historical = await (await fetch(f.base+root+'/evaluations/'+evaluation.id,{headers})).json();
+    assert.deepEqual(historical,evaluation);
+  } finally { await new Promise<void>(resolve=>f.server.close(()=>resolve())); f.db.close(); await rm(f.directory,{recursive:true,force:true}); }
+});
+
+test('Evidence and Acceptance HTTP routes enforce their operation permissions', async () => {
+  const root='/api/v1/projects/project-api';
+  const acceptance=root+'/goals/goal/versions/1/acceptance';
+  const cases: Array<[string,string,string]> = [
+    ['evidence:read','GET',root+'/evidence/example'],
+    ['evidence:read','GET',root+'/evidence/example/versions'],
+    ['evidence:write','POST',root+'/evidence'],
+    ['evidence:verify','POST',root+'/evidence/example/verification'],
+    ['evidence:verify','POST',root+'/evidence/example/attestation'],
+    ['acceptance:read','GET',acceptance+'/snapshot'],
+    ['acceptance:read','GET',acceptance+'/evaluations'],
+    ['acceptance:evaluate','POST',acceptance+'/evaluations'],
+    ['acceptance:decide','POST',acceptance+'/records'],
+    ['acceptance:decide','POST',acceptance+'/applicability/revocations']
+  ];
+  for (const permission of new Set(cases.map(c=>c[0]))) {
+    const f=await start(true,[permission]);
+    try {
+      for (const [,method,path] of cases.filter(c=>c[0]===permission)) {
+        const response=await fetch(f.base+path,{method,headers:{'content-type':'application/json','x-test-auth':'ok'},
+          ...(method==='POST'?{body:'{}'}:{})});
+        assert.equal(response.status,403,`${method} ${path} requires ${permission}`);
+      }
+    } finally {await new Promise<void>(resolve=>f.server.close(()=>resolve()));f.db.close();await rm(f.directory,{recursive:true,force:true});}
+  }
 });

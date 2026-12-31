@@ -21,7 +21,7 @@ test('Core SQLite applies immutable migrations and enforces project/repository r
     assert.equal(db.journalMode, 'wal');
     assert.equal(db.foreignKeysEnabled, true);
     assert.equal((await stat(f.path)).mode & 0o777, 0o600);
-    assert.deepEqual(db.appliedMigrations.map(migration => [migration.version, migration.name]), [[1, '0001_core.sql'], [2, '0002_goal_requirement_persistence.sql'], [3, '0003_planning_application_support.sql'], [4, '0004_goal_dependencies.sql'], [5, '0005_domain_events.sql'], [6, '0006_evidence_registry.sql'], [7, '0007_acceptance_engine.sql'], [8, '0008_task_management.sql'], [9, '0009_human_interventions.sql'], [10, '0010_run_management.sql'], [11, '0011_task_dependencies.sql'], [12, '0012_workspace_lifecycle.sql'], [13, '0013_run_attempts.sql'], [14, '0014_local_identity_credentials.sql'], [15, '0015_authorization_grants.sql'], [16, '0016_local_runtime_identity.sql'], [17, '0017_agent_bindings.sql'], [18, '0018_project_memberships.sql'], [19, '0019_core_project_registry.sql'], [20, '0020_installation_bootstrap.sql']]);
+    assert.deepEqual(db.appliedMigrations.map(migration => [migration.version, migration.name]), [[1, '0001_core.sql'], [2, '0002_goal_requirement_persistence.sql'], [3, '0003_planning_application_support.sql'], [4, '0004_goal_dependencies.sql'], [5, '0005_domain_events.sql'], [6, '0006_evidence_registry.sql'], [7, '0007_acceptance_engine.sql'], [8, '0008_task_management.sql'], [9, '0009_human_interventions.sql'], [10, '0010_run_management.sql'], [11, '0011_task_dependencies.sql'], [12, '0012_workspace_lifecycle.sql'], [13, '0013_run_attempts.sql'], [14, '0014_local_identity_credentials.sql'], [15, '0015_authorization_grants.sql'], [16, '0016_local_runtime_identity.sql'], [17, '0017_agent_bindings.sql'], [18, '0018_project_memberships.sql'], [19, '0019_core_project_registry.sql'], [20, '0020_installation_bootstrap.sql'], [21, '0021_workspace_execution_binding.sql'], [22, '0022_evidence_attestations.sql'], [23, '0023_acceptance_applicability.sql']]);
     const projects = new ProjectRepository(db);
     const repositories = new RepositoryRepository(db);
     const project = projects.create('  AECC  ', 'project-aecc');
@@ -41,7 +41,7 @@ test('Core SQLite applies immutable migrations and enforces project/repository r
     db.close();
 
     const reopened = f.open();
-    assert.equal(reopened.appliedMigrations.length, 20);
+    assert.equal(reopened.appliedMigrations.length, 23);
     assert.equal(new ProjectRepository(reopened).get(project.id)?.name, 'AECC Cloud');
     reopened.close();
   } finally {
@@ -86,7 +86,7 @@ test('Core SQLite concurrent first-open serializes schema migration across proce
       await writeFile(gatePath, 'release');
       const results = await Promise.all(children.map(item => item.done));
       assert.deepEqual(results.map(result => result.code), [0, 0, 0, 0, 0, 0], results.map(result => result.stderr).join('\n'));
-      assert.ok(results.every(result => result.stdout.includes('opened:20')));
+      assert.ok(results.every(result => result.stdout.includes('opened:23')));
     } catch (error) {
       await writeFile(gatePath, 'release').catch(() => undefined);
       for (const { child } of children) if (child.exitCode === null) child.kill('SIGTERM');
@@ -96,7 +96,7 @@ test('Core SQLite concurrent first-open serializes schema migration across proce
       if (startupTimeout) clearTimeout(startupTimeout);
     }
     const db = f.open();
-    assert.equal(db.appliedMigrations.length, 20);
+    assert.equal(db.appliedMigrations.length, 23);
     assert.deepEqual(db.integrityCheck(), { integrity: 'ok', foreignKeyViolations: 0 });
     db.close();
   } finally {

@@ -63,3 +63,11 @@ Not implemented or accepted here: physical Worktree create/delete, OS process fe
 3. Revalidate lifecycle, lease and release behavior when authenticated API integration or Worktree provisioning is introduced.
 
 These checks validate SQLite/application fencing only. They do not pass NFR-003's full Worktree race, process fencing, path containment, cleanup, or MVP-G3 acceptance criteria.
+
+## Codex 本地执行接线
+
+本地 Codex 执行在持有 Git 工作树独占锁后，绑定工作树的物理身份，获取关联 Run 的独占持久租约，并记录 Attempt 关联。执行期间续期，确认进程组停止后释放。租约过期或身份变化时拒绝接管。物理锁跨 Core 数据目录生效，数据库 fencing token 仅约束 Core 操作，不能撤销已运行进程的文件权限。
+
+取消请求由授权 CLI 写入 Attempt，执行器观察后终止进程组。进程身份未知、仍存活或无法确认停止时保留锁及租约。显式对账要求操作人确认所有后代停止，并核对记录的宿主进程及 Codex 进程组；对账只释放匹配的租约并递增 generation。启动期间锁记录不完整时需要人工调查。
+
+独立进程监督器持有 Codex 进程组。父进程断开或未在租约到期前续期时，监督器终止进程组。该机制适用于仍处于该进程组的执行进程，操作系统无法由此撤销同一用户其他进程的文件权限。无法确认进程组停止时继续保留锁，需人工对账。

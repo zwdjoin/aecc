@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import type Database from 'better-sqlite3';
 import { CoreDatabase } from './core-database.js';
 import { appendDomainEvent, type DomainEventContext } from './domain-events.js';
+import { consumeEvidenceProof, persistEvidenceAttestation, type EvidenceProof } from './evidence-trust.js';
 import type { JsonObject } from './planning-repository.js';
 
 export type EvidenceSourceKind = 'git' | 'github' | 'ci' | 'test_report' | 'maef' | 'manual' | 'provider' | 'other';
@@ -101,6 +102,8 @@ export interface EvidenceVersionRecord extends EvidenceVersionInput {
   verificationResult: string | null;
   contentHash: string;
   createdAt: string;
+  createdBy: string | null;
+  attestation: { kind: 'provider' | 'human'; verifierId: string; verifiedAt: string; scope: string; basis: string } | null;
   producedAt: string | null;
   observedAt: string;
   sources: EvidenceSourceRecord[];
@@ -252,6 +255,27 @@ const versionSelection = `id, project_id AS projectId, evidence_id AS evidenceId
   verifier_id AS verifierId, verification_method AS verificationMethod, verification_result AS verificationResult,
   content_hash AS contentHash, created_at AS createdAt`;
 
+/** Hash the stored content and links using the same canonical form as registration. */
+export function evidenceVersionIntegrity(version: EvidenceVersionRecord): boolean {
+  const normalized = normalizeVersionInput(version);
+  const extra = version.verificationStatus === 'unverified' ? {} : {
+    verifierId: version.verifierId, method: version.verificationMethod, result: version.verificationResult
+  };
+  return hash({ ...normalized, verificationStatus: version.verificationStatus, ...extra }) === version.contentHash;
+}
+
+/** A status alone is never proof. Attested versions and their links are immutable. */
+export function trustedEvidence(db: Database.Database, projectId: string, id: string, version: number,
+  goalId: string, goalVersion: number): boolean {
+  const receipt = db.prepare(`SELECT a.kind, a.scope FROM planning_evidence_attestations a
+    JOIN planning_evidence_versions v ON v.project_id=a.project_id AND v.evidence_id=a.evidence_id
+      AND v.version_no=a.version_no AND v.content_hash=a.content_hash AND v.verifier_id=a.verifier_id
+    JOIN planning_evidence e ON e.project_id=v.project_id AND e.id=v.evidence_id
+    WHERE a.project_id=? AND a.evidence_id=? AND a.version_no=? AND v.verification_status='verified'
+      AND e.current_version_no=v.version_no`).get(projectId, id, version) as {kind: string; scope: string} | undefined;
+  return !!receipt && (receipt.kind === 'provider' || receipt.scope === `goal:${goalId}:version:${goalVersion}`);
+}
+
 export class EvidenceRegistryRepository {
   constructor(private readonly core: CoreDatabase) {}
 
@@ -331,7 +355,7 @@ export class EvidenceRegistryRepository {
 
   verifyEvidence(projectId: string, id: string, expectedVersion: number,
     status: Exclude<EvidenceVerificationStatus, 'unverified'>, verifierId: string, method: string, result: string,
-    observedAt: string, event: DomainEventContext): EvidenceRecord | null {
+    observedAt: string, event: DomainEventContext, proof?: EvidenceProof): EvidenceRecord | null {
     if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) throw new Error('Expected Evidence version is invalid');
     if (!['verified', 'rejected', 'disputed', 'expired'].includes(status)) throw new Error('Evidence verification status is invalid');
     text(verifierId, 'Evidence verifier', 200); text(method, 'Evidence verification method', 500); text(result, 'Evidence verification result', 4000);
@@ -348,7 +372,14 @@ export class EvidenceRegistryRepository {
         unverified: ['verified', 'rejected', 'disputed', 'expired'], verified: ['disputed', 'expired'],
         rejected: ['disputed', 'expired'], disputed: ['verified', 'rejected', 'expired'], expired: []
       };
-      if (!transitions[current.verificationStatus].includes(status)) throw new Error('Evidence verification transition is invalid');
+      const legacyReverification = current.verificationStatus === 'verified' && status === 'verified' && !!proof &&
+        !db.prepare('SELECT 1 FROM planning_evidence_attestations WHERE project_id=? AND evidence_id=? AND version_no=?')
+          .get(projectId, id, current.current_version_no);
+      if (!legacyReverification && !transitions[current.verificationStatus].includes(status)) throw new Error('Evidence verification transition is invalid');
+      const original = this.version(db, projectId, id, current.current_version_no)!;
+      if (!evidenceVersionIntegrity(original)) throw new Error('Evidence content integrity is invalid');
+      const attestation = status === 'verified'
+        ? consumeEvidenceProof(proof, projectId, id, expectedVersion, original.contentHash, verifierId) : null;
       const next = expectedVersion + 1;
       const nextId = randomUUID();
       const now = new Date().toISOString();
@@ -365,6 +396,12 @@ export class EvidenceRegistryRepository {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(nextId, projectId, id, next, current.claim, status,
         current.producedAt, timestamp, verifierId.trim(), method.trim(), result.trim(), contentHash, now);
       this.insertLinks(db, projectId, id, next, normalizeVersionInput(versionInput));
+      if (attestation) {
+        persistEvidenceAttestation(db, () => db.prepare(`INSERT INTO planning_evidence_attestations
+          (project_id,evidence_id,version_no,content_hash,kind,verifier_id,verified_at,scope,basis)
+          VALUES (?,?,?,?,?,?,?,?,?)`).run(projectId, id, next, contentHash, attestation.kind, verifierId,
+            now, attestation.scope, attestation.basis));
+      }
       const updated = db.prepare(`UPDATE planning_evidence SET aggregate_version = ?, current_version_no = ?, updated_at = ?
         WHERE project_id = ? AND id = ? AND aggregate_version = ?`).run(next, next, now, projectId, id, expectedVersion).changes === 1;
       if (!updated) return null;
@@ -481,6 +518,12 @@ export class EvidenceRegistryRepository {
       producedAt: row.producedAt === null ? null : String(row.producedAt), observedAt: String(row.observedAt),
       verifierId: row.verifierId === null ? null : String(row.verifierId), verificationMethod: row.verificationMethod === null ? null : String(row.verificationMethod),
       verificationResult: row.verificationResult === null ? null : String(row.verificationResult), contentHash: String(row.contentHash), createdAt: String(row.createdAt),
+      createdBy: (db.prepare(`SELECT json_extract(actor_json,'$.id') AS actor FROM integration_domain_events
+        WHERE project_id=? AND aggregate_type='Evidence' AND aggregate_id=? AND aggregate_version=?`)
+        .get(projectId, evidenceId, versionNo) as {actor: string} | undefined)?.actor ?? null,
+      attestation: (db.prepare(`SELECT kind, verifier_id AS verifierId, verified_at AS verifiedAt, scope, basis
+        FROM planning_evidence_attestations WHERE project_id=? AND evidence_id=? AND version_no=?`)
+        .get(projectId, evidenceId, versionNo) as EvidenceVersionRecord['attestation'] | undefined) ?? null,
       sources: this.sources(db, projectId, evidenceId, versionNo), subjects: this.subjects(db, projectId, evidenceId, versionNo),
       artifacts: this.artifacts(db, projectId, evidenceId, versionNo) };
   }

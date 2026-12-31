@@ -57,12 +57,13 @@ Commands:
   vision create|list|show
   goal create|list|show|tree
   requirement create|list|show
-  task create|list|show|status|revise
+  task create|list|show|status|revise|complete|dependencies|dependency-add|dependency-remove
   plan create|list|show
-  run create|list|show|cancel|transitions|attempts
+  run create|list|show|execute|reconcile|cancel|transitions|attempts
   attempt show|events <run-id> <attempt-id> --project ID
-  evidence create|list|show|versions|verify
-  acceptance snapshot|evaluate|decide|show|history|evaluations
+  evidence create|list|show|versions|verify|attest
+  acceptance snapshot|evaluate|decide|show|history|evaluations|revoke-applicability
+  activity list --project ID [--input JSON_FILE]
   intervention list
 
 Creation, task status and task revision accept --input <regular-json-file> (maximum 128 KiB). Resource show/status/revise commands require --project.
@@ -253,10 +254,25 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
     if (!args.positionals[2] || !['show','leases'].includes(second ?? '')) throw new CliError('USAGE', 'Workspace show/leases requires Workspace ID.');
     return request(`${root}/${encoded(args.positionals[2])}${second === 'leases' ? '/leases' : ''}`, {}, dependencies);
   }
+  if (first === 'task' && ['dependencies','dependency-add','dependency-remove'].includes(second ?? '')) {
+    const taskId = args.positionals[2];
+    if (!args.project || !taskId) throw new CliError('USAGE', 'Task dependencies require Task ID and --project.');
+    const root = `/api/v1/projects/${encoded(args.project)}/tasks/${encoded(taskId)}/dependencies`;
+    if (second === 'dependencies') return request(root, {}, dependencies);
+    if (second === 'dependency-add') return request(root, {method: 'POST', body: inputObject(args)}, dependencies);
+    const dependencyId = args.positionals[3];
+    if (!dependencyId || !args.confirm) throw new CliError('USAGE', 'Dependency removal requires dependency ID and explicit --confirm.');
+    return request(`${root}/${encoded(dependencyId)}`, {method: 'DELETE', body: inputObject(args)}, dependencies);
+  }
   if (first === 'attempt' && ['show', 'events'].includes(second ?? '')) {
     const runId = args.positionals[2], attemptId = args.positionals[3];
     if (!args.project || !runId || !attemptId) throw new CliError('USAGE', 'Attempt query requires Run ID, Attempt ID and --project.');
     return request(`/api/v1/projects/${encoded(args.project)}/runs/${encoded(runId)}/attempts/${encoded(attemptId)}${second === 'events' ? '/events' : ''}`, {}, dependencies);
+  }
+  if (first === 'run' && (second === 'execute' || second === 'reconcile')) {
+    if (!args.project || !args.positionals[2] || !args.confirm) throw new CliError('USAGE', 'Run execution or reconciliation requires Run ID, --project and explicit --confirm.');
+    return request(`/api/v1/projects/${encoded(args.project)}/runs/${encoded(args.positionals[2])}/${second}`,
+      { method: 'POST', body: inputObject(args) }, dependencies);
   }
   if (first === 'run' && ['cancel', 'transitions', 'attempts'].includes(second ?? '')) {
     if (!args.project || !args.positionals[2]) throw new CliError('USAGE', 'Run operation requires Run ID and --project.');
@@ -264,6 +280,18 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
     if (second !== 'cancel') return request(`${root}/${second}`, {}, dependencies);
     if (!args.confirm) throw new CliError('USAGE', 'Run cancellation requires explicit --confirm.');
     return request(`${root}/cancel`, { method: 'POST', body: inputObject(args) }, dependencies);
+  }
+  if (first === 'activity' && second === 'list') {
+    if (!args.project) throw new CliError('USAGE','Activity requires --project.');
+    const query = new URLSearchParams();
+    if (args.input) {
+      for (const [key,value] of Object.entries(inputObject(args))) {
+        if (!['offset','limit','eventType','aggregateType','aggregateId','taskId','requirementId','runId'].includes(key) ||
+            !['string','number'].includes(typeof value)) throw new CliError('USAGE','Invalid activity filter.');
+        query.set(key,String(value));
+      }
+    }
+    return request(`/api/v1/projects/${encoded(args.project)}/events${query.size ? '?' + query.toString() : ''}`, {}, dependencies);
   }
   if (first === 'acceptance') {
     if (!args.project) throw new CliError('USAGE', 'Acceptance requires --project <id>.');
@@ -279,22 +307,26 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
       if (Array.isArray(input.results) && input.results.some(item => item && typeof item === 'object' && item.outcome === 'not_applicable') && !args.confirm) throw new CliError('USAGE', 'Not-applicable criterion waiver requires explicit --confirm.');
       return request(`${root}/evaluations`, { method: 'POST', body: input }, dependencies);
     }
+    if (second === 'revoke-applicability') {
+      if (!args.confirm) throw new CliError('USAGE', 'Applicability revocation requires explicit --confirm.');
+      return request(`${root}/applicability/revocations`, { method: 'POST', body: inputObject(args) }, dependencies);
+    }
     if (second === 'decide') {
       if (!args.confirm) throw new CliError('USAGE', 'Human acceptance decision requires explicit --confirm.');
       return request(`${root}/records`, { method: 'POST', body: inputObject(args) }, dependencies);
     }
     throw new CliError('USAGE', 'Unknown acceptance action.');
   }
-  if (first === 'evidence' && ['versions', 'verify'].includes(second ?? '')) {
+  if (first === 'evidence' && ['versions', 'verify', 'attest'].includes(second ?? '')) {
     if (!args.project || !args.positionals[2]) throw new CliError('USAGE', 'Evidence operation requires evidence ID and --project.');
     const root = `/api/v1/projects/${encoded(args.project)}/evidence/${encoded(args.positionals[2])}`;
     if (second === 'versions') return request(`${root}/versions`, {}, dependencies);
     if (!args.confirm) throw new CliError('USAGE', 'Human evidence attestation requires explicit --confirm.');
-    return request(`${root}/verification`, { method: 'POST', body: inputObject(args) }, dependencies);
+    return request(`${root}/${second === 'attest' ? 'attestation' : 'verification'}`, { method: 'POST', body: second === 'attest' ? { ...inputObject(args), confirm: true } : inputObject(args) }, dependencies);
   }
   const collections: Record<string, string> = { vision: 'visions', goal: 'goals', requirement: 'requirements', task: 'tasks', plan: 'execution-plans', evidence: 'evidence', run: 'runs' };
-  if (first && Object.hasOwn(collections, first) && ['create', 'list', 'show', 'status', 'revise'].includes(second ?? '')) {
-    if (['show', 'status', 'revise'].includes(second!) && !args.project) throw new CliError('USAGE', 'Resource commands require --project <id>.');
+  if (first && Object.hasOwn(collections, first) && ['create', 'list', 'show', 'status', 'revise', 'complete'].includes(second ?? '')) {
+    if (['show', 'status', 'revise', 'complete'].includes(second!) && !args.project) throw new CliError('USAGE', 'Resource commands require --project <id>.');
     const projectId = getProject(args);
     const collection = `/api/v1/projects/${encoded(projectId)}/${collections[first]}`;
     if (second === 'create') return request(collection, { method: 'POST', body: inputObject(args) }, dependencies);
@@ -302,6 +334,10 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
     const resourceId = args.positionals[2];
     if (!resourceId) throw new CliError('USAGE', 'A resource ID is required.');
     if (second === 'show') return request(`${collection}/${encoded(resourceId)}`, {}, dependencies);
+    if (first === 'task' && second === 'complete') {
+      if (!args.confirm) throw new CliError('USAGE','Task completion requires explicit --confirm.');
+      return request(`${collection}/${encoded(resourceId)}/complete`,{method:'POST',body:inputObject(args)},dependencies);
+    }
     if (first === 'task' && second === 'status') return request(`${collection}/${encoded(resourceId)}/status`, { method: 'POST', body: inputObject(args) }, dependencies);
     if (first === 'task' && second === 'revise') return request(`${collection}/${encoded(resourceId)}`, { method: 'PATCH', body: inputObject(args) }, dependencies);
     throw new CliError('USAGE', 'Status/revise is supported only for Task.');
@@ -338,6 +374,18 @@ export async function runCli(argv: string[], dependencies: CliDependencies = {})
         local ??= (await import('./local-cli-core.js')).openLocalCliCore();
         return local.request(path, options);
       } };
+    }
+    if (args.positionals[0] === 'evidence' && args.positionals[1] === 'attest' && args.confirm) {
+      if (!process.stdin.isTTY || !process.stderr.isTTY) throw new CliError('FORBIDDEN', 'Human attestation requires an interactive terminal.');
+      const { createInterface } = await import('node:readline/promises');
+      const terminal = createInterface({ input: process.stdin, output: process.stderr });
+      try {
+        stderr.write(`Attestation request: ${JSON.stringify(inputObject(args))}\n`);
+        const expected = `CONFIRM ${args.positionals[2]}`;
+        if (await terminal.question(`Type "${expected}" to attest this Evidence: `) !== expected) {
+          throw new CliError('FORBIDDEN', 'Human attestation was not confirmed.');
+        }
+      } finally { terminal.close(); }
     }
     let result: unknown;
     try { result = await execute(args, dependencies); }

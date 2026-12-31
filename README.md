@@ -203,6 +203,10 @@ Vision、Goal、Requirement、Task、plan 均支持 create/list/show。Goal 输�
 
 `task status <id> --project ID --input FILE` 接受 expectedVersion/status/reason；`task revise` 接受 expectedVersion 加完整 Task 版本字段。均复用已有状态机、乐观版本检查和审计，不将 Task 完成等同 Goal 验收。plan 输入含 taskId/taskVersionId、permissions/budget/context（版本化 JSON 对象）、idempotencyKey，及可选 sourceBaseSha/providerRef/profileRef/runtimeRef/workspaceRef；创建结果固定 Task 版本快照。Plan 中的权限是拟定执行参数，不是执行授权，不会启动 Provider 或产生成功 Run。
 
+Task 处于 reviewing 时，可通过 `task complete ID --project ID --input FILE --confirm` 完成任务。输入包含 expectedVersion、decisionId、reason 和 criterionEvidence 数组，每项包含 criterionId、evidenceId、versionNo。服务检查当前接受决定、Goal 关联和每项 Task 标准对应的有效证据版本。
+
+使用 `activity list --project ID --json` 查询已记录的项目活动。可通过 `--input FILE` 提供 taskId、requirementId、runId、offset、limit 等筛选条件。活动按记录时间倒序分页，包含对象标识、操作者和事件内容。历史导入和未记录的活动不会补造为执行事件。
+
 
 ### Codex 版本预检
 
@@ -211,9 +215,14 @@ Vision、Goal、Requirement、Task、plan 均支持 create/list/show。Goal 输�
 
 ### 人工证据与明确验收记录
 
-`evidence create --project ID --input FILE` 接受 claim、sources（sourceKind/sourceRef/sourceVersion）、可选 subjects/artifacts/producedAt/observedAt，初始状态始终 unverified。`evidence show|versions ID --project ID` 查看版本。`evidence verify ID --project ID --input FILE --confirm` 输入 expectedVersion/status/method/result/observedAt；这是当前 OS 用户的明确人工声明，不是自动读取文件、真实 Provider 执行或独立验证证明。
+`evidence create --project ID --input FILE` 登记 claim、sources、subjects 等信息，初始状态为 unverified。`evidence show|versions ID --project ID` 查询版本、创建者和认证记录。通用 `evidence verify` 可记录 rejected、disputed 或 expired，不能自行声明 verified。Provider 证据须由本地专用验证器核验原始流及 Run/Attempt。
 
-`acceptance snapshot GOAL VERSION --project ID` 固定现有 GoalVersion 的 criteria。`acceptance evaluate GOAL VERSION --project ID --input FILE` 输入 criteriaSnapshotId/idempotencyKey/method/summary/evaluatedAt/results，各结果带 criterionId/outcome/rationale/evidence，证据引用必须含 evidenceId/versionNo；not_applicable 豁免另须 --confirm 和 acceptance:decide 权限。
+人工确认使用 `evidence attest ID --project ID --input FILE --confirm`。输入 expectedVersion、contentHash、goalId、goalVersion、basis。CLI 要求交互确认，服务只接受有 evidence:verify 授权且不同于证据创建者的 human_user，并要求版本化的已知来源和精确 Goal Version。确认记录保留身份、时间、范围和依据。人工确认不证明系统已自动读取外部资源。未知 other 来源和 Provider 来源不能通过人工确认获得可信状态。历史 verified 记录没有认证凭据时须重新验证。
+
+`acceptance snapshot GOAL VERSION --project ID` 固定现有 GoalVersion 的 criteria。`acceptance evaluate GOAL VERSION --project ID --input FILE` 输入 criteriaSnapshotId/idempotencyKey/method/summary/evaluatedAt/results，各结果带 criterionId/outcome/rationale/evidence，证据引用必须含 evidenceId/versionNo。缺失、过期、未认证、关联错误或冲突的证据产生 inconclusive。未满足的条件产生 not_satisfied，所有适用条件均有可信证据支持，且不适用项获得有效批准时产生 satisfied。评估保存当时的证据版本和认证依据。
+
+`not_applicable` 是条件结果。评估时须同时拥有 `acceptance:evaluate` 和 `acceptance:decide`，提供理由并由 CLI 使用 `--confirm`。批准绑定本次 Evaluation、Criterion 和 Goal Version。理由缺失或未获批准时为 inconclusive。所有现有条件均须评估，当前模型没有独立的可选条件标记。
+使用 `acceptance revoke-applicability GOAL VERSION --project ID --input FILE --confirm` 撤销批准。输入 evaluationId、criterionId 和 reason，要求 `acceptance:decide`。撤销后原评估快照保持不变，新的接受决定须重新评估。
 
 `acceptance decide GOAL VERSION --project ID --input FILE --confirm` 输入 evaluationId/idempotencyKey/expectedDecisionVersion/outcome/reason/decidedAt，显式选择 accepted 或 rejected；`show/history/evaluations` 查询。评估不会创建决定，决定不会自动设置 Goal achieved、Task completed 或 Provider 成功。首次 expectedDecisionVersion 为 0，后续按实际版本 CAS；同一幂等键与相同内容重试复用结果。CLI 不为这些命令虚构执行或测试证据。
 
@@ -223,6 +232,13 @@ Vision、Goal、Requirement、Task、plan 均支持 create/list/show。Goal 输�
 `run create --project ID --input FILE` 输入 planId/idempotencyKey，从固定版本 ExecutionPlan 建立 created 记录，重试复用同一结果；不启动 Provider，不创建 Attempt。`run cancel ID --project ID --input FILE --confirm` 输入 expectedVersion/reason/idempotencyKey，仅允许派发前取消，保留 CAS、历史和审计；未知、已派发或终态记录不可据此覆盖。
 
 `run list|show`、`run transitions ID --project ID`、`run attempts ID --project ID`，以及 `attempt show|events RUN_ID ATTEMPT_ID --project ID` 为只读查询，默认返回现有有界分页结构。当前不开放 prepare/start/observe/resume 或成功状态写入；记录创建、人工取消不构成执行授权、物理隔离或真实 Provider 验证。
+
+
+### Task 依赖与就绪门禁
+
+`task dependencies TASK --project ID` 查询当前依赖及 prerequisiteStatus/satisfied。`task dependency-add TASK --project ID --input FILE` 输入 prerequisiteTaskId、condition（approved 或 ready）、expectedVersion、idempotencyKey。`task dependency-remove TASK DEPENDENCY --project ID --input FILE --confirm` 输入 expectedVersion/idempotencyKey。复用现有项目权限、DAG、防环、乐观版本及命令幂等，不新增状态模型。
+
+未满足的前置依赖会阻止 Task 进入 approved/ready 等执行准备状态；前置状态变化后重新查询。Task 依赖满足不代表执行授权、Provider 成功或 Goal 验收。删除必须明确确认，失败或撤销权限不会删除关联。
 
 
 ### Workspace 只读检查

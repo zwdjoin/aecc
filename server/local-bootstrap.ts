@@ -6,6 +6,7 @@ import { LocalIdentityAdapter } from './local-identity.js';
 import { validate, type Project } from './registry.js';
 import { parseAuthenticatedPrincipal, type AuthenticatedPrincipal } from './principal-contract.js';
 import type { PlanningPermission } from './planning-application.js';
+import { appendDomainEvent } from './domain-events.js';
 
 export type BootstrapStatus = { initialized: boolean; providerAvailable: boolean; projectId: string | null };
 const ownerProjectPermissions = ['project:create', 'project:read', 'project:write', 'project:delete', 'project:repository:bind', 'workspace:read', 'maef:read', 'membership:read', 'membership:manage', 'agent:read', 'agent:create', 'agent:write', 'agent:start', 'agent:stop', 'agent:delegate', 'delegation:read', 'delegation:create', 'delegation:execute', 'delegation:cancel', 'resource:read', 'resource:write', 'resource:delete', 'vision:read', 'vision:write', 'goal:read', 'goal:write', 'requirement:read', 'requirement:write', 'event:read', 'task:read', 'task:write', 'intervention:read', 'intervention:write', 'run:read', 'run:write', 'run:observe', 'evidence:read', 'evidence:write', 'evidence:verify', 'acceptance:read', 'acceptance:evaluate', 'acceptance:decide'] as const;
@@ -114,6 +115,9 @@ export class LocalProjectBootstrap {
       db.prepare(`INSERT INTO core_project_memberships(id, project_id, principal_id, principal_kind, issuer, role, status, version, created_at, updated_at, revoked_at) VALUES (?, ?, ?, 'human_user', ?, 'owner', 'active', 1, ?, ?, NULL)`).run(randomUUID(), project.id, principal.id, principal.issuer, at, at);
       for (const permission of ownerProjectPermissions) db.prepare(`INSERT INTO policy_grants(id, project_id, principal_id, principal_kind, issuer, permission, resource_scope_json, purpose_ref, valid_from, expires_at, status, created_by, created_at, revoked_at, revoked_by, revocation_reason, version) VALUES (?, ?, ?, 'human_user', ?, ?, ?, 'first-owner-bootstrap', ?, ?, 'active', ?, ?, NULL, NULL, NULL, 1)`).run(randomUUID(), project.id, principal.id, principal.issuer, permission, JSON.stringify({ schema_version: 1, resourceType: 'project', resourceId: project.id }), at, '9999-12-31T23:59:59.999Z', principal.id, at);
       db.prepare('INSERT INTO core_installation_bootstrap(singleton, owner_principal_id, owner_issuer, project_id, initialized_at) VALUES (1, ?, ?, ?, ?)').run(principal.id, principal.issuer, project.id, at);
+      appendDomainEvent(db, {projectId:project.id,aggregateType:'Project',aggregateId:project.id,aggregateVersion:1,
+        eventType:'ProjectCreated',actor:{type:'principal',id:principal.id},correlationId:randomUUID(),
+        payload:{schema_version:1,name:project.name,repository:project.repository}});
     });
   }
 
@@ -135,6 +139,9 @@ export class LocalProjectBootstrap {
       for (const permission of ownerProjectPermissions) {
         db.prepare(`INSERT INTO policy_grants(id, project_id, principal_id, principal_kind, issuer, permission, resource_scope_json, purpose_ref, valid_from, expires_at, status, created_by, created_at, revoked_at, revoked_by, revocation_reason, version) VALUES (?, ?, ?, ?, ?, ?, ?, 'owner-project-create', ?, ?, 'active', ?, ?, NULL, NULL, NULL, 1)`).run(randomUUID(), project.id, principal.id, principal.kind, principal.issuer, permission, JSON.stringify({ schema_version: 1, resourceType: 'project', resourceId: project.id }), at, '9999-12-31T23:59:59.999Z', principal.id, at);
       }
+      appendDomainEvent(db, {projectId:project.id,aggregateType:'Project',aggregateId:project.id,aggregateVersion:1,
+        eventType:'ProjectCreated',actor:{type:'principal',id:principal.id},correlationId:randomUUID(),
+        payload:{schema_version:1,name:project.name,repository:project.repository}});
       return project;
     });
   }

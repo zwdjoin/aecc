@@ -1,3 +1,5 @@
+import { applicabilityAuthority } from './applicability-trust.js';
+import { issueEvidenceProof } from './evidence-trust.js';
 import { randomUUID } from 'node:crypto';
 import type { ProjectRepository } from './core-database.js';
 import { DomainEventPersistenceError, type DomainEventContext, type DomainEventPage, type DomainEventQuery } from './domain-events.js';
@@ -56,6 +58,7 @@ export type PlanningPermission =
 
 export interface ProjectContext {
   principalId: string;
+  principalKind?: import('./principal-contract.js').PrincipalKind;
   projectId: string;
   correlationId?: string;
   causationId?: string | null;
@@ -105,7 +108,7 @@ function mapRepositoryError(error: unknown): never {
   }
   if (/same Project|same project|belong to the same/i.test(message)) fail('NOT_FOUND', 404, 'Project resource not found');
   if (/not found/i.test(message)) fail('NOT_FOUND', 404, 'Planning resource not found');
-  if (/cycle|archived|transition|stale|idempotency|request key|dependency|queueing/i.test(message)) fail('CONFLICT', 409, 'The operation conflicts with the current planning state');
+  if (/cycle|archived|transition|stale|idempotency|request key|dependency|queueing|already revoked|Acceptance requires trusted|Task completion requires/i.test(message)) fail('CONFLICT', 409, 'The operation conflicts with the current planning state');
   if (/required|invalid|must be|expected|non-empty|IDs must/i.test(message)) fail('INVALID_INPUT', 400, 'Planning input is invalid');
   throw error;
 }
@@ -156,7 +159,7 @@ function eventQuery(query: DomainEventQuery): DomainEventQuery {
   const limit = query.limit ?? 50;
   if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100_000 ||
       !Number.isSafeInteger(limit) || limit < 1 || limit > 100) fail('INVALID_INPUT', 400, 'Event pagination is invalid');
-  for (const [field, value] of [['eventType', query.eventType], ['aggregateType', query.aggregateType], ['aggregateId', query.aggregateId]] as const) {
+  for (const [field, value] of [['eventType', query.eventType], ['aggregateType', query.aggregateType], ['aggregateId', query.aggregateId], ['taskId', query.taskId], ['requirementId', query.requirementId], ['runId', query.runId]] as const) {
     if (value !== undefined) text(value, field, 160);
   }
   return { ...query, offset, limit };
@@ -219,10 +222,46 @@ export class EvidenceRegistryService extends PlanningService {
   verify(context: ProjectContext, id: string, expectedVersion: number,
     status: 'verified' | 'rejected' | 'disputed' | 'expired', method: string, result: string, observedAt: string): EvidenceRecord {
     this.context(context, 'evidence:verify'); text(id, 'evidenceId', 100); version(expectedVersion);
+    if (status === 'verified' || method.startsWith('aecc-provider-')) {
+      fail('FORBIDDEN', 403, 'Verified Evidence requires a trusted verifier or explicit human attestation');
+    }
     try {
       const record = this.evidence.verifyEvidence(context.projectId, id, expectedVersion, status,
         context.principalId, method, result, observedAt, this.eventContext(context));
       if (!record) fail('CONFLICT', 409, 'Evidence version is stale or unavailable');
+      return record;
+    } catch (error) { return mapRepositoryError(error); }
+  }
+
+  attest(context: ProjectContext, id: string, input: { expectedVersion: number; contentHash: string;
+    goalId: string; goalVersion: number; basis: string; confirm: boolean }): EvidenceRecord {
+    this.context(context, 'evidence:verify'); text(id, 'evidenceId', 100);
+    if (context.principalKind !== 'human_user' || input.confirm !== true) {
+      fail('FORBIDDEN', 403, 'Explicit authenticated human confirmation is required');
+    }
+    version(input.expectedVersion); version(input.goalVersion); text(input.goalId, 'goalId', 100);
+    text(input.basis, 'attestation basis', 2000);
+    const current = this.evidence.getEvidence(context.projectId, id)?.current;
+    if (!current) fail('NOT_FOUND', 404, 'Evidence not found');
+    const original = this.evidence.evidenceVersions(context.projectId, id, 0, 1).versions[0];
+    if (!original?.createdBy || original.createdBy === context.principalId) {
+      fail('FORBIDDEN', 403, 'Evidence creator cannot attest their own Evidence');
+    }
+    if (current.versionNo !== input.expectedVersion || current.contentHash !== input.contentHash) {
+      fail('CONFLICT', 409, 'Evidence version or content is stale');
+    }
+    if (current.sources.some(s => s.sourceKind === 'other' || s.sourceKind === 'provider' || !s.sourceVersion) ||
+        !current.subjects.some(s => s.subjectType === 'goal_version' && s.subjectId === input.goalId &&
+          s.subjectVersion === String(input.goalVersion))) {
+      fail('FORBIDDEN', 403, 'Human attestation requires versioned known sources and the exact Goal Version');
+    }
+    const scope = `goal:${input.goalId}:version:${input.goalVersion}`;
+    const proof = issueEvidenceProof({ projectId: context.projectId, evidenceId: id, version: input.expectedVersion,
+      contentHash: input.contentHash, kind: 'human', verifierId: context.principalId, scope, basis: input.basis });
+    try {
+      const record = this.evidence.verifyEvidence(context.projectId, id, input.expectedVersion, 'verified',
+        context.principalId, 'human-attestation-v1', input.basis, new Date().toISOString(), this.eventContext(context), proof);
+      if (!record) fail('CONFLICT', 409, 'Evidence version is stale');
       return record;
     } catch (error) { return mapRepositoryError(error); }
   }
@@ -271,8 +310,10 @@ export class AcceptanceEngineService extends PlanningService {
 
   evaluate(context: ProjectContext, input: AcceptanceEvaluationInput) {
     this.context(context, 'acceptance:evaluate');
-    if (input.results.some(criterion => criterion.outcome === 'not_applicable')) this.context(context, 'acceptance:decide');
-    try { return this.acceptance.createEvaluation(context.projectId, input, this.eventContext(context)); }
+    const hasException = input.results.some(criterion => criterion.outcome === 'not_applicable');
+    if (hasException) this.context(context, 'acceptance:decide');
+    const authority = hasException ? applicabilityAuthority(context.projectId, context.principalId, 'approve') : undefined;
+    try { return this.acceptance.createEvaluation(context.projectId, input, this.eventContext(context), authority); }
     catch (error) { return mapRepositoryError(error); }
   }
 
@@ -289,6 +330,15 @@ export class AcceptanceEngineService extends PlanningService {
     if (!Number.isSafeInteger(goalVersionNo) || goalVersionNo < 1) fail('INVALID_INPUT', 400, 'Goal Version is invalid');
     try { return this.acceptance.listEvaluations(context.projectId, goalId, goalVersionNo, offset, limit); }
     catch (error) { return mapRepositoryError(error); }
+  }
+
+  revokeApplicability(context: ProjectContext, goalId: string, goalVersionNo: number, evaluationId: string, criterionId: string, reason: string) {
+    this.context(context, 'acceptance:decide');
+    const authority = applicabilityAuthority(context.projectId, context.principalId, 'revoke');
+    try {
+      return this.acceptance.revokeApplicability(context.projectId, goalId, goalVersionNo, evaluationId, criterionId,
+        reason, this.eventContext(context), authority);
+    } catch (error) { return mapRepositoryError(error); }
   }
 
   decide(context: ProjectContext, input: AcceptanceDecisionInput) {
@@ -439,6 +489,17 @@ export class TaskService extends PlanningService {
       if (!this.planning.reviseTask(context.projectId, id, expectedVersion, input, this.eventContext(context))) fail('CONFLICT', 409, 'Task version conflict');
       return this.planning.getTask(context.projectId, id)!;
     } catch (error) { return mapRepositoryError(error); }
+  }
+
+  complete(context: ProjectContext, id: string, expectedVersion: number, decisionId: string,
+    criterionEvidence: Array<{criterionId: string; evidenceId: string; versionNo: number}>, reason: string) {
+    this.task(context,id,true); this.context(context,'acceptance:decide'); this.context(context,'evidence:read');
+    version(expectedVersion);
+    try {
+      const result=this.planning.completeTask(context.projectId,id,expectedVersion,decisionId,criterionEvidence,reason,this.eventContext(context));
+      if (!result) fail('CONFLICT',409,'Task version is stale');
+      return result;
+    } catch(error) { return mapRepositoryError(error); }
   }
 
   changeStatus(context: ProjectContext, id: string, expectedVersion: number, status: TaskStatus, reason: string): TaskRecord {
