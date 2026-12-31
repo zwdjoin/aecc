@@ -3,6 +3,34 @@ import type Database from 'better-sqlite3';
 import { CoreDatabase } from './core-database.js';
 import { appendDomainEvent, type DomainEventContext } from './domain-events.js';
 
+// A verified record must also concern this Goal. Task evidence follows the
+// current Task version's explicit supporting link; requirement evidence follows
+// the Goal's supporting requirement link.
+function evidenceSupportsGoal(db: Database.Database, projectId: string, evidenceId: string, versionNo: number,
+  goalId: string, goalVersionNo: number): boolean {
+  const subjects = db.prepare(`SELECT subject_type AS type, subject_id AS id, subject_version AS version
+    FROM planning_evidence_subjects WHERE project_id=? AND evidence_id=? AND evidence_version_no=?`)
+    .all(projectId, evidenceId, versionNo) as Array<{type: string; id: string; version: string | null}>;
+  const currentGoal = db.prepare(`SELECT v.version_no AS version FROM planning_goals g
+    JOIN planning_goal_versions v ON v.id=g.current_version_id
+    WHERE g.project_id=? AND g.id=?`).get(projectId, goalId) as {version: number} | undefined;
+  return subjects.some(subject => {
+    if (subject.type === 'goal') return subject.id === goalId && currentGoal?.version === goalVersionNo;
+    if (subject.type === 'goal_version') return subject.id === goalId && subject.version === String(goalVersionNo);
+    if (subject.type === 'task' && currentGoal?.version === goalVersionNo) return !!db.prepare(`SELECT 1 FROM execution_tasks t JOIN execution_task_version_goals g
+      ON g.project_id=t.project_id AND g.task_id=t.id AND g.task_version_id=t.current_version_id
+      WHERE t.project_id=? AND t.id=? AND g.goal_id=? AND g.relation_type='supports'
+      AND (? IS NULL OR t.current_version_id=?)`).get(projectId, subject.id, goalId, subject.version, subject.version);
+    if (subject.type === 'requirement_reference' && currentGoal?.version === goalVersionNo) return !!db.prepare(`SELECT 1 FROM planning_goal_requirements
+      WHERE project_id=? AND goal_id=? AND requirement_reference_id=? AND relation_type='supports'`)
+      .get(projectId, goalId, subject.id);
+    if (subject.type === 'requirement_snapshot' && currentGoal?.version === goalVersionNo) return !!db.prepare(`SELECT 1 FROM planning_requirement_snapshots s
+      JOIN planning_goal_requirements g ON g.requirement_reference_id=s.requirement_reference_id
+      WHERE g.project_id=? AND g.goal_id=? AND s.id=? AND g.relation_type='supports'`).get(projectId, goalId, subject.id);
+    return false;
+  });
+}
+
 export type AcceptanceCriterionOutcome = 'satisfied' | 'not_satisfied' | 'unknown' | 'not_applicable';
 export type AcceptanceEvaluationOutcome = 'satisfied' | 'not_satisfied' | 'inconclusive';
 export type AcceptanceDecisionOutcome = 'accepted' | 'rejected';
@@ -313,7 +341,9 @@ export class AcceptanceEngineRepository {
             WHERE v.project_id = ? AND v.evidence_id = ? AND v.version_no = ?`).get(projectId, reference.evidenceId, reference.versionNo) as
             { verificationStatus: string; currentVersion: number } | undefined;
           if (!row) throw new Error('Acceptance Evidence Version not found in Project');
-          return row.currentVersion === reference.versionNo ? row.verificationStatus : 'expired';
+          if (row.currentVersion !== reference.versionNo) return 'expired';
+          if (!evidenceSupportsGoal(db, projectId, reference.evidenceId, reference.versionNo, normalized.goalId, normalized.goalVersionNo)) return 'unrelated';
+          return row.verificationStatus;
         });
         if (result.outcome === 'satisfied' && !statuses.includes('verified')) {
           throw new Error('Satisfied criterion requires at least one verified Evidence Version');
@@ -428,6 +458,11 @@ export class AcceptanceEngineRepository {
             (e.current_version_no <> l.evidence_version_no OR v.verification_status <> 'verified') LIMIT 1`)
           .get(projectId, normalized.evaluationId);
         if (invalid) throw Error('Acceptance Evidence changed or is no longer verified; evaluate again');
+        const links = db.prepare(`SELECT evidence_id AS id, evidence_version_no AS version FROM planning_acceptance_evidence_links
+          WHERE project_id=? AND evaluation_id=?`).all(projectId, normalized.evaluationId) as Array<{id: string; version: number}>;
+        if (links.some(link => !evidenceSupportsGoal(db, projectId, link.id, link.version, normalized.goalId, normalized.goalVersionNo))) {
+          throw Error('Acceptance Evidence no longer supports the Goal; evaluate again');
+        }
       }
       const head = db.prepare(`SELECT decision_version AS decisionVersion FROM planning_acceptance_decision_heads
         WHERE project_id = ? AND goal_id = ? AND goal_version_no = ?`).get(projectId, normalized.goalId, normalized.goalVersionNo) as

@@ -158,3 +158,20 @@ test('acceptance cannot use an evaluation after its evidence is disputed', async
     assert.equal(f.acceptance.getEvaluation(f.project.id,evaluation.id)?.outcome,'satisfied');
   } finally { f.db.close(); await rm(f.directory,{recursive:true,force:true}); }
 });
+
+test('unrelated verified evidence cannot satisfy a Goal criterion', async () => {
+  const f = await fixture();
+  try {
+    const evidence = new EvidenceRegistryRepository(f.db);
+    const unrelated = evidence.createEvidence(f.project.id,{claim:'Unrelated observation',
+      sources:[{sourceKind:'test_report',sourceRef:'unrelated-test'}]},context);
+    evidence.verifyEvidence(f.project.id,unrelated.id,1,'verified','reviewer','inspection','Observed','2026-12-01T00:01:00Z',context);
+    const snapshot = f.acceptance.ensureCriteriaSnapshot(f.project.id,f.goal.id,1,context);
+    assert.throws(() => f.acceptance.createEvaluation(f.project.id,{goalId:f.goal.id,goalVersionNo:1,
+      criteriaSnapshotId:snapshot.id,idempotencyKey:'unrelated',method:'review',summary:'Unrelated evidence',
+      evaluatedAt:'2026-12-01T00:02:00Z',results:[
+        {criterionId:'AC-1',outcome:'satisfied',rationale:'Unrelated',evidence:[{evidenceId:unrelated.id,versionNo:2}]},
+        {criterionId:'AC-2',outcome:'unknown',rationale:'Unknown',evidence:[]}
+      ]},context),/verified Evidence Version/);
+  } finally { f.db.close(); await rm(f.directory,{recursive:true,force:true}); }
+});

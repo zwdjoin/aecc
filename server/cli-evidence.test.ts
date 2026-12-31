@@ -42,7 +42,7 @@ test('no-MAEF CLI records explicitly manual evidence and pinned acceptance witho
     const goal = await success(f, ['goal', 'create', ...common, '--input', f.input({kind: 'capability', version: {
       title: 'Record manually supplied evidence', description: 'Fixture only; no real Provider execution', acceptance: json({criteria: [{id: 'AC-1', text: 'Human checks this fixture'}]}), assumptions: json(), entryCriteria: json(), exitCriteria: json(), plannedWindow: json()
     }})]);
-    const evidence = await success(f, ['evidence', 'create', ...common, '--input', f.input({claim: 'Manually supplied fixture, not machine execution evidence', sources: [{sourceKind: 'manual', sourceRef: 'human-supplied fixture'}]})]);
+    const evidence = await success(f, ['evidence', 'create', ...common, '--input', f.input({claim: 'Manually supplied fixture, not machine execution evidence', sources: [{sourceKind: 'manual', sourceRef: 'human-supplied fixture'}], subjects: [{subjectType:'goal',subjectId:goal.id,relation:'supports'}]})]);
     assert.equal(evidence.current.verificationStatus, 'unverified');
     const pinned = ['acceptance', 'snapshot', goal.id, '1', ...common];
     const snapshot = await success(f, pinned);
