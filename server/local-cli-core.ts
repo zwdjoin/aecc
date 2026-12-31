@@ -150,11 +150,14 @@ async function dispatch(core: CoreBootstrap, principal: AuthenticatedPrincipal, 
     if (input.status === 'verified' && record?.current.sources.some(source => source.sourceKind === 'provider')) {
       const { verifyProviderEvidence } = await import('./provider-evidence-verifier.js');
       const verified = await verifyProviderEvidence(core, projectId, evidenceId);
-      const record = core.planningApi.evidence.verifyEvidence(projectId, evidenceId, input.expectedVersion as number,
-        'verified', principal.id, verified.method, verified.result, input.observedAt as string,
-        {actor: {type: 'principal', id: principal.id}, correlationId: randomUUID()});
-      if (!record) throw new CliError('REQUEST_FAILED', 'Evidence version changed during verification.');
-      return record;
+      return core.database.transaction(() => {
+        if (!core.localBootstrap.authorize(principal, projectId, 'evidence:verify')) throw new CliError('FORBIDDEN', 'Evidence verification Grant expired or revoked.');
+        const record = core.planningApi.evidence.verifyEvidence(projectId, evidenceId, input.expectedVersion as number,
+          'verified', principal.id, verified.method, verified.result, input.observedAt as string,
+          {actor: {type: 'principal', id: principal.id}, correlationId: randomUUID()});
+        if (!record) throw new CliError('REQUEST_FAILED', 'Evidence version changed during verification.');
+        return record;
+      });
     }
     if (typeof input.method === 'string' && input.method.startsWith('aecc-provider-')) {
       throw new CliError('FORBIDDEN', 'Reserved provider verification method.');

@@ -261,32 +261,31 @@ export async function executeCodex(repo: ExecutionRunRepository, config: CodexEx
         // A direct child can exit while a descendant still owns the process group.
         const groupGone = await stopRemainingGroup(child.pid);
         cleanup(); stream.push(decoder.end()); stream.finish();
-        const latest = repo.getAttempt(input.projectId, input.runId, attempt.id);
-        if (latest) {
-          attempt = latest;
-          if (latest.status === 'cancel_requested' && !stopped) stopped = 'cancel';
-        }
         let artifacts: Record<string, unknown>;
         try {
           artifacts = { stdout: await stdout.save(input.artifactDirectory, attempt.id + '.stdout'),
             stderr: await stderr.save(input.artifactDirectory, attempt.id + '.stderr') };
         } catch (error) { reject(error); return; }
-        if (!groupGone) {
-          try { observe('unknown', { details: json({ code: 'process_group_not_confirmed_stopped', artifacts }) }); resolve(attempt); }
-          catch (error) { reject(error); }
-          return;
-        }
         try {
-          if (leaseLost) observe('unknown', { details: json({ code: 'workspace_lease_lost', artifacts }) });
-          else if (observationFailed) observe('unknown', { details: json({ code: 'cancellation_observation_failed', artifacts }) });
-          else if (stopped === 'timeout') observe('timed_out', { failure: json({ code: 'timeout' }), details: json({ artifacts, exitCode: code, signal, sessionId: stream.snapshot?.sessionId ?? null }) });
-          else if (stopped === 'cancel') observe('cancelled', { details: json({ artifacts, exitCode: code, signal, sessionId: stream.snapshot?.sessionId ?? null }) });
-          else if (code === 0 && !stream.invalid && stream.terminal === 'completed') {
-            observe('succeeded', { result: json({ sessionId: stream.snapshot?.sessionId, exitCode: code, event: 'turn.completed', cliVersion: version, mode, tokenUsageAvailable: !!stream.snapshot?.usage, artifacts }),
-              ...(stream.snapshot?.usage ? { resourceUsage: json(stream.snapshot.usage) } : {}) });
-          } else if (stream.terminal === 'failed' || (code !== null && code !== 0)) {
-            observe('failed', { failure: json({ code: 'provider_failed', exitCode: code, signal, sessionId: stream.snapshot?.sessionId ?? null, cliVersion: version }), details: json({ artifacts }) });
-          } else observe('unknown', { details: json({ code: 'missing_terminal_event', signal, exitCode: code, sessionId: stream.snapshot?.sessionId ?? null, cliVersion: version, artifacts }) });
+          // Serialize the final observation with cancellation requests from
+          // other CLI processes, after the asynchronous artifact writes.
+          input.database!.transaction(() => {
+            const latest = repo.getAttempt(input.projectId, input.runId, attempt.id);
+            if (!latest) throw Error('Attempt disappeared.');
+            attempt = latest;
+            if (latest.status === 'cancel_requested' && !stopped) stopped = 'cancel';
+            if (!groupGone) observe('unknown', { details: json({ code: 'process_group_not_confirmed_stopped', artifacts }) });
+            else if (leaseLost) observe('unknown', { details: json({ code: 'workspace_lease_lost', artifacts }) });
+            else if (observationFailed) observe('unknown', { details: json({ code: 'cancellation_observation_failed', artifacts }) });
+            else if (stopped === 'timeout') observe('timed_out', { failure: json({ code: 'timeout' }), details: json({ artifacts, exitCode: code, signal, sessionId: stream.snapshot?.sessionId ?? null }) });
+            else if (stopped === 'cancel') observe('cancelled', { details: json({ artifacts, exitCode: code, signal, sessionId: stream.snapshot?.sessionId ?? null }) });
+            else if (code === 0 && !stream.invalid && stream.terminal === 'completed') {
+              observe('succeeded', { result: json({ sessionId: stream.snapshot?.sessionId, exitCode: code, event: 'turn.completed', cliVersion: version, mode, tokenUsageAvailable: !!stream.snapshot?.usage, artifacts }),
+                ...(stream.snapshot?.usage ? { resourceUsage: json(stream.snapshot.usage) } : {}) });
+            } else if (stream.terminal === 'failed' || (code !== null && code !== 0)) {
+              observe('failed', { failure: json({ code: 'provider_failed', exitCode: code, signal, sessionId: stream.snapshot?.sessionId ?? null, cliVersion: version }), details: json({ artifacts }) });
+            } else observe('unknown', { details: json({ code: 'missing_terminal_event', signal, exitCode: code, sessionId: stream.snapshot?.sessionId ?? null, cliVersion: version, artifacts }) });
+          });
           resolve(attempt);
         } catch (error) { reject(error); }
       });
