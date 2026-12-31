@@ -35,7 +35,9 @@ test('project activity resolves task, requirement and run scope before paginatio
     assert.ok(byReq.events.some(e=>e.aggregateId===run.id));
     const byRun=events.listProject(project.id,{runId:run.id,limit:1});
     assert.equal(byRun.total,2);
-    assert.equal(byRun.events[0]?.aggregateId,run.id);
+    const olderPage=events.listProject(project.id,{runId:run.id,limit:1,offset:1});
+    assert.deepEqual(new Set([...byRun.events,...olderPage.events].map(e=>e.aggregateId)),new Set([run.id,plan.id]));
+    assert.notEqual(byRun.events[0]?.eventId,olderPage.events[0]?.eventId);
     assert.equal(events.listProject(project.id,{taskId:other.id}).total,0);
     assert.equal(events.listProject(foreign.id,{runId:run.id}).total,0);
     assert.equal(events.listProject(project.id,{taskId:task.id,requirementId:req.id,limit:1}).events.length,1);
