@@ -238,3 +238,10 @@ PR #84 原分支通过 merge main 集成 PR #86–#88 的 CLI/Core 与确定性�
 ### CLI Run 记录增量（基于 PR #89）
 
 接通既有不可变 Plan → created Run、显式确认的派发前取消及 Run/Attempt/事件只读查询，复用项目权限、事务快照、CAS、幂等和审计。无 Provider 启动、Attempt 伪造、prepare、observe、resume 或成功状态写入口。实际 subprocess 验证属于记录生命周期，unknown 边界使用明确的数据库测试夹具，不冒充真实外部执行。主机保持不变，真实 Provider/物理隔离及完整 Golden Path 继续未验证；下一项仍需可信物理派发条件。最终检查和独立评审/CI 见本增量 PR。
+
+
+### CLI Workspace 只读接线（基于 PR #90）
+
+复用 inspectGitWorktree 与 WorkspaceLifecycleRepository，接通可信配置根内的实际 Git 身份检查，以及现有 Workspace 记录/租约查询；列表仅为现有表有界读取，无新模型或迁移。workspace:read 在文件访问前检查，expectedCommonDirectory 不构成外部 common directory 授权，异步检查后以单一数据库快照重查权限及仓库身份。Git optional locks 禁用，真实临时测试仓库的 dirty/untracked 与 index 保持不变。
+
+本切片无 Workspace 写权限新增、绑定、创建、Lease 获取或清理；stored Lease/dirty 观察不等于物理 fencing/进程退出/可回收。真实 Provider 及宿主 socket 限制保持 NOT_RUN/未解决，按用户决定不修改主机，继续独立 Core 能力。测试、最终 Review 和 CI 以对应 PR 为准。

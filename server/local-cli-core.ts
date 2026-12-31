@@ -5,6 +5,7 @@ import { dirname, join, parse, resolve } from 'node:path';
 import { createCoreBootstrap, type CoreBootstrap } from './core-bootstrap.js';
 import { CliError } from './cli.js';
 import { PlanningError } from './planning-application.js';
+import { localWorkspaceRequest } from './local-cli-workspace.js';
 import { localPlanningRequest } from './local-cli-planning.js';
 import type { AuthenticatedPrincipal } from './principal-contract.js';
 
@@ -140,5 +141,6 @@ async function dispatch(core: CoreBootstrap, principal: AuthenticatedPrincipal, 
     }, { actor: { type: 'principal', id: principal.id }, correlationId: randomUUID() });
     return { attempt, evidenceId: evidence.id };
   }
+  if (/^\/api\/v1\/projects\/[^/]+\/workspaces(?:\/|$)/.test(path)) return localWorkspaceRequest(core, principal, path, options);
   return localPlanningRequest(core, principal, path, options);
 }
