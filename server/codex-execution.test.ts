@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CodexJsonStream, codexExecutionArgs, codexExecutionConfig, executeCodex } from './codex-execution.js';
+import { PrivateOutputCapture, CodexJsonStream, codexExecutionArgs, codexExecutionConfig, executeCodex } from './codex-execution.js';
 import { runCli } from './cli.js';
 import type { ExecutionRunRepository } from './execution-runs.js';
 
@@ -43,10 +43,14 @@ test('execution configuration and arguments fail closed', async () => {
   assert.equal(args.at(-2), '/work/path with spaces');
   assert.equal(args.at(-1), '-');
   assert.ok(args.includes('--ignore-user-config'));
+  const readOnly = codexExecutionArgs('/work', 'read');
+  assert.ok(readOnly.some(arg => arg.includes('"."="read"')));
+  assert.ok(!readOnly.some(arg => arg.includes('"."="write"')));
+
   await assert.rejects(executeCodex({ getRun: () => null } as unknown as ExecutionRunRepository,
     { executable: '/bin/none', workspaceRoot: '/work', workspaces: {} },
     { projectId: 'p', runId: 'r', expectedVersion: 1, prompt: 'test', timeoutMs: 1000,
-      repository: 'owner/repo', context: { actor: { type: 'principal', id: 'user' }, correlationId: 'c' } }), /missing, stale/);
+      artifactDirectory: '/unused', repository: 'owner/repo', context: { actor: { type: 'principal', id: 'user' }, correlationId: 'c' } }), /missing, stale/);
 });
 
 test('CLI requires explicit confirmation before requesting execution', async () => {
@@ -83,13 +87,34 @@ test('repository Git helpers are rejected before workspace inspection', async ()
     } as unknown as ExecutionRunRepository;
     await assert.rejects(executeCodex(repo, { executable: '/bin/none', workspaceRoot: root, workspaces: { fixture: workspace } },
       { projectId: 'p', runId: 'run', expectedVersion: 1, prompt: 'fixture', timeoutMs: 1000,
-        repository: 'owner/repo', context: { actor: { type: 'principal', id: 'user' }, correlationId: 'c' } }), /Unsupported local Git configuration/);
+        artifactDirectory: '/unused', repository: 'owner/repo', context: { actor: { type: 'principal', id: 'user' }, correlationId: 'c' } }), /Unsupported local Git configuration/);
     git('-C', main, 'config', '--unset', 'filter.untrusted.clean');
     const sha = git('-C', main, 'rev-parse', 'HEAD').toString().trim();
     git('-C', workspace, 'update-index', '--add', '--cacheinfo', '160000,' + sha + ',nested');
     await assert.rejects(executeCodex(repo, { executable: '/bin/none', workspaceRoot: root, workspaces: { fixture: workspace } },
       { projectId: 'p', runId: 'run', expectedVersion: 1, prompt: 'fixture', timeoutMs: 1000,
-        repository: 'owner/repo', context: { actor: { type: 'principal', id: 'user' }, correlationId: 'c' } }), /Git submodules/);
+        artifactDirectory: '/unused', repository: 'owner/repo', context: { actor: { type: 'principal', id: 'user' }, correlationId: 'c' } }), /Git submodules/);
 
   } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('private output capture bounds stored bytes and preserves full stream digest', async () => {
+  const { mkdtempSync, readFileSync, statSync, rmSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { createHash } = await import('node:crypto');
+  const directory = mkdtempSync(join(process.cwd(), '.output-test-'));
+  try {
+    const capture = new PrivateOutputCapture();
+    const bytes = Buffer.alloc(1_048_580, 65);
+    capture.push(bytes.subarray(0, 10)); capture.push(bytes.subarray(10));
+    const result = await capture.save(directory, 'attempt.stdout');
+    assert.equal(result.bytes, bytes.length);
+    assert.equal(result.storedBytes, 1_048_576);
+    assert.equal(result.truncated, true);
+    assert.equal(result.sha256, createHash('sha256').update(bytes).digest('hex'));
+    const file = join(directory, result.name);
+    assert.equal(statSync(file).mode & 0o077, 0);
+    assert.equal(result.storedSha256, createHash('sha256').update(readFileSync(file)).digest('hex'));
+    await assert.rejects(new PrivateOutputCapture().save(directory, 'attempt.stdout'));
+  } finally { rmSync(directory, { recursive: true, force: true }); }
 });

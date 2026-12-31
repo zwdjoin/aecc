@@ -73,3 +73,37 @@ test('no-MAEF CLI creates immutable-plan Run records, cancels before dispatch an
   assert.equal((await success(f,['run','show',run.id,...common])).status,'cancelled');
  } finally {f.close();}
 });
+
+test('local execution rejects escaped and mismatched workspaces before invoking the executable', async () => {
+ const f=fixture();
+ try {
+  const {existsSync}=await import('node:fs');
+  const main=join(f.directory,'repo'), workspace=join(f.directory,'linked');
+  mkdirSync(main);
+  const git=(...args:string[])=>execFileSync('/usr/bin/git',args,{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+  git('init','-b','main',main);
+  writeFileSync(join(main,'file.txt'),'fixture');
+  git('-C',main,'add','file.txt');
+  git('-C',main,'-c','user.name=Fixture','-c','user.email=fixture@example.invalid','-c','commit.gpgsign=false','commit','-m','fixture');
+  git('-C',main,'remote','add','origin','https://github.com/owner/wrong.git');
+  git('-C',main,'worktree','add','-b','fixture',workspace);
+  const marker=join(f.directory,'invoked'), executable=join(f.directory,'sentinel');
+  writeFileSync(executable,`#!/bin/sh\ntouch '${marker}'\nexit 99\n`,{mode:0o700});
+  const project=await success(f,['project','create','Scoped execution','owner/expected']);
+  const common=['--project',project.id], v=json();
+  const task=await success(f,['task','create',...common,'--input',f.input({title:'Scope check',description:'No execution allowed',workType:'engineering',priority:'normal',scope:v,definitionOfDone:v,acceptanceCriteria:v})]);
+  const plan=await success(f,['plan','create',...common,'--input',f.input({taskId:task.id,taskVersionId:task.currentVersionId,sourceBaseSha:git('-C',workspace,'rev-parse','HEAD'),providerRef:'codex',workspaceRef:'fixture',permissions:json({mode:'read-only'}),budget:json({timeoutMs:1000}),context:v,idempotencyKey:'scope-plan'})]);
+  const run=await success(f,['run','create',...common,'--input',f.input({planId:plan.id,idempotencyKey:'scope-run'})]);
+  f.env.AECC_CODEX_EXECUTABLE=executable;
+  f.env.AECC_WORKSPACE_ROOT=main;
+  f.env.AECC_CODEX_WORKSPACES=JSON.stringify({fixture:workspace});
+  const execute=['run','execute',run.id,...common,'--confirm','--input',f.input({expectedVersion:1,prompt:'Read only',timeoutMs:1000})];
+  const escaped=await cli(f,execute);
+  assert.notEqual(escaped.code,0); assert.match(escaped.stderr,/escapes configured root/); assert.equal(existsSync(marker),false);
+  f.env.AECC_WORKSPACE_ROOT=f.directory;
+  const mismatch=await cli(f,execute);
+  assert.notEqual(mismatch.code,0); assert.match(mismatch.stderr,/repository or branch mismatch/); assert.equal(existsSync(marker),false);
+  const unchanged=await success(f,['run','show',run.id,...common]);
+  assert.equal(unchanged.status,'created'); assert.equal(unchanged.attemptCount,0);
+ } finally {f.close();}
+});

@@ -66,7 +66,7 @@ export function openLocalCliCore(): LocalCliCore {
   return {
     close: () => core.close(),
     async request(path, options = {}) {
-      try { return await dispatch(core, principal, path, options); }
+      try { return await dispatch(core, principal, path, options, directory); }
       catch (error) {
         if (error instanceof CliError) throw error;
         if (error instanceof PlanningError) throw new CliError(error.status === 403 ? 'FORBIDDEN' : error.status === 404 ? 'NOT_FOUND' : 'REQUEST_FAILED', error.message, error.status);
@@ -77,7 +77,7 @@ export function openLocalCliCore(): LocalCliCore {
 }
 
 async function dispatch(core: CoreBootstrap, principal: AuthenticatedPrincipal, path: string,
-  options: { method?: string; body?: unknown }): Promise<unknown> {
+  options: { method?: string; body?: unknown }, dataDirectory: string): Promise<unknown> {
   const method = options.method ?? 'GET';
   if (path === '/api/bootstrap/status' && method === 'GET') return { ...core.localBootstrap.status(), providerAvailable: true, transport: 'local-process', coreReady: true };
   if (path === '/api/projects') {
@@ -109,7 +109,7 @@ async function dispatch(core: CoreBootstrap, principal: AuthenticatedPrincipal, 
     if (executeRoute[3] === 'reconcile') {
       if (!input || typeof input !== 'object' || Array.isArray(input) ||
           Object.keys(input).some(key => !['expectedVersion', 'processStopped'].includes(key))) throw new CliError('USAGE', 'Invalid reconciliation input.');
-      if (core.localBootstrap.authorizeMany(principal, projectId, ['run:write', 'project:read']).length !== 2) throw new CliError('FORBIDDEN', 'Run write Grant required.');
+      if (core.localBootstrap.authorizeMany(principal, projectId, ['run:write', 'project:read', 'workspace:read']).length !== 3) throw new CliError('FORBIDDEN', 'Run write Grant required.');
       const project = (await core.projectRegistry.list()).find(p => p.id === projectId);
       if (!project) throw new CliError('NOT_FOUND', 'Project not found.');
       const { codexExecutionConfig, reconcileCodex } = await import('./codex-execution.js');
@@ -122,15 +122,15 @@ async function dispatch(core: CoreBootstrap, principal: AuthenticatedPrincipal, 
         Object.keys(input).some(key => !['expectedVersion', 'prompt', 'timeoutMs'].includes(key))) {
       throw new CliError('USAGE', 'Execution requires expectedVersion, prompt and timeoutMs.');
     }
-    if (core.localBootstrap.authorizeMany(principal, projectId, ['run:write', 'project:read', 'evidence:write']).length !== 3) {
-      throw new CliError('FORBIDDEN', 'Active project membership and run and evidence write Grants are required.');
+    if (core.localBootstrap.authorizeMany(principal, projectId, ['run:write', 'project:read', 'evidence:write', 'workspace:read']).length !== 4) {
+      throw new CliError('FORBIDDEN', 'Active project membership and run, evidence, and workspace Grants are required.');
     }
     const project = (await core.projectRegistry.list()).find(p => p.id === projectId);
     if (!project) throw new CliError('NOT_FOUND', 'Project not found.');
     const { codexExecutionConfig, executeCodex } = await import('./codex-execution.js');
     const data = input as { expectedVersion: number; prompt: string; timeoutMs: number };
     const attempt = await executeCodex(core.planningApi.executionRuns, codexExecutionConfig(process.env), {
-      projectId, runId, ...data, repository: project.repository,
+      projectId, runId, ...data, repository: project.repository, artifactDirectory: privateDirectory(join(dataDirectory, 'provider-artifacts')),
       context: { actor: { type: 'principal', id: principal.id }, correlationId: randomUUID() }
     });
     const run = core.planningApi.executionRuns.getRun(projectId, runId)!;

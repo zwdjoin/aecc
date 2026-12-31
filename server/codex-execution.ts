@@ -1,6 +1,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { lstat, realpath, open, unlink, constants } from 'node:fs/promises';
+import { StringDecoder } from 'node:string_decoder';
 import { hostname } from 'node:os';
 import { isAbsolute, dirname, join } from 'node:path';
 import { execFile } from 'node:child_process';
@@ -9,7 +10,7 @@ import { checkGitConfiguration } from './git-configuration-safety.js';
 import { inspectGitWorktree } from './git-worktree-identity.js';
 import { projectCliEvent, type CliSnapshot } from './codex-cli.js';
 import type { ExecutionRunRepository, RunAttemptRecord, VersionedJson } from './execution-runs.js';
-import { verifyContainment, writePolicyOverrides } from './execution-policy.js';
+import { verifyContainment, policyOverrides, writePolicyOverrides } from './execution-policy.js';
 import type { DomainEventContext } from './domain-events.js';
 
 const exec = promisify(execFile);
@@ -23,7 +24,7 @@ export interface CodexExecutionConfig {
 }
 export interface ExecutionInput {
   projectId: string; runId: string; expectedVersion: number; prompt: string; timeoutMs: number;
-  repository: string; context: DomainEventContext;
+  repository: string; context: DomainEventContext; artifactDirectory: string;
 }
 
 /** Operator configuration is local process configuration, never supplied by a plan or remote request. */
@@ -36,9 +37,9 @@ export function codexExecutionConfig(env: NodeJS.ProcessEnv): CodexExecutionConf
   return { executable, workspaceRoot, workspaces: workspaces as Record<string, string> };
 }
 
-export function codexExecutionArgs(workspace: string): string[] {
+export function codexExecutionArgs(workspace: string, mode: 'read' | 'write' = 'write'): string[] {
   return ['exec', '--ephemeral', '--ignore-user-config', '-c', 'default_permissions="aecc"',
-    ...writePolicyOverrides, '-P', 'aecc', '--json', '-C', workspace, '-'];
+    ...(mode === 'write' ? writePolicyOverrides : policyOverrides), '-P', 'aecc', '--json', '-C', workspace, '-'];
 }
 
 /** Consume complete bounded JSONL records. Only allowlisted metadata is retained. */
@@ -72,16 +73,40 @@ export class CodexJsonStream {
   finish() { if (this.pending.trim()) this.push('\n'); }
 }
 
+// Raw provider output is private and bounded on disk. Hash the complete stream even
+// when the stored prefix reaches the limit. Never put output bodies in domain events.
+export class PrivateOutputCapture {
+  private chunks: Buffer[] = [];
+  private size = 0;
+  private stored = 0;
+  private digest = createHash('sha256');
+  push(chunk: Buffer) {
+    this.size += chunk.length;
+    this.digest.update(chunk);
+    const count = Math.min(chunk.length, 1_048_576 - this.stored);
+    if (count > 0) { this.chunks.push(Buffer.from(chunk.subarray(0, count))); this.stored += count; }
+  }
+  async save(directory: string, name: string) {
+    if (!/^[a-zA-Z0-9_-]+\.(stdout|stderr)$/.test(name)) throw Error('Invalid artifact name.');
+    const bytes = Buffer.concat(this.chunks);
+    const file = await open(join(directory, name), 'wx', 0o600);
+    try { await file.writeFile(bytes); await file.sync(); } finally { await file.close(); }
+    return { name, bytes: this.size, storedBytes: this.stored, truncated: this.size > this.stored,
+      sha256: this.digest.digest('hex'), storedSha256: createHash('sha256').update(bytes).digest('hex') };
+  }
+}
+
 export async function executeCodex(repo: ExecutionRunRepository, config: CodexExecutionConfig, input: ExecutionInput): Promise<RunAttemptRecord> {
   if (typeof input.prompt !== 'string' || !input.prompt.trim() || Buffer.byteLength(input.prompt) > 64_000 ||
       !Number.isSafeInteger(input.timeoutMs) || input.timeoutMs < 1000 || input.timeoutMs > 3_600_000) throw Error('Invalid prompt or timeout.');
   const run = repo.getRun(input.projectId, input.runId);
   if (!run || run.aggregateVersion !== input.expectedVersion || !['created', 'prepared'].includes(run.status)) throw Error('Run is missing, stale, or already dispatched.');
   const plan = repo.getPlan(input.projectId, run.planId)!;
-  if (plan.snapshot.execution.providerRef !== 'codex' || plan.snapshot.permissions.mode !== 'workspace-write' ||
+  if (plan.snapshot.execution.providerRef !== 'codex' || !['read-only', 'workspace-write'].includes(String(plan.snapshot.permissions.mode)) ||
       !Number.isSafeInteger(plan.snapshot.budget.timeoutMs) || input.timeoutMs > (plan.snapshot.budget.timeoutMs as number)) {
-    throw Error('Plan must authorize Codex workspace-write and a sufficient timeout budget.');
+    throw Error('Plan must authorize a Codex execution mode and sufficient timeout budget.');
   }
+  const mode = plan.snapshot.permissions.mode === 'read-only' ? 'read' : 'write';
   const ref = plan.snapshot.execution.workspaceRef;
   const path = ref && Object.hasOwn(config.workspaces, ref) ? config.workspaces[ref] : undefined;
   if (!path || !plan.snapshot.source.baseSha) throw Error('A configured workspace and pinned base SHA are required.');
@@ -111,13 +136,13 @@ export async function executeCodex(repo: ExecutionRunRepository, config: CodexEx
     const versionOutput = await exec(config.executable, ['--version'], { env: { PATH: dirname(process.execPath) + ':/usr/bin:/bin' }, timeout: 5000, maxBuffer: 2048 });
     const version = /^codex-cli (\d+\.\d+\.\d+)\s*$/.exec(versionOutput.stdout)?.[1];
     if (!version || !['0.166.0', '0.180.0'].includes(version)) throw Error('Unsupported Codex CLI version (expected 0.166.0 or 0.180.0).');
-    if (!await verifyContainment(config.executable, path, 'write')) throw Error('Codex workspace-write containment could not be verified on this host.');
+    if (!await verifyContainment(config.executable, path, mode, true)) throw Error('Codex execution containment could not be verified on this host.');
     if (await git(['rev-parse', 'HEAD']) !== sha || await git(['-c', 'core.fsmonitor=false', 'status', '--porcelain=v1', '--untracked-files=all'])) {
       throw Error('Workspace changed during containment verification.');
     }
     let prepared = run;
     if (run.status === 'created') prepared = repo.prepareRun(input.projectId, run.id, run.aggregateVersion,
-      { baseSha: sha, context: json({ workspaceRef: ref, workspacePathHash: hash(path), promptHash: hash(input.prompt) }) }, randomUUID(), input.context);
+      { baseSha: sha, context: json({ workspaceRef: ref, workspacePathHash: hash(path), promptHash: hash(input.prompt), mode }) }, randomUUID(), input.context);
     else {
       const transition = repo.listRunTransitions(input.projectId, run.id, 0, 100)?.items.find(t => t.toStatus === 'prepared');
       if (transition?.payload.baseSha !== sha || (transition.payload.context as Record<string, unknown>)?.promptHash !== hash(input.prompt) ||
@@ -130,11 +155,13 @@ export async function executeCodex(repo: ExecutionRunRepository, config: CodexEx
     releaseLock = false;
     const outcome = await new Promise<RunAttemptRecord>((resolve, reject) => {
       const stream = new CodexJsonStream(version, snapshot => {
-        if (snapshot.event === 'turn.started' && attempt.status === 'dispatched') {
-          try { observe('running', { details: json({ sessionId: snapshot.sessionId, event: 'turn.started' }) }); }
+        if (snapshot.event === 'thread.started' && attempt.status === 'dispatched') {
+          try { observe('running', { details: json({ sessionId: snapshot.sessionId, event: 'thread.started', cliVersion: version, mode }) }); }
           catch { stop('cancel'); }
         }
       });
+      const stdout = new PrivateOutputCapture(), stderr = new PrivateOutputCapture();
+      const decoder = new StringDecoder('utf8');
       let child: ChildProcessWithoutNullStreams;
       let stopped: 'timeout' | 'cancel' | null = null;
       let killTimer: ReturnType<typeof setTimeout> | undefined;
@@ -162,13 +189,11 @@ export async function executeCodex(repo: ExecutionRunRepository, config: CodexEx
       try {
         const env: NodeJS.ProcessEnv = { PATH: dirname(process.execPath) + ':/usr/bin:/bin', HOME: process.env.HOME, LANG: 'en_US.UTF-8' };
         if (process.env.CODEX_HOME) env.CODEX_HOME = process.env.CODEX_HOME;
-        child = spawn(config.executable, codexExecutionArgs(path), { cwd: path, env, detached: true, stdio: 'pipe', shell: false });
+        child = spawn(config.executable, codexExecutionArgs(path, mode), { cwd: path, env, detached: true, stdio: 'pipe', shell: false });
       } catch { cleanup(); fail('spawn_failed'); return; }
       process.on('SIGINT', interrupt); process.on('SIGTERM', interrupt);
-      child.stdout.setEncoding('utf8');
-      child.stdout.on('data', (chunk: string) => stream.push(chunk));
-      // Drain stderr without persisting potentially sensitive output.
-      child.stderr.resume();
+      child.stdout.on('data', (chunk: Buffer) => { stdout.push(chunk); stream.push(decoder.write(chunk)); });
+      child.stderr.on('data', (chunk: Buffer) => stderr.push(chunk));
       child.stdin.on('error', () => {});
       child.once('spawn', () => { try { observe('dispatched'); child.stdin.end(input.prompt); } catch { stop('cancel'); } });
       child.once('error', () => { cleanup(); fail('spawn_failed'); });
@@ -176,22 +201,27 @@ export async function executeCodex(repo: ExecutionRunRepository, config: CodexEx
         if (completed) return;
         // A direct child can exit while a descendant still owns the process group.
         const groupGone = await stopRemainingGroup(child.pid);
-        cleanup(); stream.finish();
+        cleanup(); stream.push(decoder.end()); stream.finish();
+        let artifacts: Record<string, unknown>;
+        try {
+          artifacts = { stdout: await stdout.save(input.artifactDirectory, attempt.id + '.stdout'),
+            stderr: await stderr.save(input.artifactDirectory, attempt.id + '.stderr') };
+        } catch (error) { reject(error); return; }
         if (!groupGone) {
-          try { observe('unknown', { details: json({ code: 'process_group_not_confirmed_stopped' }) }); resolve(attempt); }
+          try { observe('unknown', { details: json({ code: 'process_group_not_confirmed_stopped', artifacts }) }); resolve(attempt); }
           catch (error) { reject(error); }
           return;
         }
         try {
-          if (observationFailed) observe('unknown', { details: json({ code: 'cancellation_observation_failed' }) });
-          else if (stopped === 'timeout') observe('timed_out', { failure: json({ code: 'timeout' }) });
-          else if (stopped === 'cancel') observe('cancelled');
+          if (observationFailed) observe('unknown', { details: json({ code: 'cancellation_observation_failed', artifacts }) });
+          else if (stopped === 'timeout') observe('timed_out', { failure: json({ code: 'timeout' }), details: json({ artifacts, exitCode: code, signal, sessionId: stream.snapshot?.sessionId ?? null }) });
+          else if (stopped === 'cancel') observe('cancelled', { details: json({ artifacts, exitCode: code, signal, sessionId: stream.snapshot?.sessionId ?? null }) });
           else if (code === 0 && !stream.invalid && stream.terminal === 'completed') {
-            observe('succeeded', { result: json({ sessionId: stream.snapshot?.sessionId, exitCode: code, event: 'turn.completed' }),
+            observe('succeeded', { result: json({ sessionId: stream.snapshot?.sessionId, exitCode: code, event: 'turn.completed', cliVersion: version, mode, tokenUsageAvailable: !!stream.snapshot?.usage, artifacts }),
               ...(stream.snapshot?.usage ? { resourceUsage: json(stream.snapshot.usage) } : {}) });
           } else if (stream.terminal === 'failed' || (code !== null && code !== 0)) {
-            observe('failed', { failure: json({ code: 'provider_failed', exitCode: code }) });
-          } else observe('unknown', { details: json({ code: 'missing_terminal_event', signal }) });
+            observe('failed', { failure: json({ code: 'provider_failed', exitCode: code, signal, sessionId: stream.snapshot?.sessionId ?? null, cliVersion: version }), details: json({ artifacts }) });
+          } else observe('unknown', { details: json({ code: 'missing_terminal_event', signal, exitCode: code, sessionId: stream.snapshot?.sessionId ?? null, cliVersion: version, artifacts }) });
           resolve(attempt);
         } catch (error) { reject(error); }
       });

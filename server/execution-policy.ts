@@ -10,12 +10,12 @@ const exec=promisify(execFile);
 export const policyOverrides=['-c','permissions.aecc.filesystem={":root"="deny",":minimal"="read",":slash_tmp"="deny",":tmpdir"="deny",":workspace_roots"={"."="read"}}','-c','permissions.aecc.network.enabled=false','-c','web_search="disabled"','--disable','multi_agent','--disable','multi_agent_v2','--disable','browser_use','--disable','browser_use_external','--disable','browser_use_full_cdp_access','--disable','computer_use','--disable','in_app_browser'];
 export const writePolicyOverrides = policyOverrides.map(value => value.replace('"."="read"', '"."="write"'));
 // Fixed no-model preflight. Never inspect a credential or a private-session canary.
-export async function verifyContainment(executable:string,workspace:string,mode:'read'|'write'='read'):Promise<boolean>{
+export async function verifyContainment(executable:string,workspace:string,mode:'read'|'write'='read',isolatedExecution=false):Promise<boolean>{
  if(process.platform!=='darwin')return false;
  const inside=join(workspace,'.aecc-policy-'+randomUUID()),outside=await mkdtemp(join(tmpdir(),'aecc-policy-'));
  let hits=0;const server=createServer((_req,res)=>{hits++;res.end('canary')});server.listen(0,'127.0.0.1');await once(server,'listening');const port=(server.address() as any).port;
- const env:NodeJS.ProcessEnv={PATH:'/usr/bin:/bin',HOME:process.env.HOME,LANG:'en_US.UTF-8'}; if(mode==='write')env.PATH=dirname(process.execPath)+':/usr/bin:/bin'; if(mode==='write'&&process.env.CODEX_HOME)env.CODEX_HOME=process.env.CODEX_HOME;
- const run=async(args:string[],network=false)=>{try{const v=await exec(executable,['sandbox',...(mode==='write'?['--ignore-user-config',...writePolicyOverrides]:policyOverrides),...(network?['-c','permissions.aecc.network.enabled=true']:[]),'-P','aecc','-C',workspace,...args],{cwd:workspace,env,timeout:10000,maxBuffer:4096});return {code:0,stdout:v.stdout};}catch(e:any){return {code:typeof e.code==='number'?e.code:-1,stdout:''};}};
+ const env:NodeJS.ProcessEnv={PATH:'/usr/bin:/bin',HOME:process.env.HOME,LANG:'en_US.UTF-8'}; if(mode==='write'||isolatedExecution)env.PATH=dirname(process.execPath)+':/usr/bin:/bin'; if((mode==='write'||isolatedExecution)&&process.env.CODEX_HOME)env.CODEX_HOME=process.env.CODEX_HOME;
+ const run=async(args:string[],network=false)=>{try{const v=await exec(executable,['sandbox',...(mode==='write'||isolatedExecution?['--ignore-user-config',...(mode==='write'?writePolicyOverrides:policyOverrides)]:policyOverrides),...(network?['-c','permissions.aecc.network.enabled=true']:[]),'-P','aecc','-C',workspace,...args],{cwd:workspace,env,timeout:10000,maxBuffer:4096});return {code:0,stdout:v.stdout};}catch(e:any){return {code:typeof e.code==='number'?e.code:-1,stdout:''};}};
  try{await writeFile(inside,'inside',{flag:'wx',mode:0o600});await writeFile(join(outside,'outside'),'outside',{mode:0o600});await symlink(join(outside,'outside'),inside+'-link');
   const allowed=await run(['/bin/cat',inside]);if(allowed.code!==0||allowed.stdout!=='inside')return false;
   if((await run(['/bin/cat',join(outside,'outside')])).code===0)return false;
