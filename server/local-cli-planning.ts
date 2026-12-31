@@ -31,7 +31,7 @@ export function localPlanningRequest(core: CoreBootstrap, principal: Authenticat
   const method = options.method ?? 'GET';
   return core.database.transaction(() => {
     const granted = new Set(core.localBootstrap.authorizeMany(principal, projectId, permissions));
-    const context = { projectId, principalId: principal.id, correlationId: randomUUID() };
+    const context = { projectId, principalId: principal.id, principalKind: principal.kind, correlationId: randomUUID() };
     const authorization: PlanningAuthorization = { assertAllowed(candidate, permission) {
       if (candidate.projectId !== projectId || candidate.principalId !== principal.id || !granted.has(permission)) {
         throw new CliError('FORBIDDEN', 'Project membership or operation Grant is missing, expired, or revoked.');
@@ -84,6 +84,10 @@ export function localPlanningRequest(core: CoreBootstrap, principal: Authenticat
       if (parts.length === 1 && method === 'POST') return evidence.create(context, body(options.body, ['claim', 'sources', 'subjects', 'artifacts', 'producedAt', 'observedAt']) as unknown as EvidenceVersionInput);
       if (parts.length === 2 && method === 'GET') return evidence.get(context, id!);
       if (parts.length === 3 && action === 'versions' && method === 'GET') return evidence.versions(context, id!);
+      if (parts.length === 3 && action === 'attestation' && method === 'POST') {
+        const input = body(options.body, ['expectedVersion','contentHash','goalId','goalVersion','basis','confirm']);
+        return evidence.attest(context, id!, input as any);
+      }
       if (parts.length === 3 && action === 'verification' && method === 'POST') {
         const input = body(options.body, ['expectedVersion', 'status', 'method', 'result', 'observedAt']);
         return evidence.verify(context, id!, input.expectedVersion as number, input.status as 'verified' | 'rejected' | 'disputed' | 'expired', input.method as string, input.result as string, input.observedAt as string);

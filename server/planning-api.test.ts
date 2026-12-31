@@ -506,18 +506,18 @@ test('Evidence Registry API records trusted verification and preserves separate 
     const verifiedResponse = await fetch(`${f.base}/api/v1/projects/project-api/evidence/${evidence.id}/verification`, {
       method: 'POST', headers, body: JSON.stringify({ expectedVersion: 1, status: 'verified', method: 'reviewed CI run',
         result: 'Claim matches the report', observedAt: '2026-12-27T13:00:00Z', verifierId: 'forged-verifier' }) });
-    assert.equal(verifiedResponse.status, 200);
-    const verified = await verifiedResponse.json() as any;
-    assert.equal(verified.current.verificationStatus, 'verified');
-    assert.equal(verified.current.verifierId, 'server-test-actor');
-    assert.equal(verified.aggregateVersion, 2);
+    assert.equal(verifiedResponse.status, 403);
+    const deniedAttestation = await fetch(`${f.base}/api/v1/projects/project-api/evidence/${evidence.id}/attestation`, {
+      method: 'POST', headers, body: JSON.stringify({expectedVersion: 1, contentHash: evidence.current.contentHash,
+        goalId: 'invented', goalVersion: 1, basis: 'Caller assertion', confirm: true}) });
+    assert.equal(deniedAttestation.status, 403);
     const history = await fetch(`${f.base}/api/v1/projects/project-api/evidence/${evidence.id}/versions?limit=1`, { headers });
     const historyPage = await history.json() as any;
     assert.deepEqual(historyPage.versions.map((item: any) => item.verificationStatus), ['unverified']);
-    assert.equal(historyPage.total, 2);
-    assert.equal(historyPage.nextOffset, 1);
+    assert.equal(historyPage.total, 1);
+    assert.equal(historyPage.nextOffset, null);
     const filtered = await fetch(`${f.base}/api/v1/projects/project-api/evidence?verificationStatus=verified&subjectType=ci_run&subjectId=42`, { headers });
-    assert.equal((await filtered.json() as any).total, 1);
+    assert.equal((await filtered.json() as any).total, 0);
     const outside = await fetch(`${f.base}/api/v1/projects/project-other/evidence`, { headers });
     assert.equal(outside.status, 403);
   } finally { await new Promise<void>(resolve => f.server.close(() => resolve())); f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
@@ -542,12 +542,23 @@ test('Acceptance API pins verified Evidence versions, is idempotent, and keeps f
 
     const evidenceResponse = await fetch(`${f.base}/api/v1/projects/project-api/evidence`, { method: 'POST', headers,
       body: JSON.stringify({ claim: 'The service returned the required result',
-        sources: [{ sourceKind: 'test_report', sourceRef: 'acceptance-check-1' }],
+        sources: [{ sourceKind: 'test_report', sourceRef: 'acceptance-check-1', sourceVersion: 'report-v1' }],
         subjects: [{ subjectType: 'goal_version', subjectId: goal.id, subjectVersion: '1', relation: 'supports' }] }) });
-    const evidence = await evidenceResponse.json() as any;
-    const verifiedResponse = await fetch(`${f.base}/api/v1/projects/project-api/evidence/${evidence.id}/verification`, { method: 'POST', headers,
-      body: JSON.stringify({ expectedVersion: 1, status: 'verified', method: 'independent review',
-        result: 'Observed output matches the claim', observedAt: '2026-12-28T00:00:00Z' }) });
+    const selfCreated = await evidenceResponse.json() as any;
+    const selfAttestation = await fetch(`${f.base}/api/v1/projects/project-api/evidence/${selfCreated.id}/attestation`, {method:'POST', headers,
+      body: JSON.stringify({expectedVersion:1,contentHash:selfCreated.current.contentHash,goalId:goal.id,goalVersion:1,basis:'Self claim',confirm:true})});
+    assert.equal(selfAttestation.status, 403);
+    const evidence = new EvidenceRegistryRepository(f.db).createEvidence('project-api', {
+      claim:'The service returned the required result', sources:[{sourceKind:'test_report',sourceRef:'acceptance-check-1',sourceVersion:'report-v1'}],
+      subjects:[{subjectType:'goal_version',subjectId:goal.id,subjectVersion:'1',relation:'supports'}]
+    }, {actor:{type:'principal',id:'fixture-report-producer'},correlationId:'fixture'});
+
+    const forged = await fetch(`${f.base}/api/v1/projects/project-api/evidence/${evidence.id}/verification`, {method: 'POST', headers,
+      body: JSON.stringify({expectedVersion: 1, status: 'verified', method: 'caller assertion', result: 'claimed', observedAt: '2026-12-28T00:00:00Z'})});
+    assert.equal(forged.status, 403);
+    const verifiedResponse = await fetch(`${f.base}/api/v1/projects/project-api/evidence/${evidence.id}/attestation`, { method: 'POST', headers,
+      body: JSON.stringify({expectedVersion: 1, contentHash: evidence.current.contentHash, goalId: goal.id,
+        goalVersion: 1, basis: 'Reviewed report output for this Goal Version', confirm: true}) });
     assert.equal(verifiedResponse.status, 200);
     const verified = await verifiedResponse.json() as any;
 

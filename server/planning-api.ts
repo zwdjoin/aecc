@@ -244,7 +244,7 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
       executionRuns: dependencies.executionRuns
     };
 
-    return work({ principalId: principal.id, projectId, correlationId: String(res.locals.requestId) }, services);
+    return work({ principalId: principal.id, principalKind: principal.kind, projectId, correlationId: String(res.locals.requestId) }, services);
   }
 
   type RouteContext = ProjectContext & Services;
@@ -554,6 +554,15 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
     res.json(context.evidence.get(context, param(req, 'evidenceId')))));
   router.get('/:projectId/evidence/:evidenceId/versions', route('evidence:read', (req, res, context) =>
     res.json(context.evidence.versions(context, param(req, 'evidenceId'), Number(req.query.offset ?? 0), Number(req.query.limit ?? 50)))));
+  router.post('/:projectId/evidence/:evidenceId/attestation', route('evidence:verify', (req, res, context) => {
+    const body = bodyObject(req.body);
+    res.json(context.evidence.attest(context, param(req, 'evidenceId'), {
+      expectedVersion: intField(body, 'expectedVersion'), contentHash: stringField(body, 'contentHash'),
+      goalId: stringField(body, 'goalId'), goalVersion: intField(body, 'goalVersion'),
+      basis: stringField(body, 'basis'), confirm: body.confirm === true
+    }));
+  }));
+
   router.post('/:projectId/evidence/:evidenceId/verification', route('evidence:verify', (req, res, context) => {
     const body = bodyObject(req.body);
     res.json(context.evidence.verify(context, param(req, 'evidenceId'), intField(body, 'expectedVersion'),

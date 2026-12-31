@@ -211,9 +211,11 @@ Vision、Goal、Requirement、Task、plan 均支持 create/list/show。Goal 输�
 
 ### 人工证据与明确验收记录
 
-`evidence create --project ID --input FILE` 接受 claim、sources（sourceKind/sourceRef/sourceVersion）、可选 subjects/artifacts/producedAt/observedAt，初始状态始终 unverified。`evidence show|versions ID --project ID` 查看版本。`evidence verify ID --project ID --input FILE --confirm` 输入 expectedVersion/status/method/result/observedAt；这是当前 OS 用户的明确人工声明，不是自动读取文件、真实 Provider 执行或独立验证证明。
+`evidence create --project ID --input FILE` 登记 claim、sources、subjects 等信息，初始状态为 unverified。`evidence show|versions ID --project ID` 查询版本、创建者和认证记录。通用 `evidence verify` 可记录 rejected、disputed 或 expired，不能自行声明 verified。Provider 证据须由本地专用验证器核验原始流及 Run/Attempt。
 
-`acceptance snapshot GOAL VERSION --project ID` 固定现有 GoalVersion 的 criteria。`acceptance evaluate GOAL VERSION --project ID --input FILE` 输入 criteriaSnapshotId/idempotencyKey/method/summary/evaluatedAt/results，各结果带 criterionId/outcome/rationale/evidence，证据引用必须含 evidenceId/versionNo；not_applicable 豁免另须 --confirm 和 acceptance:decide 权限。
+人工确认使用 `evidence attest ID --project ID --input FILE --confirm`。输入 expectedVersion、contentHash、goalId、goalVersion、basis。CLI 要求交互确认，服务只接受有 evidence:verify 授权且不同于证据创建者的 human_user，并要求版本化的已知来源和精确 Goal Version。确认记录保留身份、时间、范围和依据。人工确认不证明系统已自动读取外部资源。未知 other 来源和 Provider 来源不能通过人工确认获得可信状态。历史 verified 记录没有认证凭据时须重新验证。
+
+`acceptance snapshot GOAL VERSION --project ID` 固定现有 GoalVersion 的 criteria。`acceptance evaluate GOAL VERSION --project ID --input FILE` 输入 criteriaSnapshotId/idempotencyKey/method/summary/evaluatedAt/results，各结果带 criterionId/outcome/rationale/evidence，证据引用必须含 evidenceId/versionNo。缺失、过期、未认证、关联错误或冲突的证据产生 inconclusive。未满足的条件产生 not_satisfied，所有条件均有可信证据支持才产生 satisfied。评估保存当时的证据版本和认证依据。
 
 `acceptance decide GOAL VERSION --project ID --input FILE --confirm` 输入 evaluationId/idempotencyKey/expectedDecisionVersion/outcome/reason/decidedAt，显式选择 accepted 或 rejected；`show/history/evaluations` 查询。评估不会创建决定，决定不会自动设置 Goal achieved、Task completed 或 Provider 成功。首次 expectedDecisionVersion 为 0，后续按实际版本 CAS；同一幂等键与相同内容重试复用结果。CLI 不为这些命令虚构执行或测试证据。
 

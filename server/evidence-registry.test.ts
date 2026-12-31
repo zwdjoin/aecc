@@ -1,3 +1,4 @@
+import { attestFixture } from './evidence-test-helpers.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -74,11 +75,12 @@ test('Artifact registration, read observations, Evidence versions and Domain Eve
     assert.equal(created.current.artifacts[0].artifactId, artifact.id);
     assert.equal(f.registry.evidenceVersions(f.project.id, created.id).versions.length, 1);
 
-    const verified = f.registry.verifyEvidence(f.project.id, created.id, 1, 'verified', 'trusted-verifier',
-      'CI result and artifact hash', 'Both checks passed', '2026-12-27T10:05:00Z', context)!;
+    assert.throws(() => f.registry.verifyEvidence(f.project.id, created.id, 1, 'verified', 'caller',
+      'assertion', 'Claimed', '2026-12-27T10:05:00Z', context), /Trusted Evidence verification/);
+    const verified = attestFixture(f.registry, f.project.id, created.id, context);
     assert.equal(verified.aggregateVersion, 2);
     assert.equal(verified.current.verificationStatus, 'verified');
-    assert.equal(verified.current.verifierId, 'trusted-verifier');
+    assert.equal(verified.current.verifierId, 'fixture-reviewer');
     assert.deepEqual(verified.current.sources, created.current.sources);
     assert.deepEqual(verified.current.subjects, created.current.subjects);
     assert.deepEqual(verified.current.artifacts, created.current.artifacts);
@@ -133,7 +135,7 @@ test('Evidence is project scoped, source required, immutable and event-atomic', 
       sources: [{ sourceKind: 'manual', sourceRef: 'reviewer note' }] }, context), /Domain Event append failed/);
     assert.equal(f.registry.listEvidence(f.project.id).total, 1);
     assert.throws(() => f.registry.verifyEvidence(f.project.id, good.id, 1, 'verified', 'trusted-verifier',
-      'review', 'Must roll back with audit failure', '2026-12-27T11:00:00Z', context), /Domain Event append failed/);
+      'review', 'Must roll back with audit failure', '2026-12-27T11:00:00Z', context), /Trusted Evidence verification/);
     assert.equal(f.registry.getEvidence(f.project.id, good.id)?.aggregateVersion, 1);
     assert.equal(f.registry.evidenceVersions(f.project.id, good.id).total, 1);
   } finally { f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
@@ -190,8 +192,7 @@ test('Evidence migration and backup restore retain Artifact and Evidence history
     const evidence = f.registry.createEvidence(f.project.id, { claim: 'MAEF recorded the check result',
       sources: [{ sourceKind: 'maef', sourceRef: 'CHECK-1', sourceVersion: '1' }],
       artifacts: [{ artifactId: artifact.id, relation: 'records' }] }, context);
-    f.registry.verifyEvidence(f.project.id, evidence.id, 1, 'verified', 'trusted-verifier', 'read MAEF record',
-      'Record and source hash match', '2026-12-27T12:01:00Z', context);
+    attestFixture(f.registry, f.project.id, evidence.id, context);
     const restoredPath = join(f.directory, 'restored.sqlite');
     await f.db.backup(restoredPath);
     const restored = new CoreDatabase(restoredPath);
@@ -217,18 +218,20 @@ test('separate processes racing to verify one Evidence version allow exactly one
     const probe = `import { existsSync } from 'node:fs';
 import { CoreDatabase } from './server/core-database.ts';
 import { EvidenceRegistryRepository } from './server/evidence-registry.ts';
+import { issueEvidenceProof } from './server/evidence-trust.ts';
 process.stdout.write('ready\\n');
 while (!existsSync(${JSON.stringify(gatePath)})) await new Promise(resolve => setTimeout(resolve, 2));
 const db = new CoreDatabase(${JSON.stringify(join(f.directory, 'evidence.sqlite'))});
 const repo = new EvidenceRegistryRepository(db);
 const status = process.argv[1];
-const record = repo.verifyEvidence(${JSON.stringify(f.project.id)}, ${JSON.stringify(evidence.id)}, 1, status, status + '-verifier', 'concurrent review', status + ' result', '2026-12-27T14:00:00Z', { actor: { type: 'principal', id: status }, correlationId: 'race-' + status });
+const proof = issueEvidenceProof({projectId:${JSON.stringify(f.project.id)}, evidenceId:${JSON.stringify(evidence.id)}, version:1, contentHash:repo.getEvidence(${JSON.stringify(f.project.id)}, ${JSON.stringify(evidence.id)}).current.contentHash, kind:'human', verifierId:status + '-verifier', scope:'fixture', basis:'Concurrent fixture'});
+const record = repo.verifyEvidence(${JSON.stringify(f.project.id)}, ${JSON.stringify(evidence.id)}, 1, 'verified', status + '-verifier', 'concurrent review', status + ' result', '2026-12-27T14:00:00Z', { actor: { type: 'principal', id: status }, correlationId: 'race-' + status }, proof);
 console.log(record ? 'won' : 'stale');
 db.close();`;
     let readyCount = 0;
     let readyResolve!: () => void;
     const bothReady = new Promise<void>(resolve => { readyResolve = resolve; });
-    const children = ['verified', 'rejected'].map(status => {
+    const children = ['first', 'second'].map(status => {
       const child = spawn(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', probe, status], { cwd: process.cwd() });
       let stdout = ''; let stderr = ''; let readySeen = false;
       child.stdout.setEncoding('utf8').on('data', chunk => {
@@ -254,7 +257,8 @@ db.close();`;
       assert.equal(results.filter(result => result.stdout.trim().endsWith('stale')).length, 1);
       const current = f.registry.getEvidence(f.project.id, evidence.id)!;
       assert.equal(current.aggregateVersion, 2);
-      assert.ok(['verified', 'rejected'].includes(current.current.verificationStatus));
+      assert.equal(current.current.verificationStatus, 'verified');
+      assert.ok(current.current.attestation);
       assert.deepEqual(f.planning.listAggregateEvents(f.project.id, 'Evidence', evidence.id).events.map(event => event.aggregateVersion), [2, 1]);
     } finally { for (const item of children) if (item.child.exitCode === null) item.child.kill('SIGKILL'); }
   } finally { f.db.close(); await rm(f.directory, { recursive: true, force: true }); }

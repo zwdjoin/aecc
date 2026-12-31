@@ -61,7 +61,7 @@ Commands:
   plan create|list|show
   run create|list|show|execute|reconcile|cancel|transitions|attempts
   attempt show|events <run-id> <attempt-id> --project ID
-  evidence create|list|show|versions|verify
+  evidence create|list|show|versions|verify|attest
   acceptance snapshot|evaluate|decide|show|history|evaluations
   intervention list
 
@@ -290,12 +290,12 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
     }
     throw new CliError('USAGE', 'Unknown acceptance action.');
   }
-  if (first === 'evidence' && ['versions', 'verify'].includes(second ?? '')) {
+  if (first === 'evidence' && ['versions', 'verify', 'attest'].includes(second ?? '')) {
     if (!args.project || !args.positionals[2]) throw new CliError('USAGE', 'Evidence operation requires evidence ID and --project.');
     const root = `/api/v1/projects/${encoded(args.project)}/evidence/${encoded(args.positionals[2])}`;
     if (second === 'versions') return request(`${root}/versions`, {}, dependencies);
     if (!args.confirm) throw new CliError('USAGE', 'Human evidence attestation requires explicit --confirm.');
-    return request(`${root}/verification`, { method: 'POST', body: inputObject(args) }, dependencies);
+    return request(`${root}/${second === 'attest' ? 'attestation' : 'verification'}`, { method: 'POST', body: second === 'attest' ? { ...inputObject(args), confirm: true } : inputObject(args) }, dependencies);
   }
   const collections: Record<string, string> = { vision: 'visions', goal: 'goals', requirement: 'requirements', task: 'tasks', plan: 'execution-plans', evidence: 'evidence', run: 'runs' };
   if (first && Object.hasOwn(collections, first) && ['create', 'list', 'show', 'status', 'revise'].includes(second ?? '')) {
@@ -343,6 +343,18 @@ export async function runCli(argv: string[], dependencies: CliDependencies = {})
         local ??= (await import('./local-cli-core.js')).openLocalCliCore();
         return local.request(path, options);
       } };
+    }
+    if (args.positionals[0] === 'evidence' && args.positionals[1] === 'attest' && args.confirm) {
+      if (!process.stdin.isTTY || !process.stderr.isTTY) throw new CliError('FORBIDDEN', 'Human attestation requires an interactive terminal.');
+      const { createInterface } = await import('node:readline/promises');
+      const terminal = createInterface({ input: process.stdin, output: process.stderr });
+      try {
+        stderr.write(`Attestation request: ${JSON.stringify(inputObject(args))}\n`);
+        const expected = `CONFIRM ${args.positionals[2]}`;
+        if (await terminal.question(`Type "${expected}" to attest this Evidence: `) !== expected) {
+          throw new CliError('FORBIDDEN', 'Human attestation was not confirmed.');
+        }
+      } finally { terminal.close(); }
     }
     let result: unknown;
     try { result = await execute(args, dependencies); }

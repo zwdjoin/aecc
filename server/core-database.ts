@@ -1,3 +1,4 @@
+import { installEvidenceWriteGuard } from './evidence-trust.js';
 import Database from 'better-sqlite3';
 import { createHash, randomUUID } from 'node:crypto';
 import { chmodSync, closeSync, constants, fchmodSync, linkSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs';
@@ -60,6 +61,7 @@ export class CoreDatabase {
     this.migrations = readMigrations(migrationDirectory);
     if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
     this.database = new Database(path, { timeout: 5000 });
+    installEvidenceWriteGuard(this.database);
     try {
       if (path !== ':memory:') chmodSync(path, 0o600);
       this.sourcePath = path === ':memory:' ? null : realpathSync(path);

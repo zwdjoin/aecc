@@ -1,3 +1,4 @@
+import { issueEvidenceProof } from './evidence-trust.js';
 import { randomUUID } from 'node:crypto';
 import type { ProjectRepository } from './core-database.js';
 import { DomainEventPersistenceError, type DomainEventContext, type DomainEventPage, type DomainEventQuery } from './domain-events.js';
@@ -56,6 +57,7 @@ export type PlanningPermission =
 
 export interface ProjectContext {
   principalId: string;
+  principalKind?: import('./principal-contract.js').PrincipalKind;
   projectId: string;
   correlationId?: string;
   causationId?: string | null;
@@ -219,15 +221,46 @@ export class EvidenceRegistryService extends PlanningService {
   verify(context: ProjectContext, id: string, expectedVersion: number,
     status: 'verified' | 'rejected' | 'disputed' | 'expired', method: string, result: string, observedAt: string): EvidenceRecord {
     this.context(context, 'evidence:verify'); text(id, 'evidenceId', 100); version(expectedVersion);
-    const source = this.evidence.getEvidence(context.projectId, id);
-    if ((status === 'verified' && source?.current.sources.some(item => item.sourceKind === 'provider')) ||
-        method.startsWith('aecc-provider-')) {
-      fail('FORBIDDEN', 403, 'Provider verification requires the local artifact verifier');
+    if (status === 'verified' || method.startsWith('aecc-provider-')) {
+      fail('FORBIDDEN', 403, 'Verified Evidence requires a trusted verifier or explicit human attestation');
     }
     try {
       const record = this.evidence.verifyEvidence(context.projectId, id, expectedVersion, status,
         context.principalId, method, result, observedAt, this.eventContext(context));
       if (!record) fail('CONFLICT', 409, 'Evidence version is stale or unavailable');
+      return record;
+    } catch (error) { return mapRepositoryError(error); }
+  }
+
+  attest(context: ProjectContext, id: string, input: { expectedVersion: number; contentHash: string;
+    goalId: string; goalVersion: number; basis: string; confirm: boolean }): EvidenceRecord {
+    this.context(context, 'evidence:verify'); text(id, 'evidenceId', 100);
+    if (context.principalKind !== 'human_user' || input.confirm !== true) {
+      fail('FORBIDDEN', 403, 'Explicit authenticated human confirmation is required');
+    }
+    version(input.expectedVersion); version(input.goalVersion); text(input.goalId, 'goalId', 100);
+    text(input.basis, 'attestation basis', 2000);
+    const current = this.evidence.getEvidence(context.projectId, id)?.current;
+    if (!current) fail('NOT_FOUND', 404, 'Evidence not found');
+    const original = this.evidence.evidenceVersions(context.projectId, id, 0, 1).versions[0];
+    if (!original?.createdBy || original.createdBy === context.principalId) {
+      fail('FORBIDDEN', 403, 'Evidence creator cannot attest their own Evidence');
+    }
+    if (current.versionNo !== input.expectedVersion || current.contentHash !== input.contentHash) {
+      fail('CONFLICT', 409, 'Evidence version or content is stale');
+    }
+    if (current.sources.some(s => s.sourceKind === 'other' || s.sourceKind === 'provider' || !s.sourceVersion) ||
+        !current.subjects.some(s => s.subjectType === 'goal_version' && s.subjectId === input.goalId &&
+          s.subjectVersion === String(input.goalVersion))) {
+      fail('FORBIDDEN', 403, 'Human attestation requires versioned known sources and the exact Goal Version');
+    }
+    const scope = `goal:${input.goalId}:version:${input.goalVersion}`;
+    const proof = issueEvidenceProof({ projectId: context.projectId, evidenceId: id, version: input.expectedVersion,
+      contentHash: input.contentHash, kind: 'human', verifierId: context.principalId, scope, basis: input.basis });
+    try {
+      const record = this.evidence.verifyEvidence(context.projectId, id, input.expectedVersion, 'verified',
+        context.principalId, 'human-attestation-v1', input.basis, new Date().toISOString(), this.eventContext(context), proof);
+      if (!record) fail('CONFLICT', 409, 'Evidence version is stale');
       return record;
     } catch (error) { return mapRepositoryError(error); }
   }

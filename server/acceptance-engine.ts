@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type Database from 'better-sqlite3';
+import { trustedEvidence } from './evidence-registry.js';
 import { CoreDatabase } from './core-database.js';
 import { appendDomainEvent, type DomainEventContext } from './domain-events.js';
 
@@ -69,7 +70,9 @@ export interface AcceptanceEvaluationInput {
 }
 
 export interface AcceptanceEvidenceLinkRecord extends AcceptanceEvidenceReference {
-  verificationStatus: 'unverified' | 'verified' | 'rejected' | 'disputed' | 'expired';
+  verificationStatus: 'unverified' | 'verified' | 'rejected' | 'disputed' | 'expired' | 'missing';
+  contentHash?: string | null;
+  trustStatus?: string;
 }
 
 export interface AcceptanceCriterionEvaluationRecord extends AcceptanceCriterionEvaluationInput {
@@ -330,30 +333,38 @@ export class AcceptanceEngineRepository {
         throw new Error('Acceptance Evaluation must include exactly one result for every criterion');
       }
       const criteriaById = new Map(snapshot.criteria.map(criterion => [criterion.id, criterion]));
+      const assessments = new Map<string, Array<Record<string, unknown>>>();
       let hasNotSatisfied = false; let allSatisfied = true;
       for (const result of normalized.results) {
         if (result.outcome === 'not_satisfied') hasNotSatisfied = true;
         if (result.outcome === 'unknown') allSatisfied = false;
         if (result.outcome === 'not_applicable' && !result.rationale.trim()) throw new Error('Not Applicable requires an approval reason');
         const statuses = result.evidence.map(reference => {
-          const row = db.prepare(`SELECT v.verification_status AS verificationStatus, e.current_version_no AS currentVersion
+          const row = db.prepare(`SELECT v.verification_status AS verificationStatus, v.content_hash AS contentHash,
+            e.current_version_no AS currentVersion
             FROM planning_evidence_versions v JOIN planning_evidence e ON e.project_id=v.project_id AND e.id=v.evidence_id
             WHERE v.project_id = ? AND v.evidence_id = ? AND v.version_no = ?`).get(projectId, reference.evidenceId, reference.versionNo) as
-            { verificationStatus: string; currentVersion: number } | undefined;
-          if (!row) throw new Error('Acceptance Evidence Version not found in Project');
-          if (row.currentVersion !== reference.versionNo) return 'expired';
-          if (!evidenceSupportsGoal(db, projectId, reference.evidenceId, reference.versionNo, normalized.goalId, normalized.goalVersionNo)) return 'unrelated';
-          return row.verificationStatus;
+            { verificationStatus: string; currentVersion: number; contentHash: string } | undefined;
+          const status = !row ? 'missing' : row.currentVersion !== reference.versionNo ? 'expired' :
+            row.verificationStatus !== 'verified' ? row.verificationStatus :
+            !trustedEvidence(db, projectId, reference.evidenceId, reference.versionNo, normalized.goalId, normalized.goalVersionNo) ? 'untrusted' :
+            !evidenceSupportsGoal(db, projectId, reference.evidenceId, reference.versionNo, normalized.goalId, normalized.goalVersionNo) ? 'unrelated' : 'verified';
+          const receipt = db.prepare(`SELECT kind, verifier_id AS verifierId, verified_at AS verifiedAt, scope, basis
+            FROM planning_evidence_attestations WHERE project_id=? AND evidence_id=? AND version_no=?`)
+            .get(projectId, reference.evidenceId, reference.versionNo) ?? null;
+          const entries = assessments.get(result.criterionId) ?? [];
+          entries.push({ ...reference, verificationStatus: row?.verificationStatus ?? 'missing',
+            contentHash: row?.contentHash ?? null, trustStatus: status, receipt });
+          assessments.set(result.criterionId, entries);
+          return status;
         });
-        if (result.outcome === 'satisfied' && !statuses.includes('verified')) {
-          throw new Error('Satisfied criterion requires at least one verified Evidence Version');
-        }
+        if (result.outcome === 'satisfied' && !statuses.includes('verified')) allSatisfied = false;
         // Conflicting or unverified sources cannot support a satisfied evaluation.
         if (result.outcome === 'satisfied' && statuses.some(status => status !== 'verified')) allSatisfied = false;
         if (result.outcome !== 'satisfied' && result.evidence.length > 0 && statuses.length !== result.evidence.length) {
           throw new Error('Acceptance Evidence links are invalid');
         }
-        if (!['satisfied', 'not_applicable'].includes(result.outcome)) allSatisfied = false;
+        if (result.outcome !== 'satisfied') allSatisfied = false;
         if (!criteriaById.has(result.criterionId)) throw new Error('Acceptance Evaluation includes an unknown criterion');
       }
       const outcome: AcceptanceEvaluationOutcome = hasNotSatisfied ? 'not_satisfied' : allSatisfied ? 'satisfied' : 'inconclusive';
@@ -375,7 +386,12 @@ export class AcceptanceEngineRepository {
         const criterion = criteriaById.get(result.criterionId)!;
         addResult.run(projectId, id, result.criterionId, criterion.text, result.outcome, result.rationale,
           result.outcome === 'not_applicable' ? event.actor.id.trim() : null);
-        for (const evidence of result.evidence) addEvidence.run(projectId, id, result.criterionId, evidence.evidenceId, evidence.versionNo);
+        for (const assessment of assessments.get(result.criterionId) ?? []) {
+          if (assessment.verificationStatus !== 'missing') addEvidence.run(projectId, id, result.criterionId, assessment.evidenceId, assessment.versionNo);
+          db.prepare(`INSERT INTO planning_acceptance_evidence_assessments
+            (project_id,evaluation_id,criterion_id,evidence_id,version_no,assessment_json) VALUES (?,?,?,?,?,?)`)
+            .run(projectId, id, result.criterionId, assessment.evidenceId, assessment.versionNo, JSON.stringify(assessment));
+        }
       }
       appendDomainEvent(db, { ...event, projectId, causationId: commandId, aggregateType: 'AcceptanceEvaluation',
         aggregateId: id, aggregateVersion: 1, eventType: 'AcceptanceEvaluated',
@@ -398,17 +414,19 @@ export class AcceptanceEngineRepository {
         requestHash: String(row.requestHash), evaluatorId: String(row.evaluatorId), method: String(row.method), summary: String(row.summary),
         outcome: String(row.outcome) as AcceptanceEvaluationOutcome, evaluatedAt: String(row.evaluatedAt), createdAt: String(row.createdAt),
         results: results.map(result => {
-          const evidence = db.prepare(`SELECT l.evidence_id AS evidenceId, l.evidence_version_no AS versionNo,
-            v.verification_status AS verificationStatus FROM planning_acceptance_evidence_links l
-            JOIN planning_evidence_versions v ON v.project_id = l.project_id AND v.evidence_id = l.evidence_id
-              AND v.version_no = l.evidence_version_no
-            WHERE l.project_id = ? AND l.evaluation_id = ? AND l.criterion_id = ? ORDER BY l.evidence_id, l.evidence_version_no`)
-            .all(projectId, evaluationId, String(result.criterionId)) as Array<Record<string, unknown>>;
+          const saved = db.prepare(`SELECT assessment_json AS json FROM planning_acceptance_evidence_assessments
+            WHERE project_id=? AND evaluation_id=? AND criterion_id=? ORDER BY evidence_id,version_no`)
+            .all(projectId, evaluationId, String(result.criterionId)) as Array<{json: string}>;
+          const evidence = saved.length ? saved.map(item => JSON.parse(item.json) as AcceptanceEvidenceLinkRecord) :
+            db.prepare(`SELECT l.evidence_id AS evidenceId, l.evidence_version_no AS versionNo,
+              v.verification_status AS verificationStatus FROM planning_acceptance_evidence_links l
+              JOIN planning_evidence_versions v ON v.project_id=l.project_id AND v.evidence_id=l.evidence_id
+                AND v.version_no=l.evidence_version_no WHERE l.project_id=? AND l.evaluation_id=? AND l.criterion_id=?
+              ORDER BY l.evidence_id,l.evidence_version_no`).all(projectId, evaluationId, String(result.criterionId)) as AcceptanceEvidenceLinkRecord[];
           return { criterionId: String(result.criterionId), criterionText: String(result.criterionText),
             outcome: String(result.outcome) as AcceptanceCriterionOutcome, rationale: String(result.rationale),
             notApplicableApprovedById: result.notApplicableApprovedById === null ? null : String(result.notApplicableApprovedById),
-            evidence: evidence.map(item => ({ evidenceId: String(item.evidenceId), versionNo: Number(item.versionNo),
-              verificationStatus: String(item.verificationStatus) as AcceptanceEvidenceLinkRecord['verificationStatus'] })) };
+            evidence };
         }) };
     };
     return database ? read(database) : this.core.read(read);
@@ -450,6 +468,12 @@ export class AcceptanceEngineRepository {
         throw new Error('Accepted decision requires a satisfied Evaluation');
       }
       if (normalized.outcome === 'accepted') {
+        const unsupported = db.prepare(`SELECT 1 FROM planning_acceptance_criterion_results r
+          WHERE r.project_id=? AND r.evaluation_id=? AND (r.outcome <> 'satisfied' OR NOT EXISTS (
+            SELECT 1 FROM planning_acceptance_evidence_links l WHERE l.project_id=r.project_id
+              AND l.evaluation_id=r.evaluation_id AND l.criterion_id=r.criterion_id)) LIMIT 1`)
+          .get(projectId, normalized.evaluationId);
+        if (unsupported) throw Error('Acceptance requires trusted Evidence for every criterion; evaluate again');
         const invalid = db.prepare(`SELECT 1 FROM planning_acceptance_evidence_links l
           JOIN planning_evidence e ON e.project_id=l.project_id AND e.id=l.evidence_id
           JOIN planning_evidence_versions v ON v.project_id=l.project_id AND v.evidence_id=l.evidence_id
@@ -460,7 +484,7 @@ export class AcceptanceEngineRepository {
         if (invalid) throw Error('Acceptance Evidence changed or is no longer verified; evaluate again');
         const links = db.prepare(`SELECT evidence_id AS id, evidence_version_no AS version FROM planning_acceptance_evidence_links
           WHERE project_id=? AND evaluation_id=?`).all(projectId, normalized.evaluationId) as Array<{id: string; version: number}>;
-        if (links.some(link => !evidenceSupportsGoal(db, projectId, link.id, link.version, normalized.goalId, normalized.goalVersionNo))) {
+        if (links.some(link => !trustedEvidence(db, projectId, link.id, link.version, normalized.goalId, normalized.goalVersionNo) || !evidenceSupportsGoal(db, projectId, link.id, link.version, normalized.goalId, normalized.goalVersionNo))) {
           throw Error('Acceptance Evidence no longer supports the Goal; evaluate again');
         }
       }

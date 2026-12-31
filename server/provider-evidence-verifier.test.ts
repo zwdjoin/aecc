@@ -1,3 +1,5 @@
+import { CoreDatabase, ProjectRepository } from './core-database.js';
+import { EvidenceRegistryRepository } from './evidence-registry.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -23,17 +25,23 @@ test('provider verification checks original streams and refuses modified or unre
     };
     const artifacts = {stdout:await metadata('stdout',output),stderr:await metadata('stderr',Buffer.alloc(0))};
     const source = {sourceKind:'provider',sourceRef:`aecc:run:${runId}:attempt:${attemptId}`,sourceVersion:'4'};
-    const evidence = {current:{claim:'Codex execution recorded with Attempt status succeeded; this record does not attest tests or acceptance.',
-      sources:[source], subjects:[{subjectType:'task',subjectId:'task',relation:'execution'}],artifacts:[]}};
+    const db = new CoreDatabase(join(dir, 'fixture.sqlite'));
+    const project = new ProjectRepository(db).create('Fixture', 'project');
+    const repo = new EvidenceRegistryRepository(db);
+    const evidence = repo.createEvidence(project.id, {claim:'Codex execution recorded with Attempt status succeeded; this record does not attest tests or acceptance.',
+      sources:[source as any], subjects:[{subjectType:'task',subjectId:'task',relation:'execution'}]},
+      {actor:{type:'principal',id:'fixture'},correlationId:'fixture'});
+    let attemptVersion = 4;
     const core = {planningApi:{evidence:{getEvidence:()=>evidence},executionRuns:{
-      getRun:()=>({id:runId,taskId:'task'}),getAttempt:()=>({id:attemptId,status:'succeeded',aggregateVersion:4,
+      getRun:()=>({id:runId,taskId:'task'}),getAttempt:()=>({id:attemptId,status:'succeeded',aggregateVersion:attemptVersion,
         result:{exitCode:0,event:'turn.completed',sessionId:'session',artifacts}})}}} as unknown as CoreBootstrap;
     assert.equal((await verifyProviderEvidence(core,'project','evidence')).method,'aecc-provider-stream-sha256-v1');
-    source.sourceVersion = '3';
+    attemptVersion = 3;
     await assert.rejects(verifyProviderEvidence(core,'project','evidence'),/does not match/);
-    source.sourceVersion = '4';
+    attemptVersion = 4;
     await writeFile(join(directory,artifacts.stdout.name),Buffer.alloc(output.length,65));
     await assert.rejects(verifyProviderEvidence(core,'project','evidence'),/integrity/);
+    db.close();
   } finally {
     if (old === undefined) delete process.env.AECC_DATA_DIR; else process.env.AECC_DATA_DIR = old;
     await rm(dir,{recursive:true,force:true});

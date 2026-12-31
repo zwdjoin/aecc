@@ -42,44 +42,38 @@ test('no-MAEF CLI records explicitly manual evidence and pinned acceptance witho
     const goal = await success(f, ['goal', 'create', ...common, '--input', f.input({kind: 'capability', version: {
       title: 'Record manually supplied evidence', description: 'Fixture only; no real Provider execution', acceptance: json({criteria: [{id: 'AC-1', text: 'Human checks this fixture'}]}), assumptions: json(), entryCriteria: json(), exitCriteria: json(), plannedWindow: json()
     }})]);
-    const evidence = await success(f, ['evidence', 'create', ...common, '--input', f.input({claim: 'Manually supplied fixture, not machine execution evidence', sources: [{sourceKind: 'manual', sourceRef: 'human-supplied fixture'}], subjects: [{subjectType:'goal',subjectId:goal.id,relation:'supports'}]})]);
+    const evidence = await success(f, ['evidence', 'create', ...common, '--input', f.input({claim: 'Manually supplied fixture, not machine execution evidence', sources: [{sourceKind: 'manual', sourceRef: 'human-supplied fixture', sourceVersion: 'v1'}], subjects: [{subjectType:'goal_version',subjectId:goal.id,subjectVersion:'1',relation:'supports'}]})]);
     assert.equal(evidence.current.verificationStatus, 'unverified');
     const pinned = ['acceptance', 'snapshot', goal.id, '1', ...common];
     const snapshot = await success(f, pinned);
     const evaluationInput = {criteriaSnapshotId: snapshot.id, idempotencyKey: 'eval-unverified', method: 'manual fixture assessment', summary: 'Explicit fixture', evaluatedAt: new Date().toISOString(), results: [{criterionId: 'AC-1', outcome: 'satisfied', rationale: 'Human claim only', evidence: [{evidenceId: evidence.id, versionNo: 1}]}]};
     const evaluate = ['acceptance', 'evaluate', goal.id, '1', ...common];
     const unverified = await cli(f, [...evaluate, '--input', f.input(evaluationInput)]);
-    assert.notEqual(unverified.code, 0);
-    assert.match(unverified.stderr, /verified Evidence Version/);
+    assert.equal(unverified.code, 0);
+    assert.equal(JSON.parse(unverified.stdout).outcome, 'inconclusive');
     const verifyInput = {expectedVersion: evidence.aggregateVersion, status: 'verified', method: 'human attestation', result: 'Checked fixture manually, not Provider execution', observedAt: new Date().toISOString()};
     const verify = ['evidence', 'verify', evidence.id, ...common, '--input', f.input(verifyInput)];
     assert.equal((await cli(f, verify)).code, 2);
-    const verified = await success(f, [...verify, '--confirm']);
-    const versionNo = verified.currentVersionNo;
-    const evaluatedInput = {...evaluationInput, idempotencyKey: 'eval-verified', results: [{...evaluationInput.results[0], evidence: [{evidenceId: evidence.id, versionNo}]}]};
-    const evaluation = await success(f, [...evaluate, '--input', f.input(evaluatedInput)]);
-    assert.equal(evaluation.outcome, 'satisfied');
-    assert.deepEqual(await success(f, [...evaluate, '--input', f.input(evaluatedInput)]), evaluation);
-    const decisionInput = {evaluationId: evaluation.id, expectedDecisionVersion: 0, idempotencyKey: 'human-decision-1', outcome: 'accepted', reason: 'Explicit human acceptance of a fixture only', decidedAt: new Date().toISOString()};
+    assert.notEqual((await cli(f, [...verify, '--confirm'])).code, 0);
+    const attest = ['evidence', 'attest', evidence.id, ...common, '--confirm', '--input', f.input({
+      expectedVersion: 1, contentHash: evidence.current.contentHash, goalId: goal.id, goalVersion: 1, basis: 'Reviewed fixture'})];
+    assert.notEqual((await cli(f, attest)).code, 0); // Non-interactive processes cannot attest.
+    const decisionInput = {evaluationId: 'missing', expectedDecisionVersion: 0, idempotencyKey: 'human-decision-1', outcome: 'accepted', reason: 'Fixture', decidedAt: new Date().toISOString()};
     const decide = ['acceptance', 'decide', goal.id, '1', ...common, '--input', f.input(decisionInput)];
     assert.equal((await cli(f, decide)).code, 2);
-    const decision = await success(f, [...decide, '--confirm']);
-    assert.equal(decision.outcome, 'accepted');
-    const disputed = await success(f, ['evidence', 'verify', evidence.id, ...common, '--confirm', '--input', f.input({...verifyInput, expectedVersion: verified.aggregateVersion, status: 'disputed'})]);
-    assert.equal(disputed.current.verificationStatus, 'disputed');
-    assert.deepEqual(await success(f, [...evaluate, '--input', f.input(evaluatedInput)]), evaluation);
-    assert.equal((await cli(f, [...evaluate, '--input', f.input({...evaluatedInput, results: [null]})])).code, 2);
-    assert.equal((await cli(f, [...evaluate, '--input', f.input({...evaluatedInput, results: [{criterionId: 'AC-1', outcome: 'not_applicable', rationale: 'Explicit waiver required', evidence: []}]})])).code, 2);
+    assert.notEqual((await cli(f, [...decide, '--confirm'])).code, 0);
+    const evaluation = await success(f, [...evaluate, '--input', f.input(evaluationInput)]);
+    assert.equal(evaluation.outcome, 'inconclusive');
+    assert.deepEqual(await success(f, [...evaluate, '--input', f.input(evaluationInput)]), evaluation);
+    assert.equal((await cli(f, [...evaluate, '--input', f.input({...evaluationInput, results: [null]})])).code, 2);
+
     const other = await success(f, ['project', 'create', 'Other fixture', 'owner/other-evidence']);
     assert.equal((await cli(f, ['evidence', 'show', evidence.id, '--project', other.id])).code, 5);
     assert.equal((await cli(f, ['acceptance', 'snapshot', goal.id, '1', '--project', other.id])).code, 5);
 
-    assert.deepEqual(await success(f, [...decide, '--confirm']), decision);
-    assert.notEqual((await cli(f, ['acceptance', 'decide', goal.id, '1', ...common, '--confirm', '--input', f.input({...decisionInput, idempotencyKey: 'stale-command'})])).code, 0);
-    assert.equal((await success(f, ['acceptance', 'show', goal.id, '1', ...common])).current.id, decision.id);
     assert.notEqual((await success(f, ['goal', 'show', goal.id, ...common])).executionStatus, 'achieved');
     assert.equal((await success(f, ['run', 'list', ...common])).total, 0);
-    assert.equal((await success(f, ['acceptance', 'history', goal.id, '1', ...common])).total, 1);
+    assert.equal((await success(f, ['acceptance', 'history', goal.id, '1', ...common])).total, 0);
     const db = new CoreDatabase(join(f.data, 'core.sqlite'));
     try { db.transaction(db => db.prepare("UPDATE policy_grants SET status='revoked', revoked_at=?, revoked_by=?, revocation_reason='test', version=version+1 WHERE permission='acceptance:decide'").run(new Date().toISOString(), localProcessPrincipal().id)); }
     finally { db.close(); }
