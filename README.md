@@ -225,6 +225,13 @@ Vision、Goal、Requirement、Task、plan 均支持 create/list/show。Goal 输�
 `run list|show`、`run transitions ID --project ID`、`run attempts ID --project ID`，以及 `attempt show|events RUN_ID ATTEMPT_ID --project ID` 为只读查询，默认返回现有有界分页结构。当前不开放 prepare/start/observe/resume 或成功状态写入；记录创建、人工取消不构成执行授权、物理隔离或真实 Provider 验证。
 
 
+### Task 依赖与就绪门禁
+
+`task dependencies TASK --project ID` 查询当前依赖及 prerequisiteStatus/satisfied。`task dependency-add TASK --project ID --input FILE` 输入 prerequisiteTaskId、condition（approved 或 ready）、expectedVersion、idempotencyKey。`task dependency-remove TASK DEPENDENCY --project ID --input FILE --confirm` 输入 expectedVersion/idempotencyKey。复用现有项目权限、DAG、防环、乐观版本及命令幂等，不新增状态模型。
+
+未满足的前置依赖会阻止 Task 进入 approved/ready 等执行准备状态；前置状态变化后重新查询。Task 依赖满足不代表执行授权、Provider 成功或 Goal 验收。删除必须明确确认，失败或撤销权限不会删除关联。
+
+
 ### Workspace 只读检查
 
 配置可信 `AECC_WORKSPACE_ROOTS=/absolute/root[,/other/root]` 后，可运行 `workspace inspect --project ID --input FILE`，输入仅 path 和可选 expectedCommonDirectory（绝对路径）。两者都必须位于已配置允许根内，GitHub origin 必须与项目仓库匹配。先检查 workspace:read，再访问文件系统，并在异步 Git 检查后重新核对授权和项目仓库。结果保留 dirty/untracked/ignored 标志，不持久化绑定、不创建 Worktree/Lease，不宣称物理 fencing 或回收安全。Git 检查禁用 optional locks，避免刷新用户 index。

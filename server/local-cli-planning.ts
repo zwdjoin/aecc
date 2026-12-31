@@ -45,6 +45,18 @@ export function localPlanningRequest(core: CoreBootstrap, principal: Authenticat
     const tasks = new TaskService(projects, planning, authorization);
     const evidence = new EvidenceRegistryService(projects, planning, authorization, core.planningApi.evidence);
     const acceptance = new AcceptanceEngineService(projects, planning, authorization, core.planningApi.acceptance);
+    if (resource === 'tasks' && action === 'dependencies') {
+      if (parts.length === 3 && method === 'GET') return tasks.dependencies(context, id!);
+      if (parts.length === 3 && method === 'POST') {
+        const input = body(options.body, ['prerequisiteTaskId','condition','expectedVersion','idempotencyKey']);
+        return tasks.addDependency(context, id!, input as unknown as {prerequisiteTaskId: string; condition: 'approved' | 'ready'; expectedVersion: number; idempotencyKey: string});
+      }
+      if (parts.length === 4 && method === 'DELETE') {
+        const input = body(options.body, ['expectedVersion','idempotencyKey']);
+        tasks.removeDependency(context, id!, parts[3]!, input.expectedVersion as number, input.idempotencyKey as string);
+        return {removed: true};
+      }
+    }
     if (resource === 'runs' && parts.length === 1 && method === 'POST') {
       assertAllowed('run:write');
       const input = body(options.body, ['planId', 'idempotencyKey']);
