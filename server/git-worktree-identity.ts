@@ -9,6 +9,7 @@ const safeEnv: NodeJS.ProcessEnv = {
   PATH: '/usr/bin:/bin',
   HOME: '/tmp',
   GIT_CONFIG_NOSYSTEM: '1',
+  GIT_OPTIONAL_LOCKS: '0',
   GIT_CONFIG_GLOBAL: '/dev/null',
 };
 
