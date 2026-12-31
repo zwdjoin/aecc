@@ -124,7 +124,8 @@ function eventQuery(request: Request): DomainEventQuery {
     return value;
   };
   return { offset: integer('offset'), limit: integer('limit'), eventType: text('eventType'),
-    aggregateType: text('aggregateType'), aggregateId: text('aggregateId') };
+    aggregateType: text('aggregateType'), aggregateId: text('aggregateId'), taskId: text('taskId'),
+    requirementId: text('requirementId'), runId: text('runId') };
 }
 
 function evidenceQuery(request: Request): EvidenceQuery {
@@ -326,6 +327,12 @@ export function createPlanningApi(dependencies: PlanningApiDependencies): Router
       acceptanceCriteria: jsonField(body, 'acceptanceCriteria') as any,
       goalLinks: body.goalLinks as any, requirementLinks: body.requirementLinks as any
     }));
+  }));
+  router.post('/:projectId/tasks/:taskId/complete', route('task:write', (req,res,context)=>{
+    const body=bodyObject(req.body);
+    res.json(context.tasks.complete(context,param(req,'taskId'),intField(body,'expectedVersion'),
+      stringField(body,'decisionId'),objectArray(body,'criterionEvidence').map(e=>({criterionId:stringField(e,'criterionId'),
+        evidenceId:stringField(e,'evidenceId'),versionNo:intField(e,'versionNo')})),stringField(body,'reason')));
   }));
   router.post('/:projectId/tasks/:taskId/status', route('task:write', (req, res, context) => {
     const body = bodyObject(req.body);

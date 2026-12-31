@@ -8,7 +8,7 @@ import { appendDomainEvent, type DomainEventContext } from './domain-events.js';
 // A verified record must also concern this Goal. Task evidence follows the
 // current Task version's explicit supporting link; requirement evidence follows
 // the Goal's supporting requirement link.
-function evidenceSupportsGoal(db: Database.Database, projectId: string, evidenceId: string, versionNo: number,
+export function evidenceSupportsGoal(db: Database.Database, projectId: string, evidenceId: string, versionNo: number,
   goalId: string, goalVersionNo: number): boolean {
   const subjects = db.prepare(`SELECT subject_type AS type, subject_id AS id, subject_version AS version
     FROM planning_evidence_subjects WHERE project_id=? AND evidence_id=? AND evidence_version_no=?`)

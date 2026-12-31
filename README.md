@@ -203,6 +203,10 @@ Vision、Goal、Requirement、Task、plan 均支持 create/list/show。Goal 输�
 
 `task status <id> --project ID --input FILE` 接受 expectedVersion/status/reason；`task revise` 接受 expectedVersion 加完整 Task 版本字段。均复用已有状态机、乐观版本检查和审计，不将 Task 完成等同 Goal 验收。plan 输入含 taskId/taskVersionId、permissions/budget/context（版本化 JSON 对象）、idempotencyKey，及可选 sourceBaseSha/providerRef/profileRef/runtimeRef/workspaceRef；创建结果固定 Task 版本快照。Plan 中的权限是拟定执行参数，不是执行授权，不会启动 Provider 或产生成功 Run。
 
+Task 处于 reviewing 时，可通过 `task complete ID --project ID --input FILE --confirm` 完成任务。输入包含 expectedVersion、decisionId、reason 和 criterionEvidence 数组，每项包含 criterionId、evidenceId、versionNo。服务检查当前接受决定、Goal 关联和每项 Task 标准对应的有效证据版本。
+
+使用 `activity list --project ID --json` 查询已记录的项目活动。可通过 `--input FILE` 提供 taskId、requirementId、runId、offset、limit 等筛选条件。活动按记录时间倒序分页，包含对象标识、操作者和事件内容。历史导入和未记录的活动不会补造为执行事件。
+
 
 ### Codex 版本预检
 

@@ -1,3 +1,5 @@
+import { trustedEvidence } from './evidence-registry.js';
+import { evidenceSupportsGoal } from './acceptance-engine.js';
 import { createHash, randomUUID } from 'node:crypto';
 import type Database from 'better-sqlite3';
 import { CoreDatabase } from './core-database.js';
@@ -854,6 +856,64 @@ export class PlanningRepository {
         aggregateVersion: expectedVersion + 1, eventType: 'TaskVersionCreated', payload: { schema_version: 1,
           previousVersionId: current.currentVersionId, versionId: nextVersionId, versionNo, contentHash } });
       return true;
+    });
+  }
+
+  /** Explicit completion requires a current accepted Goal decision and task-version evidence
+   * for every Task criterion. A successful Run alone cannot complete a Task. */
+  completeTask(projectId: string, taskId: string, expectedVersion: number, decisionId: string,
+    criterionEvidence: Array<{criterionId: string; evidenceId: string; versionNo: number}>, reason: string,
+    eventContext: DomainEventContext): TaskRecord | null {
+    if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1 || !decisionId ||
+        typeof reason !== 'string' || !reason.trim() || reason.length > 2000 ||
+        !Array.isArray(criterionEvidence) || criterionEvidence.length > 128 ||
+        criterionEvidence.some(e=>!e || typeof e.criterionId!=='string' || !e.criterionId.trim() ||
+          typeof e.evidenceId!=='string' || !e.evidenceId.trim() || !Number.isSafeInteger(e.versionNo) || e.versionNo<1)) {
+      throw Error('Task completion input is invalid');
+    }
+    return this.core.transaction(db => {
+      const task=db.prepare(`SELECT t.work_status AS status,t.current_version_id AS versionId,t.aggregate_version AS version,
+        v.acceptance_criteria_json AS criteria FROM execution_tasks t JOIN execution_task_versions v ON v.id=t.current_version_id
+        WHERE t.project_id=? AND t.id=?`).get(projectId,taskId) as {status:string;versionId:string;version:number;criteria:string} | undefined;
+      if (!task || task.version !== expectedVersion) return null;
+      if (task.status !== 'reviewing') throw Error('Task completion transition is invalid');
+      const decision=db.prepare(`SELECT r.goal_id AS goalId,r.goal_version_no AS goalVersion,r.evaluation_id AS evaluationId
+        FROM planning_acceptance_records r JOIN planning_acceptance_decision_heads h
+          ON h.project_id=r.project_id AND h.current_record_id=r.id
+        JOIN planning_goals g ON g.project_id=r.project_id AND g.id=r.goal_id
+        JOIN planning_goal_versions gv ON gv.id=g.current_version_id AND gv.version_no=r.goal_version_no
+        JOIN execution_task_version_goals l ON l.project_id=r.project_id AND l.task_id=?
+          AND l.task_version_id=? AND l.goal_id=r.goal_id AND l.relation_type='supports'
+        WHERE r.project_id=? AND r.id=? AND r.outcome='accepted'`)
+        .get(taskId,task.versionId,projectId,decisionId) as {goalId:string;goalVersion:number;evaluationId:string} | undefined;
+      if (!decision) throw Error('Task completion requires a current linked accepted decision');
+      const revoked=db.prepare(`SELECT 1 FROM planning_acceptance_applicability_revocations
+        WHERE project_id=? AND evaluation_id=? LIMIT 1`).get(projectId,decision.evaluationId);
+      if (revoked) throw Error('Task completion acceptance is stale');
+      const links=db.prepare(`SELECT evidence_id AS id,evidence_version_no AS version FROM planning_acceptance_evidence_links
+        WHERE project_id=? AND evaluation_id=?`).all(projectId,decision.evaluationId) as Array<{id:string;version:number}>;
+      if (links.some(l=>!trustedEvidence(db,projectId,l.id,l.version,decision.goalId,decision.goalVersion) ||
+          !evidenceSupportsGoal(db,projectId,l.id,l.version,decision.goalId,decision.goalVersion))) {
+        throw Error('Task completion Evidence is stale');
+      }
+      const criteria=(JSON.parse(task.criteria) as {criteria?:Array<{id:string}>}).criteria;
+      if (!Array.isArray(criteria) || !criteria.length || criteria.length !== criterionEvidence.length ||
+          new Set(criterionEvidence.map(c=>c.criterionId)).size !== criteria.length ||
+          criteria.some(c=>!criterionEvidence.some(e=>e.criterionId===c.id))) throw Error('Task completion criteria are invalid');
+      for (const item of criterionEvidence) {
+        if (!links.some(l=>l.id===item.evidenceId && l.version===item.versionNo) ||
+            !db.prepare(`SELECT 1 FROM planning_evidence_subjects WHERE project_id=? AND evidence_id=?
+              AND evidence_version_no=? AND subject_type='task' AND subject_id=? AND subject_version=?`)
+              .get(projectId,item.evidenceId,item.versionNo,taskId,task.versionId)) {
+          throw Error('Task completion Evidence must match the Task Version and accepted decision');
+        }
+      }
+      db.prepare("UPDATE execution_tasks SET work_status='completed',aggregate_version=aggregate_version+1,updated_at=? WHERE project_id=? AND id=? AND aggregate_version=?")
+        .run(new Date().toISOString(),projectId,taskId,expectedVersion);
+      appendDomainEvent(db,{...eventContext,projectId,aggregateType:'Task',aggregateId:taskId,aggregateVersion:expectedVersion+1,
+        eventType:'TaskStatusChanged',payload:{schema_version:1,previousStatus:'reviewing',status:'completed',
+          reason:reason.trim(),decisionId,taskVersionId:task.versionId,criterionEvidence}});
+      return this.getTask(projectId,taskId);
     });
   }
 

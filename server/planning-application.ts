@@ -108,7 +108,7 @@ function mapRepositoryError(error: unknown): never {
   }
   if (/same Project|same project|belong to the same/i.test(message)) fail('NOT_FOUND', 404, 'Project resource not found');
   if (/not found/i.test(message)) fail('NOT_FOUND', 404, 'Planning resource not found');
-  if (/cycle|archived|transition|stale|idempotency|request key|dependency|queueing|already revoked|Acceptance requires trusted/i.test(message)) fail('CONFLICT', 409, 'The operation conflicts with the current planning state');
+  if (/cycle|archived|transition|stale|idempotency|request key|dependency|queueing|already revoked|Acceptance requires trusted|Task completion requires/i.test(message)) fail('CONFLICT', 409, 'The operation conflicts with the current planning state');
   if (/required|invalid|must be|expected|non-empty|IDs must/i.test(message)) fail('INVALID_INPUT', 400, 'Planning input is invalid');
   throw error;
 }
@@ -159,7 +159,7 @@ function eventQuery(query: DomainEventQuery): DomainEventQuery {
   const limit = query.limit ?? 50;
   if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100_000 ||
       !Number.isSafeInteger(limit) || limit < 1 || limit > 100) fail('INVALID_INPUT', 400, 'Event pagination is invalid');
-  for (const [field, value] of [['eventType', query.eventType], ['aggregateType', query.aggregateType], ['aggregateId', query.aggregateId]] as const) {
+  for (const [field, value] of [['eventType', query.eventType], ['aggregateType', query.aggregateType], ['aggregateId', query.aggregateId], ['taskId', query.taskId], ['requirementId', query.requirementId], ['runId', query.runId]] as const) {
     if (value !== undefined) text(value, field, 160);
   }
   return { ...query, offset, limit };
@@ -489,6 +489,17 @@ export class TaskService extends PlanningService {
       if (!this.planning.reviseTask(context.projectId, id, expectedVersion, input, this.eventContext(context))) fail('CONFLICT', 409, 'Task version conflict');
       return this.planning.getTask(context.projectId, id)!;
     } catch (error) { return mapRepositoryError(error); }
+  }
+
+  complete(context: ProjectContext, id: string, expectedVersion: number, decisionId: string,
+    criterionEvidence: Array<{criterionId: string; evidenceId: string; versionNo: number}>, reason: string) {
+    this.task(context,id,true); this.context(context,'acceptance:decide'); this.context(context,'evidence:read');
+    version(expectedVersion);
+    try {
+      const result=this.planning.completeTask(context.projectId,id,expectedVersion,decisionId,criterionEvidence,reason,this.eventContext(context));
+      if (!result) fail('CONFLICT',409,'Task version is stale');
+      return result;
+    } catch(error) { return mapRepositoryError(error); }
   }
 
   changeStatus(context: ProjectContext, id: string, expectedVersion: number, status: TaskStatus, reason: string): TaskRecord {

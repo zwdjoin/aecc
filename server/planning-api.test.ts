@@ -807,3 +807,30 @@ test('Acceptance applicability approval is scoped, revocable and historical', as
     assert.deepEqual(historical,evaluation);
   } finally { await new Promise<void>(resolve=>f.server.close(()=>resolve())); f.db.close(); await rm(f.directory,{recursive:true,force:true}); }
 });
+
+test('Evidence and Acceptance HTTP routes enforce their operation permissions', async () => {
+  const root='/api/v1/projects/project-api';
+  const acceptance=root+'/goals/goal/versions/1/acceptance';
+  const cases: Array<[string,string,string]> = [
+    ['evidence:read','GET',root+'/evidence/example'],
+    ['evidence:read','GET',root+'/evidence/example/versions'],
+    ['evidence:write','POST',root+'/evidence'],
+    ['evidence:verify','POST',root+'/evidence/example/verification'],
+    ['evidence:verify','POST',root+'/evidence/example/attestation'],
+    ['acceptance:read','GET',acceptance+'/snapshot'],
+    ['acceptance:read','GET',acceptance+'/evaluations'],
+    ['acceptance:evaluate','POST',acceptance+'/evaluations'],
+    ['acceptance:decide','POST',acceptance+'/records'],
+    ['acceptance:decide','POST',acceptance+'/applicability/revocations']
+  ];
+  for (const permission of new Set(cases.map(c=>c[0]))) {
+    const f=await start(true,[permission]);
+    try {
+      for (const [,method,path] of cases.filter(c=>c[0]===permission)) {
+        const response=await fetch(f.base+path,{method,headers:{'content-type':'application/json','x-test-auth':'ok'},
+          ...(method==='POST'?{body:'{}'}:{})});
+        assert.equal(response.status,403,`${method} ${path} requires ${permission}`);
+      }
+    } finally {await new Promise<void>(resolve=>f.server.close(()=>resolve()));f.db.close();await rm(f.directory,{recursive:true,force:true});}
+  }
+});

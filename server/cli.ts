@@ -57,12 +57,13 @@ Commands:
   vision create|list|show
   goal create|list|show|tree
   requirement create|list|show
-  task create|list|show|status|revise
+  task create|list|show|status|revise|complete
   plan create|list|show
   run create|list|show|execute|reconcile|cancel|transitions|attempts
   attempt show|events <run-id> <attempt-id> --project ID
   evidence create|list|show|versions|verify|attest
   acceptance snapshot|evaluate|decide|show|history|evaluations|revoke-applicability
+  activity list --project ID [--input JSON_FILE]
   intervention list
 
 Creation, task status and task revision accept --input <regular-json-file> (maximum 128 KiB). Resource show/status/revise commands require --project.
@@ -270,6 +271,18 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
     if (!args.confirm) throw new CliError('USAGE', 'Run cancellation requires explicit --confirm.');
     return request(`${root}/cancel`, { method: 'POST', body: inputObject(args) }, dependencies);
   }
+  if (first === 'activity' && second === 'list') {
+    if (!args.project) throw new CliError('USAGE','Activity requires --project.');
+    const query = new URLSearchParams();
+    if (args.input) {
+      for (const [key,value] of Object.entries(inputObject(args))) {
+        if (!['offset','limit','eventType','aggregateType','aggregateId','taskId','requirementId','runId'].includes(key) ||
+            !['string','number'].includes(typeof value)) throw new CliError('USAGE','Invalid activity filter.');
+        query.set(key,String(value));
+      }
+    }
+    return request(`/api/v1/projects/${encoded(args.project)}/events${query.size ? '?' + query.toString() : ''}`, {}, dependencies);
+  }
   if (first === 'acceptance') {
     if (!args.project) throw new CliError('USAGE', 'Acceptance requires --project <id>.');
     const goal = args.positionals[2], version = args.positionals[3];
@@ -302,8 +315,8 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
     return request(`${root}/${second === 'attest' ? 'attestation' : 'verification'}`, { method: 'POST', body: second === 'attest' ? { ...inputObject(args), confirm: true } : inputObject(args) }, dependencies);
   }
   const collections: Record<string, string> = { vision: 'visions', goal: 'goals', requirement: 'requirements', task: 'tasks', plan: 'execution-plans', evidence: 'evidence', run: 'runs' };
-  if (first && Object.hasOwn(collections, first) && ['create', 'list', 'show', 'status', 'revise'].includes(second ?? '')) {
-    if (['show', 'status', 'revise'].includes(second!) && !args.project) throw new CliError('USAGE', 'Resource commands require --project <id>.');
+  if (first && Object.hasOwn(collections, first) && ['create', 'list', 'show', 'status', 'revise', 'complete'].includes(second ?? '')) {
+    if (['show', 'status', 'revise', 'complete'].includes(second!) && !args.project) throw new CliError('USAGE', 'Resource commands require --project <id>.');
     const projectId = getProject(args);
     const collection = `/api/v1/projects/${encoded(projectId)}/${collections[first]}`;
     if (second === 'create') return request(collection, { method: 'POST', body: inputObject(args) }, dependencies);
@@ -311,6 +324,10 @@ async function execute(args: ParsedArgs, dependencies: CliDependencies): Promise
     const resourceId = args.positionals[2];
     if (!resourceId) throw new CliError('USAGE', 'A resource ID is required.');
     if (second === 'show') return request(`${collection}/${encoded(resourceId)}`, {}, dependencies);
+    if (first === 'task' && second === 'complete') {
+      if (!args.confirm) throw new CliError('USAGE','Task completion requires explicit --confirm.');
+      return request(`${collection}/${encoded(resourceId)}/complete`,{method:'POST',body:inputObject(args)},dependencies);
+    }
     if (first === 'task' && second === 'status') return request(`${collection}/${encoded(resourceId)}/status`, { method: 'POST', body: inputObject(args) }, dependencies);
     if (first === 'task' && second === 'revise') return request(`${collection}/${encoded(resourceId)}`, { method: 'PATCH', body: inputObject(args) }, dependencies);
     throw new CliError('USAGE', 'Status/revise is supported only for Task.');
