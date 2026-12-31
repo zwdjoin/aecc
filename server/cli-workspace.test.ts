@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { WorkspaceLifecycleRepository } from './workspace-lifecycle.js';
 import { CoreDatabase } from './core-database.js';
@@ -56,6 +56,13 @@ test('no-MAEF CLI inspects controlled real Worktrees without changing dirty file
   const alias=join(f.directory,'alias'); symlinkSync(repo,alias); assert.notEqual((await cli(f,inspect({path:alias}))).code,0);
   assert.equal((await cli(f,inspect({path:process.cwd()}))).code,4);
   assert.equal((await cli(f,inspect({path:repo,allowedRoot:f.directory}))).code,2);
+  const canary=join(f.directory,'filter-executed');
+  writeFileSync(join(repo,'.gitattributes'),'file.txt filter=untrusted\n');
+  git('config','filter.untrusted.clean',`touch '${canary}'; cat`);
+  assert.equal((await cli(f,inspect({path:repo}))).code,4);
+  assert.equal(existsSync(canary),false);
+  git('config','--unset','filter.untrusted.clean');
+
   const other=await success(f,['project','create','Wrong repo','owner/other-workspace']); assert.equal((await cli(f,['workspace','inspect','--project',other.id,'--input',f.input({path:repo})])).code,4);
   assert.equal((await success(f,['workspace','list',...common])).total,0);
   assert.equal((await cli(f,['workspace','show','missing',...common])).code,5);

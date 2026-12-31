@@ -3,6 +3,7 @@ import { isAbsolute, relative, sep } from 'node:path';
 import type { CoreBootstrap } from './core-bootstrap.js';
 import type { AuthenticatedPrincipal } from './principal-contract.js';
 import { CliError } from './cli.js';
+import { checkGitConfiguration } from './git-configuration-safety.js';
 import { inspectGitWorktree } from './git-worktree-identity.js';
 import { WorkspaceLifecycleRepository } from './workspace-lifecycle.js';
 
@@ -47,6 +48,8 @@ export async function localWorkspaceRequest(core: CoreBootstrap, principal: Auth
     const common = await realpath(input.expectedCommonDirectory as string);
     if (!canonicalRoots.some(root => contained(common, root))) throw new CliError('FORBIDDEN', 'Expected common directory is outside trusted roots.');
   }
+  try { await checkGitConfiguration(input.path, allowedRoot); }
+  catch { throw new CliError('FORBIDDEN', 'Workspace Git configuration or submodules are unsupported.'); }
   const identity = await inspectGitWorktree({path: input.path, allowedRoot, ...(input.expectedCommonDirectory ? {expectedCommonDirectory: input.expectedCommonDirectory as string} : {})});
   if (!identity.originRepository || identity.originRepository !== project.repository.toLowerCase()) throw new CliError('FORBIDDEN', 'Git origin does not match the Project repository.');
   core.database.readSnapshot(db => {

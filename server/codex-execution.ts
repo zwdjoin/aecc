@@ -2,9 +2,10 @@ import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { lstat, realpath, open, unlink, constants } from 'node:fs/promises';
 import { hostname } from 'node:os';
-import { isAbsolute, dirname, join, relative, sep } from 'node:path';
+import { isAbsolute, dirname, join } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { checkGitConfiguration } from './git-configuration-safety.js';
 import { inspectGitWorktree } from './git-worktree-identity.js';
 import { projectCliEvent, type CliSnapshot } from './codex-cli.js';
 import type { ExecutionRunRepository, RunAttemptRecord, VersionedJson } from './execution-runs.js';
@@ -69,22 +70,6 @@ export class CodexJsonStream {
     if (this.pending.length > 2_000_000) this.invalid = true;
   }
   finish() { if (this.pending.trim()) this.push('\n'); }
-}
-
-// Git status can invoke configured filters or helpers. Inspect local config without
-// includes before allowing any Git operation that could execute repository settings.
-async function checkGitConfiguration(path: string, root: string): Promise<void> {
-  if (!isAbsolute(path) || !isAbsolute(root) || await realpath(path) !== path) throw Error('Invalid workspace path.');
-  const rel = relative(await realpath(root), path);
-  if (rel === '..' || rel.startsWith('..' + sep) || isAbsolute(rel)) throw Error('Workspace escapes configured root.');
-  const output = await exec('/usr/bin/git', ['-C', path, 'config', '--local', '--no-includes', '--name-only', '--list'],
-    { env: gitEnv, timeout: 5000, maxBuffer: 64_000 });
-  const safe = /^(core\.(repositoryformatversion|filemode|bare|logallrefupdates|ignorecase|precomposeunicode)|remote\.origin\.(url|fetch)|branch\..+\.(remote|merge)|user\.(name|email))$/i;
-  if (output.stdout.split('\n').filter(Boolean).some(key => !safe.test(key))) throw Error('Unsupported local Git configuration.');
-  const index = await exec('/usr/bin/git', ['-C', path, 'ls-files', '--stage', '-z'],
-    { env: gitEnv, timeout: 5000, maxBuffer: 8_000_000 });
-  if (index.stdout.split('\0').some(entry => entry.startsWith('160000 '))) throw Error('Git submodules are unsupported for execution.');
-
 }
 
 export async function executeCodex(repo: ExecutionRunRepository, config: CodexExecutionConfig, input: ExecutionInput): Promise<RunAttemptRecord> {
