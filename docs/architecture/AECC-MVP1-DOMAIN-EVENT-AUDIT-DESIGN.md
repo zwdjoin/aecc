@@ -40,3 +40,27 @@ The initial event catalog is limited to state changes integrated by this slice.
 Task, Run, Intervention, and other event families are connected incrementally.
 No event is published for a business change that has not been committed. Outbox
 delivery and full Event Sourcing remain outside this scope.
+
+## MVP-1 activity coverage
+
+| Activity | Recorded representation |
+| --- | --- |
+| Project | ProjectCreated for locally bootstrapped projects |
+| Vision / Goal | Creation, revision and lifecycle events |
+| Requirement | Reference creation and metadata updates; RequirementObserved records a supplied observation time |
+| Task | Creation, version revision, status and dependency changes |
+| Plan | ExecutionPlanCreated; plans are immutable, adjustments create a new plan |
+| Run / Attempt | Run creation, preparation, cancellation and attempt start/status events; attempt details are in the Run payload |
+| Evidence | Creation and verification/status events |
+| Acceptance | Criteria snapshot, evaluation, decision and applicability revocation |
+| Human intervention | Opened, resolved and dismissed |
+| Git commit | ArtifactRegistered can record a reported commit reference. Automatic Git commit observation is deferred |
+
+Project queries are paginated and can filter by Task, Requirement and Run through
+persisted project relationships. The Run filter also includes its Plan. Evidence
+and artifact events appear in filtered results when linked to the selected
+business objects. Event source identifies the AECC recording operation. An
+artifact registration or requirement observation does not establish that an
+external action occurred. Compare occurred and recorded timestamps and inspect
+the event type and payload for provenance. Imported history is not backfilled.
+Restart persistence and scoped queries are covered by project activity tests.

@@ -168,6 +168,11 @@ export class DomainEventRepository {
         SELECT s.evidence_id, s.evidence_version_no, NULL, s.subject_id, NULL
         FROM planning_evidence_subjects s WHERE s.project_id=? AND s.subject_type='requirement_reference'
         UNION ALL
+        SELECT s.evidence_id,s.evidence_version_no,t.task_id,t.requirement_id,NULL
+        FROM planning_evidence_subjects s JOIN planning_requirement_snapshots r ON r.id=s.subject_id
+        JOIN task_scope t ON t.requirement_id=r.requirement_reference_id
+        WHERE s.project_id=? AND s.subject_type='requirement_snapshot'
+        UNION ALL
         SELECT s.evidence_id,s.evidence_version_no,r.task_id,r.requirement_id,r.run_id
         FROM planning_evidence_sources s JOIN execution_runs x ON x.project_id=s.project_id
           AND s.source_ref LIKE 'aecc:run:' || x.id || ':attempt:%'
@@ -180,20 +185,33 @@ export class DomainEventRepository {
         SELECT 'Task',task_id,task_id,requirement_id,NULL FROM task_scope
         UNION ALL SELECT 'RequirementReference',requirement_id,NULL,requirement_id,NULL FROM task_scope WHERE requirement_id IS NOT NULL
         UNION ALL SELECT 'RequirementReference',id,NULL,id,NULL FROM planning_requirement_references WHERE project_id=?
+        UNION ALL SELECT 'RequirementSnapshot',r.id,t.task_id,t.requirement_id,NULL FROM planning_requirement_snapshots r
+          JOIN task_scope t ON t.requirement_id=r.requirement_reference_id
+        UNION ALL SELECT 'GoalRequirementLink',l.id,t.task_id,t.requirement_id,NULL FROM planning_goal_requirements l
+          JOIN task_scope t ON t.requirement_id=l.requirement_reference_id WHERE l.project_id=?
         UNION ALL SELECT 'Run',run_id,task_id,requirement_id,run_id FROM run_scope
         UNION ALL SELECT 'ExecutionPlan',plan_id,task_id,requirement_id,run_id FROM run_scope
         UNION ALL SELECT 'ExecutionPlan',p.id,p.task_id,t.requirement_id,NULL FROM execution_plans p
           JOIN task_scope t ON t.task_id=p.task_id WHERE p.project_id=?
         UNION ALL SELECT 'Evidence',evidence_id,task_id,requirement_id,run_id FROM evidence_scope
+        UNION ALL SELECT 'ArtifactReference',a.artifact_id,e.task_id,e.requirement_id,e.run_id
+          FROM planning_evidence_artifacts a JOIN evidence_scope e ON e.evidence_id=a.evidence_id
+            AND e.evidence_version_no=a.evidence_version_no WHERE a.project_id=?
+        UNION ALL SELECT 'ArtifactObservation',o.id,e.task_id,e.requirement_id,e.run_id
+          FROM planning_artifact_observations o JOIN planning_evidence_artifacts a ON a.artifact_id=o.artifact_id
+            AND a.project_id=o.project_id JOIN evidence_scope e ON e.evidence_id=a.evidence_id
+            AND e.evidence_version_no=a.evidence_version_no WHERE o.project_id=?
         UNION ALL SELECT 'HumanIntervention',i.id,i.task_id,t.requirement_id,NULL FROM human_interventions i
           LEFT JOIN task_scope t ON t.task_id=i.task_id WHERE i.project_id=?
         UNION ALL SELECT 'AcceptanceEvaluation',evaluation_id,task_id,requirement_id,run_id FROM evaluation_scope
+        UNION ALL SELECT 'AcceptanceCriteriaSnapshot',v.criteria_snapshot_id,e.task_id,e.requirement_id,e.run_id
+          FROM planning_acceptance_evaluations v JOIN evaluation_scope e ON e.evaluation_id=v.id WHERE v.project_id=?
         UNION ALL SELECT 'AcceptanceDecision',evaluation_id,task_id,requirement_id,run_id FROM evaluation_scope
         UNION ALL SELECT 'AcceptanceApplicabilityRevocation',d.event_id,e.task_id,e.requirement_id,e.run_id
           FROM integration_domain_events d JOIN evaluation_scope e ON e.evaluation_id=json_extract(d.payload_json,'$.evaluationId')
           WHERE d.project_id=? AND d.aggregate_type='AcceptanceApplicabilityRevocation'
       ) `;
-      params.unshift(projectId,projectId,projectId,projectId,projectId,projectId,projectId,projectId,projectId,projectId);
+      params.unshift(...Array(15).fill(projectId));
       const filters: string[] = [];
       for (const [column,value] of [['task_id',query.taskId],['requirement_id',query.requirementId],['run_id',query.runId]] as const) {
         if (value) { filters.push(`s.${column}=?`); params.push(value); }

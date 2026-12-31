@@ -252,10 +252,11 @@ export class ExecutionRunRepository {
     return this.core.transaction(db => {
       const replay = this.attemptReplay(db, projectId, idempotencyKey, 'start', requestHash);
       if (replay) return replay;
-      const run = db.prepare('SELECT status, aggregate_version AS aggregateVersion FROM execution_runs WHERE project_id=? AND id=?')
-        .get(projectId, runId) as { status: RunStatus; aggregateVersion: number } | undefined;
+      const run = db.prepare('SELECT status, task_id AS taskId, aggregate_version AS aggregateVersion FROM execution_runs WHERE project_id=? AND id=?')
+        .get(projectId, runId) as { status: RunStatus; taskId: string; aggregateVersion: number } | undefined;
       if (!run) throw new Error('Run not found');
       if (Number(run.aggregateVersion) !== expectedRunVersion) throw new Error('Stale Run version');
+      this.assertTaskDependenciesSatisfied(db,projectId,run.taskId);
       const prior = db.prepare(`SELECT status FROM execution_run_attempts WHERE project_id=? AND run_id=? ORDER BY attempt_no DESC LIMIT 1`)
         .get(projectId, runId) as { status: RunAttemptStatus } | undefined;
       if (!prior && run.status !== 'prepared') throw new Error('Run must be prepared before its first Attempt');
@@ -393,8 +394,8 @@ export class ExecutionRunRepository {
   private assertTaskDependenciesSatisfied(db: Database.Database, projectId: string, taskId: string): void {
     const blocked = db.prepare(`SELECT 1 FROM execution_task_dependencies d JOIN execution_tasks p
       ON p.project_id=d.project_id AND p.id=d.prerequisite_task_id WHERE d.project_id=? AND d.dependent_task_id=?
-      AND ((d.condition='approved' AND p.work_status NOT IN ('approved','ready','queued','in_progress','awaiting_decision','reviewing'))
-        OR (d.condition='ready' AND p.work_status NOT IN ('ready','queued','in_progress','awaiting_decision','reviewing'))) LIMIT 1`)
+      AND ((d.condition='approved' AND p.work_status NOT IN ('approved','ready','queued','in_progress','awaiting_decision','reviewing','completed'))
+        OR (d.condition='ready' AND p.work_status NOT IN ('ready','queued','in_progress','awaiting_decision','reviewing','completed'))) LIMIT 1`)
       .get(projectId, taskId);
     if (blocked) throw new Error('Task has unsatisfied blocking dependencies');
   }

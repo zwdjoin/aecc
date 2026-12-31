@@ -55,6 +55,18 @@ export function localPlanningRequest(core: CoreBootstrap, principal: Authenticat
       }
       return new DomainEventService(projects, planning, authorization).projectActivity(context, query);
     }
+    if (resource === 'tasks' && action === 'dependencies') {
+      if (parts.length === 3 && method === 'GET') return tasks.dependencies(context, id!);
+      if (parts.length === 3 && method === 'POST') {
+        const input = body(options.body, ['prerequisiteTaskId','condition','expectedVersion','idempotencyKey']);
+        return tasks.addDependency(context, id!, input as unknown as {prerequisiteTaskId: string; condition: 'approved' | 'ready'; expectedVersion: number; idempotencyKey: string});
+      }
+      if (parts.length === 4 && method === 'DELETE') {
+        const input = body(options.body, ['expectedVersion','idempotencyKey']);
+        tasks.removeDependency(context, id!, parts[3]!, input.expectedVersion as number, input.idempotencyKey as string);
+        return {removed: true};
+      }
+    }
     if (resource === 'runs' && parts.length === 1 && method === 'POST') {
       assertAllowed('run:write');
       const input = body(options.body, ['planId', 'idempotencyKey']);

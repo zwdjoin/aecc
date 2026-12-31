@@ -260,5 +260,9 @@ test('Run creation and preparation recheck live Task dependencies', async () => 
     assert.equal(run.status, 'created');
     assert.equal(f.repository.prepareRun('project-run', run.id, 1, { baseSha: 'f'.repeat(40), context: { schema_version: 1 } },
       'prepare-live-check', context).status, 'prepared');
+    f.planning.changeTaskStatus('project-run', prerequisite.id, 2, 'awaiting_decision', 'review', context);
+    f.planning.changeTaskStatus('project-run', prerequisite.id, 3, 'blocked', 'blocked', context);
+    assert.throws(() => f.repository.startAttempt('project-run', run.id, 2, 'blocked-start', context), /unsatisfied blocking dependencies/i);
+    assert.equal(f.repository.listAttempts('project-run',run.id)?.total,0);
   } finally { f.db.close(); await rm(f.directory, { recursive: true, force: true }); }
 });

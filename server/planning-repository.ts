@@ -47,8 +47,8 @@ export interface TaskProgressState {
 export type TaskDependencyCondition = 'approved' | 'ready';
 function dependencySatisfied(condition: TaskDependencyCondition, status: TaskStatus): boolean {
   return condition === 'approved'
-    ? ['approved', 'ready', 'queued', 'in_progress', 'awaiting_decision', 'reviewing'].includes(status)
-    : ['ready', 'queued', 'in_progress', 'awaiting_decision', 'reviewing'].includes(status);
+    ? ['approved', 'ready', 'queued', 'in_progress', 'awaiting_decision', 'reviewing', 'completed'].includes(status)
+    : ['ready', 'queued', 'in_progress', 'awaiting_decision', 'reviewing', 'completed'].includes(status);
 }
 export interface TaskDependencyRecord {
   id: string; projectId: string; dependentTaskId: string; prerequisiteTaskId: string;
@@ -353,8 +353,8 @@ export class PlanningRepository {
         EXISTS (SELECT 1 FROM execution_task_dependencies d
           JOIN execution_tasks p ON p.project_id=d.project_id AND p.id=d.prerequisite_task_id
           WHERE d.project_id=t.project_id AND d.dependent_task_id=t.id
-            AND ((d.condition='approved' AND p.work_status NOT IN ('approved','ready','queued','in_progress','awaiting_decision','reviewing'))
-              OR (d.condition='ready' AND p.work_status NOT IN ('ready','queued','in_progress','awaiting_decision','reviewing')))) AS hasUnsatisfiedDependency
+            AND ((d.condition='approved' AND p.work_status NOT IN ('approved','ready','queued','in_progress','awaiting_decision','reviewing','completed'))
+              OR (d.condition='ready' AND p.work_status NOT IN ('ready','queued','in_progress','awaiting_decision','reviewing','completed')))) AS hasUnsatisfiedDependency
         FROM execution_tasks t
         LEFT JOIN execution_task_version_goals vg
           ON vg.project_id=t.project_id AND vg.task_id=t.id AND vg.task_version_id=t.current_version_id
@@ -877,6 +877,12 @@ export class PlanningRepository {
         WHERE t.project_id=? AND t.id=?`).get(projectId,taskId) as {status:string;versionId:string;version:number;criteria:string} | undefined;
       if (!task || task.version !== expectedVersion) return null;
       if (task.status !== 'reviewing') throw Error('Task completion transition is invalid');
+      const blocked=db.prepare(`SELECT 1 FROM execution_task_dependencies d JOIN execution_tasks p
+        ON p.project_id=d.project_id AND p.id=d.prerequisite_task_id WHERE d.project_id=? AND d.dependent_task_id=?
+        AND ((d.condition='approved' AND p.work_status NOT IN ('approved','ready','queued','in_progress','awaiting_decision','reviewing','completed'))
+          OR (d.condition='ready' AND p.work_status NOT IN ('ready','queued','in_progress','awaiting_decision','reviewing','completed'))) LIMIT 1`)
+        .get(projectId,taskId);
+      if (blocked) throw Error('Task has unsatisfied blocking dependencies');
       const decision=db.prepare(`SELECT r.goal_id AS goalId,r.goal_version_no AS goalVersion,r.evaluation_id AS evaluationId
         FROM planning_acceptance_records r JOIN planning_acceptance_decision_heads h
           ON h.project_id=r.project_id AND h.current_record_id=r.id
@@ -931,8 +937,8 @@ export class PlanningRepository {
       if (['approved', 'ready', 'queued', 'in_progress'].includes(status)) {
         const blocked = db.prepare(`SELECT 1 FROM execution_task_dependencies d JOIN execution_tasks p
           ON p.project_id=d.project_id AND p.id=d.prerequisite_task_id WHERE d.project_id=? AND d.dependent_task_id=?
-          AND ((d.condition='approved' AND p.work_status NOT IN ('approved','ready','queued','in_progress','awaiting_decision','reviewing'))
-            OR (d.condition='ready' AND p.work_status NOT IN ('ready','queued','in_progress','awaiting_decision','reviewing'))) LIMIT 1`)
+          AND ((d.condition='approved' AND p.work_status NOT IN ('approved','ready','queued','in_progress','awaiting_decision','reviewing','completed'))
+            OR (d.condition='ready' AND p.work_status NOT IN ('ready','queued','in_progress','awaiting_decision','reviewing','completed'))) LIMIT 1`)
           .get(projectId, taskId);
         if (blocked) throw new Error('Task has unsatisfied blocking dependencies');
       }
